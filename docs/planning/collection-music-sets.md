@@ -7,7 +7,7 @@ görsel sanat yönü değişimi veya savaş gücü ödülü değildir.
 
 | Kademe | Koleksiyon/müzik kimliği | Somut üretim ve kabul |
 | --- | --- | --- |
-| 2.5.0 | Manyetik Köprü · melodik elektro | Devrenin Ufku menü/keşif, Akımın Nabzı savaş/rekabet. Yeni özgün score ve mevcut katmanlı çalar; kullanıcı yönü onayladı. Telefon/kulaklık/macOS kabulü ayrıca açık. |
+| 2.5.0 | Manyetik Köprü · melodik elektro | Devrenin Ufku menü/keşif, Akımın Nabzı savaş/rekabet. Özgün besteler mevcut katmanlı çalarda. Kullanıcı yönü ve Android hoparlör/kulaklık dengesi kabul edildi. |
 | 2.6.0 hazırlığı | Tür ve koleksiyon eşleme prototipi | Her tür için kısa özgün A/B eskizi; görsel yanında dinleme, codec/bellek ve küçük cihaz prova. Bu sürüme dört bitmiş albüm vaadi eklenmez. |
 | 2.7.0 müzik paketi | Bakır/metal karakterli rock + keşif elektro | Var olan AUDIO-04 menü ve iki savaş bestesi brief'ine işlenir. Ritim gitar benzeri tını ve insan perküsyon hissi, elektronik çekirdek motifine cevap verir. Mevcut besteyi yalnız yeniden enstrümante etmek yeni eser sayılmaz. |
 | Sonraki paket · tarih kapasite kabulünde | Akış/hip-hop ve parlak pop-elektro | Rap/hip-hop için sözsüz beat ve sinkoplu bas; pop için açık melodi/A-B köprü. Sözlü içerik eklenirse ayrı özgün söz/icra/hak ve içerik kabulü gerekir. Çocuklara uygun olmayan örnek/üçüncü taraf şarkı kullanılmaz. |

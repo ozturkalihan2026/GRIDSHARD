@@ -1,5 +1,9 @@
 # BALANCE-01 · 2.5.0 denge kanıtı
 
+25 Kasım 2026. Kullanıcı insanlı denge testini 2.5.0 kapsamından çıkardı.
+BALANCE-01 mevcut kontrollü motor kanıtı ve dört iki oturumlu PC maçıyla
+kapandı. Gerçek oyuncu seçilme ve kazanma oranları canlı veriden izlenir.
+
 19 Kasım 2026. `module-balance-250-v1.json`, gerçek oyun motoruyla 36
 kontrollü AI denemesini ve bütün girdilerin SHA-256 değerlerini saklar.
 Arena 3/6/9, rakibe göre seviye farkı −2/0/+2, iki taraf ve Geri Tepme
@@ -20,11 +24,6 @@ deneyleri arşivdir: mevcut100/50 hasar bonusu beklemesiz kalır.
 `python tools/report_module_balance.py` raporu kaynak ve kapsam bakımından
 kontrol eder. Yeni deney üretimi açıkça `--write` gerektirir. Bu komut
 sunucuya, oyuncu bakiyesine veya modül yayın manifestine yazmaz.
-
-CARD-01 insan PvP karşı oyun kabulü ve nihai native paket açık olduğu için
-BALANCE-01 `in_progress` kalır. Müzik dengesi ayrı test APK'sında hoparlör ve
-kulaklıkla kabul edildi; sonraki yaşam döngüsü kodunun cihaz tekrarı bekler. Modülün
-`planned` kaydı bu raporla yayımlanmış sayılmaz.
 
 İki gerçek istemcinin otomatik PvP kontrolü ayrıca tamamlandı (masaüstü/
 Android Chrome2 PASS). Aşınma olayları iki tarafta aynı; kopuş/yeniden

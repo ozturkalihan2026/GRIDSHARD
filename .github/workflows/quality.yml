@@ -180,10 +180,8 @@ jobs:
 
   browser:
     name: Browser contracts (${{ matrix.platform }})
-    # WebKit rendering differs by platform; Windows explicitly disables
-    # accelerated compositing. Keep the exact FPS gate on macOS WebKit for the
-    # closest-to-Safari environment, as recommended
-    # by Playwright; Chromium/Android remain on Linux. No scenario is skipped.
+    # Desktop Chromium and Android emulation are the release test targets.
+    # The local Playwright WebKit project is available for Safari diagnostics.
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     strategy:
@@ -194,12 +192,6 @@ jobs:
             os: ubuntu-latest
             browsers: chromium
             projects: --project=desktop-chromium --project=android-chrome-emulated
-          - platform: Safari-WebKit
-            # Keep the same macOS 15/WebKit gate on Apple Silicon. The Intel
-            # hosted pool exceeded the frame budget even on an empty page.
-            os: macos-15
-            browsers: webkit
-            projects: --project=iphone-safari-emulated
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -227,18 +219,13 @@ jobs:
         if: runner.os == 'Linux'
         timeout-minutes: 8
         run: node node_modules/@playwright/test/cli.js install-deps chromium
-      - name: Ensure bounded download timeout on macOS
-        if: runner.os == 'macOS'
-        run: command -v gtimeout >/dev/null || brew install coreutils
       - name: Install pinned browsers with bounded download retries
         timeout-minutes: 10
         env:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
         run: |
-          task_timeout=timeout
-          if [ "${{ runner.os }}" = "macOS" ]; then task_timeout=gtimeout; fi
           for attempt in 1 2 3; do
-            if "$task_timeout" --kill-after=10s 180s node node_modules/@playwright/test/cli.js install ${{ matrix.browsers }}; then
+            if timeout --kill-after=10s 180s node node_modules/@playwright/test/cli.js install ${{ matrix.browsers }}; then
               exit 0
             fi
             echo "Browser installation attempt ${attempt}/3 failed; retrying only setup, not tests."

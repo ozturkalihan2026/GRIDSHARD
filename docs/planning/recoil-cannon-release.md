@@ -1,5 +1,10 @@
 # Geri Tepme Topu — 2.5.0 / S2 saldırı modülü brief'i
 
+25 Kasım 2026. Kullanıcı Geri Tepme Topu'nu telefondaki test paketinde
+denediğini teyit etti ve kart kabulünü kapattı. CARD-01 `branch_ready`.
+Denge kabulü mevcut motor ve PC maç kayıtlarıyla kapandı. Canlı S2
+kataloğu ve istemci uyumu RELEASE-02'de izleniyor.
+
 16 Kasım 2026 kullanıcı kararı: yeni modül destek değil, saldırı veya savunma
 olacak. Bu üretim adayında **saldırı** seçildi. Önceki destek tasarımı Yankı
 Rölesi'nin yerini **Geri Tepme Topu / Recoil Cannon (`recoil_cannon`)** alır.
@@ -16,7 +21,6 @@ yetenek, destek ve ortak kaynak bütçesi ölçümü tamamlandı. 54 tekrar sonu
 birebir aynı; sıfır kendi CAN alt sınır ihlali. Koruma ağırlıklı destelerde
 hem aday hem eski kartlar 900 sn gözlem sınırına ulaşabiliyor; nihai denge/
 insan karşı oyun kabulü sürüyor. İlk aday sayıları değiştirilmedi.
-CARD-01 **in_progress**; aktif katalog ve fiziksel cihaz/yayın kabulü açık.
 [Prototip kabulü ve kalan kapılar](recoil-cannon-prototype-acceptance.md).
 [Ücretsiz edinim kabulü](recoil-cannon-free-acquisition-acceptance.md).
 [Savaş sunum kabulü](recoil-cannon-battle-integration.md).

@@ -1,6 +1,7 @@
 """Reviewed finite periods. This file never opens a date or grants a reward."""
 from copy import deepcopy
 from datetime import datetime,timedelta,timezone
+from functools import lru_cache
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -13,6 +14,7 @@ BUDGET_SOURCES=('server/data/reward_definitions_v1.json','server/data/free_econo
 def fingerprint(value):
     return sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 
+@lru_cache(maxsize=1)
 def budget_sources():
     return {p:sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in BUDGET_SOURCES}
 
@@ -98,7 +100,22 @@ class LiveopsCalendar:
             return True
         except (KeyError,TypeError,ValueError):return False
 
-def load_calendar():return LiveopsCalendar(json.loads(PATH.read_text(encoding='utf-8')))
+@lru_cache(maxsize=1)
+def load_calendar():
+    return LiveopsCalendar(json.loads(PATH.read_text(encoding='utf-8')))
+
+
+def published_period(moment, *, after):
+    return next((period for period in load_calendar().periods.values()
+                 if period['status'] == 'published'
+                 and after <= utc(period['starts_at']) <= moment < utc(period['ends_at'])), None)
+
+
+def published_period_for_date(start, *, after):
+    identity = 'gridshard_' + start.strftime('%Y_%m_%d')
+    period = load_calendar().periods.get(identity)
+    if period and period['status'] == 'published' and after <= utc(period['starts_at']):
+        return period
 
 def content_ready(moment,start):
     from .cosmetic_releases import REGISTRY

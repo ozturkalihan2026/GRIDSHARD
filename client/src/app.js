@@ -20031,8 +20031,24 @@
     // network response was lost.
     if (!result.ok && button) button.disabled = false;
     if (result.ok) {
-      await loadMetaProgression();
-      await loadRewardInbox({ quiet:true });
+      if (isSeasonTrack) {
+        await loadMetaProgression();
+        await loadRewardInbox({ quiet:true });
+      } else {
+        // The claim response already contains the confirmed mission and wallet.
+        // Collection and inbox reads must not keep the claim button pending.
+        const credits = result.payload?.meta_progression_summary?.circuit_credits;
+        const flux = result.payload?.engagement?.flux_shards;
+        if (metaProgressionState && Number.isFinite(credits) && Number.isFinite(flux)) {
+          metaProgressionState.circuit_credits = credits;
+          metaProgressionState.flux_shards = flux;
+          renderMetaHubScreens({defer:true});
+        }
+        const playerId = participantPlayerId;
+        void loadMetaProgression().then(() => {
+          if (participantPlayerId === playerId) return loadRewardInbox({quiet:true});
+        });
+      }
       const premiumReceipts = result.payload?.season_chest_receipts || [];
       if (premiumReceipts.length > 1) {
         showBulkChestReveal({

@@ -31,9 +31,9 @@
         "server/data/reward_definitions_v1.json": "c85cee1677a22a43d961479519bb8f6429d5975dc2a3f63d5105a7578dd4166e",
         "server/data/free_economy_rewards_v1.json": "f7a1a38252accd446d1ec51885ab28fe2d409aa7a5d7ca969e85c1c461f1c102",
         "server/app/season_competition.py": "de50a0e209cb7f3af87bb53f18c1eb3b6cca41571fd3c338899d451097aeed8c",
-        "server/app/player_profile.py": "66f1fa77912f55c68b93d42f4797083a385861334da1e687265dbec44a76c7f1"
+        "server/app/player_profile.py": "59ec553bf3bebf20c81206e89bfb2b532839832a1e49c8989ca77f44bee2022b"
       },
-      "content_hash": "fc9e67519d9aa927e330b4fbeea78004c5f80caa2023cdd813faf2f9a066fb2e"
+      "content_hash": "9873e7b0bfee50b623bcae146880d313e20fcedee9404b13c911f8c5a7a0e426"
     }
   ]
 }

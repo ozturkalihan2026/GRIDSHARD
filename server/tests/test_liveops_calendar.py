@@ -1,18 +1,17 @@
 from copy import deepcopy
 from datetime import timedelta
 import pytest
-from app.liveops_calendar import LiveopsCalendar,propose,seal,utc,expected_sources
+from app.liveops_calendar import LiveopsCalendar,propose,seal,utc
 from app.cosmetic_releases import CosmeticReleaseRegistry
 from app.module_roster import MODULE_SPECS
 from app.season_module_releases import MANIFEST
 from app.free_economy_rewards import POLICY
+from tools.prepare_liveops_calendar import stage_rewards
 from tools.prepare_s2_reward_draft import build
 
 def reviewed():
     draft=build();p=propose(draft);p=seal({**p,'status':'published'})
-    registry=CosmeticReleaseRegistry(draft['cosmetic_catalog'])
-    for source,period in expected_sources(utc(p['starts_at'])):
-        registry=registry.publish(registry.releases[(source,period)]['id'])
+    registry=CosmeticReleaseRegistry(stage_rewards(draft, p, now=utc(p['starts_at']) - timedelta(days=7)))
     modules=deepcopy(MANIFEST)
     module=deepcopy(modules['roadmap'][0]['modules'][0])
     module['release_checks']={k:True for k in MANIFEST['policy']['release_requires']}
@@ -26,6 +25,9 @@ def test_reviewed_finite_profile_accepts_all_real_source_adapters():
     assert calendar.ready(p['id'],**ctx)
     assert p['resource_budget']=={'circuit_credits':7140,'flux_shards':525,'module_shards':234}
     assert not calendar.ready('gridshard_2027_01_25',**ctx)
+    assert ctx['registry'].reward('season_road',p['id'],40,{})['avatar_frame_id'] == 'magnetic_bridge_frame'
+    assert ctx['registry'].reward('team_tournament','2026-12-28',1,{})['team_emblem_id'] == 'solar_sigil'
+    assert ctx['registry'].reward('weekly_tournament','2026-W53',1,{})['module_definition_id'] == 'armor'
 
 @pytest.mark.parametrize('missing',['draft','runtime','module_checks','source','budget','server','economy'])
 def test_missing_any_release_gate_closes_period(missing):
@@ -85,3 +87,59 @@ def test_followup_presentation_opens_only_with_the_approved_season(monkeypatch):
     assert not followup_season_active(utc(s2) - timedelta(seconds=1))
     assert followup_season_active(utc(s2))
     assert not followup_season_active(utc(s2) + timedelta(days=28))
+
+
+def test_reviewed_followup_automatically_joins_s1_and_s2_without_moving_s1(monkeypatch):
+    from app import competition_control, cosmetic_releases, first_season_profile as first, free_economy_rewards as economy
+    from app import liveops_calendar as calendar, module_roster, season_module_releases, version
+    from app.competition_control import launch_status, followup_season_active
+    from app.competition_cycle import cycle_for_id, weekly_cycle
+    from app.player_profile import PlayerProfile, PlayerProfileService, season_descriptor
+    from tools.prepare_s2_reward_draft import published_s1_catalog
+
+    s1_profile, s1_registry = published_s1_catalog()
+    followup, context = reviewed()
+    s1_start = utc(s1_profile['starts_at'])
+    s1_end = s1_start + timedelta(days=28)
+    s2_start = utc(followup['starts_at'])
+    s2_end = utc(followup['ends_at'])
+    monkeypatch.setenv('GRIDSHARD_SEASON_STARTS_AT', s1_profile['starts_at'])
+    monkeypatch.setenv('GRIDSHARD_TEAM_TOURNAMENT_STARTS_AT', s1_profile['starts_at'])
+    monkeypatch.setenv('GRIDSHARD_SEASON_AUTO_CYCLES', '1')
+    monkeypatch.setenv('GRIDSHARD_FREE_ECONOMY_FROM', followup['starts_at'])
+    monkeypatch.setattr(first, 'PROFILE', s1_profile)
+    monkeypatch.setattr(first, 'REGISTRY', s1_registry)
+    document = LiveopsCalendar({'schema_version':1,'periods':[followup]})
+    monkeypatch.setattr(calendar, 'load_calendar', lambda: document)
+    monkeypatch.setattr(version, 'VERSION', '2.5.0')
+    monkeypatch.setattr(economy, 'POLICY', context['economy_policy'])
+    monkeypatch.setattr(cosmetic_releases, 'REGISTRY', context['registry'])
+    monkeypatch.setattr(module_roster, 'MODULE_SPECS', context['runtime_specs'])
+    monkeypatch.setattr(season_module_releases, 'MANIFEST', context['module_manifest'])
+
+    assert season_descriptor(s1_end - timedelta(seconds=1))['name_tr'] == 'Sezon 1'
+    assert launch_status(s1_end)['status'] == 'waiting_for_content'
+    assert not launch_status(s2_start - timedelta(seconds=1), team=True)['active']
+    assert first.fixed_road_for(s1_profile['season_id'])
+    assert cycle_for_id('2026-11-24')['ends_at'] == s1_end
+    monkeypatch.setenv('GRIDSHARD_RUNTIME_MODE', 'production')
+    monkeypatch.setattr(competition_control, '_s1_closeout_verified', False)
+    assert not launch_status(s2_start)['active']
+    competition_control.confirm_s1_closeout()
+    assert launch_status(s2_start, team=True)['active']
+    assert season_descriptor(s2_start)['id'] == followup['id']
+    assert season_descriptor(s2_start)['name_tr'] == 'Sezon 2'
+    assert weekly_cycle(s2_start)['id'] == '2026-W53'
+    assert weekly_cycle(s2_end - timedelta(seconds=1))['id'] == '2027-W03'
+    assert cycle_for_id('2026-12-28', team=True)['ends_at'] == s2_end
+    assert not followup_season_active(s2_end)
+
+    profile = PlayerProfile(player_id='late-s1-player', display_name='Late Player',
+                            active_meta_season_id=s1_profile['season_id'])
+    profiles = PlayerProfileService(now_func=lambda: s2_start)
+    assert profiles._sync_season(profile)
+    assert profile.season_archives[-1]['archived_at'] == '2026-12-22T00:00:00Z'
+
+    context['economy_policy']['approved_seasons'].clear()
+    assert launch_status(s2_start)['status'] == 'waiting_for_content'
+    assert not launch_status(s2_start, team=True)['active']

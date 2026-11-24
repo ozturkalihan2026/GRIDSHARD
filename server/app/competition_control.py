@@ -3,6 +3,15 @@ from datetime import datetime, timedelta, timezone
 import os
 
 
+_s1_closeout_verified = False
+
+
+def confirm_s1_closeout():
+    """Called by the production worker after the closure transaction commits."""
+    global _s1_closeout_verified
+    _s1_closeout_verified = True
+
+
 def utc(moment=None):
     value = moment or datetime.now(timezone.utc)
     return (value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc))
@@ -19,11 +28,31 @@ def configured_start(*, team=False):
     return utc(value)
 
 
+def reviewed_followup(moment, *, by_date=False):
+    season = configured_start()
+    if season is None or moment < season + timedelta(days=28):
+        return None
+    from .first_season_profile import PROFILE
+    if PROFILE['status'] != 'published' or season != datetime.fromisoformat(PROFILE['starts_at']):
+        return None
+    from .liveops_calendar import published_period, published_period_for_date
+    find = published_period_for_date if by_date else published_period
+    return find(moment, after=season + timedelta(days=28))
+
+
 def launch_status(moment=None, *, team=False):
     current = utc(moment)
     start = configured_start(team=team)
     season = configured_start()
     active = bool(start and current >= start and (not team or (season and current >= season)))
+    followup = reviewed_followup(current)
+    if followup:
+        from .liveops_calendar import content_ready
+        starts_at = followup['team_starts_at' if team else 'starts_at']
+        settled = _s1_closeout_verified or os.environ.get('GRIDSHARD_RUNTIME_MODE') != 'production'
+        ready = settled and content_ready(current, datetime.fromisoformat(followup['starts_at']))
+        return {'active': ready, 'status': 'active' if ready else 'waiting_for_content',
+                'starts_at': starts_at, 'season_number': followup['season_number']}
     # A finite launch is an explicit operations setting. After S1, remain in
     # intermission until the operator prepares the separately approved S2.
     cycles = int(os.environ.get('GRIDSHARD_SEASON_AUTO_CYCLES', '0'))
@@ -65,7 +94,8 @@ def followup_season_active(moment=None):
 
     start = configured_start()
     first_start = datetime.fromisoformat(PROFILE["starts_at"].replace("Z", "+00:00"))
-    return bool(start and start > first_start and launch_status(moment)["active"])
+    launch = launch_status(moment)
+    return bool(launch['active'] and (launch.get('season_number', 1) > 1 or (start and start > first_start)))
 
 
 def competition_eligible(player_id, *, is_bot=False):

@@ -1,5 +1,8 @@
 # QA-01 · Windows WebKit çizim ayrıştırması
 
+25 Kasım 2026. Bu belge geçmiş WebKit ölçümlerini saklar. Zorunlu CI
+kare bütçesi masaüstü Chromium ve Android Chrome için geçerlidir.
+
 19 Kasım. `qa250-webkit-diagnostic-summary.json` kısa tanı örneklerini saklar.
 Sahne canlıdır ve modül sayısı örnekler arasında değişir; bu veri eşlenmiş
 denge deneyi veya nihai FPS kabulü değildir. İlk ve izole normal koşuların
@@ -40,4 +43,3 @@ eklendi. Genel Windows WebKit kare bütçesi tekrarında boş sayfa p95 17 ms,
 savaş p95 134,5 ms, 206 kare ve 9,5 FPS ölçüldü. 34 ms sınırına, asgari
 300 kareye ve takılma oranı koşuluna ulaşılamadı. Son ölçüm
 `qa250-webkit-frame-observation.json` içindeki `post_motion_fix` alanında.
-macOS CI sonucu bekliyor.

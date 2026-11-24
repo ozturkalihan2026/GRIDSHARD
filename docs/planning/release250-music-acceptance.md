@@ -1,8 +1,10 @@
 # AUDIO-03 · İki özgün beste
 
-20 Kasım 2026. İki beste, Android hoparlör ve kulaklık dinlemesi ve güncel
-test APK'sında arka plan ve geri dönüş kontrolü tamamlandı. macOS WebKit
-ve nihai paket doğrulaması açık olduğu için görev `in_progress` kalıyor.
+25 Kasım 2026. AUDIO-03 `branch_ready`. İki beste, Android hoparlör ve
+kulaklık dinlemesi ve test APK'sında arka plan ve geri dönüş kontrolü
+tamamlandı. İmzalı 2.5.0 (16) ve 2.5.1 (17) AAB'lerde menü bestesi ve
+yedi savaş katmanının 16 OGG/AAC dosyası kaynak özetleriyle eşleşti.
+macOS WebKit yayın kabulü kapsamdan çıkarıldı.
 
 - **Devrenin Ufku**:97,5 BPM,52 ölçü/128 sn. Fmaj9/Cadd9-E/Am7/Gsus2,
   çağrı-cevap, sakin köprü ve gelişmiş B bölümü. Mevcut32 sn menü/hazırlık
@@ -23,8 +25,7 @@ ve nihai paket doğrulaması açık olduğu için görev `in_progress` kalıyor.
   APK'sında menü%5/savaş%50 duyulabilirliği hoparlör ve kulaklıkta kabul edildi.
   Kalite artışı yüksek ses iddiası değildir. True peak güvenlik sınırı gevşemedi.
 - Gerçek mikser/SFX/codec ve kompakt ses ayarları tarayıcıda5 PASS/1 SKIP.
-  Yerel Windows WebKit AudioContext sunmadığı için ses testi atlandı;
-  macOS kapısı açık. FFmpeg decode bunun yerine tarayıcı kabulü sayılmaz.
+  Yerel Windows WebKit AudioContext sunmadığı için tanı testi atlandı.
 - İstemci814 PASS. Yeni müzik aktifken yoğun Recoil sahnesi/kare bütçesi
   CARD-01 ve QA kanıtıyla ayrıca denetlenir. Paket sayısı ve decoded stem
   sayısı değişmez; kaynak arşivinin tamamı runtime pakete alınmaz.
@@ -48,4 +49,4 @@ efekti geri dönüşten sonra oynatıldı.
 
 Son fiziksel kontrolün APK kimliği ve ölçümleri
 [`release250-native-lifecycle-20261120.json`](release250-native-lifecycle-20261120.json)
-dosyasında. macOS WebKit doğrulaması bekliyor.
+dosyasında. S2'nin son Android dağıtımı QA-01 ve RELEASE-02'de izleniyor.

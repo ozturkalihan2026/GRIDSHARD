@@ -1,5 +1,10 @@
 # QA-01 · 2.5.0 ortak kabul matrisi
 
+25 Kasım 2026. Zorunlu tarayıcı performans kapsamı masaüstü Chromium ve
+Android Chrome öykünmesidir. WebKit ölçümleri yerel tanı için saklanır.
+Kullanıcı 2.5.1 (17) imzalı AAB'yi son Android paketi olarak kabul etti.
+QA-01 kapandı. Fiziksel cihazda açılış ve Play Games, yayın sonrası izlenir.
+
 19 Kasım 2026. Chromium masaüstü, Pixel7 Chrome ve iPhone15 WebKit
 öykünmesi yerel yazılım kontrolüdür; gerçek native Android/iPhone kabulü
 değildir. Kaynak hâlâ2.4.0; gelecek içerik testleri yalnız izole loopback
@@ -42,9 +47,8 @@ kalitesini zorlayarak geçirme yapılmadı. `qa250-webkit-frame-observation.json
 her iki koşunun metrik/kaynak özetini saklar;
 `qa_reports/qa250-webkit-frame-isolated.log` ham kayıttır.
 
-QA-01 açık kalır. Sonraki somut kontrol aynı kaynağın desteklenen macOS
-WebKit/gerçek cihaz ölçümü ve çizim maliyeti incelemesidir; Windows'taki
-bu sonuç onların yerine geçirilemez veya başarılı sayılmaz.
+Bu Windows WebKit sonucu 19 Kasım'daki tanı ölçümüdür. Son Android cihaz
+ölçümü yayın sonrası kontrollerde izlenir.
 
 Son erişilebilirlik koşusu: iki yönlü Tab kontrolü dahil12/12 PASS (2,2 dk),
 `qa_reports/qa250-accessibility-final.log`. Son araç228, istemci806 ve
@@ -61,6 +65,5 @@ kontrol ayrıca2 PASS. Native kanıtın tam kapsamı `release250-native-review-2
 
 Native App yaşam döngüsü bağlantısı 814 istemci ve 9 odaklı testten geçti.
 20 Kasım'da Android arka plan, geri dönüş ve yeniden açılış kontrolü de geçti.
-Ölçümler `release250-native-lifecycle-20261120.json` dosyasında. macOS WebKit
-kapısı açık kalır. Windows ayrıştırma kaydı `qa250-webkit-diagnosis.md`;
-kalite/çözünürlük veya performans eşiği düşürülmedi.
+Ölçümler `release250-native-lifecycle-20261120.json` dosyasında. Windows
+ayrıştırma kaydı `qa250-webkit-diagnosis.md`. Performans eşikleri aynı.

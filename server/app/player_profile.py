@@ -1061,10 +1061,17 @@ class PlayerProfileService:
 
         from .meta_progression import archive_and_soft_reset_season
 
+        closed_at = season["starts_at"]
+        previous = profile.active_meta_season_id.removeprefix('gridshard_').replace('_', '-')
+        try:
+            previous_end = _iso_utc(cycle_for_id(previous)['ends_at'])
+            closed_at = min(closed_at, previous_end)
+        except ValueError:
+            pass  # Waiting and legacy IDs have no canonical season boundary.
         archive_and_soft_reset_season(
             profile,
             season["id"],
-            archived_at=season["starts_at"],
+            archived_at=closed_at,
         )
         return True
 

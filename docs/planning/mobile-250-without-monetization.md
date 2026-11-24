@@ -1,5 +1,10 @@
 # 2.5.0 — Reklam ve ödeme SDK'larını paket dışında tutma
 
+25 Kasım 2026. Kullanıcı 2.5.1 (17) son Android paketini kabul etti ve
+POLICY-01'i kapattı. İmzalı AAB denetimi ile Reklam ve Veri Güvenliği
+beyanları tamamlandı. Mağaza sayfası ve Android akışları yayın sonrası
+izlenir.
+
 14 Kasım 2026 kullanıcı kararı: yayımlanan **2.4.0 / versionCode 15** değiştirilmez.
 Bu düzenleme **2.5.0** kapsamındadır; ayrı 2.4.1 paketi hazırlanmaz.
 21 Aralık paket hazırlık hedefi korunur; canlı geçiş S1 kapanışı/ödül doğrulamasından sonradır. S1 24 Kasım–22 Aralık 03.00 TR'dir;
@@ -30,13 +35,16 @@ kesin başlangıç ayrıca onaylanacak; paket yayını sezonu açmayacak.
   eklenti listesi, DEX sınıfları, obfuscation öncesi R8 mapping adları ve bütün
   modüllerin manifestlerini tarar. Eski 2.4 denetim beklentileri korunur.
 - [x] 2.5.0/code 16 imzalı AAB üretildi ve `tools/audit_android_r8.py` denetimi geçti.
-- [ ] Gerçek telefonda giriş, Play Games, bildirim tercihi, ücretsiz mağaza,
-  sandık açma ve eski hakların korunması doğrulanacak. Bekleyen eski satın almaların
-  SDK olmadan otomatik kurtarılmayacağı dikkate alınarak eski işlem/iade desteği kabul edilecek.
-- [ ] Play Console'da bütün gerçek para ürünlerinin kapalı olduğu, reklam beyanı,
-  veri güvenliği ve mağaza metinleri kullanıcı tarafından doğrulanacak.
-- [ ] 2.5.0 yayımlandıktan sonra herkese açık mağaza rozetleri yeniden kontrol edilecek.
-  SDK temizliği tek başına Google'ın etiketi hangi anda kaldıracağını garanti etmez.
+- [x] Play Console'da 10 gerçek para ürününde etkin satın alma seçeneği olmadığı doğrulandı.
+- [x] Reklam ve Veri Güvenliği beyanları 25 Kasım'da Console'da tamamlandı.
+  Reklam beyanı “Hayır, uygulamam reklam içermiyor” olarak kayıtlı.
+## Yayın sonrası denetimler
+
+- [ ] Android'de giriş, Play Games, bildirim tercihi, ücretsiz mağaza,
+  sandık açma ve eski haklar kontrol edilecek.
+- [ ] İncelemeye gönderilen 2.5.1 (17) ve reklam beyanı değişikliği yayımlandıktan
+  sonra herkese açık mağaza bilgileri doğrulanacak. Türkiye mağazasında
+  “Reklam içerir” etiketi 25 Kasım kontrolünde görünüyordu.
 
 Bu dosya sunucu dağıtımı veya AAB üretimi yapıldığı anlamına gelmez. 2.4.0
 imzalı dosyaları, tag'leri ve canlı oyuncu verileri korunur.

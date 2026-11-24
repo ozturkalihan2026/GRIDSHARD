@@ -179,6 +179,35 @@ test("every season container opens/reveals now; only explicit nested chests get 
   }
 });
 
+test("daily rewards render from the receipt while collection and inbox refresh in the background",async()=>{
+  const f=fixture(),events=[];
+  const button=new Element("button");
+  let finishCollection;
+  const collection=new Promise(resolve=>{finishCollection=resolve;});
+  f.context.profileState.viewModel=()=>({engagement:{daily_login:{period:"2026-11-24"}}});
+  f.context.metaProgressionState={circuit_credits:10,flux_shards:2};
+  f.context.accountDataLoader={claimEngagementReward:async()=>({ok:true,payload:{
+    meta_progression_summary:{circuit_credits:48},engagement:{flux_shards:5},
+  }})};
+  f.context.document.getElementById=id=>id==="daily-action-status"?f.status:null;
+  f.context.renderMetaHubScreens=()=>events.push("balance");
+  f.context.renderProfileSummary=()=>events.push("profile");
+  f.context.renderRemoteDataStatus=()=>{};
+  f.context.loadMetaProgression=()=>collection;
+  f.context.loadRewardInbox=async()=>events.push("inbox");
+  vm.runInContext(between("  async function claimEngagementReward(","  async function saveProfileDisplayName("),f.context);
+  const claim=f.context.claimEngagementReward("login",1,button);
+  assert.equal(f.status.textContent,"Ödül alınıyor…");
+  assert.equal(button.disabled,true);
+  assert.equal((await Promise.race([claim,new Promise(resolve=>setImmediate(resolve))]))?.ok,true);
+  assert.equal(f.status.textContent,"");
+  assert.deepEqual(f.context.metaProgressionState,{circuit_credits:48,flux_shards:5});
+  assert.deepEqual(events,["balance","profile"]);
+  finishCollection();
+  await collection;
+  assert.deepEqual(events,["balance","profile","inbox"]);
+});
+
 test("collected arena rewards remain colorful without enabling another claim; leaderboard is one row",()=>{
   const claimed=css.match(/#arena-detail-dialog \.arena-reward-node\.is-claimed\s*\{([^}]+)\}/)[1];
   assert.match(claimed,/opacity:1 !important; filter:none !important/);

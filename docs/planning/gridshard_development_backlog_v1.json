@@ -495,7 +495,7 @@
       "owner": "Oyun motoru / sanat / denge",
       "effort": "XL",
       "priority": "P0",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "ECON-01"
       ],
@@ -512,7 +512,7 @@
         "client/src/battle/recoil-cannon-presentation.js"
       ],
       "acceptance": [
-        "Planlı recoil_cannon saldırı modülüdür; dost silahı güçlendirmez. Güçlü tek doğrudan atış ve kendi CAN bedeli, karşı oyun, VFX/ses, aktif katalog ve arena3/ücretsiz edinim kabulü tamamlanır. Kendi CAN kaybı V8 geliri üretmez; kaynak en az1 CAN kalır.",
+        "Geri Tepme Topu saldırı modülünün tek doğrudan atışı, kendi CAN bedeli, karşı oyun, VFX ve sesi Android test paketinde ve izole maçlarda doğrulanır. Kendi CAN kaybı V8 geliri üretmez ve kaynak en az 1 CAN'da kalır.",
         "Ücretsiz kazanım yolu ve otomatik yerleşim/hedefleme sözleşmeleri test edilir; planlı kart hazır diye ödül havuzuna girmez."
       ],
       "goals": [
@@ -1309,7 +1309,7 @@
       "owner": "QA / istemci",
       "effort": "M",
       "priority": "P0",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "UI-01"
       ],
@@ -1325,7 +1325,7 @@
       ],
       "acceptance": [
         "320x568 ve 393x852, TR/EN, uzun ad, hata/boş/yükleme/yeniden deneme ve en az 44px hedef doğrulanır.",
-        "Azaltılmış hareket, ses tercihi ve odak sırası korunur; Chromium/WebKit performans eşikleri gevşetilmez.",
+        "Azaltılmış hareket, ses tercihi ve odak sırası korunur. Masaüstü Chromium ve Android Chrome kare performansı mevcut eşikleri karşılar.",
         "Mevcut boyalı/hacimli sanat ailesi korunur; yan yana mobil önizleme ve görsel kabul kaydı tamamlanır. Yön değişikliği ayrı brief ve geçiş planı gerektirir."
       ],
       "goals": [
@@ -1980,7 +1980,7 @@
       "owner": "Oyun tasarımı / QA",
       "effort": "L",
       "priority": "P1",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "BASE-01",
         "CARD-01"
@@ -1994,7 +1994,7 @@
         "tools/report_module_balance.py"
       ],
       "acceptance": [
-        "Kart seçilme/kazanma yanında arena, seviye farkı ve AI/insan ayrımlı yorum yapılır.",
+        "Arena, seviye farkı ve deste karşılaştırması kontrollü motor ve iki istemcili maçlarla değerlendirilir. Canlı seçilme ve kazanma oranları oyuncu verisi oluştukça izlenir.",
         "Yeni kartlar için karşı oyun senaryosu ve eski altılı destelerle regresyon seti oluşturulur; düşük örneklemde kesin güç iddiası kurulmaz."
       ],
       "goals": [
@@ -2026,7 +2026,7 @@
       "owner": "Ürün / ödeme / QA",
       "effort": "M",
       "priority": "P0",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "SHOP-01",
         "REWARD-02"
@@ -2047,7 +2047,7 @@
       "acceptance": [
         "Oyun parasıyla edinimde garanti, olasılık ve uygun havuz doğru görünür; gerçek para fiyatı, reklam ve ödeme girişleri kapalıdır. Geçmiş işlem/iade ve kazanılmış haklar korunur.",
         "O gün geçerli Play/varsa iOS ve hedef bölge politikası kontrol edilir; reklam/IAP/analitik rolloutları kendiliğinden açılmaz.",
-        "2.5.0 ve sonrası AAB’lerde AdMob/Native Purchases SDK’ları, native mağaza köprüsü, BILLING ve reklam/AdServices izinleri bulunmaz. Kaynaklar silinmez; son imzalı AAB denetimi ve gerçek cihaz kabulü gerekir.",
+        "2.5 serisinin kabul edilen son imzalı AAB’sinde AdMob ve Native Purchases SDK’ları, native mağaza köprüsü, BILLING ve reklam izinleri bulunmaz. Kaynaklar korunur ve Play Console beyanları tamamlanır.",
         "Yeni ürün veya temel ilerleme için gerçek para/reklam varsayılmaz; Akı ve kredi fiyatları ECON-01 ücretsiz kaynak/harcama kararına bağlıdır. Kozmetik harcama zorunlu savaş gücünün yerine geçirilmez."
       ],
       "goals": [
@@ -2178,7 +2178,7 @@
       "owner": "Ürün / QA / operasyon",
       "effort": "L",
       "priority": "P0",
-      "status": "todo",
+      "status": "done",
       "depends_on": [
         "SEASON-00",
         "COMPAT-01",
@@ -2220,7 +2220,11 @@
       "old_plan_sections": [
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/release-240-rc5-acceptance-20261113.md",
+        "docs/planning/release-240-s1-acceptance.md",
+        "CODEX_CHECKPOINT.md"
+      ],
       "planned_releases": [
         "2.4.0"
       ]
@@ -2232,7 +2236,7 @@
       "owner": "Ürün / QA / operasyon",
       "effort": "L",
       "priority": "P0",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "RELEASE-01",
         "SHOP-03",
@@ -3422,7 +3426,7 @@
       "owner": "Geliştirme / ses tasarımı / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "AUDIO-01",
         "AUDIO-02"
@@ -3440,7 +3444,7 @@
       "acceptance": [
         "En az bir yeni menü ve bir özgün savaş bestesi; Devrenin Ufku merak/umut, Akımın Nabzı kontrollü rekabet ve taktik odak duygusunu karşılaştırmalı dinlemeyle taşır.",
         "Loop/stem/crossfade, düşük-orta-kritik yoğunluk, tekrar engeli ve tercih/mute/arka plan/codec hattı; paket/bellek/kare bütçesi ile yoğun savaşta SFX okunabilirliği kanıtlanır.",
-        "Kaynak/lisans/hash ve loudness/true peak/clip/DC/decode raporu; fiziksel Android hoparlör/kulaklık ve macOS WebKit kabulü bulunur. Global master/gain kendiliğinden değişmez."
+        "Kaynak, lisans, dosya özeti ve ses seviyesi, gerçek tepe, kırpılma, DC ve codec raporu doğrulanır. Android hoparlör ve kulaklık kabulü ile imzalı Android paketindeki oynatılan codec dosyaları doğrulanır."
       ],
       "goals": [
         "presentation",

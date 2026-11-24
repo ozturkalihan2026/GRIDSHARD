@@ -102,7 +102,7 @@ bestesi; önceki melodinin yalnız yeniden enstrümantasyonu yeni parça sayılm
   art arda seçilmesin, müzik zamanlayıcısı her menü geçişinde başa sarmasın.
 - [ ] Soğuk/sıcak decode, bellek ve paket boyutu mevcut ölçümle karşılaştırılsın;
   savaş kare bütçesi ve SFX anlaşılabilirliği korunsun. Fiziksel Android
-  hoparlör ve kulaklık, macOS WebKit ve Android Chrome kabulü kaydedilsin.
+  hoparlör ve kulaklık ile Android Chrome kabulü kaydedilsin.
 
 İlk brief müzik üretimi yapmıyordu.19 Kasım AUDIO-03 ilerlemesi
 [müzik kabul kaydında](release250-music-acceptance.md); sonraki türler ve

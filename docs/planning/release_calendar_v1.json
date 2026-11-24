@@ -457,7 +457,7 @@
           "acceptance": [
             "En az bir yeni menü ve bir özgün savaş bestesi; Devrenin Ufku merak/umut, Akımın Nabzı kontrollü rekabet ve taktik odak duygusunu karşılaştırmalı dinlemeyle taşır.",
             "Loop/stem/crossfade, düşük-orta-kritik yoğunluk, tekrar engeli ve tercih/mute/arka plan/codec hattı; paket/bellek/kare bütçesi ile yoğun savaşta SFX okunabilirliği kanıtlanır.",
-            "Kaynak/lisans/hash ve loudness/true peak/clip/DC/decode raporu; fiziksel Android hoparlör/kulaklık ve macOS WebKit kabulü bulunur. Global master/gain kendiliğinden değişmez."
+            "Kaynak, lisans, dosya özeti ve ses seviyesi, gerçek tepe, kırpılma, DC ve codec raporu doğrulanır. Android hoparlör ve kulaklık kabulü ile imzalı Android paketindeki oynatılan codec dosyaları doğrulanır."
           ]
         },
         {
@@ -469,7 +469,7 @@
           ],
           "steps": [
             "Teklif/seçim kapatma ile kazanılmış hakların korunmasını, boş hedefe restore ve önceki desteklenen istemci uyumunu doğrula.",
-            "21 Aralık paketini CI/cihaz/AAB kanıtlarıyla kontrollü yayıma hazırla; S1 son haftası ve Derin Akım teslimine regresyon uygula.",
+            "Kabul edilen 2.5.1 (17) imzalı paketin Play yayını, mağaza bilgileri ve günlük ödül akışını doğrula. S1 son haftası ve Derin Akım teslimini izle.",
             "S1’in 22 Aralık 03.00 TR otomatik kapanışını ve ödül teslimini doğrula; ardından düzenleme/dinlenme arası bırak. S2 için yeni modül/özgün stok kabulü ve ayrıca operatör onayı gerekir. 28 Aralık yalnız koşullu hedeftir; paket yayını sezonu açmaz."
           ],
           "acceptance": [
@@ -532,10 +532,10 @@
           "tasks": [
             "RELEASE-02"
           ],
-          "output": "Regresyon; 17 Aralık cihaz kabulü, 21 Aralık yayın hedefi."
+          "output": "Yayın sonrası regresyon ve S1 kapanışı öncesi operasyon kontrolü."
         }
       ],
-      "development_policy": "24 Kasım 2026 kararı: S1 24 Kasım–22 Aralık 03.00 TR takviminde yayımlanmış katalogla sürer. 2.5.0 geçişi uzun savaş kararlılığı ve paket kabulü doğrulandığında S1 sırasında yapılabilir. 21 Aralık önceki paket hazırlık hedefidir. Kesin bakım penceresi bekliyor. S2, 28 Aralık koşullu hedefiyle ayrıca onaylanır; paket hazırlığı sezon açmaz. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK, native mağaza köprüsü ve BILLING/reklam izinleri 2.5.0 paketine alınmaz. Son imzalı AAB, TR/EN cihaz kabulü ve Console beyanları yayın kapısıdır. Mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunda Akı/kredi miktarları birlikte dengelenir; ayrı günlük/haftalık para desteği eklenmez. Yeni modül destek değil, saldırı adayı Geri Tepme Topudur; aktif katalog kapıları tamamlanmadan açılmaz. ECON-01 ortak cüzdan/parça modeli ve ECON-02 beş kanallı sürümlü para teslimi yerel dalda hazır; yeni miktarlar sürüm/yürürlük/onaylı dönem kapısındadır. REWARD-02 haftalık kazanım/sabit seçenek/tek teslim API katmanı ve UI-03 özgün petrol/fildişi/bakır Mühendis Kasası seçim/açılış ekranı yerel dalda hazır; Ödüller ve Mesaj Kutusu aynı kazanılmış hakka gider. Genel kapanış/aktarım REWARD-03 ve UI-02 gerçek mağaza arayüzü dalda hazırdır; COS-03 dört ayrı mağaza kozmetiği kilitli önizlemede hazırdır. SHOP-03 bir garantili modül teklifi ve iki ayrı kozmetik setinin yalnız oyun içi Devre Kredisiyle edinimi/pilot fiyatı dalda hazırdır. Gerçek para, reklam veya ödeme köprüsü yoktur; üç teklif draft kalır. Son denge, kalan sezon sanatı/müzik ve fiziksel cihaz/yayın kabulü açıktır. Ek efor 30 Kasım kapasite kontrolünde ölçülür.",
+      "development_policy": "25 Kasım 2026 durumu. S1, 2.5.0 ile canlıda ve 22 Aralık saat 03.00 TRT’de kapanır. Geliştirme listesi kapandı. Kullanıcı imzalı 2.5.1 (17) AAB’yi 2.5 serisinin son Android paketi olarak kabul etti. S2, 28 Aralık koşullu hedefiyle ayrıca onaylanır; paket hazırlığı sezon açmaz. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK, native mağaza köprüsü ve BILLING/reklam izinleri 2.5.0 paketine alınmaz. İmzalı AAB denetimi ve Console beyanları tamamlandı. Play yayını ve mağaza bilgileri operasyon takibinde. Mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunda Akı/kredi miktarları birlikte dengelenir; ayrı günlük/haftalık para desteği eklenmez. Yeni modül destek değil, saldırı adayı Geri Tepme Topudur; aktif katalog kapıları tamamlanmadan açılmaz. ECON-01 ortak cüzdan/parça modeli ve ECON-02 beş kanallı sürümlü para teslimi yerel dalda hazır; yeni miktarlar sürüm/yürürlük/onaylı dönem kapısındadır. REWARD-02 haftalık kazanım/sabit seçenek/tek teslim API katmanı ve UI-03 özgün petrol/fildişi/bakır Mühendis Kasası seçim/açılış ekranı yerel dalda hazır; Ödüller ve Mesaj Kutusu aynı kazanılmış hakka gider. Genel kapanış/aktarım REWARD-03 ve UI-02 gerçek mağaza arayüzü dalda hazırdır; COS-03 dört ayrı mağaza kozmetiği kilitli önizlemede hazırdır. SHOP-03 bir garantili modül teklifi ve iki ayrı kozmetik setinin yalnız oyun içi Devre Kredisiyle edinimi/pilot fiyatı dalda hazırdır. Gerçek para, reklam veya ödeme köprüsü yoktur; üç teklif draft kalır. İnsanlı denge testi kapsamdan çıkarıldı. S1 ödül teslimi, S2 canlı kurulumu ve istemci uyumu yayın takibinde.",
       "planned_release_notes": [
         "Takım turnuvasının eski Pazartesi–Çarşamba / Perşembe / Cuma–Pazar yardım metinleri, operatör başlangıcına göre ilk üç gün kayıt, 4. gün eşleşme ve 5–7. gün maç olarak TR/EN güncellenecek. Kurallar, kayıt uyarıları ve boş durum mesajları yeni S1 takvimiyle aynı olacak.",
         "Reklam ve satın alma kaynakları depoda korunacak; 2.5.0 paketine AdMob/Native Purchases SDK’ları, native mağaza köprüsü ve BILLING/reklam izinleri alınmayacak.",

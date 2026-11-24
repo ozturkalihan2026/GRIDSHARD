@@ -6,7 +6,7 @@ The legacy epoch is only a fallback for reading historical calendar identifiers.
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
-from .competition_control import configured_start
+from .competition_control import configured_start, reviewed_followup
 
 
 CYCLE_WEEKS = 4
@@ -36,15 +36,28 @@ def _cycle(index: int, *, team=False) -> dict:
     }
 
 
+def _reviewed_cycle(period, *, team=False):
+    start = datetime.fromisoformat(period['team_starts_at' if team else 'starts_at'])
+    return {'index': period['season_number'] - 1, 'number': period['season_number'],
+            'id': start.date().isoformat(), 'starts_at': start,
+            'ends_at': datetime.fromisoformat(period['ends_at'])}
+
+
 def competition_cycle(moment: datetime | None = None, *, team=False) -> dict:
     """Anı içeren döngü; ``ends_at`` bir sonraki döngünün başlangıcıdır."""
-    return _cycle((_utc(moment) - _anchor(team)) // CYCLE_LENGTH, team=team)
+    current = _utc(moment)
+    period = reviewed_followup(current)
+    if period:
+        return _reviewed_cycle(period, team=team)
+    return _cycle((current - _anchor(team)) // CYCLE_LENGTH, team=team)
 
 
 def weekly_cycle(moment: datetime | None = None) -> dict:
     """Seven full days from the operator anchor, retaining stable ISO labels."""
-    anchor = _anchor()
-    start = anchor + ((_utc(moment) - anchor) // timedelta(days=7)) * timedelta(days=7)
+    current = _utc(moment)
+    period = reviewed_followup(current)
+    anchor = datetime.fromisoformat(period['starts_at']) if period else _anchor()
+    start = anchor + ((current - anchor) // timedelta(days=7)) * timedelta(days=7)
     year, week, _ = start.isocalendar()
     return {'id': f'{year}-W{week:02d}', 'starts_at': start, 'ends_at': start + timedelta(days=7)}
 
@@ -55,6 +68,9 @@ def cycle_for_id(cycle_id: str, *, team=False) -> dict:
         starts_at = datetime.strptime(str(cycle_id), "%Y-%m-%d").replace(tzinfo=timezone.utc)
     except ValueError as exc:
         raise ValueError("Geçersiz döngü kimliği.") from exc
+    period = reviewed_followup(starts_at, by_date=True)
+    if period:
+        return _reviewed_cycle(period, team=team)
     # IDs retain ISO dates even when the operator starts mid-day.
     epoch = _anchor(team)
     offset = starts_at.date() - epoch.date()

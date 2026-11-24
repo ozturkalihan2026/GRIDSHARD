@@ -1,3 +1,70 @@
+# 25 Kasım 2026 — 2.5.0 geliştirme kapanışı
+
+Kullanıcı insanlı denge testini kapsamdan çıkardı, POLICY-01'i kapattı ve
+2.5.1 (17) imzalı AAB'yi son Android paketi olarak kabul etti. BALANCE-01,
+POLICY-01, QA-01 ve RELEASE-02 `branch_ready`. RELEASE-01 önceki 2.4.0 yayını
+ve canlı S1 başlangıcıyla `done`. 2.5.0'a bağlı açık geliştirme maddesi yok.
+Play ve mağaza kontrolleri, S1 kapanışı/ödül teslimi ve S2 canlı kurulumu
+`docs/planning/release-r2-evidence.md` dosyasında takip ediliyor. S2'nin
+canlı kataloğu ve istemci uyumu ayrıca doğrulanacak.
+
+# 25 Kasım 2026 — macOS kapsamı ve kart kabulü
+
+Kullanıcı macOS yayını ve ona bağlı kabul işlerini kapsamdan çıkardı.
+Zorunlu CI tarayıcı matrisi Linux Chromium ve Android öykünmesini izliyor.
+Yerel WebKit tanı projesi ve mevcut performans eşikleri sürüyor.
+AUDIO-03 fiziksel Android kanıtı ve iki imzalı AAB'nin 16 codec eşleşmesiyle
+`branch_ready`. Kullanıcı Geri Tepme Topu'nu Android test paketinde denediğini
+teyit etti. CARD-01 `branch_ready`. BALANCE-01, POLICY-01, QA-01 ve
+RELEASE-02 açık. S2 canlı takvimi ve nihai Android dağıtımı RELEASE-02'de.
+
+# 25 Kasım 2026 — Play beyanları ve 2.5.1 incelemesi
+
+Kullanıcı 2.5.1 (17) sürümünü üretim incelemesine gönderdi. Play Console
+2.5.1'i ve reklam beyanı değişikliğini incelemede gösterdi. Reklam beyanı
+“Hayır, uygulamam reklam içermiyor” olarak kayıtlı. Reklam ve Veri
+Güvenliği, Uygulama içeriği ekranında tamamlanan beyanlar arasında.
+Herkese açık Türkiye sayfası 2.5.0 sürüm notlarını ve “Reklam içerir”
+etiketini gösteriyor. POLICY-01, mağazada yayın sonrası doğrulama ve
+gerçek cihaz kabulü için açık. Yayımlanmış Sezon 1 sürümü 2.5.0 (16).
+
+# 24 Kasım 2026 — S2 takvimi ve günlük ödül gecikmesi
+
+S1 canlı 2.5.0 (16) ile sürüyor, kapanış 22 Aralık 03.00 TRT. Kullanıcı
+S2'nin 28 Aralık 03.00 TRT'de hazır ödüllerle açılmasını istedi. Yeni
+takvim kodu S1 tarihini ilerletmeden onaylı S2 dönemine geçer. Üretimde
+S1'in kalıcı kapanış kanıtı ve S2 katalog/ekonomi/modül kabulü gerekir.
+Yedi ödül kaynağı `qa_reports/s2-20261228-staged-rewards` altında hazır.
+Canlı takvim ve içerik etkinleştirilmedi. Kod 16'da Geri Tepme Topu'nun
+yerel Android görsel ve ses varlıkları yok, S2 içerik paketi açık iş.
+
+Günlük ödül ve emir onayı artık iki arka plan yenilemesini beklemez.
+820 istemci ve izole PostgreSQL 16'da 92 sezon/ödül testi geçti. Ayrıntılar
+`docs/planning/release-250-execution.md` dosyasının başında.
+2.5.1/17 imzalı düzeltme adayı `deliverables/2.5.1-20261124-daily-reward`
+altında. SHA-256 `9075f656e68cd039cc48da8bd0f7aa8c74fd70342f5600fa4eb0a96fa8882259`.
+Bu aday Play'e gönderilmedi. Son paket geliştirme dalında 2.5.0 kimliğiyle
+sürüyor. Paket sürümü yalnız yerel aday kopyasında 2.5.1'e taşındı.
+PC'de iki ayrı istemciyi ajan yönetti. Dört özel maç çekirdek yıkımıyla
+bitti. Geri Tepme Topu Darbe Topu'na karşı 2–0, iki destede EMP bulunan
+Ray Topu eşleşmesinde 1–1. Olaylar ve sonuç iki istemcide eşleşti.
+Güncel tarayıcı matrisi 20/20, araç testleri 260/260. Maç ve günlük ödül
+tarayıcı kanıtı `qa_reports/pc-recoil-s2` altında.
+
+# 24 Kasım 2026 — 2.5.0 canlı ve PC kabulü
+
+Google Play üretim kanalı 2.5.0 (16) sürümünü 19.46 TRT'de kullanılabilir
+gösterdi. Canlı sunucu 2.5.0 ve S1 etkin. S1 kapanışı 22 Aralık 03.00 TRT.
+28 Aralık 03.00 TRT S2 için koşullu hedef, ayrıca açılış onayı gerekiyor.
+
+Fiziksel cihaz olmadan son imzalı AAB doğrulandı. AAB'den türetilen APK
+Pixel 10 emülatöründe 2.5.0 etiketiyle açıldı ve operatör kayıt ekranına
+ulaştı. İzole PostgreSQL 16'da 51 test,
+80 sezon ödül hakkının yedekten geri yüklenmesi dahil, geçti. Reklam ve
+ödeme SDK/izin denetimi geçti. Canlı reklam kapısı kapalı. Play Console'da
+Reklam beyanı Evet. Son durum ve kalan kabuller
+`docs/planning/release-250-execution.md` başında kayıtlı.
+
 # 24 Kasım 2026 — S1 turnuva kaydı ve 2.5.0 üretim adayı
 
 Canlı 2.4.0, normal bir test hesabına Haftalık Devre Turnuvası'nı

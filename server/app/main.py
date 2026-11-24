@@ -3667,6 +3667,7 @@ def _scheduled_first_season_pass():
     Uses the same worker ownership, pending-result barrier, transaction and
     durable closure witnesses as HTTP operations. A crash safely retries.
     """
+    from .competition_control import confirm_s1_closeout
     from .first_season_profile import PROFILE
     current = datetime.now(timezone.utc)
     if PROFILE.get('status') != 'published' or not configured_start() or current < configured_start():
@@ -3680,17 +3681,21 @@ def _scheduled_first_season_pass():
             if current >= week_start + timedelta(days=7):
                 year, week, _ = week_start.isocalendar()
                 due.append(f'weekly_tournament:{year}-W{week:02d}')
-        if current >= start + timedelta(days=28):
+        season_ended = current >= start + timedelta(days=28)
+        if season_ended:
             due.append('season_leaderboard:' + PROFILE['season_id'])
             if configured_start(team=True):
                 due.append('team_tournament:' + configured_start(team=True).date().isoformat())
         closed = team_service.competition_reward_state()['closures']
-        if not due or all(key in closed for key in due):
-            return
-        profiles = _real_competition_profiles()
-        _settle_first_season_rewards(profiles, current)
-        for profile in profiles:
-            persist_player_data(profile.player_id)
+        if any(key not in closed for key in due):
+            profiles = _real_competition_profiles()
+            _settle_first_season_rewards(profiles, current)
+            for profile in profiles:
+                persist_player_data(profile.player_id)
+            closed = team_service.competition_reward_state()['closures']
+        verified = season_ended and all(key in closed for key in due)
+    if RUNTIME_STRICT and verified:
+        confirm_s1_closeout()
 
 
 def _settle_first_season_rewards(profiles, moment):

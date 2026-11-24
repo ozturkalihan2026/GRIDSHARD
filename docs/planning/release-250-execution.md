@@ -1,5 +1,136 @@
 # 2.5.0 — kalan 11 işin uygulama kaydı
 
+## 25 Kasım · Geliştirme listesi kapatıldı
+
+2.5.0'a bağlı açık geliştirme maddesi kalmadı. Kullanıcı mevcut imzalı
+2.5.1 (17) AAB'yi 2.5 serisinin son Android paketi olarak kabul etti.
+RELEASE-01 kaydı önceki 2.4.0 yayını ve canlı S1 başlangıcıyla tamamlandı.
+
+- **BALANCE-01 tamamlandı.** Kullanıcı insanlı denge testini kabul
+  kapsamından çıkardı. Kontrollü motor sonuçları ve iki oturumlu PC
+  maçları kanıt olarak kaldı. Gerçek oyuncu istatistikleri canlıda izlenir.
+- **POLICY-01 tamamlandı.** İmzalı AAB'nin reklam/ödeme denetimi ve Play
+  Console beyanları doğrulandı. Herkese açık mağaza bilgileri yayın sonrası
+  kontrol edilir.
+- **QA-01 tamamlandı.** Kullanıcı son Android paketini kabul etti. Paket
+  ve yerel test kanıtları mevcut. Yayın sonrası açılış, Play Games ve
+  ücretsiz ödül akışları izlenir.
+- **RELEASE-02 dalda hazır.** Kaynak ve operasyon hazırlığı iş listesinden
+  kapatıldı. Canlı adımlar [yayın takip kaydında](release-r2-evidence.md).
+
+2.5.1 günlük ödül düzeltmesini içeriyor. Play yayını, 22 Aralık saat
+03.00 TRT S1 kapanışı ve gerçek ödül teslimi, 28 Aralık saat 03.00 TRT
+hedefli S2 canlı kurulumu ve açılışı operasyon takibinde. Son Android
+paketinde Geri Tepme Topu'nun S2 görsel ve ses varlıkları bulunmuyor.
+
+## 25 Kasım · Platform kapsamı ve kapanan kabuller
+
+macOS yayını ve macOS WebKit kabulü iş listesinden çıkarıldı. Zorunlu
+tarayıcı CI matrisi masaüstü Chromium ve Android Chrome öykünmesini
+çalıştırıyor. WebKit yerel tanı projesi olarak bulunuyor. Savaş kare bütçesi
+eşikleri değişmedi.
+
+- **AUDIO-03 dalda hazır.** Fiziksel Android hoparlör/kulaklık, arka plan ve
+  geri dönüş testleri tamamlandı. Menü bestesi ve yedi savaş katmanının
+  16 OGG/AAC dosyası 2.5.0 (16) ve 2.5.1 (17) imzalı AAB'lerde kaynak
+  özetleriyle eşleşti.
+- **CARD-01 dalda hazır.** Kullanıcı Geri Tepme Topu'nu telefondaki test
+  paketinde denediğini teyit ederek kart kabulünü kapattı. Dört PC maçı
+  mevcut teknik kanıta eklendi. Canlı S2 kataloğu ve son dağıtım kontrolü
+  RELEASE-02 kapsamında.
+
+Dört ana madde açık. BALANCE-01 insanlı karşı oyunu, POLICY-01 Play
+incelemesi sonrası mağaza bilgileri ve ücretsiz akışları, QA-01 son Android
+paketi ve cihaz kabulünü, RELEASE-02 canlı S1 ödül teslimi ve S2 kurulumunu
+kapsıyor. Aşağıdaki eski kayıtlar o tarihteki durumu gösterir.
+
+## 25 Kasım · 2.5.1 Play incelemesi ve beyanlar
+
+Play Console'da Reklam beyanı “Hayır, uygulamam reklam içermiyor” olarak
+kayıtlı. Reklam ve Veri Güvenliği, Uygulama içeriği ekranında tamamlanan
+beyanlar arasında. Yayın özetinde 2.5.1 (17) üretim sürümü ile reklam
+beyanı değişikliği incelemede görünüyor. 2.5.0 (16) herkese açık ve Türkiye
+mağaza sayfasında “Reklam içerir” etiketi hâlâ görünüyor.
+
+POLICY-01'in Console beyan adımı tamamlandı. Play yayını sonrası etiketi
+ve gerçek cihazda ücretsiz akışları doğrulama adımları açık. 2.5.1 günlük
+ödül düzeltmesi bu incelemeye dahildir. S2'nin canlı kurulumu, son paket
+kabulü ve diğer beş ana madde açık.
+
+## 24 Kasım · S1 kapanışı, S2 ödülleri ve günlük ödül düzeltmesi
+
+S1 22 Aralık 2026 saat 03.00 TRT'de kapanır. Var olan sunucu görevi dört
+haftalık turnuvayı, sezon sıralamasını ve takım turnuvasını kalıcı kapanış
+kayıtlarıyla işler. Kazanılmış haklar Mesaj Kutusu'na taşınır. Botlar ödeme
+almaz ve tamamen botlara denk gelen ödül paketleri planın sonuna eklenir.
+
+S2'nin açılış hedefi 28 Aralık 2026 saat 03.00 TRT. Yeni dönem akışı S1
+başlangıç ayarını korur ve altı günlük aradan sonra incelenmiş S2 takvimine
+geçer. Canlı çalıştırmada S1 kapanış işlemi başarıyla tamamlanıp kayda
+geçmeden S2 açılmaz. S2 katalog, ekonomi ve modül kabulü de gereklidir.
+Canlıda şu an S1 ve 2.5.0 (16) etkin. S2 içeriklerinin oynanacağı Android
+paketinin ayrıca hazırlanması ve doğrulanması gerekiyor. Mevcut 2.5.0 (16)
+AAB, Geri Tepme Topu'nun Android görsellerini ve seslerini içermiyor.
+
+Yedi S2 kaynağının hazırlama çıktısı `qa_reports/s2-20261228-staged-rewards`
+altında. Sezon yolu, lider panosu, takım turnuvası ve dört haftalık turnuva
+yerleşimleri hazır. Altı oyuncu ve üç takım kozmetiği S1 stokuyla çakışmıyor.
+İlk üç hafta Zırh, Onarım ve Güçlendirici parçaları dağıtılır. Bu haftaların
+toplamı 7.140 Devre Kredisi, 525 Akı ve 234 modül parçası. Dördüncü haftada
+Kırık Halka seti var. İnceleme takvimi taslak, üretim takvimi henüz kurulmadı.
+Canlı veritabanında salt okunur sayımda bu dokuz kozmetiğin sahiplik
+kaydı sıfır çıktı. S1'in son saniyede açık, 22 Aralık sınırında kapalı
+olduğu canlı ayarlardan doğrulandı.
+
+Günlük ve sezonluk emir ile günlük giriş ekranı, ödül onayı ve bakiyeyi
+POST yanıtından gösterir. Koleksiyon ve kutu yenilemeleri arka planda
+sürer. Yerel istemci paketi 820 test, PostgreSQL 16 ile sezon ve ödül
+kapsamı 92 test geçti. Gerçek tarayıcı testinde başarılı günlük giriş
+ödülü, koleksiyon ve Mesaj Kutusu istekleri tutulurken kartı ve bakiyeyi
+güncelledi. İmzalı Android düzeltme adayı
+`deliverables/2.5.1-20261124-daily-reward/GRIDSHARD-2.5.1-17.aab` üretildi.
+Bundletool, 2.5.1/code 17, önceki imza sertifikasıyla eşleşme ve reklam/ödeme
+denetimi geçti. Aday Play'e yüklenmedi. İki oyuncuyla denge, macOS ve Play
+Console beyanı açık.
+
+Güncel kaynakla Geri Tepme Topu'nun tarayıcı matrisi 20/20 ve araç
+testleri 260/260 geçti. Genel sunucu koşusunda 2.326 test geçti, PostgreSQL
+ve ortam gerektiren 99 kontrol atlandı. İzole PostgreSQL sezon ve ödül
+sonucu bu genel koşudan ayrıdır.
+
+PC'de iki ayrı oyuncu oturumuyla dört özel maç oynatıldı. Her eşleşmenin
+ikinci maçında ana silahlar yer değiştirdi. Dört maç çekirdek yıkımıyla
+bitti. İki istemci aynı olayları ve sonucu aldı. Geri tepme CAN bedeli
+doğrulandı ve kendi CAN'ı 1'in altına inmedi. İlk iki maçta Darbe Topu'na
+karşı Geri Tepme Topu 2–0 kazandı (58,3 ve 49,7 sn). İki tarafta da EMP
+kullanılan eş nadirlikteki Ray Topu eşleşmesi 1–1 bitti (104,7 ve
+69,4 sn). Küçük PC örneğiyle kart istatistikleri değiştirilmedi. İki
+oturumu da ajan yönetti. Kanıt `qa_reports/pc-recoil-s2` altında.
+
+## 24 Kasım · Canlı yayın ve PC kabulü
+
+Google Play üretim kanalı 2.5.0 (16) sürümünü 24 Kasım 19.46 TRT'de
+kullanılabilir gösterdi. Canlı sunucu 19.07 TRT'de 2.5.0 olarak
+doğrulandı. Bu dağıtım S1 turnuva kaydı ve savaş kararlılığı düzeltmelerini
+içeriyor. S1 22 Aralık 03.00 TRT'de kapanacak. S2 için 28 Aralık 03.00 TRT
+koşullu hedef ve ayrıca açılış onayı gerekiyor.
+
+| İş | PC doğrulaması | Kalan kabul |
+| --- | --- | --- |
+| AUDIO-03 | 12 ses dosyasının teknik denetimi geçti. Menü bestesi ve yedi savaş katmanının üretim codec'leri mevcut Chrome testlerinde çözüldü. | macOS WebKit ses testi. Windows WebKit yapısı `AudioContext` sunmadı. |
+| CARD-01 | Son yayının kaynak adayında yön, yoğunluk, gerçek maç protokolüyle iki istemcili karşı ateş ve yeniden bağlantı testleri 8/8 geçti. | İki insanla karşı oyun ve kartı içeren sezon paketinin kabulü. |
+| BALANCE-01 | 36 kontrollü maçın sonuçları ve iki istemcide tutarlı CAN aşınması kaydedildi. | Eşit seviyeli iki oyuncuyla deste değişimli maçlar. |
+| POLICY-01 | Yayımlanan sürüme ait imzalı AAB'nin R8, SDK ve izin denetimi geçti. Console'da 10 ödeme ürününün etkin satın alma seçeneği yok. Eski test sürümlerinin reklam için kullandığı canlı sunucu kapısı devre dışı. | Console Reklam beyanı hâlâ Evet. Beyan, Veri Güvenliği, mağaza rozeti ve son native akışların kabulü açık. |
+| QA-01 | Yayımlanan imzalı AAB bundletool ile doğrulandı. AAB'den PC testi için türetilen APK Pixel 10 emülatörüne 2.5.0/code 16 olarak kuruldu. Açılışta 2.5.0 etiketi ve ardından operatör kayıt ekranı görüntülendi. | macOS WebKit kare bütçesi, son paketin gerçek cihaz kabulü ve Play Games ile oturum açma açık. Windows WebKit'te son savaş ölçümü p95 108,5 ms ve hedef 34 ms. |
+| RELEASE-02 | İzole PostgreSQL 16'da 51 test geçti. Bunlar 80 sezon ödül hakkının yedek ve geri yüklemede korunmasını, S1 başlangıç/kapanışını, bot ve takvim koşullarını kapsıyor. S2 ödül ve takvim taslaklarının denetimi geçti. | Canlı S1 kapanış makbuzları, kalan kabul maddeleri ve S2 açılış onayı. |
+
+Yerel test günlüğü `qa_reports/battle-live-20261124/250-pc-season-acceptance-pg16.log`.
+Emülatör açılış etiketi `qa_reports/battle-live-20261124/250-pc-retry-2.png`.
+Sistem bildirimleri kapandıktan sonra `250-pc-confirm.png` ve
+`250-pc-confirm.xml` kayıt ekranının WebView içinde açıldığını, Play Games
+ve misafir düğmelerinin ekranda yer aldığını doğruluyor.
+Son AAB ve sunucu geçişinin kimliği `CODEX_CHECKPOINT.md` dosyasında.
+
 ## 24 Kasım · S1 kararlılık paketi
 
 S1 canlıda 24 Kasım saat 03.00'te otomatik açıldı. 2.5.0/code 16

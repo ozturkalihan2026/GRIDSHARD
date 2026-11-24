@@ -1,5 +1,23 @@
 # RELEASE-02 · 2.5.0 yayın hazırlığı
 
+## 25 Kasım · Yayın ve sezon denetimleri
+
+2.5.0 geliştirme listesi kapandı. Kullanıcı mevcut imzalı 2.5.1 (17)
+paketini 2.5 serisinin son Android paketi olarak kabul etti. İnsanlı denge
+testi kapsamdan çıkarıldı. Reklam ve Veri Güvenliği beyanları tamamlandı.
+Son Play Console kontrolünde paket ve reklam beyanı incelemedeydi.
+
+- [ ] 2.5.1 ve reklam beyanı yayımlandığında mağaza metni, reklam etiketi,
+  günlük ödül, ücretsiz mağaza ve Play Games girişini kontrol et.
+- [ ] 22 Aralık saat 03.00 TRT S1 kapanışını, ödül makbuzlarını, botlara
+  denk gelen ödüllerin ertelemesini ve sahiplikleri kontrol et.
+- [ ] 28 Aralık saat 03.00 TRT hedefi için S2 canlı kurulumunu ve açılış
+  koşullarını doğrula. Yedi ödül kaynağı hazır. Geri Tepme Topu mevcut
+  Android paketinde bulunmadığı için canlı katalog ve istemci uyumu ayrıca
+  doğrulanmalı.
+
+## 19 Kasım · Hazırlık kaydı
+
 19 Kasım 2026 · dağıtım izni veya yayın kabulü değildir. Kaynak sürümü
 2.4.0/code15, çalışma dalı `codex/develop-2.5.0` kalır. AAB üretilmedi,
 canlıya geçilmedi. Tek görev kaynağı gelişim backlog'u; uygulama özeti
@@ -21,17 +39,18 @@ bu koşulun kaynak, son AAB, cihaz ve Console kabulünü ayrı ayrı kaydeder.
 | Seçim ve mağaza | `reward-choices-250-acceptance.md`, `shop-transactions-250-acceptance.md`, `shop-ui-250-acceptance.md`; gerçek API, tekrar/atomiklik/eski hak senaryoları. |
 | Ücretsiz ilerleme | `free-economy-250-acceptance.md`, `recoil-cannon-free-acquisition-acceptance.md`; beş kanal, sezon arası, yeni modülün ücretsiz edinimi. |
 | Sanat ve vitrin | `art-2.5.0-acceptance.md`, `collection-showcase-250-acceptance.md`; altı sezon ve ayrı dört mağaza öğesi; taslak sahiplik vermez. |
-| Müzik | `release250-music-acceptance.md`; özgün menü/savaş, kaynak/codec denetimi ve ayrı Android APK hoparlör/kulaklık dengesi kabul edildi. Güncel Android yaşam döngüsü kontrolü geçti. macOS açık. |
-| Denge | `module-balance-250-acceptance.md`; kontrollü AI kanıtı, insan PvP açık. |
+| Müzik | `release250-music-acceptance.md`. Özgün menü ve savaş besteleri, Android hoparlör/kulaklık, yaşam döngüsü ve imzalı AAB'lerde ses dosyası doğrulaması tamamlandı. |
+| Denge | `module-balance-250-acceptance.md`. Kontrollü motor ve iki oturumlu PC kanıtı kaydedildi. |
 | Kalıcılık / kapatma | `reward-persistence-migration.md`, `liveops-release-and-rollback.md`; yeni edinim durdurulurken kazanılmış hak korunur; otomatik restore yok. |
 | Analitik | `liveops-analytics-schema.md`; yetişkin isteğe bağlı onay, silme, küçük gruplar ve gözlem kaybı sınırı. |
 | Ortak arayüz | `ui-acceptance-matrix.md`; dil/mobil/odak/kare bütçesi, gerçek cihazdan ayrılan yerel matris. |
 
 ## Yayın günü sıralı kontrol
 
-- [ ] CARD-01/BALANCE-01 insan karşı oyun kabulü ve son kaynaklara ait cihaz kanıtı.
+- [x] CARD-01 kartı, Android test paketi ve yerel iki oturumlu maçlarla doğrulandı. Kullanıcı kart kabulünü kapattı.
+- [x] BALANCE-01 kontrollü motor ve iki oturumlu PC maçlarıyla kapatıldı.
 - [x] AUDIO-03 güncel Android test APK’sında arka plan, geri dönüş ve yeniden açılış kontrolü.
-- [ ] AUDIO-03 macOS WebKit kabulü ve nihai paket doğrulaması.
+- [x] AUDIO-03 menü bestesi ve yedi savaş katmanının codec dosyaları imzalı 2.5.0 ve 2.5.1 AAB'lerde doğrulandı.
 - [ ] Bütün RELEASE-02 bağımlılıkları kabul edildi; nihai kaynakta yerel kalite komutları ve mümkünse CI geçti.
 - [ ] S1 22 Aralık kapanışı, ödül makbuzları, ertelenen bot ödülleri ve sahiplik uzlaştırması doğrulandı. 21 Aralık paket hazırlığı tek başına canlı geçiş değildir.
 - [ ] Son sürüm kimliği istemci/sunucu/Android/açılış/ayarlar/uyumluluk listesinde birlikte2.5.0; versionCode mevcut Play kayıtlarıyla doğrulandı. Bugün yeni kod numarası ayrılmadı.
@@ -41,9 +60,9 @@ bu koşulun kaynak, son AAB, cihaz ve Console kabulünü ayrı ayrı kaydeder.
 - [ ] Aynı adaydan sunucu paketi; yedek/geri dönüş sözleşmesi, health ve eski-yeni istemci uyumu doğrulandı. Uyumsuz eski build'e dönüş yerine yeni edinimleri durdurup düzeltme yapılır.
 - [ ] Console reklam/ürün/Veri Güvenliği beyanları gerçek paketle eşleşti; sonra kontrollü dağıtım ve kullanıcıya açık rozetler doğrulandı.
 
-Bu kutular tahminle işaretlenmez. İmzalı paket, Console, gelecekteki sezon
-kapanışı ve insan kabulü olmadan RELEASE-02 `in_progress` kalır. S2'nin
-28 Aralık başlangıcı ayrıca onaylı ekonomi/modül/takvim/kaynak kapısı ister.
+S2'nin açılışı onaylı ekonomi, modül, takvim ve ödül kaynaklarının canlıda
+doğrulanmasına bağlıdır. 25 Kasım sonrasında bu adımlar yukarıdaki yayın ve
+sezon denetimleri listesinde izlenir.
 
 ## Oyuncu mesajı taslağı — erken yayın yok
 
@@ -71,5 +90,4 @@ ve savaş kare bütçesi gerçek WebView'de kabul edildi. Ayrı inceleme dosyala
 `release250-native-review-20261119.md/json`; resmî aday, imzalı AAB, mağaza veya
 sezon açılışı değildir. Eski inceleme kopyası/APK değişmez; sonraki test için
 `prepare_mobile_review.py` yeni bir kopya üretir. Sonradan kodlanan native
-App yaşam döngüsünün 20 Kasım Android kontrolü geçti. macOS WebKit ve insan
-karşı oyun kabulü bekliyor.
+App yaşam döngüsünün 20 Kasım Android kontrolü geçti.
