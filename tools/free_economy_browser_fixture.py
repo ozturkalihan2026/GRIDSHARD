@@ -8,7 +8,7 @@ def install():
     if (os.environ.get('GRIDSHARD_E2E_FREE_ECONOMY')!='1'
             or os.environ.get('GRIDSHARD_RUNTIME_MODE')!='development'):
         raise RuntimeError('Free economy fixture requires the isolated E2E runner')
-    from app import version,free_economy_rewards as economy,first_season_profile,player_profile
+    from app import version,free_economy_rewards as economy,first_season_profile,player_profile,liveops_calendar
     from app import main as gateway
     now=datetime(2026,12,28,12,tzinfo=timezone.utc)
     version.VERSION='2.5.0'
@@ -18,6 +18,9 @@ def install():
     economy.POLICY=deepcopy(economy.POLICY)
     economy.POLICY['approved_seasons']=['gridshard_2026_12_28']
     first_season_profile.content_ready=lambda *args:True
+    # Owned economy-only acceptance assumes calendar review. Production has
+    # no environment/query-string bypass of the separately tested gate.
+    liveops_calendar.content_ready=lambda *args:True
     original_launch,original_season=player_profile.launch_status,player_profile.season_descriptor
     player_profile.launch_status=lambda moment=None:original_launch(moment or now)
     player_profile.season_descriptor=lambda moment=None:original_season(moment or now)

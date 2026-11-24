@@ -46,6 +46,17 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`engineer re
   await expect(page.locator('#engineer-case-body .engineer-piece-count')).toHaveText(`+${expected.module_shards} ${language==='en'?'module pieces':'modül parçası'}`);
   await expect(page.locator('#engineer-final-confirm')).toHaveAttribute('data-tone','primary');
   let claims=0;page.on('request',r=>{if(r.method()==='POST'&&r.url().endsWith('/claim')&&r.url().includes('/reward-choices/'))claims++;});
+  if(width===393&&language==='tr')await page.evaluate(()=>{
+    // Exercise Skip while the real CSS animation is active, independently of
+    // slow WebKit round trips. Other cases still verify natural completion.
+    const card=document.getElementById('engineer-case-card');
+    const observer=new MutationObserver(()=>{
+      if(card.dataset.state!=='revealed')return;
+      for(const animation of card.getAnimations({subtree:true}))animation.pause();
+      observer.disconnect();
+    });
+    observer.observe(card,{attributes:true,attributeFilter:['data-state']});
+  });
   const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().includes(`/reward-choices/${identity}/claim`));
   await page.locator('#engineer-final-confirm').click();
   const payload=await(await response).json();

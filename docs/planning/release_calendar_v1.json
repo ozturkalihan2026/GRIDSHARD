@@ -535,7 +535,7 @@
           "output": "Regresyon; 17 Aralık cihaz kabulü, 21 Aralık yayın hedefi."
         }
       ],
-      "development_policy": "16 Kasım 2026 güncel karar: 2.4.0 yayındadır; S1, 24 Kasım–22 Aralık 03.00 TR takviminde mevcut yayımlanmış katalogla sürer. 2.5.0 için 21 Aralık paket hazırlık hedefidir. Canlı sunucu geçişi S1 kapanışı ve ödül teslimi doğrulandıktan sonra yapılacak; 22 Aralık 03.00 TR öncesinde geçiş yoktur ve kesin bakım penceresi henüz belirlenmedi. S2, 28 Aralık koşullu hedefiyle ayrıca onaylanır; paket hazırlığı sezon açmaz. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK, native mağaza köprüsü ve BILLING/reklam izinleri 2.5.0 paketine alınmaz. Son imzalı AAB, TR/EN cihaz kabulü ve Console beyanları yayın kapısıdır. Mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunda Akı/kredi miktarları birlikte dengelenir; ayrı günlük/haftalık para desteği eklenmez. Yeni modül destek değil, saldırı adayı Geri Tepme Topudur; aktif katalog kapıları tamamlanmadan açılmaz. ECON-01 ortak cüzdan/parça modeli ve ECON-02 beş kanallı sürümlü para teslimi yerel dalda hazır; yeni miktarlar sürüm/yürürlük/onaylı dönem kapısındadır. REWARD-02 haftalık kazanım/sabit seçenek/tek teslim API katmanı ve UI-03 özgün petrol/fildişi/bakır Mühendis Kasası seçim/açılış ekranı yerel dalda hazır; Ödüller ve Mesaj Kutusu aynı kazanılmış hakka gider. Genel kapanış/aktarım REWARD-03 ve UI-02 gerçek mağaza arayüzü dalda hazırdır; COS-03 dört ayrı mağaza kozmetiği kilitli önizlemede hazırdır. SHOP-03 bir garantili modül teklifi ve iki ayrı kozmetik setinin yalnız oyun içi Devre Kredisiyle edinimi/pilot fiyatı dalda hazırdır. Gerçek para, reklam veya ödeme köprüsü yoktur; üç teklif draft kalır. Son denge, kalan sezon sanatı/müzik ve fiziksel cihaz/yayın kabulü açıktır. Ek efor 30 Kasım kapasite kontrolünde ölçülür.",
+      "development_policy": "24 Kasım 2026 kararı: S1 24 Kasım–22 Aralık 03.00 TR takviminde yayımlanmış katalogla sürer. 2.5.0 geçişi uzun savaş kararlılığı ve paket kabulü doğrulandığında S1 sırasında yapılabilir. 21 Aralık önceki paket hazırlık hedefidir. Kesin bakım penceresi bekliyor. S2, 28 Aralık koşullu hedefiyle ayrıca onaylanır; paket hazırlığı sezon açmaz. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK, native mağaza köprüsü ve BILLING/reklam izinleri 2.5.0 paketine alınmaz. Son imzalı AAB, TR/EN cihaz kabulü ve Console beyanları yayın kapısıdır. Mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunda Akı/kredi miktarları birlikte dengelenir; ayrı günlük/haftalık para desteği eklenmez. Yeni modül destek değil, saldırı adayı Geri Tepme Topudur; aktif katalog kapıları tamamlanmadan açılmaz. ECON-01 ortak cüzdan/parça modeli ve ECON-02 beş kanallı sürümlü para teslimi yerel dalda hazır; yeni miktarlar sürüm/yürürlük/onaylı dönem kapısındadır. REWARD-02 haftalık kazanım/sabit seçenek/tek teslim API katmanı ve UI-03 özgün petrol/fildişi/bakır Mühendis Kasası seçim/açılış ekranı yerel dalda hazır; Ödüller ve Mesaj Kutusu aynı kazanılmış hakka gider. Genel kapanış/aktarım REWARD-03 ve UI-02 gerçek mağaza arayüzü dalda hazırdır; COS-03 dört ayrı mağaza kozmetiği kilitli önizlemede hazırdır. SHOP-03 bir garantili modül teklifi ve iki ayrı kozmetik setinin yalnız oyun içi Devre Kredisiyle edinimi/pilot fiyatı dalda hazırdır. Gerçek para, reklam veya ödeme köprüsü yoktur; üç teklif draft kalır. Son denge, kalan sezon sanatı/müzik ve fiziksel cihaz/yayın kabulü açıktır. Ek efor 30 Kasım kapasite kontrolünde ölçülür.",
       "planned_release_notes": [
         "Takım turnuvasının eski Pazartesi–Çarşamba / Perşembe / Cuma–Pazar yardım metinleri, operatör başlangıcına göre ilk üç gün kayıt, 4. gün eşleşme ve 5–7. gün maç olarak TR/EN güncellenecek. Kurallar, kayıt uyarıları ve boş durum mesajları yeni S1 takvimiyle aynı olacak.",
         "Reklam ve satın alma kaynakları depoda korunacak; 2.5.0 paketine AdMob/Native Purchases SDK’ları, native mağaza köprüsü ve BILLING/reklam izinleri alınmayacak.",
@@ -544,9 +544,9 @@
         "S2 yeni modülünün saldırı adayı Geri Tepme Topu: kendi güçlü atışı karşılığında kendi CAN bedeli. Destek tasarımı Yankı Rölesi ana paketten çıkarıldı; yeni modül henüz aktif değildir."
       ],
       "server_transition_policy": {
-        "after_season_number": 1,
-        "not_before": "2026-12-22T00:00:00Z",
-        "requires_closeout_acceptance": true,
+        "preserve_season_number": 1,
+        "not_before": "2026-11-24T00:00:00Z",
+        "requires_stability_acceptance": true,
         "exact_window_status": "not_scheduled"
       }
     },
@@ -711,7 +711,7 @@
       "scope_freezes_on": "2027-02-08",
       "tests_start_on": "2027-02-11",
       "target_release_on": "2027-02-15",
-      "content": "Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret.",
+      "content": "Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü.",
       "required": "Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır.",
       "optional": "İkinci sefer rotası ilk pilotun kalite ve katılım verisi uygunsa.",
       "excluded": "Takım boss'u ve gerçek zamanlı 2v2.",
@@ -1142,5 +1142,5 @@
       ]
     }
   ],
-  "season_intermission_policy": "2.4.0 yayımlandı. S1 24 Kasım 03.00 TR otomatik başlar, 22 Aralık 03.00 TR kapanır; ardından düzenleme/dinlenme arası vardır. S2 kendiliğinden açılmaz: 28 Aralık yalnız koşullu hedef, kesin tarih ayrıca onaylanacak. S3–S6 tarihleri S2 onayına bağlı tahmindir; S2 değişirse bağlı sezonlar yeniden planlanır. 2.5.0 paketinin 21 Aralık yayın hedefi sezon açılışından ayrıdır ve korunur."
+  "season_intermission_policy": "2.4.0 yayımlandı. S1 24 Kasım 03.00 TR otomatik başlar, 22 Aralık 03.00 TR kapanır; ardından düzenleme/dinlenme arası vardır. S2 kendiliğinden açılmaz: 28 Aralık yalnız koşullu hedef, kesin tarih ayrıca onaylanacak. S3–S6 tarihleri S2 onayına bağlı tahmindir; S2 değişirse bağlı sezonlar yeniden planlanır. 2.5.0 kararlılık yayını S1 sırasında yapılabilir. Sonraki içerikler kendi onaylı sezonunda açılır."
 }

@@ -36,6 +36,71 @@ test('matchmaking opens the battlefield without the stray energy-transfer sound'
   expect(await page.evaluate(()=>window.entrySoundAudit.filter(name=>name==='energy_transfer'))).toEqual([]);
 });
 
+test('the battle board keeps up when animation frames pause and fresh effects return', async ({page}) => {
+  test.setTimeout(120_000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.locator('#home-battle-button').click();
+  await expect(page.locator('#module-shelf')).toHaveAttribute('data-placement-ready', 'true', {timeout:40000});
+  await expect.poll(() => page.evaluate(() => __GRIDSHARD_TEST_API.getOnlineBattleState().elapsedMs)).toBeGreaterThan(0);
+
+  const clockMs = async () => {
+    const [minutes, seconds] = (await page.locator('#battle-time').textContent()).split(':').map(Number);
+    return minutes * 60_000 + seconds * 1000;
+  };
+  const initialTime = await clockMs();
+  await page.evaluate(() => {
+    const request = window.requestAnimationFrame.bind(window);
+    const cancel = window.cancelAnimationFrame.bind(window);
+    // Hold app frame callbacks only. The WebSocket and browser timers are live.
+    const pending = new Map();
+    let nextId = 0;
+    window.requestAnimationFrame = callback => {
+      pending.set(--nextId, callback);
+      return nextId;
+    };
+    window.cancelAnimationFrame = id => id < 0 ? pending.delete(id) : cancel(id);
+    window.resumeBattleFrames = () => {
+      const resumed = new Map();
+      window.requestAnimationFrame = request;
+      window.cancelAnimationFrame = id => cancel(resumed.get(id) ?? id);
+      for (const [id, callback] of pending) resumed.set(id, request(now => {
+        resumed.delete(id);
+        callback(now);
+      }));
+      pending.clear();
+    };
+    const receive = GridshardModuleVfx.prototype.receive;
+    window.battleFxDuringRecovery = [];
+    GridshardModuleVfx.prototype.receive = function (events, snapshot) {
+      window.battleFxDuringRecovery.push(...events.filter(event => event.type === 'attack_performed'));
+      return receive.call(this, events, snapshot);
+    };
+    const tick = GridshardModuleMotion.prototype.tick;
+    window.battleMotionTicks = 0;
+    GridshardModuleMotion.prototype.tick = function (now) {
+      window.battleMotionTicks += 1;
+      return tick.call(this, now);
+    };
+  });
+  const before = await page.evaluate(() => __GRIDSHARD_TEST_API.getOnlineBattleState().elapsedMs);
+  await expect.poll(clockMs, {timeout:12000}).toBeGreaterThan(initialTime + 1800);
+  await expect.poll(() => page.evaluate(() => __GRIDSHARD_TEST_API.getOnlineBattleState().elapsedMs), {timeout:8000})
+    .toBeGreaterThan(before + 1800);
+  expect(await page.evaluate(() => battleFxDuringRecovery.length)).toBe(0);
+  expect(await page.evaluate(() => battleMotionTicks)).toBeGreaterThanOrEqual(3);
+
+  const resumedAt = await page.evaluate(() => {
+    const elapsed = __GRIDSHARD_TEST_API.getOnlineBattleState().elapsedMs;
+    resumeBattleFrames();
+    __GRIDSHARD_TEST_API.deployModule('laser');
+    return elapsed;
+  });
+  await expect.poll(() => page.evaluate(elapsed =>
+    battleFxDuringRecovery.some(event => event.at_ms >= elapsed), resumedAt), {timeout:15000}).toBe(true);
+  expect(errors).toEqual([]);
+});
+
 test('dead core becomes an opaque wreck without live crystal light and rebirth restores the living sprite',async({page})=>{
   test.setTimeout(90_000);
   await page.locator('#home-battle-button').click();
@@ -75,10 +140,16 @@ test('a server-destroyed player core remains on the board through the result scr
   await page.locator('#home-battle-button').click();
   await expect(page.locator('body')).toHaveAttribute('data-online-status','battle',{timeout:40000});
   await expect(page.locator('#module-shelf')).toHaveAttribute('data-placement-ready','true',{timeout:30000});
-  // Leave the core undefended: this is the real terminal server snapshot,
-  // including destroyed status/cleared position, not a card-art preview.
-  const wreck=page.locator('#board [data-module-id="core-1"][data-core-wreck="true"]');
-  await expect(wreck).toHaveCount(1,{timeout:90000});
+  await expect(page.locator('#battle-start-countdown')).toBeHidden();
+  const playerId=await page.evaluate(()=>GridshardAuth.session.playerId);
+  const response=await page.request.post(`/__e2e/battle/${encodeURIComponent(playerId)}/defeat-core`,{
+    headers:{'x-gridshard-e2e':'terminal-battle-local-only'},
+  });
+  await expect(response).toBeOK();
+  const {core_id}=await response.json();
+  const wreck=page.locator('#board [data-core-wreck="true"]');
+  await expect(wreck).toHaveCount(1,{timeout:15000});
+  await expect(wreck).toHaveAttribute('data-module-id',core_id);
   await expect(page.locator('.post-match-panel')).toBeVisible({timeout:15000});
   await expect(wreck.locator('.module-layer-art')).toHaveAttribute('src',/cores-wrecked-v1/);
   await expect(wreck.locator('.module-core-pulse')).toHaveCount(0);

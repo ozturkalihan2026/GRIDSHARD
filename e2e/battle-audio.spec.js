@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
 
 test('compact audio settings retain music preferences without moving the battle dock', async ({page}, info) => {
- await page.goto('/?e2e=1'); await waitForParticipantReady(page,60000);
+ await page.goto('/?e2e=1',{waitUntil:'domcontentloaded'}); await waitForParticipantReady(page,60000);
  const openAudio = async () => {
   await page.locator('#lobby-menu-button').click();
   await page.locator('#lobby-menu [data-open-screen=settings]').click();
@@ -144,4 +144,53 @@ test('all attack/core mobile sounds decode, reach the real mixer and retain AAC 
  expect(result.budget[3].suppression).toBe('voice_limit');expect(result.muted).toBe(false);expect(result.hidden).toBe(false);
  expect(result.mixPeak).toBeLessThan(1);expect(result.clipped).toBe(0);
  expect(wavRequests).toHaveLength(0);expect(failures).toEqual([]);
+});
+
+test('the released music sets decode with bundled codecs in both season states', async ({page, browserName}, info) => {
+  test.setTimeout(120_000);
+  const masters = [];
+  page.on('request', request => {
+    if (/\/assets\/audio\/.*\.wav$/.test(request.url())) masters.push(request.url());
+  });
+  await page.route(/\/assets\/audio\/(?!mobile\/).*\.wav$/, route => route.fulfill({status:404}));
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page, 60_000);
+  const hasWebAudio = await page.evaluate(() => typeof (window.AudioContext || window.webkitAudioContext) === 'function');
+  test.skip(!hasWebAudio && process.platform === 'win32' && browserName === 'webkit',
+    'This Windows WebKit binary has no AudioContext. Check decoding on macOS WebKit.');
+  expect(hasWebAudio).toBe(true);
+
+  const samples = await page.evaluate(async () => {
+    const director = new GridshardAudioDirector({followupSeasonMusic:false});
+    async function measure(asset) {
+      const buffer = await director._loadAudioBuffer(asset);
+      const data = buffer.getChannelData(0);
+      let peak = 0;
+      for (let index = 0; index < data.length; index += 8) {
+        peak = Math.max(peak, Math.abs(data[index]));
+      }
+      return {asset, seconds:buffer.duration, peak};
+    }
+    try {
+      const firstSeason = await Promise.all(director._battleLayerSet().map(layer => measure(layer.asset)));
+      const firstMenu = director._menuPlaylist.slice();
+      director.setFollowupSeasonMusic(true);
+      const newMenu = director._menuPlaylist.find(asset => asset.endsWith('/menu_v250_devrenin_ufku.wav'));
+      if (!newMenu) throw new Error('The follow-up music playlist is missing Devrenin Ufku');
+      const nextBattle = await Promise.all(director._battleLayerSet().map(layer => measure(layer.asset)));
+      return {firstMenu, firstSeason, nextBattle, newMenu:await measure(newMenu)};
+    } finally {
+      director.setAppActive(false);
+    }
+  });
+  await info.attach('decoded-season-music', {body:JSON.stringify(samples, null, 2), contentType:'application/json'});
+  expect(samples.firstMenu.some(asset => asset.includes('menu_v250_'))).toBe(false);
+  expect(samples.firstSeason).toHaveLength(7);
+  expect(samples.nextBattle).toHaveLength(7);
+  expect(samples.firstSeason.every(sample => sample.asset.includes('/battle_v9_') && sample.peak > 0)).toBe(true);
+  expect(samples.nextBattle.every(sample => sample.asset.includes('/battle_v250_') && sample.peak > 0)).toBe(true);
+  for (const sample of samples.nextBattle) expect(sample.seconds).toBeCloseTo(30, 1);
+  expect(samples.newMenu.seconds).toBeCloseTo(128, 0);
+  expect(samples.newMenu.peak).toBeGreaterThan(0);
+  expect(masters).toEqual([]);
 });

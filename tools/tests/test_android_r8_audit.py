@@ -12,7 +12,7 @@ audit = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(audit)
 
 
-def table_fixture(visibility=1):
+def table_fixture(visibility=1, descriptor='Lsample/Plugin;'):
     """Minimal DEX tables; references alone must not count as defined classes."""
     data = bytearray(172)
     data[:8] = b'dex\n037\0'
@@ -22,7 +22,7 @@ def table_fixture(visibility=1):
     put(64, 2); put(68, 124)
     put(88, 1); put(92, 132)
     put(96, 1); put(100, 140)
-    for i, string in enumerate(('Lsample/Plugin;', audit.ANNOTATION, '<init>')):
+    for i, string in enumerate((descriptor, audit.ANNOTATION, '<init>')):
         put(112 + i * 4, len(data))
         data.extend(bytes([len(string)]) + string.encode() + b'\0')
     put(124, 0); put(128, 1)
@@ -47,7 +47,8 @@ def test_dex_checks_definitions_and_runtime_visibility_not_string_matches():
         audit.dex_classes(b'not a dex file')
 
 
-def bundle(tmp_path, *, option=None, resource=True, checksum=None):
+def bundle(tmp_path, *, option=None, resource=True, checksum=None, plugins=None,
+           script='', version='2.4.0', settings_version=None, feature_dex=None):
     data = table_fixture()
     metadata = {'version': 'fixture', 'options': {
         'isObfuscationEnabled': True, 'isOptimizationsEnabled': True, 'isShrinkingEnabled': True,
@@ -62,8 +63,13 @@ def bundle(tmp_path, *, option=None, resource=True, checksum=None):
         z.writestr(audit.R8_METADATA, json.dumps(metadata))
         z.writestr(audit.MAPPING, '# compiler: R8\n')
         z.writestr('base/dex/classes.dex', data)
-        z.writestr('base/assets/capacitor.plugins.json', '[{"classpath":"sample.Plugin"}]')
-        z.writestr('base/assets/public/index.html', '<span id="boot-version" data-version="2.4.0">Sürüm: 2.4.0</span>')
+        z.writestr('base/assets/capacitor.plugins.json', json.dumps(plugins if plugins is not None else [{'classpath':'sample.Plugin'}]))
+        z.writestr('base/assets/public/index.html', f'<span id="boot-version" data-version="{version}">Sürüm: {version}</span>'
+                   f'<dd id="ui-build-version">{settings_version or version}</dd>')
+        z.writestr('base/manifest/AndroidManifest.xml', b'Plain protobuf fixture')
+        z.writestr('base/assets/public/bundle.js', script)
+        if feature_dex is not None:
+            z.writestr('feature/dex/classes.dex', feature_dex)
     return target
 
 
@@ -85,6 +91,37 @@ def test_removed_plugin_annotation_fails_even_with_present_class_and_constructor
         'Lsample/Plugin;': {'methods': {'<init>'}, 'annotations': set()}})
     with pytest.raises(ValueError, match='Plugin runtime annotation removed: sample.Plugin'):
         audit.audit(bundle(tmp_path))
+
+
+def test_stale_bundle_version_cannot_select_previous_policy(tmp_path):
+    with pytest.raises(ValueError, match='Packaged release 2.4.0 differs from expected 2.5.0'):
+        audit.audit(bundle(tmp_path), expected_version='2.5.0')
+
+
+@pytest.mark.parametrize('defect', ['missing_package', 'duplicate_classpath', 'store_bridge', 'extra_feature_dex', 'stale_version'])
+def test_final_free_bundle_rejects_packaging_regressions(tmp_path, defect):
+    plugins = [{'pkg':pkg,'classpath':f'sample.Plugin{i}'}
+               for i,pkg in enumerate(audit.POLICY['included_plugins'])]
+    script = ''
+    feature_dex = None
+    if defect == 'missing_package':
+        plugins.pop()
+    elif defect == 'duplicate_classpath':
+        plugins[1]['classpath'] = plugins[0]['classpath']
+    elif defect == 'store_bridge':
+        script = 'globalThis["GridshardNativeStore"] = {};'
+    elif defect == 'extra_feature_dex':
+        feature_dex = table_fixture(descriptor='Lcom/android/billingclient/Hidden;')
+    message = {
+        'missing_package':'runtime plugin set',
+        'duplicate_classpath':'runtime plugin set',
+        'store_bridge':'Native store bridge implementation packaged',
+        'extra_feature_dex':'metadata does not match packaged DEX',
+        'stale_version':'Settings identity mismatch',
+    }[defect]
+    with pytest.raises(ValueError, match=message):
+        audit.audit(bundle(tmp_path, version='2.5.0', plugins=plugins, script=script,
+                           settings_version='2.4.0' if defect == 'stale_version' else None, feature_dex=feature_dex))
 
 
 @pytest.mark.parametrize('version, expected', [('2.4.10', False), ('2.5.0', True), ('2.10.0', True), ('3.0.0', True)])

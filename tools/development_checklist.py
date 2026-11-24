@@ -218,7 +218,7 @@ def render(document, order):
         version_label = (f'[{release["version"]}](planning/releases/{release["version"]}.md)'
                          if release.get('delivery_document') else release['version'])
         target = release.get('target_release_on', 'Yayımlandı')
-        if release.get('server_transition_policy'): target += ' paket hazırlığı; canlı S1 sonrası'
+        if release.get('server_transition_policy'): target += ' planlanan hazırlık; erken geçiş kararlılık kabulüne bağlı'
         publication.append(f'| **{version_label} — {release["name"]}** | {target} | {release["scope"]} | '
                            f'{release["keep_closed"]} | {", ".join(release["gate_tasks"])}: {release["exit"]} |')
     publication += ['', 'Tarihlerin hedef/tahmin/koşullu ayrımı ödül portföyü ve sürüm takviminde tanımlıdır. '

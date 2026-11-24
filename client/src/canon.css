@@ -2521,8 +2521,8 @@ body[data-app-screen="rewards"] .season-rewards-screen .season-reward-card {
 
 body[data-app-screen="rewards"] .season-rewards-screen {
   display:grid !important;
-  /* Başlık kalktı: kademe göstergesi en üstte, ödül yolu kalan yüksekliği alır. */
-  grid-template-rows:auto minmax(0,1fr);
+  /* Ödül yolu üst gösterge ile geri düğmesi arasında kayar. */
+  grid-template-rows:auto minmax(0,1fr) auto;
   gap:9px;
   overflow:hidden !important;
   padding-bottom:12px !important;
@@ -2534,11 +2534,9 @@ body[data-app-screen="rewards"] .season-rewards-screen .season-reward-panel {
   scrollbar-gutter:stable;
 }
 body[data-app-screen="rewards"] .season-rewards-screen .season-reward-track { overflow:visible !important; }
-body[data-app-screen="rewards"] .season-reward-panel > .reward-back-link {
-  position:relative;
-  z-index:4;
-  margin:14px auto 5px;
-  flex:none;
+body[data-app-screen="rewards"] .season-rewards-screen > .reward-back-link {
+  justify-self:start;
+  margin:0 0 0 4px !important;
 }
 body[data-app-screen="rewards"] .season-reward-panel > .season-action-status:not(:empty) {
   position:sticky;
@@ -8843,8 +8841,7 @@ body[data-graphics="dusuk"] .cost-chip-icon.is-token { filter:none !important; }
 }
 
 /* --- Geri düğmesi: liste kayarken sayfanın sol alt köşesinde durur ---------------- */
-.engagement-summary-panel .reward-back-link,
-body[data-app-screen="rewards"] .season-reward-panel > .reward-back-link {
+.engagement-summary-panel:not(.season-rewards-screen) .reward-back-link {
   position:sticky !important;
   bottom:5px;
   z-index:6;

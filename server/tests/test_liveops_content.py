@@ -26,12 +26,16 @@ def task(report, field="avatar_frame_id", pool="competition"):
     return next(row for row in report["content_tasks"] if row["field"] == field and row["stock_pool"] == pool)
 
 
-def test_aligned_two_cycle_budget_preserves_the_30_item_baseline_and_18_item_shortfall():
+def test_aligned_two_cycle_budget_keeps_demand_and_counts_six_new_season_artworks():
     report = content_coverage(registry(), starts_at="2027-01-04T00:00:00Z", team_starts_at="2027-01-04T00:00:00Z")
     assert {r["source"]: r["period_count"] for r in report["sources"]} == {
         "season_road":2, "season_leaderboard":2, "weekly_tournament":8, "team_tournament":2}
     assert sum(r["required"] for r in report["content_tasks"]) == 30
-    assert sum(r["create_and_review"] for r in report["content_tasks"]) == 18
+    assert sum(r["create_and_review"] for r in report["content_tasks"]) == 12
+    legacy = deepcopy(registry().document)
+    legacy['items'] = [r for r in legacy['items'] if 'asset' not in r['look'] or r.get('inventory_pool') == 'shop']
+    old = content_coverage(CosmeticReleaseRegistry(legacy), starts_at="2027-01-04T00:00:00Z", team_starts_at="2027-01-04T00:00:00Z")
+    assert sum(r['create_and_review'] for r in old['content_tasks']) == 18
     assert not report["stock_ready"] and not report["publication_ready"]
 
 
@@ -41,7 +45,7 @@ def test_midweek_calendar_uses_eight_full_weeks_in_two_cycles():
     assert weekly["period_count"] == len(set(weekly["period_ids"])) == 8
     assert weekly["period_ids"][0] == "2027-W01" and weekly["period_ids"][-1] == "2027-W08"
     assert sum(r["required"] for r in report["content_tasks"]) == 30
-    assert sum(r["create_and_review"] for r in report["content_tasks"]) == 18
+    assert sum(r["create_and_review"] for r in report["content_tasks"]) == 12
 
 
 def test_iso_year_rollover_and_exclusive_end_are_not_calendar_year_arithmetic():
@@ -90,7 +94,7 @@ def test_reservations_outside_the_calendar_are_consumed_and_inside_are_credited_
     report=content_coverage(r,cycles=1,starts_at="2027-01-04T00:00:00Z")
     row=task(report)
     assert row["required"] == 6 and row["reserved_for_calendar"] == 1
-    assert row["ready_unassigned"] == 1 and row["create_and_review"] == 4
+    assert row["ready_unassigned"] == 4 and row["create_and_review"] == 1
     doc=deepcopy(r.document)
     doc["releases"][0]["placements"].append({**deepcopy(doc["releases"][0]["placements"][0]),"slot":2})
     assert task(content_coverage(CosmeticReleaseRegistry(doc),cycles=1,starts_at="2027-01-04T00:00:00Z"))["reserved_for_calendar"] == 1
@@ -104,7 +108,7 @@ def test_shop_inventory_is_not_competition_stock_or_a_reservation_candidate():
             item["inventory_pool"]="shop"
     r=CosmeticReleaseRegistry(doc)
     report=content_coverage(r,extra_periods={"shop_collection":2})
-    assert task(report)["ready_unassigned"] == 2
+    assert task(report)["ready_unassigned"] == 5
     assert task(report,pool="shop")["required"] == 2
     assert task(report,pool="shop")["ready_unassigned"] == baseline + 1
     assert report["unimplemented_sources"] == [] and not report["stock_ready"]
@@ -121,6 +125,9 @@ def test_unknown_pool_and_only_shop_stock_fail_closed_in_runtime_reservation():
     doc["items"][0]["inventory_pool"]="invented"
     with pytest.raises(CosmeticReleaseError,match="Unknown cosmetic inventory pool"):
         CosmeticReleaseRegistry(doc)
+    # Authored season art cannot be relabelled as shop stock at all. This
+    # branch constructs a valid shop-only catalog from the older generic art.
+    doc['items'] = [i for i in doc['items'] if i['theme'] not in {'magnetic_bridge','copper_weave','broken_ring'}]
     for item in doc["items"]:
         item["inventory_pool"]="shop"
     with pytest.raises(CosmeticReleaseError,match="exhausted"):

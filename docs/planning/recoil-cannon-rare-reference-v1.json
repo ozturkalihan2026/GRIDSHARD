@@ -1,0 +1,7339 @@
+{
+  "schema_version": 1,
+  "production_changed": false,
+  "release_accepted": false,
+  "matches": 108,
+  "protocol": "Same shared runner, no purchased talents/core skills. Railgun: rare / Arena3 / 4 Current, matching acquisition and upgrade prices. Different target/armor mechanics retained.",
+  "limitation": "Fixed AI diagnostic, one seed and synthetic item-bound fragments. No human win-rate claim.",
+  "source_hashes": {
+    "tools/balance_recoil_cannon.py": "16a81b55846b5e9b99fe6458e019a29db5be7455c712e2238b0eb2f02166e43f",
+    "tools/recoil_cannon_candidate.py": "93acccbce8c8ff0d4255bfa361b10314c1e453768ab10090655c1d6d8645f54f",
+    "tools/probe_main_roster_v2.py": "0e34e8d114f050f44fe6d6937976c320e9ef99789755d18ccdef35f5ef14cb20",
+    "server/app/game/recoil_cannon.py": "f0f1b2b32628ea9e2a41455a58453df53af2f9cbc00c93b000537e63d1816e87",
+    "server/app/game/battle_actions_v2.py": "1aaf8d7f374a224a965ba008c52b715c1b2d22f511d74a3ea5b1313363abc7cc",
+    "server/app/game/engine.py": "f83ea4b3e13b253c20fc9b5c3e3e45e52488290377e7041ee233e38ed9bdfd10",
+    "server/app/game/ai.py": "afd03861002b455ffe2970c50ce0371f53e6d407de4c562867fbb04d834e134f",
+    "server/app/game/module_talents_v3.py": "4d292f9fb779940e17c5057ece92dc186fe7bcb5c0751069c7e780263ac7c347",
+    "server/app/game/module_effects_v7.py": "025bdb8491a2da7ef55b2a3aeab796394b080f4caa7da97549a2237d26bddbc9",
+    "server/app/game/core_actions_v5.py": "0745a517a118651315c0c509fba38c457bc2066b39bc5c09fbeddb7f75695527",
+    "server/app/game/pressure_current.py": "a73a428853e6bd16275910bafb6b4dd9393b9fa34fb686a11e339d9c9104df63",
+    "server/app/meta_progression.py": "2f7a2bb29061c3dab46f59bde372e13cccd7bfea145b448db0a4b81d25884344",
+    "server/app/game/talents.py": "fecedb1ae0fa9be62df0367a1beaa8a1845c3e9ac6e0aa7be1f888514f140fff",
+    "server/data/module_roster_v2.json": "5104d1f481dac7bfcf297557adf8b304a8bb1b7f56377a84afff93c7887778a9",
+    "server/data/module_talents_v7.json": "ec8699b7101ec20f2e91b4563fa68d2294b1cdea03091acc55fd55d0d069b950",
+    "docs/planning/free-economy-250-report.json": "5ac19720898f125e76cc442c2c9e619228a7704383b679049e6ad666c7e827b6",
+    "tools/balance_recoil_rare_reference.py": "4fa76ac60117edffbbb903c2a1ce70cd156d4fc29c5a915ed5b20c4f248dae69"
+  },
+  "summary": {
+    "all": {
+      "pairs": 54,
+      "candidate_wins": 21,
+      "reference_wins": 6,
+      "changed_results": 19,
+      "candidate_timeouts": 1,
+      "reference_timeouts": 3,
+      "candidate_median_seconds": 369.1,
+      "reference_median_seconds": 413.1,
+      "candidate_max_seconds": 900.0,
+      "candidate_shots": 20228,
+      "candidate_deployments": 400,
+      "candidate_deaths": 295,
+      "candidate_hp_spent": 475761,
+      "candidate_repair": 412538,
+      "candidate_floor_shots": 952,
+      "hp_floor_violations": 0
+    },
+    "budget": {
+      "pairs": 18,
+      "candidate_wins": 6,
+      "reference_wins": 2,
+      "changed_results": 6,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 334.95000000000005,
+      "reference_median_seconds": 389.9,
+      "candidate_max_seconds": 467.1,
+      "candidate_shots": 4517,
+      "candidate_deployments": 120,
+      "candidate_deaths": 97,
+      "candidate_hp_spent": 82353,
+      "candidate_repair": 72419,
+      "candidate_floor_shots": 30,
+      "hp_floor_violations": 0
+    },
+    "budget:19274/control": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 0,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 347.95000000000005,
+      "reference_median_seconds": 328.45000000000005,
+      "candidate_max_seconds": 348.8,
+      "candidate_shots": 625,
+      "candidate_deployments": 15,
+      "candidate_deaths": 12,
+      "candidate_hp_spent": 11875,
+      "candidate_repair": 10757,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "budget:19274/pierce": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 0,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 338.6,
+      "reference_median_seconds": 448.6,
+      "candidate_max_seconds": 467.1,
+      "candidate_shots": 640,
+      "candidate_deployments": 11,
+      "candidate_deaths": 7,
+      "candidate_hp_spent": 12113,
+      "candidate_repair": 10806,
+      "candidate_floor_shots": 14,
+      "hp_floor_violations": 0
+    },
+    "budget:19274/starter": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 246.70000000000002,
+      "reference_median_seconds": 253.75,
+      "candidate_max_seconds": 371.1,
+      "candidate_shots": 309,
+      "candidate_deployments": 12,
+      "candidate_deaths": 12,
+      "candidate_hp_spent": 5805,
+      "candidate_repair": 4485,
+      "candidate_floor_shots": 15,
+      "hp_floor_violations": 0
+    },
+    "budget:33072/control": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 1,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 316.85,
+      "reference_median_seconds": 355.35,
+      "candidate_max_seconds": 334.6,
+      "candidate_shots": 533,
+      "candidate_deployments": 18,
+      "candidate_deaths": 14,
+      "candidate_hp_spent": 10127,
+      "candidate_repair": 9100,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "budget:33072/pierce": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 0,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 279.85,
+      "reference_median_seconds": 455.6,
+      "candidate_max_seconds": 441.1,
+      "candidate_shots": 478,
+      "candidate_deployments": 12,
+      "candidate_deaths": 8,
+      "candidate_hp_spent": 9082,
+      "candidate_repair": 7983,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "budget:33072/starter": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 226.95,
+      "reference_median_seconds": 265.7,
+      "candidate_max_seconds": 332.3,
+      "candidate_shots": 262,
+      "candidate_deployments": 10,
+      "candidate_deaths": 10,
+      "candidate_hp_spent": 4978,
+      "candidate_repair": 4005,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "budget:5356/control": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 1,
+      "changed_results": 2,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 339.5,
+      "reference_median_seconds": 379.85,
+      "candidate_max_seconds": 354.7,
+      "candidate_shots": 595,
+      "candidate_deployments": 16,
+      "candidate_deaths": 12,
+      "candidate_hp_spent": 10115,
+      "candidate_repair": 9381,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "budget:5356/pierce": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 0,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 283.6,
+      "reference_median_seconds": 433.35,
+      "candidate_max_seconds": 420.1,
+      "candidate_shots": 492,
+      "candidate_deployments": 11,
+      "candidate_deaths": 7,
+      "candidate_hp_spent": 8364,
+      "candidate_repair": 7541,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "budget:5356/starter": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 357.55,
+      "reference_median_seconds": 168.8,
+      "candidate_max_seconds": 379.8,
+      "candidate_shots": 583,
+      "candidate_deployments": 15,
+      "candidate_deaths": 15,
+      "candidate_hp_spent": 9894,
+      "candidate_repair": 8361,
+      "candidate_floor_shots": 1,
+      "hp_floor_violations": 0
+    },
+    "cores": {
+      "pairs": 28,
+      "candidate_wins": 12,
+      "reference_wins": 3,
+      "changed_results": 9,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 369.1,
+      "reference_median_seconds": 410.95000000000005,
+      "candidate_max_seconds": 428.6,
+      "candidate_shots": 8624,
+      "candidate_deployments": 152,
+      "candidate_deaths": 100,
+      "candidate_hp_spent": 199569,
+      "candidate_repair": 170713,
+      "candidate_floor_shots": 314,
+      "hp_floor_violations": 0
+    },
+    "cores:core_capacitor/L1": {
+      "pairs": 2,
+      "candidate_wins": 2,
+      "reference_wins": 0,
+      "changed_results": 2,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 237.60000000000002,
+      "reference_median_seconds": 435.3,
+      "candidate_max_seconds": 375.1,
+      "candidate_shots": 624,
+      "candidate_deployments": 13,
+      "candidate_deaths": 0,
+      "candidate_hp_spent": 8927,
+      "candidate_repair": 6652,
+      "candidate_floor_shots": 123,
+      "hp_floor_violations": 0
+    },
+    "cores:core_capacitor/L15": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 418.25,
+      "reference_median_seconds": 443.6,
+      "candidate_max_seconds": 428.6,
+      "candidate_shots": 1012,
+      "candidate_deployments": 14,
+      "candidate_deaths": 14,
+      "candidate_hp_spent": 27132,
+      "candidate_repair": 22774,
+      "candidate_floor_shots": 68,
+      "hp_floor_violations": 0
+    },
+    "cores:core_disruptor/L1": {
+      "pairs": 2,
+      "candidate_wins": 2,
+      "reference_wins": 2,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 76.35,
+      "reference_median_seconds": 139.1,
+      "candidate_max_seconds": 77.6,
+      "candidate_shots": 116,
+      "candidate_deployments": 8,
+      "candidate_deaths": 0,
+      "candidate_hp_spent": 1856,
+      "candidate_repair": 1568,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "cores:core_disruptor/L15": {
+      "pairs": 2,
+      "candidate_wins": 2,
+      "reference_wins": 0,
+      "changed_results": 2,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 119.85,
+      "reference_median_seconds": 482.5,
+      "candidate_max_seconds": 131.1,
+      "candidate_shots": 258,
+      "candidate_deployments": 8,
+      "candidate_deaths": 0,
+      "candidate_hp_spent": 7224,
+      "candidate_repair": 6449,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "cores:core_guardian/L1": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 402.9,
+      "reference_median_seconds": 383.05,
+      "candidate_max_seconds": 406.7,
+      "candidate_shots": 954,
+      "candidate_deployments": 12,
+      "candidate_deaths": 12,
+      "candidate_hp_spent": 14756,
+      "candidate_repair": 12525,
+      "candidate_floor_shots": 54,
+      "hp_floor_violations": 0
+    },
+    "cores:core_guardian/L15": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 401.85,
+      "reference_median_seconds": 411.75,
+      "candidate_max_seconds": 411.1,
+      "candidate_shots": 881,
+      "candidate_deployments": 13,
+      "candidate_deaths": 13,
+      "candidate_hp_spent": 24248,
+      "candidate_repair": 19987,
+      "candidate_floor_shots": 24,
+      "hp_floor_violations": 0
+    },
+    "cores:core_overdrive/L1": {
+      "pairs": 2,
+      "candidate_wins": 2,
+      "reference_wins": 1,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 130.6,
+      "reference_median_seconds": 312.6,
+      "candidate_max_seconds": 144.1,
+      "candidate_shots": 232,
+      "candidate_deployments": 7,
+      "candidate_deaths": 0,
+      "candidate_hp_spent": 3712,
+      "candidate_repair": 3206,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "cores:core_overdrive/L15": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 370.04999999999995,
+      "reference_median_seconds": 416.1,
+      "candidate_max_seconds": 370.4,
+      "candidate_shots": 861,
+      "candidate_deployments": 11,
+      "candidate_deaths": 11,
+      "candidate_hp_spent": 24013,
+      "candidate_repair": 20992,
+      "candidate_floor_shots": 5,
+      "hp_floor_violations": 0
+    },
+    "cores:core_phoenix/L1": {
+      "pairs": 2,
+      "candidate_wins": 2,
+      "reference_wins": 0,
+      "changed_results": 2,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 138.35,
+      "reference_median_seconds": 394.25,
+      "candidate_max_seconds": 141.1,
+      "candidate_shots": 276,
+      "candidate_deployments": 8,
+      "candidate_deaths": 0,
+      "candidate_hp_spent": 4416,
+      "candidate_repair": 3974,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "cores:core_phoenix/L15": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 369.1,
+      "reference_median_seconds": 424.15,
+      "candidate_max_seconds": 369.1,
+      "candidate_shots": 872,
+      "candidate_deployments": 11,
+      "candidate_deaths": 11,
+      "candidate_hp_spent": 24138,
+      "candidate_repair": 20883,
+      "candidate_floor_shots": 18,
+      "hp_floor_violations": 0
+    },
+    "cores:core_quantum/L1": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 0,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 269.1,
+      "reference_median_seconds": 457.95000000000005,
+      "candidate_max_seconds": 391.1,
+      "candidate_shots": 567,
+      "candidate_deployments": 10,
+      "candidate_deaths": 6,
+      "candidate_hp_spent": 9072,
+      "candidate_repair": 8115,
+      "candidate_floor_shots": 0,
+      "hp_floor_violations": 0
+    },
+    "cores:core_quantum/L15": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 361.55,
+      "reference_median_seconds": 392.1,
+      "candidate_max_seconds": 364.6,
+      "candidate_shots": 848,
+      "candidate_deployments": 9,
+      "candidate_deaths": 9,
+      "candidate_hp_spent": 23622,
+      "candidate_repair": 20662,
+      "candidate_floor_shots": 6,
+      "hp_floor_violations": 0
+    },
+    "cores:core_resonance/L1": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 0,
+      "changed_results": 1,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 240.85000000000002,
+      "reference_median_seconds": 434.3,
+      "candidate_max_seconds": 379.6,
+      "candidate_shots": 404,
+      "candidate_deployments": 10,
+      "candidate_deaths": 6,
+      "candidate_hp_spent": 6442,
+      "candidate_repair": 5533,
+      "candidate_floor_shots": 2,
+      "hp_floor_violations": 0
+    },
+    "cores:core_resonance/L15": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 399.79999999999995,
+      "reference_median_seconds": 411.85,
+      "candidate_max_seconds": 407.7,
+      "candidate_shots": 719,
+      "candidate_deployments": 18,
+      "candidate_deaths": 18,
+      "candidate_hp_spent": 20011,
+      "candidate_repair": 17393,
+      "candidate_floor_shots": 14,
+      "hp_floor_violations": 0
+    },
+    "synergies": {
+      "pairs": 8,
+      "candidate_wins": 3,
+      "reference_wins": 1,
+      "changed_results": 4,
+      "candidate_timeouts": 1,
+      "reference_timeouts": 3,
+      "candidate_median_seconds": 593.8,
+      "reference_median_seconds": 660.45,
+      "candidate_max_seconds": 900.0,
+      "candidate_shots": 7087,
+      "candidate_deployments": 128,
+      "candidate_deaths": 98,
+      "candidate_hp_spent": 193839,
+      "candidate_repair": 169406,
+      "candidate_floor_shots": 608,
+      "hp_floor_violations": 0
+    },
+    "synergies:haste-amplifier/pierce": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 409.75,
+      "reference_median_seconds": 411.4,
+      "candidate_max_seconds": 413.6,
+      "candidate_shots": 713,
+      "candidate_deployments": 27,
+      "candidate_deaths": 27,
+      "candidate_hp_spent": 17765,
+      "candidate_repair": 13725,
+      "candidate_floor_shots": 208,
+      "hp_floor_violations": 0
+    },
+    "synergies:haste-amplifier/repeat": {
+      "pairs": 2,
+      "candidate_wins": 0,
+      "reference_wins": 0,
+      "changed_results": 0,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 0,
+      "candidate_median_seconds": 419.4,
+      "reference_median_seconds": 433.75,
+      "candidate_max_seconds": 467.5,
+      "candidate_shots": 635,
+      "candidate_deployments": 34,
+      "candidate_deaths": 34,
+      "candidate_hp_spent": 16692,
+      "candidate_repair": 10374,
+      "candidate_floor_shots": 109,
+      "hp_floor_violations": 0
+    },
+    "synergies:repair-protection/pierce": {
+      "pairs": 2,
+      "candidate_wins": 2,
+      "reference_wins": 0,
+      "changed_results": 2,
+      "candidate_timeouts": 0,
+      "reference_timeouts": 2,
+      "candidate_median_seconds": 822.1,
+      "reference_median_seconds": 900.0,
+      "candidate_max_seconds": 865.1,
+      "candidate_shots": 3024,
+      "candidate_deployments": 29,
+      "candidate_deaths": 13,
+      "candidate_hp_spent": 83961,
+      "candidate_repair": 76028,
+      "candidate_floor_shots": 154,
+      "hp_floor_violations": 0
+    },
+    "synergies:repair-protection/repeat": {
+      "pairs": 2,
+      "candidate_wins": 1,
+      "reference_wins": 1,
+      "changed_results": 2,
+      "candidate_timeouts": 1,
+      "reference_timeouts": 1,
+      "candidate_median_seconds": 810.05,
+      "reference_median_seconds": 882.05,
+      "candidate_max_seconds": 900.0,
+      "candidate_shots": 2715,
+      "candidate_deployments": 38,
+      "candidate_deaths": 24,
+      "candidate_hp_spent": 75421,
+      "candidate_repair": 69279,
+      "candidate_floor_shots": 137,
+      "hp_floor_violations": 0
+    }
+  },
+  "pairs": [
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_resonance/L1",
+        "level": 1,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 379.6,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 166.0,
+        "shots": 314,
+        "zero_damage_shots": 0,
+        "raw_damage": 15700,
+        "actual_damage": 13610,
+        "recoil_events": 314,
+        "self_hp_spent": 5002,
+        "repair_received": 4433,
+        "floor_shots": 2,
+        "zero_cost_shots": 1,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 236,
+          "b": 277
+        },
+        "damage_current": {
+          "a": 144,
+          "b": 174
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 447.1,
+        "deployed": 10,
+        "deaths": 10,
+        "median_destroyed_life_seconds": 66.75,
+        "shots": 392,
+        "zero_damage_shots": 0,
+        "raw_damage": 14896,
+        "actual_damage": 13419,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 321,
+          "b": 310
+        },
+        "damage_current": {
+          "a": 192,
+          "b": 201
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_resonance/L1",
+        "level": 1,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 102.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 90,
+        "zero_damage_shots": 0,
+        "raw_damage": 4500,
+        "actual_damage": 4021,
+        "recoil_events": 90,
+        "self_hp_spent": 1440,
+        "repair_received": 1100,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 59,
+          "b": 67
+        },
+        "damage_current": {
+          "a": 18,
+          "b": 33
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 421.5,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 98.25,
+        "shots": 390,
+        "zero_damage_shots": 0,
+        "raw_damage": 14820,
+        "actual_damage": 13207,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 20,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 273,
+          "b": 274
+        },
+        "damage_current": {
+          "a": 169,
+          "b": 160
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_resonance/L15",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 407.7,
+        "deployed": 9,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 67.0,
+        "shots": 373,
+        "zero_damage_shots": 0,
+        "raw_damage": 32451,
+        "actual_damage": 27956,
+        "recoil_events": 373,
+        "self_hp_spent": 10323,
+        "repair_received": 8992,
+        "floor_shots": 14,
+        "zero_cost_shots": 3,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 304,
+          "b": 339
+        },
+        "damage_current": {
+          "a": 237,
+          "b": 275
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 390.4,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 171.25,
+        "shots": 346,
+        "zero_damage_shots": 0,
+        "raw_damage": 22836,
+        "actual_damage": 19965,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 26,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 246,
+          "b": 261
+        },
+        "damage_current": {
+          "a": 172,
+          "b": 204
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_resonance/L15",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 391.9,
+        "deployed": 9,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 44.5,
+        "shots": 346,
+        "zero_damage_shots": 0,
+        "raw_damage": 30102,
+        "actual_damage": 25589,
+        "recoil_events": 346,
+        "self_hp_spent": 9688,
+        "repair_received": 8401,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 307,
+          "b": 287
+        },
+        "damage_current": {
+          "a": 243,
+          "b": 225
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 433.3,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 129.0,
+        "shots": 441,
+        "zero_damage_shots": 0,
+        "raw_damage": 29106,
+        "actual_damage": 25897,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 310,
+          "b": 298
+        },
+        "damage_current": {
+          "a": 249,
+          "b": 224
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_guardian/L1",
+        "level": 1,
+        "core": "core_guardian",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 406.7,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 350.3,
+        "shots": 481,
+        "zero_damage_shots": 0,
+        "raw_damage": 24050,
+        "actual_damage": 20604,
+        "recoil_events": 481,
+        "self_hp_spent": 7546,
+        "repair_received": 6570,
+        "floor_shots": 25,
+        "zero_cost_shots": 8,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 265,
+          "b": 308
+        },
+        "damage_current": {
+          "a": 169,
+          "b": 195
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 398.5,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 220.05,
+        "shots": 394,
+        "zero_damage_shots": 0,
+        "raw_damage": 14972,
+        "actual_damage": 13299,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 15,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 265,
+          "b": 253
+        },
+        "damage_current": {
+          "a": 158,
+          "b": 160
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_guardian/L1",
+        "level": 1,
+        "core": "core_guardian",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 399.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 336.3,
+        "shots": 473,
+        "zero_damage_shots": 0,
+        "raw_damage": 23650,
+        "actual_damage": 20317,
+        "recoil_events": 473,
+        "self_hp_spent": 7210,
+        "repair_received": 5955,
+        "floor_shots": 29,
+        "zero_cost_shots": 19,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 324,
+          "b": 322
+        },
+        "damage_current": {
+          "a": 226,
+          "b": 217
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 367.6,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 303.0,
+        "shots": 395,
+        "zero_damage_shots": 0,
+        "raw_damage": 15010,
+        "actual_damage": 13638,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 225,
+          "b": 265
+        },
+        "damage_current": {
+          "a": 146,
+          "b": 158
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_guardian/L15",
+        "level": 15,
+        "core": "core_guardian",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 411.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 146.7,
+        "shots": 425,
+        "zero_damage_shots": 0,
+        "raw_damage": 36975,
+        "actual_damage": 31489,
+        "recoil_events": 425,
+        "self_hp_spent": 11554,
+        "repair_received": 9371,
+        "floor_shots": 21,
+        "zero_cost_shots": 9,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 325,
+          "b": 321
+        },
+        "damage_current": {
+          "a": 259,
+          "b": 261
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 397.9,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 347.5,
+        "shots": 377,
+        "zero_damage_shots": 0,
+        "raw_damage": 24882,
+        "actual_damage": 22326,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 26,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 265,
+          "b": 251
+        },
+        "damage_current": {
+          "a": 194,
+          "b": 202
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_guardian/L15",
+        "level": 15,
+        "core": "core_guardian",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 392.6,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 346.65,
+        "shots": 456,
+        "zero_damage_shots": 0,
+        "raw_damage": 39672,
+        "actual_damage": 34225,
+        "recoil_events": 456,
+        "self_hp_spent": 12694,
+        "repair_received": 10616,
+        "floor_shots": 3,
+        "zero_cost_shots": 2,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 313,
+          "b": 320
+        },
+        "damage_current": {
+          "a": 263,
+          "b": 260
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 425.6,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 164.4,
+        "shots": 447,
+        "zero_damage_shots": 0,
+        "raw_damage": 29502,
+        "actual_damage": 26610,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 285,
+          "b": 318
+        },
+        "damage_current": {
+          "a": 231,
+          "b": 238
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_overdrive/L1",
+        "level": 1,
+        "core": "core_overdrive",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 144.1,
+        "deployed": 3,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 118,
+        "zero_damage_shots": 0,
+        "raw_damage": 5900,
+        "actual_damage": 5262,
+        "recoil_events": 118,
+        "self_hp_spent": 1888,
+        "repair_received": 1616,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 75,
+          "b": 88
+        },
+        "damage_current": {
+          "a": 41,
+          "b": 33
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 210.6,
+        "deployed": 3,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 177,
+        "zero_damage_shots": 0,
+        "raw_damage": 6726,
+        "actual_damage": 6024,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 90,
+          "b": 130
+        },
+        "damage_current": {
+          "a": 49,
+          "b": 53
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_overdrive/L1",
+        "level": 1,
+        "core": "core_overdrive",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 117.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 114,
+        "zero_damage_shots": 0,
+        "raw_damage": 5700,
+        "actual_damage": 5073,
+        "recoil_events": 114,
+        "self_hp_spent": 1824,
+        "repair_received": 1590,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 70,
+          "b": 73
+        },
+        "damage_current": {
+          "a": 24,
+          "b": 39
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 414.6,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 359.3,
+        "shots": 462,
+        "zero_damage_shots": 0,
+        "raw_damage": 17556,
+        "actual_damage": 15848,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 20,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 295,
+          "b": 263
+        },
+        "damage_current": {
+          "a": 181,
+          "b": 157
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_overdrive/L15",
+        "level": 15,
+        "core": "core_overdrive",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 369.7,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 327.2,
+        "shots": 438,
+        "zero_damage_shots": 0,
+        "raw_damage": 38106,
+        "actual_damage": 32643,
+        "recoil_events": 438,
+        "self_hp_spent": 12169,
+        "repair_received": 10558,
+        "floor_shots": 5,
+        "zero_cost_shots": 3,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 268,
+          "b": 329
+        },
+        "damage_current": {
+          "a": 212,
+          "b": 257
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 389.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 230.25,
+        "shots": 363,
+        "zero_damage_shots": 0,
+        "raw_damage": 23958,
+        "actual_damage": 21515,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 26,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 271,
+          "b": 283
+        },
+        "damage_current": {
+          "a": 199,
+          "b": 229
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_overdrive/L15",
+        "level": 15,
+        "core": "core_overdrive",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 370.4,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 333.0,
+        "shots": 423,
+        "zero_damage_shots": 0,
+        "raw_damage": 36801,
+        "actual_damage": 31590,
+        "recoil_events": 423,
+        "self_hp_spent": 11844,
+        "repair_received": 10434,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 315,
+          "b": 260
+        },
+        "damage_current": {
+          "a": 248,
+          "b": 206
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 443.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 381.9,
+        "shots": 515,
+        "zero_damage_shots": 0,
+        "raw_damage": 33990,
+        "actual_damage": 30563,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 335,
+          "b": 326
+        },
+        "damage_current": {
+          "a": 274,
+          "b": 247
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_disruptor/L1",
+        "level": 1,
+        "core": "core_disruptor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 75.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 58,
+        "zero_damage_shots": 0,
+        "raw_damage": 2900,
+        "actual_damage": 2622,
+        "recoil_events": 58,
+        "self_hp_spent": 928,
+        "repair_received": 785,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 59,
+          "b": 42
+        },
+        "damage_current": {
+          "a": 27,
+          "b": 10
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 137.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 126,
+        "zero_damage_shots": 0,
+        "raw_damage": 4788,
+        "actual_damage": 4381,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 138,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 70,
+          "b": 73
+        },
+        "damage_current": {
+          "a": 35,
+          "b": 21
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_disruptor/L1",
+        "level": 1,
+        "core": "core_disruptor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 77.6,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 58,
+        "zero_damage_shots": 0,
+        "raw_damage": 2900,
+        "actual_damage": 2437,
+        "recoil_events": 58,
+        "self_hp_spent": 928,
+        "repair_received": 783,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 43,
+          "b": 62
+        },
+        "damage_current": {
+          "a": 11,
+          "b": 30
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 141.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 123,
+        "zero_damage_shots": 0,
+        "raw_damage": 4674,
+        "actual_damage": 4278,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 519,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 73,
+          "b": 67
+        },
+        "damage_current": {
+          "a": 19,
+          "b": 30
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_disruptor/L15",
+        "level": 15,
+        "core": "core_disruptor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 108.6,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 114,
+        "zero_damage_shots": 0,
+        "raw_damage": 9918,
+        "actual_damage": 8599,
+        "recoil_events": 114,
+        "self_hp_spent": 3192,
+        "repair_received": 2861,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 67,
+          "b": 73
+        },
+        "damage_current": {
+          "a": 42,
+          "b": 30
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 477.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 282.75,
+        "shots": 484,
+        "zero_damage_shots": 0,
+        "raw_damage": 31944,
+        "actual_damage": 28507,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 2164,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 271,
+          "b": 376
+        },
+        "damage_current": {
+          "a": 192,
+          "b": 284
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_disruptor/L15",
+        "level": 15,
+        "core": "core_disruptor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 131.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 144,
+        "zero_damage_shots": 0,
+        "raw_damage": 12528,
+        "actual_damage": 11011,
+        "recoil_events": 144,
+        "self_hp_spent": 4032,
+        "repair_received": 3588,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 88,
+          "b": 70
+        },
+        "damage_current": {
+          "a": 38,
+          "b": 45
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 487.9,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 439.5,
+        "shots": 594,
+        "zero_damage_shots": 0,
+        "raw_damage": 39204,
+        "actual_damage": 34913,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 2467,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 390,
+          "b": 271
+        },
+        "damage_current": {
+          "a": 293,
+          "b": 193
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_capacitor/L1",
+        "level": 1,
+        "core": "core_capacitor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 100.1,
+        "deployed": 5,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 102,
+        "zero_damage_shots": 0,
+        "raw_damage": 5100,
+        "actual_damage": 4539,
+        "recoil_events": 102,
+        "self_hp_spent": 1632,
+        "repair_received": 1090,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 64,
+          "b": 61
+        },
+        "damage_current": {
+          "a": 34,
+          "b": 21
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 463.3,
+        "deployed": 9,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 235.0,
+        "shots": 708,
+        "zero_damage_shots": 0,
+        "raw_damage": 26904,
+        "actual_damage": 24250,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 335,
+          "b": 403
+        },
+        "damage_current": {
+          "a": 222,
+          "b": 269
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_capacitor/L1",
+        "level": 1,
+        "core": "core_capacitor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 375.1,
+        "deployed": 8,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 522,
+        "zero_damage_shots": 0,
+        "raw_damage": 26100,
+        "actual_damage": 22482,
+        "recoil_events": 522,
+        "self_hp_spent": 7295,
+        "repair_received": 5562,
+        "floor_shots": 123,
+        "zero_cost_shots": 37,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 279,
+          "b": 158
+        },
+        "damage_current": {
+          "a": 147,
+          "b": 98
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 407.3,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 288.0,
+        "shots": 622,
+        "zero_damage_shots": 0,
+        "raw_damage": 23636,
+        "actual_damage": 21280,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 291,
+          "b": 224
+        },
+        "damage_current": {
+          "a": 180,
+          "b": 127
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_capacitor/L15",
+        "level": 15,
+        "core": "core_capacitor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 428.6,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 220.5,
+        "shots": 505,
+        "zero_damage_shots": 0,
+        "raw_damage": 43935,
+        "actual_damage": 37762,
+        "recoil_events": 505,
+        "self_hp_spent": 13492,
+        "repair_received": 11282,
+        "floor_shots": 36,
+        "zero_cost_shots": 16,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 302,
+          "b": 387
+        },
+        "damage_current": {
+          "a": 242,
+          "b": 318
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 437.1,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 129.3,
+        "shots": 467,
+        "zero_damage_shots": 0,
+        "raw_damage": 30822,
+        "actual_damage": 27328,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 311,
+          "b": 364
+        },
+        "damage_current": {
+          "a": 239,
+          "b": 294
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_capacitor/L15",
+        "level": 15,
+        "core": "core_capacitor",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 407.9,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 369.95,
+        "shots": 507,
+        "zero_damage_shots": 0,
+        "raw_damage": 44109,
+        "actual_damage": 37696,
+        "recoil_events": 507,
+        "self_hp_spent": 13640,
+        "repair_received": 11492,
+        "floor_shots": 32,
+        "zero_cost_shots": 15,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 367,
+          "b": 295
+        },
+        "damage_current": {
+          "a": 300,
+          "b": 240
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 450.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 399.3,
+        "shots": 552,
+        "zero_damage_shots": 0,
+        "raw_damage": 36432,
+        "actual_damage": 32339,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 341,
+          "b": 307
+        },
+        "damage_current": {
+          "a": 281,
+          "b": 233
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_phoenix/L1",
+        "level": 1,
+        "core": "core_phoenix",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 141.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 143,
+        "zero_damage_shots": 0,
+        "raw_damage": 7150,
+        "actual_damage": 6243,
+        "recoil_events": 143,
+        "self_hp_spent": 2288,
+        "repair_received": 2039,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 76,
+          "b": 88
+        },
+        "damage_current": {
+          "a": 42,
+          "b": 34
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 391.9,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 325.1,
+        "shots": 381,
+        "zero_damage_shots": 0,
+        "raw_damage": 14478,
+        "actual_damage": 12855,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 15,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 252,
+          "b": 283
+        },
+        "damage_current": {
+          "a": 149,
+          "b": 180
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_phoenix/L1",
+        "level": 1,
+        "core": "core_phoenix",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 135.6,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 133,
+        "zero_damage_shots": 0,
+        "raw_damage": 6650,
+        "actual_damage": 5656,
+        "recoil_events": 133,
+        "self_hp_spent": 2128,
+        "repair_received": 1935,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 81,
+          "b": 73
+        },
+        "damage_current": {
+          "a": 29,
+          "b": 40
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 396.6,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 339.0,
+        "shots": 380,
+        "zero_damage_shots": 0,
+        "raw_damage": 14440,
+        "actual_damage": 12965,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 20,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 236,
+          "b": 238
+        },
+        "damage_current": {
+          "a": 142,
+          "b": 134
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_phoenix/L15",
+        "level": 15,
+        "core": "core_phoenix",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 369.1,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 331.1,
+        "shots": 434,
+        "zero_damage_shots": 0,
+        "raw_damage": 37758,
+        "actual_damage": 32268,
+        "recoil_events": 434,
+        "self_hp_spent": 11964,
+        "repair_received": 10310,
+        "floor_shots": 11,
+        "zero_cost_shots": 6,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 262,
+          "b": 321
+        },
+        "damage_current": {
+          "a": 201,
+          "b": 253
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 441.6,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 179.0,
+        "shots": 486,
+        "zero_damage_shots": 0,
+        "raw_damage": 32076,
+        "actual_damage": 28815,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 336,
+          "b": 351
+        },
+        "damage_current": {
+          "a": 258,
+          "b": 292
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_phoenix/L15",
+        "level": 15,
+        "core": "core_phoenix",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 369.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 323.3,
+        "shots": 438,
+        "zero_damage_shots": 0,
+        "raw_damage": 38106,
+        "actual_damage": 32496,
+        "recoil_events": 438,
+        "self_hp_spent": 12174,
+        "repair_received": 10573,
+        "floor_shots": 7,
+        "zero_cost_shots": 2,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 313,
+          "b": 265
+        },
+        "damage_current": {
+          "a": 257,
+          "b": 213
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 406.7,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 348.5,
+        "shots": 443,
+        "zero_damage_shots": 0,
+        "raw_damage": 29238,
+        "actual_damage": 26387,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 286,
+          "b": 274
+        },
+        "damage_current": {
+          "a": 231,
+          "b": 202
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_quantum/L1",
+        "level": 1,
+        "core": "core_quantum",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 391.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 331.15,
+        "shots": 423,
+        "zero_damage_shots": 0,
+        "raw_damage": 21150,
+        "actual_damage": 18347,
+        "recoil_events": 423,
+        "self_hp_spent": 6768,
+        "repair_received": 6085,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 255,
+          "b": 292
+        },
+        "damage_current": {
+          "a": 160,
+          "b": 179
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 440.3,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 162.0,
+        "shots": 469,
+        "zero_damage_shots": 0,
+        "raw_damage": 17822,
+        "actual_damage": 15928,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 327,
+          "b": 326
+        },
+        "damage_current": {
+          "a": 203,
+          "b": 215
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_quantum/L1",
+        "level": 1,
+        "core": "core_quantum",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 147.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 144,
+        "zero_damage_shots": 0,
+        "raw_damage": 7200,
+        "actual_damage": 6132,
+        "recoil_events": 144,
+        "self_hp_spent": 2304,
+        "repair_received": 2030,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 93,
+          "b": 85
+        },
+        "damage_current": {
+          "a": 37,
+          "b": 47
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 475.6,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 188.5,
+        "shots": 469,
+        "zero_damage_shots": 0,
+        "raw_damage": 17822,
+        "actual_damage": 15788,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 20,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 319,
+          "b": 328
+        },
+        "damage_current": {
+          "a": 201,
+          "b": 199
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_quantum/L15",
+        "level": 15,
+        "core": "core_quantum",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 364.6,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 323.0,
+        "shots": 432,
+        "zero_damage_shots": 0,
+        "raw_damage": 37584,
+        "actual_damage": 32152,
+        "recoil_events": 432,
+        "self_hp_spent": 12014,
+        "repair_received": 10366,
+        "floor_shots": 4,
+        "zero_cost_shots": 2,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 264,
+          "b": 310
+        },
+        "damage_current": {
+          "a": 202,
+          "b": 242
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 384.1,
+        "deployed": 5,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 333.5,
+        "shots": 379,
+        "zero_damage_shots": 0,
+        "raw_damage": 25014,
+        "actual_damage": 22420,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 17,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 265,
+          "b": 280
+        },
+        "damage_current": {
+          "a": 195,
+          "b": 221
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "cores",
+        "label": "core_quantum/L15",
+        "level": 15,
+        "core": "core_quantum",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 358.5,
+        "deployed": 4,
+        "deaths": 4,
+        "median_destroyed_life_seconds": 324.75,
+        "shots": 416,
+        "zero_damage_shots": 0,
+        "raw_damage": 36192,
+        "actual_damage": 30945,
+        "recoil_events": 416,
+        "self_hp_spent": 11608,
+        "repair_received": 10296,
+        "floor_shots": 2,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 298,
+          "b": 256
+        },
+        "damage_current": {
+          "a": 235,
+          "b": 198
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 400.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 342.5,
+        "shots": 483,
+        "zero_damage_shots": 0,
+        "raw_damage": 31878,
+        "actual_damage": 28859,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 295,
+          "b": 289
+        },
+        "damage_current": {
+          "a": 237,
+          "b": 219
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "repair-protection/pierce",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "repair-protection",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 779.1,
+        "deployed": 13,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 26.5,
+        "shots": 1432,
+        "zero_damage_shots": 0,
+        "raw_damage": 124584,
+        "actual_damage": 106786,
+        "recoil_events": 1432,
+        "self_hp_spent": 39781,
+        "repair_received": 36173,
+        "floor_shots": 69,
+        "zero_cost_shots": 3,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 581,
+          "b": 572
+        },
+        "damage_current": {
+          "a": 483,
+          "b": 460
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": null,
+        "slot_won": false,
+        "finished": false,
+        "seconds": 900.0,
+        "deployed": 16,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 457.75,
+        "shots": 1710,
+        "zero_damage_shots": 0,
+        "raw_damage": 112860,
+        "actual_damage": 102764,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 66,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 676,
+          "b": 580
+        },
+        "damage_current": {
+          "a": 548,
+          "b": 462
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "repair-protection/pierce",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "repair-protection",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 865.1,
+        "deployed": 16,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 31.0,
+        "shots": 1592,
+        "zero_damage_shots": 0,
+        "raw_damage": 138504,
+        "actual_damage": 118409,
+        "recoil_events": 1592,
+        "self_hp_spent": 44180,
+        "repair_received": 39855,
+        "floor_shots": 85,
+        "zero_cost_shots": 2,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 656,
+          "b": 673
+        },
+        "damage_current": {
+          "a": 539,
+          "b": 571
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": null,
+        "slot_won": false,
+        "finished": false,
+        "seconds": 900.0,
+        "deployed": 19,
+        "deaths": 12,
+        "median_destroyed_life_seconds": 69.5,
+        "shots": 1553,
+        "zero_damage_shots": 0,
+        "raw_damage": 102498,
+        "actual_damage": 93266,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 506,
+          "b": 683
+        },
+        "damage_current": {
+          "a": 412,
+          "b": 528
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "repair-protection/repeat",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "repeat",
+        "support": "repair-protection",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 720.1,
+        "deployed": 15,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 219.1,
+        "shots": 1109,
+        "zero_damage_shots": 139,
+        "raw_damage": 96483,
+        "actual_damage": 79291,
+        "recoil_events": 1109,
+        "self_hp_spent": 30810,
+        "repair_received": 28400,
+        "floor_shots": 49,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 455,
+          "b": 464
+        },
+        "damage_current": {
+          "a": 350,
+          "b": 344
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": null,
+        "slot_won": false,
+        "finished": false,
+        "seconds": 900.0,
+        "deployed": 17,
+        "deaths": 11,
+        "median_destroyed_life_seconds": 104.0,
+        "shots": 1595,
+        "zero_damage_shots": 267,
+        "raw_damage": 105270,
+        "actual_damage": 83000,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 3586,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 589,
+          "b": 527
+        },
+        "damage_current": {
+          "a": 440,
+          "b": 405
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "repair-protection/repeat",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "repeat",
+        "support": "repair-protection",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": null,
+        "slot_won": false,
+        "finished": false,
+        "seconds": 900.0,
+        "deployed": 23,
+        "deaths": 16,
+        "median_destroyed_life_seconds": 186.8,
+        "shots": 1606,
+        "zero_damage_shots": 221,
+        "raw_damage": 139722,
+        "actual_damage": 111185,
+        "recoil_events": 1606,
+        "self_hp_spent": 44611,
+        "repair_received": 40879,
+        "floor_shots": 88,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 732,
+          "b": 693
+        },
+        "damage_current": {
+          "a": 590,
+          "b": 562
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 864.1,
+        "deployed": 12,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 74.0,
+        "shots": 1484,
+        "zero_damage_shots": 208,
+        "raw_damage": 97944,
+        "actual_damage": 79911,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 3516,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 463,
+          "b": 520
+        },
+        "damage_current": {
+          "a": 338,
+          "b": 371
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "haste-amplifier/pierce",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "haste-amplifier",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 405.9,
+        "deployed": 13,
+        "deaths": 13,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 339,
+        "zero_damage_shots": 0,
+        "raw_damage": 31383,
+        "actual_damage": 26176,
+        "recoil_events": 339,
+        "self_hp_spent": 8607,
+        "repair_received": 6896,
+        "floor_shots": 96,
+        "zero_cost_shots": 8,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 319,
+          "b": 336
+        },
+        "damage_current": {
+          "a": 244,
+          "b": 266
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 444.1,
+        "deployed": 14,
+        "deaths": 14,
+        "median_destroyed_life_seconds": 32.25,
+        "shots": 379,
+        "zero_damage_shots": 0,
+        "raw_damage": 26198,
+        "actual_damage": 23360,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 364,
+          "b": 332
+        },
+        "damage_current": {
+          "a": 278,
+          "b": 271
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "haste-amplifier/pierce",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "haste-amplifier",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 413.6,
+        "deployed": 14,
+        "deaths": 14,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 374,
+        "zero_damage_shots": 0,
+        "raw_damage": 33966,
+        "actual_damage": 28548,
+        "recoil_events": 374,
+        "self_hp_spent": 9158,
+        "repair_received": 6829,
+        "floor_shots": 112,
+        "zero_cost_shots": 16,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 354,
+          "b": 360
+        },
+        "damage_current": {
+          "a": 285,
+          "b": 283
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 378.7,
+        "deployed": 12,
+        "deaths": 12,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 325,
+        "zero_damage_shots": 0,
+        "raw_damage": 22314,
+        "actual_damage": 20267,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 35,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 274,
+          "b": 292
+        },
+        "damage_current": {
+          "a": 219,
+          "b": 220
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "haste-amplifier/repeat",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "repeat",
+        "support": "haste-amplifier",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 467.5,
+        "deployed": 19,
+        "deaths": 19,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 349,
+        "zero_damage_shots": 21,
+        "raw_damage": 32232,
+        "actual_damage": 27523,
+        "recoil_events": 349,
+        "self_hp_spent": 9199,
+        "repair_received": 5555,
+        "floor_shots": 54,
+        "zero_cost_shots": 4,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 419,
+          "b": 452
+        },
+        "damage_current": {
+          "a": 336,
+          "b": 357
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 410.7,
+        "deployed": 13,
+        "deaths": 13,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 347,
+        "zero_damage_shots": 24,
+        "raw_damage": 24022,
+        "actual_damage": 20829,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 415,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 309,
+          "b": 354
+        },
+        "damage_current": {
+          "a": 235,
+          "b": 279
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "synergies",
+        "label": "haste-amplifier/repeat",
+        "level": 15,
+        "core": "core_resonance",
+        "counter": "repeat",
+        "support": "haste-amplifier",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": null
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 371.3,
+        "deployed": 15,
+        "deaths": 15,
+        "median_destroyed_life_seconds": 31.5,
+        "shots": 286,
+        "zero_damage_shots": 20,
+        "raw_damage": 25953,
+        "actual_damage": 22425,
+        "recoil_events": 286,
+        "self_hp_spent": 7493,
+        "repair_received": 4819,
+        "floor_shots": 55,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 352,
+          "b": 295
+        },
+        "damage_current": {
+          "a": 268,
+          "b": 229
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 456.8,
+        "deployed": 15,
+        "deaths": 15,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 388,
+        "zero_damage_shots": 29,
+        "raw_damage": 26840,
+        "actual_damage": 22921,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 515,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 396,
+          "b": 368
+        },
+        "damage_current": {
+          "a": 309,
+          "b": 281
+        },
+        "budgets": {},
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "5356/starter",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "starter",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "login_only",
+          "credits": 5356,
+          "pieces": {
+            "common": 24,
+            "rare": 12,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 335.3,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 94.5,
+        "shots": 287,
+        "zero_damage_shots": 0,
+        "raw_damage": 15498,
+        "actual_damage": 12528,
+        "recoil_events": 287,
+        "self_hp_spent": 4879,
+        "repair_received": 4190,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 254,
+          "b": 251
+        },
+        "damage_current": {
+          "a": 157,
+          "b": 179
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "recoil_cannon": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "shield": 4,
+              "armor": 4,
+              "repair": 4,
+              "amplifier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4200,
+            "remaining_credits": 1156,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "shield": 24,
+              "armor": 24,
+              "repair": 24,
+              "amplifier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "shield": 8,
+              "armor": 8,
+              "repair": 8,
+              "amplifier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 161.8,
+        "deployed": 3,
+        "deaths": 3,
+        "median_destroyed_life_seconds": 58.5,
+        "shots": 80,
+        "zero_damage_shots": 0,
+        "raw_damage": 3280,
+        "actual_damage": 2778,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 101,
+          "b": 84
+        },
+        "damage_current": {
+          "a": 41,
+          "b": 46
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "railgun": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "shield": 4,
+              "armor": 4,
+              "repair": 4,
+              "amplifier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4200,
+            "remaining_credits": 1156,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "shield": 24,
+              "armor": 24,
+              "repair": 24,
+              "amplifier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "shield": 8,
+              "armor": 8,
+              "repair": 8,
+              "amplifier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "5356/starter",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "starter",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "login_only",
+          "credits": 5356,
+          "pieces": {
+            "common": 24,
+            "rare": 12,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 379.8,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 63.1,
+        "shots": 296,
+        "zero_damage_shots": 0,
+        "raw_damage": 15984,
+        "actual_damage": 12879,
+        "recoil_events": 296,
+        "self_hp_spent": 5015,
+        "repair_received": 4171,
+        "floor_shots": 1,
+        "zero_cost_shots": 1,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 273,
+          "b": 283
+        },
+        "damage_current": {
+          "a": 186,
+          "b": 168
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "shield": 4,
+              "armor": 4,
+              "repair": 4,
+              "amplifier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4200,
+            "remaining_credits": 1156,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "shield": 24,
+              "armor": 24,
+              "repair": 24,
+              "amplifier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "shield": 8,
+              "armor": 8,
+              "repair": 8,
+              "amplifier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "recoil_cannon": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 175.8,
+        "deployed": 4,
+        "deaths": 4,
+        "median_destroyed_life_seconds": 32.5,
+        "shots": 84,
+        "zero_damage_shots": 0,
+        "raw_damage": 3444,
+        "actual_damage": 3073,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 90,
+          "b": 113
+        },
+        "damage_current": {
+          "a": 51,
+          "b": 48
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "shield": 4,
+              "armor": 4,
+              "repair": 4,
+              "amplifier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4200,
+            "remaining_credits": 1156,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "shield": 24,
+              "armor": 24,
+              "repair": 24,
+              "amplifier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "shield": 8,
+              "armor": 8,
+              "repair": 8,
+              "amplifier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "railgun": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "5356/pierce",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "login_only",
+          "credits": 5356,
+          "pieces": {
+            "common": 24,
+            "rare": 12,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 147.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 152,
+        "zero_damage_shots": 0,
+        "raw_damage": 8208,
+        "actual_damage": 7188,
+        "recoil_events": 152,
+        "self_hp_spent": 2584,
+        "repair_received": 2200,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 76,
+          "b": 94
+        },
+        "damage_current": {
+          "a": 43,
+          "b": 38
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "recoil_cannon": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 3,
+              "shield_breaker": 1,
+              "armor": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "railgun": 12,
+              "shield_breaker": 0,
+              "armor": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 445.6,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 212.55,
+        "shots": 412,
+        "zero_damage_shots": 0,
+        "raw_damage": 16892,
+        "actual_damage": 15334,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 279,
+          "b": 307
+        },
+        "damage_current": {
+          "a": 175,
+          "b": 201
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "railgun": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 3,
+              "shield_breaker": 1,
+              "armor": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "railgun": 12,
+              "shield_breaker": 0,
+              "armor": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "5356/pierce",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "login_only",
+          "credits": 5356,
+          "pieces": {
+            "common": 24,
+            "rare": 12,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 420.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 66.5,
+        "shots": 340,
+        "zero_damage_shots": 0,
+        "raw_damage": 18360,
+        "actual_damage": 15728,
+        "recoil_events": 340,
+        "self_hp_spent": 5780,
+        "repair_received": 5341,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 291,
+          "b": 255
+        },
+        "damage_current": {
+          "a": 186,
+          "b": 160
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 3,
+              "shield_breaker": 1,
+              "armor": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "railgun": 12,
+              "shield_breaker": 0,
+              "armor": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "recoil_cannon": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 421.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 248.75,
+        "shots": 420,
+        "zero_damage_shots": 0,
+        "raw_damage": 17220,
+        "actual_damage": 15500,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 20,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 270,
+          "b": 229
+        },
+        "damage_current": {
+          "a": 165,
+          "b": 134
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 3,
+              "shield_breaker": 1,
+              "armor": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "railgun": 12,
+              "shield_breaker": 0,
+              "armor": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "railgun": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "5356/control",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "control",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "login_only",
+          "credits": 5356,
+          "pieces": {
+            "common": 24,
+            "rare": 12,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 354.7,
+        "deployed": 9,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 31.5,
+        "shots": 317,
+        "zero_damage_shots": 0,
+        "raw_damage": 17118,
+        "actual_damage": 15497,
+        "recoil_events": 317,
+        "self_hp_spent": 5389,
+        "repair_received": 5085,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 324,
+          "b": 325
+        },
+        "damage_current": {
+          "a": 241,
+          "b": 226
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "recoil_cannon": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "emp": 3,
+              "virus": 1,
+              "cleanser": 3,
+              "barrier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "emp": 12,
+              "virus": 0,
+              "cleanser": 12,
+              "barrier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 348.1,
+        "deployed": 9,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 34.5,
+        "shots": 293,
+        "zero_damage_shots": 0,
+        "raw_damage": 12013,
+        "actual_damage": 11301,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 17,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 286,
+          "b": 306
+        },
+        "damage_current": {
+          "a": 193,
+          "b": 217
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "railgun": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "emp": 3,
+              "virus": 1,
+              "cleanser": 3,
+              "barrier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "emp": 12,
+              "virus": 0,
+              "cleanser": 12,
+              "barrier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "5356/control",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "control",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "login_only",
+          "credits": 5356,
+          "pieces": {
+            "common": 24,
+            "rare": 12,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 324.3,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 117.2,
+        "shots": 278,
+        "zero_damage_shots": 0,
+        "raw_damage": 15012,
+        "actual_damage": 13641,
+        "recoil_events": 278,
+        "self_hp_spent": 4726,
+        "repair_received": 4296,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 309,
+          "b": 266
+        },
+        "damage_current": {
+          "a": 216,
+          "b": 188
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "emp": 3,
+              "virus": 1,
+              "cleanser": 3,
+              "barrier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "emp": 12,
+              "virus": 0,
+              "cleanser": 12,
+              "barrier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "recoil_cannon": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 411.6,
+        "deployed": 12,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 33.5,
+        "shots": 337,
+        "zero_damage_shots": 0,
+        "raw_damage": 13817,
+        "actual_damage": 12934,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 332,
+          "b": 365
+        },
+        "damage_current": {
+          "a": 230,
+          "b": 249
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 4,
+              "pulse_cannon": 4,
+              "emp": 3,
+              "virus": 1,
+              "cleanser": 3,
+              "barrier": 4
+            },
+            "initial_credits": 5356,
+            "spent_credits": 3700,
+            "remaining_credits": 1656,
+            "initial_fragments": {
+              "laser": 24,
+              "pulse_cannon": 24,
+              "emp": 12,
+              "virus": 0,
+              "cleanser": 12,
+              "barrier": 24
+            },
+            "remaining_fragments": {
+              "laser": 8,
+              "pulse_cannon": 8,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 8
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 3,
+              "laser": 4,
+              "barrier": 4,
+              "repair": 4,
+              "emp": 3,
+              "cleanser": 3
+            },
+            "initial_credits": 5356,
+            "spent_credits": 4500,
+            "remaining_credits": 856,
+            "initial_fragments": {
+              "railgun": 12,
+              "laser": 24,
+              "barrier": 24,
+              "repair": 24,
+              "emp": 12,
+              "cleanser": 12
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 8,
+              "barrier": 8,
+              "repair": 8,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "19274/starter",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "starter",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "casual_2",
+          "credits": 19274,
+          "pieces": {
+            "common": 72,
+            "rare": 36,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 122.3,
+        "deployed": 3,
+        "deaths": 3,
+        "median_destroyed_life_seconds": 11.5,
+        "shots": 34,
+        "zero_damage_shots": 0,
+        "raw_damage": 1972,
+        "actual_damage": 1696,
+        "recoil_events": 34,
+        "self_hp_spent": 646,
+        "repair_received": 342,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 77,
+          "b": 72
+        },
+        "damage_current": {
+          "a": 30,
+          "b": 39
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "recoil_cannon": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "shield": 5,
+              "armor": 5,
+              "repair": 5,
+              "amplifier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 7800,
+            "remaining_credits": 11474,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "shield": 72,
+              "armor": 72,
+              "repair": 72,
+              "amplifier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "shield": 36,
+              "armor": 36,
+              "repair": 36,
+              "amplifier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 99.8,
+        "deployed": 2,
+        "deaths": 2,
+        "median_destroyed_life_seconds": 19.0,
+        "shots": 14,
+        "zero_damage_shots": 0,
+        "raw_damage": 616,
+        "actual_damage": 471,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 58,
+          "b": 65
+        },
+        "damage_current": {
+          "a": 18,
+          "b": 33
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "railgun": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "shield": 5,
+              "armor": 5,
+              "repair": 5,
+              "amplifier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 7800,
+            "remaining_credits": 11474,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "shield": 72,
+              "armor": 72,
+              "repair": 72,
+              "amplifier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "shield": 36,
+              "armor": 36,
+              "repair": 36,
+              "amplifier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "19274/starter",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "starter",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "casual_2",
+          "credits": 19274,
+          "pieces": {
+            "common": 72,
+            "rare": 36,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 371.1,
+        "deployed": 9,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 28.6,
+        "shots": 275,
+        "zero_damage_shots": 0,
+        "raw_damage": 15950,
+        "actual_damage": 13163,
+        "recoil_events": 275,
+        "self_hp_spent": 5159,
+        "repair_received": 4143,
+        "floor_shots": 15,
+        "zero_cost_shots": 1,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 264,
+          "b": 278
+        },
+        "damage_current": {
+          "a": 189,
+          "b": 170
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "shield": 5,
+              "armor": 5,
+              "repair": 5,
+              "amplifier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 7800,
+            "remaining_credits": 11474,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "shield": 72,
+              "armor": 72,
+              "repair": 72,
+              "amplifier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "shield": 36,
+              "armor": 36,
+              "repair": 36,
+              "amplifier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "recoil_cannon": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 407.7,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 62.1,
+        "shots": 356,
+        "zero_damage_shots": 0,
+        "raw_damage": 15664,
+        "actual_damage": 13721,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 288,
+          "b": 303
+        },
+        "damage_current": {
+          "a": 202,
+          "b": 183
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "shield": 5,
+              "armor": 5,
+              "repair": 5,
+              "amplifier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 7800,
+            "remaining_credits": 11474,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "shield": 72,
+              "armor": 72,
+              "repair": 72,
+              "amplifier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "shield": 36,
+              "armor": 36,
+              "repair": 36,
+              "amplifier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "railgun": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "19274/pierce",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "casual_2",
+          "credits": 19274,
+          "pieces": {
+            "common": 72,
+            "rare": 36,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 210.1,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 224,
+        "zero_damage_shots": 0,
+        "raw_damage": 12992,
+        "actual_damage": 11404,
+        "recoil_events": 224,
+        "self_hp_spent": 4225,
+        "repair_received": 3648,
+        "floor_shots": 13,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 85,
+          "b": 139
+        },
+        "damage_current": {
+          "a": 50,
+          "b": 62
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "recoil_cannon": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 5,
+              "shield_breaker": 1,
+              "armor": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "railgun": 36,
+              "shield_breaker": 0,
+              "armor": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "shield_breaker": 0,
+              "armor": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 459.1,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 200.75,
+        "shots": 424,
+        "zero_damage_shots": 0,
+        "raw_damage": 18656,
+        "actual_damage": 16968,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 282,
+          "b": 318
+        },
+        "damage_current": {
+          "a": 177,
+          "b": 212
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "railgun": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 5,
+              "shield_breaker": 1,
+              "armor": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "railgun": 36,
+              "shield_breaker": 0,
+              "armor": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "shield_breaker": 0,
+              "armor": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "19274/pierce",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "casual_2",
+          "credits": 19274,
+          "pieces": {
+            "common": 72,
+            "rare": 36,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 467.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 133.5,
+        "shots": 416,
+        "zero_damage_shots": 0,
+        "raw_damage": 24128,
+        "actual_damage": 20881,
+        "recoil_events": 416,
+        "self_hp_spent": 7888,
+        "repair_received": 7158,
+        "floor_shots": 1,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 363,
+          "b": 285
+        },
+        "damage_current": {
+          "a": 242,
+          "b": 189
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 5,
+              "shield_breaker": 1,
+              "armor": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "railgun": 36,
+              "shield_breaker": 0,
+              "armor": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "shield_breaker": 0,
+              "armor": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "recoil_cannon": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 438.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 101.5,
+        "shots": 400,
+        "zero_damage_shots": 0,
+        "raw_damage": 17600,
+        "actual_damage": 15822,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 20,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 289,
+          "b": 263
+        },
+        "damage_current": {
+          "a": 185,
+          "b": 160
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 5,
+              "shield_breaker": 1,
+              "armor": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "railgun": 36,
+              "shield_breaker": 0,
+              "armor": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "shield_breaker": 0,
+              "armor": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "railgun": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "19274/control",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "control",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "casual_2",
+          "credits": 19274,
+          "pieces": {
+            "common": 72,
+            "rare": 36,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 348.8,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 88.5,
+        "shots": 315,
+        "zero_damage_shots": 0,
+        "raw_damage": 18270,
+        "actual_damage": 16806,
+        "recoil_events": 315,
+        "self_hp_spent": 5985,
+        "repair_received": 5224,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 269,
+          "b": 345
+        },
+        "damage_current": {
+          "a": 196,
+          "b": 243
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "recoil_cannon": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "emp": 5,
+              "virus": 1,
+              "cleanser": 5,
+              "barrier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "emp": 36,
+              "virus": 0,
+              "cleanser": 36,
+              "barrier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "emp": 0,
+              "virus": 0,
+              "cleanser": 0,
+              "barrier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 351.8,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 82.5,
+        "shots": 312,
+        "zero_damage_shots": 0,
+        "raw_damage": 13728,
+        "actual_damage": 12710,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 289,
+          "b": 302
+        },
+        "damage_current": {
+          "a": 200,
+          "b": 217
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "railgun": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "emp": 5,
+              "virus": 1,
+              "cleanser": 5,
+              "barrier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "emp": 36,
+              "virus": 0,
+              "cleanser": 36,
+              "barrier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "emp": 0,
+              "virus": 0,
+              "cleanser": 0,
+              "barrier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "19274/control",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "control",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "casual_2",
+          "credits": 19274,
+          "pieces": {
+            "common": 72,
+            "rare": 36,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 347.1,
+        "deployed": 8,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 64.5,
+        "shots": 310,
+        "zero_damage_shots": 0,
+        "raw_damage": 17980,
+        "actual_damage": 16513,
+        "recoil_events": 310,
+        "self_hp_spent": 5890,
+        "repair_received": 5533,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 311,
+          "b": 286
+        },
+        "damage_current": {
+          "a": 208,
+          "b": 214
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "emp": 5,
+              "virus": 1,
+              "cleanser": 5,
+              "barrier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "emp": 36,
+              "virus": 0,
+              "cleanser": 36,
+              "barrier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "emp": 0,
+              "virus": 0,
+              "cleanser": 0,
+              "barrier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "recoil_cannon": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 305.1,
+        "deployed": 9,
+        "deaths": 9,
+        "median_destroyed_life_seconds": 32.0,
+        "shots": 232,
+        "zero_damage_shots": 0,
+        "raw_damage": 10208,
+        "actual_damage": 9635,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 240,
+          "b": 233
+        },
+        "damage_current": {
+          "a": 170,
+          "b": 148
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 5,
+              "pulse_cannon": 5,
+              "emp": 5,
+              "virus": 1,
+              "cleanser": 5,
+              "barrier": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 9500,
+            "remaining_credits": 9774,
+            "initial_fragments": {
+              "laser": 72,
+              "pulse_cannon": 72,
+              "emp": 36,
+              "virus": 0,
+              "cleanser": 36,
+              "barrier": 72
+            },
+            "remaining_fragments": {
+              "laser": 36,
+              "pulse_cannon": 36,
+              "emp": 0,
+              "virus": 0,
+              "cleanser": 0,
+              "barrier": 36
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 5,
+              "laser": 5,
+              "barrier": 5,
+              "repair": 5,
+              "emp": 5,
+              "cleanser": 5
+            },
+            "initial_credits": 19274,
+            "spent_credits": 12300,
+            "remaining_credits": 6974,
+            "initial_fragments": {
+              "railgun": 36,
+              "laser": 72,
+              "barrier": 72,
+              "repair": 72,
+              "emp": 36,
+              "cleanser": 36
+            },
+            "remaining_fragments": {
+              "railgun": 0,
+              "laser": 36,
+              "barrier": 36,
+              "repair": 36,
+              "emp": 0,
+              "cleanser": 0
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "33072/starter",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "starter",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "regular_4",
+          "credits": 33072,
+          "pieces": {
+            "common": 144,
+            "rare": 72,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 332.3,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 33.0,
+        "shots": 226,
+        "zero_damage_shots": 0,
+        "raw_damage": 13786,
+        "actual_damage": 11374,
+        "recoil_events": 226,
+        "self_hp_spent": 4294,
+        "repair_received": 3633,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 243,
+          "b": 231
+        },
+        "damage_current": {
+          "a": 144,
+          "b": 166
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "recoil_cannon": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "shield": 6,
+              "armor": 6,
+              "repair": 6,
+              "amplifier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 13800,
+            "remaining_credits": 19272,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "shield": 144,
+              "armor": 144,
+              "repair": 144,
+              "amplifier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "shield": 68,
+              "armor": 68,
+              "repair": 68,
+              "amplifier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 116.6,
+        "deployed": 3,
+        "deaths": 3,
+        "median_destroyed_life_seconds": 13.0,
+        "shots": 28,
+        "zero_damage_shots": 0,
+        "raw_damage": 1288,
+        "actual_damage": 980,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 69,
+          "b": 66
+        },
+        "damage_current": {
+          "a": 24,
+          "b": 36
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "railgun": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "shield": 6,
+              "armor": 6,
+              "repair": 6,
+              "amplifier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 13800,
+            "remaining_credits": 19272,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "shield": 144,
+              "armor": 144,
+              "repair": 144,
+              "amplifier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "shield": 68,
+              "armor": 68,
+              "repair": 68,
+              "amplifier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "33072/starter",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "starter",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "regular_4",
+          "credits": 33072,
+          "pieces": {
+            "common": 144,
+            "rare": 72,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 121.6,
+        "deployed": 3,
+        "deaths": 3,
+        "median_destroyed_life_seconds": 12.0,
+        "shots": 36,
+        "zero_damage_shots": 0,
+        "raw_damage": 2196,
+        "actual_damage": 1723,
+        "recoil_events": 36,
+        "self_hp_spent": 684,
+        "repair_received": 372,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 72,
+          "b": 79
+        },
+        "damage_current": {
+          "a": 41,
+          "b": 32
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "shield": 6,
+              "armor": 6,
+              "repair": 6,
+              "amplifier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 13800,
+            "remaining_credits": 19272,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "shield": 144,
+              "armor": 144,
+              "repair": 144,
+              "amplifier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "shield": 68,
+              "armor": 68,
+              "repair": 68,
+              "amplifier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "recoil_cannon": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 414.8,
+        "deployed": 11,
+        "deaths": 11,
+        "median_destroyed_life_seconds": 34.5,
+        "shots": 335,
+        "zero_damage_shots": 0,
+        "raw_damage": 15410,
+        "actual_damage": 13280,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 283,
+          "b": 336
+        },
+        "damage_current": {
+          "a": 210,
+          "b": 208
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "shield": 6,
+              "armor": 6,
+              "repair": 6,
+              "amplifier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 13800,
+            "remaining_credits": 19272,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "shield": 144,
+              "armor": 144,
+              "repair": 144,
+              "amplifier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "shield": 68,
+              "armor": 68,
+              "repair": 68,
+              "amplifier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "railgun": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "33072/pierce",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "regular_4",
+          "credits": 33072,
+          "pieces": {
+            "common": 144,
+            "rare": 72,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 118.6,
+        "deployed": 4,
+        "deaths": 0,
+        "median_destroyed_life_seconds": null,
+        "shots": 120,
+        "zero_damage_shots": 0,
+        "raw_damage": 7320,
+        "actual_damage": 6288,
+        "recoil_events": 120,
+        "self_hp_spent": 2280,
+        "repair_received": 1777,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 67,
+          "b": 73
+        },
+        "damage_current": {
+          "a": 36,
+          "b": 27
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "recoil_cannon": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 6,
+              "shield_breaker": 1,
+              "armor": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "railgun": 72,
+              "shield_breaker": 0,
+              "armor": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "b",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 453.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 105.1,
+        "shots": 401,
+        "zero_damage_shots": 0,
+        "raw_damage": 18446,
+        "actual_damage": 16393,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 270,
+          "b": 304
+        },
+        "damage_current": {
+          "a": 175,
+          "b": 205
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "railgun": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 6,
+              "shield_breaker": 1,
+              "armor": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "railgun": 72,
+              "shield_breaker": 0,
+              "armor": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "33072/pierce",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "pierce",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "regular_4",
+          "credits": 33072,
+          "pieces": {
+            "common": 144,
+            "rare": 72,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 441.1,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 47.849999999999994,
+        "shots": 358,
+        "zero_damage_shots": 0,
+        "raw_damage": 21838,
+        "actual_damage": 18675,
+        "recoil_events": 358,
+        "self_hp_spent": 6802,
+        "repair_received": 6206,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 316,
+          "b": 273
+        },
+        "damage_current": {
+          "a": 211,
+          "b": 184
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 6,
+              "shield_breaker": 1,
+              "armor": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "railgun": 72,
+              "shield_breaker": 0,
+              "armor": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "recoil_cannon": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 458.1,
+        "deployed": 7,
+        "deaths": 7,
+        "median_destroyed_life_seconds": 249.0,
+        "shots": 512,
+        "zero_damage_shots": 0,
+        "raw_damage": 23552,
+        "actual_damage": 21013,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 38,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 319,
+          "b": 271
+        },
+        "damage_current": {
+          "a": 207,
+          "b": 176
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 6,
+              "shield_breaker": 1,
+              "armor": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "railgun": 72,
+              "shield_breaker": 0,
+              "armor": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "shield_breaker": 0,
+              "armor": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "railgun": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "33072/control",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "control",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "a",
+        "budget": {
+          "profile": "regular_4",
+          "credits": 33072,
+          "pieces": {
+            "common": 144,
+            "rare": 72,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 334.6,
+        "deployed": 10,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 49.25,
+        "shots": 283,
+        "zero_damage_shots": 0,
+        "raw_damage": 17263,
+        "actual_damage": 15626,
+        "recoil_events": 283,
+        "self_hp_spent": 5377,
+        "repair_received": 5026,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 289,
+          "b": 294
+        },
+        "damage_current": {
+          "a": 220,
+          "b": 202
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "recoil_cannon": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "recoil_cannon": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "emp": 6,
+              "virus": 1,
+              "cleanser": 6,
+              "barrier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "emp": 72,
+              "virus": 0,
+              "cleanser": 72,
+              "barrier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": true,
+        "finished": true,
+        "seconds": 372.1,
+        "deployed": 8,
+        "deaths": 5,
+        "median_destroyed_life_seconds": 33.5,
+        "shots": 334,
+        "zero_damage_shots": 0,
+        "raw_damage": 15364,
+        "actual_damage": 14491,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 327,
+          "b": 313
+        },
+        "damage_current": {
+          "a": 243,
+          "b": 219
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "railgun": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "railgun": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "emp": 6,
+              "virus": 1,
+              "cleanser": 6,
+              "barrier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "emp": 72,
+              "virus": 0,
+              "cleanser": 72,
+              "barrier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    },
+    {
+      "case": {
+        "axis": "budget",
+        "label": "33072/control",
+        "level": 4,
+        "core": "core_resonance",
+        "counter": "control",
+        "support": "control",
+        "picks": {},
+        "seed": 0,
+        "slot_side": "b",
+        "budget": {
+          "profile": "regular_4",
+          "credits": 33072,
+          "pieces": {
+            "common": 144,
+            "rare": 72,
+            "epic": 0,
+            "legendary": 0
+          }
+        }
+      },
+      "candidate": {
+        "slot": "recoil_cannon",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 299.1,
+        "deployed": 8,
+        "deaths": 8,
+        "median_destroyed_life_seconds": 47.5,
+        "shots": 250,
+        "zero_damage_shots": 0,
+        "raw_damage": 15250,
+        "actual_damage": 14286,
+        "recoil_events": 250,
+        "self_hp_spent": 4750,
+        "repair_received": 4074,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 287,
+          "b": 234
+        },
+        "damage_current": {
+          "a": 206,
+          "b": 169
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "emp": 6,
+              "virus": 1,
+              "cleanser": 6,
+              "barrier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "emp": 72,
+              "virus": 0,
+              "cleanser": 72,
+              "barrier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "recoil_cannon": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "recoil_cannon": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "recoil_cannon": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      },
+      "reference": {
+        "slot": "railgun",
+        "winner": "a",
+        "slot_won": false,
+        "finished": true,
+        "seconds": 338.6,
+        "deployed": 6,
+        "deaths": 6,
+        "median_destroyed_life_seconds": 135.85,
+        "shots": 289,
+        "zero_damage_shots": 0,
+        "raw_damage": 13294,
+        "actual_damage": 12718,
+        "recoil_events": 0,
+        "self_hp_spent": 0,
+        "repair_received": 0,
+        "floor_shots": 0,
+        "zero_cost_shots": 0,
+        "hp_floor_violations": 0,
+        "total_current": {
+          "a": 291,
+          "b": 263
+        },
+        "damage_current": {
+          "a": 215,
+          "b": 180
+        },
+        "budgets": {
+          "a": {
+            "levels": {
+              "laser": 6,
+              "pulse_cannon": 6,
+              "emp": 6,
+              "virus": 1,
+              "cleanser": 6,
+              "barrier": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 15500,
+            "remaining_credits": 17572,
+            "initial_fragments": {
+              "laser": 144,
+              "pulse_cannon": 144,
+              "emp": 72,
+              "virus": 0,
+              "cleanser": 72,
+              "barrier": 144
+            },
+            "remaining_fragments": {
+              "laser": 68,
+              "pulse_cannon": 68,
+              "emp": 6,
+              "virus": 0,
+              "cleanser": 6,
+              "barrier": 68
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          },
+          "b": {
+            "levels": {
+              "railgun": 6,
+              "laser": 6,
+              "barrier": 6,
+              "repair": 6,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "initial_credits": 33072,
+            "spent_credits": 19800,
+            "remaining_credits": 13272,
+            "initial_fragments": {
+              "railgun": 72,
+              "laser": 144,
+              "barrier": 144,
+              "repair": 144,
+              "emp": 72,
+              "cleanser": 72
+            },
+            "remaining_fragments": {
+              "railgun": 6,
+              "laser": 68,
+              "barrier": 68,
+              "repair": 68,
+              "emp": 6,
+              "cleanser": 6
+            },
+            "flux_spent": 0,
+            "talent_spend": 0
+          }
+        },
+        "talent_cost": {
+          "circuit_credits_cost": 0,
+          "flux_cost": 0
+        }
+      }
+    }
+  ]
+}

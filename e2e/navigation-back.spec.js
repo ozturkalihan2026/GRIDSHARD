@@ -4,7 +4,7 @@ const {waitForParticipantReady}=require('./ui-helpers');
 test('all navigation backs share the arrow-only 44px gold control and retain destinations',async({page},info)=>{
  await page.goto('/?e2e=1');await waitForParticipantReady(page,60000);
  const buttons=page.locator('button.navigation-back');
- await expect(buttons).toHaveCount(11);
+ await expect(buttons).toHaveCount(12);
  for(const button of await buttons.all()) {
   await expect(button).toHaveText('');
   await expect(button.locator('svg path')).toHaveAttribute('d','m12 5-7 7 7 7M5 12h15');
@@ -75,10 +75,10 @@ test('team management and direct-message back arrows return without a mutation',
  expect(mutations).toEqual([]);
 });
 
-test('gold back/forward surfaces keep one face in TR/EN at 320 and 393px, including all interaction states',async({page},info)=>{
- test.setTimeout(120000);
- await page.goto('/?e2e=1');await waitForParticipantReady(page,60000);
- for(const [width,height] of [[320,568],[393,852]]) for(const language of ['tr','en']){
+for(const [width,height] of [[320,568],[393,852]]) for(const language of ['tr','en']){
+ test(`gold back/forward interaction states at ${width}px (${language})`,async({page},info)=>{
+  test.setTimeout(120000);
+  await page.goto('/?e2e=1',{waitUntil:'domcontentloaded'});await waitForParticipantReady(page,60000);
   await page.setViewportSize({width,height});
   await page.evaluate(language=>window.GridshardI18n.apply(language),language);
   await page.locator('[data-shell-screen="menu"]').click();
@@ -118,5 +118,5 @@ test('gold back/forward surfaces keep one face in TR/EN at 320 and 393px, includ
   await expect(complete.locator('svg')).toHaveCount(0);await expect(complete).not.toHaveText('');
   await complete.click();await expect(page.locator('.guide-overlay[open]')).toHaveCount(0);
   await page.evaluate(()=>window.__navGuide.root.remove());
- }
-});
+ });
+}

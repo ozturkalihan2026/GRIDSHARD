@@ -24,19 +24,27 @@ AUTHORED_SHOP_PATTERNS = {
     'dockyard_latch': 'avatar_frame_id', 'workshop_shelf': 'avatar_frame_id',
     'dockyard_deck': 'profile_background_id', 'workshop_bay': 'profile_background_id',
 }
+AUTHORED_SEASON_PATTERNS = {
+    f'{theme}_{kind}': field
+    for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring')
+    for kind, field in (('frame', 'avatar_frame_id'), ('background', 'profile_background_id'))
+}
+AUTHORED_PATTERNS = {**AUTHORED_SHOP_PATTERNS, **AUTHORED_SEASON_PATTERNS}
 
 
 def checked_shop_art(item):
-    """Versioned native art, not a renamed/recolored competition motif."""
+    """Versioned authored art. Shop and season stock are deliberately separate."""
     look = item['look']
     pattern = look['pattern']
-    if (item['field'] != AUTHORED_SHOP_PATTERNS[pattern]
-            or item.get('inventory_pool') != 'shop'
+    shop = pattern in AUTHORED_SHOP_PATTERNS
+    pool, directory = ('shop', 'cosmetics-shop-v1') if shop else ('competition', 'cosmetics-season-v1')
+    if (item['field'] != AUTHORED_PATTERNS[pattern]
+            or item.get('inventory_pool') != pool
             or set(look) != {'color', 'accent', 'pattern', 'asset'}):
         raise CosmeticReleaseError('Authored shop art has an invalid field or stock pool')
     asset = look['asset']
     if (not isinstance(asset, dict) or set(asset) != {'path', 'sha256'}
-            or asset['path'] != f'assets/ui/cosmetics-shop-v1/{pattern}.svg'
+            or asset['path'] != f'assets/ui/{directory}/{pattern}.svg'
             or not re.fullmatch(r'[0-9a-f]{64}', str(asset['sha256']))):
         raise CosmeticReleaseError('Invalid authored cosmetic asset')
     root = Path(os.environ.get('GRIDSHARD_CLIENT_DIR') or Path(__file__).resolve().parents[2] / 'client').resolve()
@@ -50,6 +58,11 @@ def checked_shop_art(item):
         if b'<!DOCTYPE' in data.upper() or b'<!ENTITY' in data.upper():
             raise ValueError()
         svg = ET.fromstring(data)
+        expected_box = '0 0 128 128' if item['field'] == 'avatar_frame_id' else '0 0 640 240'
+        if svg.attrib.get('viewBox') != expected_box:
+            raise ValueError()
+        if item['field'] == 'profile_background_id' and svg.attrib.get('preserveAspectRatio') != 'none':
+            raise ValueError()
         allowed = {'svg', 'defs', 'linearGradient', 'stop', 'path', 'rect', 'circle'}
         for node in svg.iter():
             if node.tag.removeprefix('{http://www.w3.org/2000/svg}') not in allowed:
@@ -60,6 +73,10 @@ def checked_shop_art(item):
                     raise ValueError()
     except (ET.ParseError, ValueError) as exc:
         raise CosmeticReleaseError('Unsafe authored cosmetic SVG') from exc
+    geometry_keys = {'d','x','y','width','height','rx','ry','r','cx','cy','viewBox','transform'}
+    geometry = [(node.tag, {k:v for k,v in node.attrib.items() if k in geometry_keys})
+                for node in svg.iter() if node.tag.rsplit('}',1)[-1] in {'svg','path','rect','circle'}]
+    return fingerprint(geometry)
 
 
 class CosmeticReleaseError(ValueError):
@@ -118,11 +135,10 @@ class CosmeticReleaseRegistry:
             designs.add(design)
             look = item.get("look", {})
             if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", identity)
-                or look.get("pattern") not in {"arcs", "rays", "tides", *AUTHORED_SHOP_PATTERNS}
+                or look.get("pattern") not in {"arcs", "rays", "tides", *AUTHORED_PATTERNS}
                 or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", str(look.get(k, ""))) for k in ("color", "accent"))):
                 raise CosmeticReleaseError("Unsupported cosmetic rendering contract")
-            if look['pattern'] in AUTHORED_SHOP_PATTERNS:
-                checked_shop_art(item)
+            authored_structure = checked_shop_art(item) if look['pattern'] in AUTHORED_PATTERNS else None
             if item["field"] == "team_emblem_id" and not re.fullmatch(r"[0-9., \-MmLlHhVvCcSsQqTtAaZz]+", look.get("path", "")):
                 raise CosmeticReleaseError("Unsafe emblem path")
             visual = fingerprint({"field": item["field"], "look": look})
@@ -130,7 +146,7 @@ class CosmeticReleaseRegistry:
                 raise CosmeticReleaseError("Duplicate visual under a different name")
             visuals.add(visual)
             if item["field"] != "team_name_color_id":
-                structure = fingerprint({"field": item["field"], "pattern": look["pattern"], "path": look.get("path")})
+                structure = authored_structure or fingerprint({"field": item["field"], "pattern": look["pattern"], "path": look.get("path")})
                 if structure in structures:
                     raise CosmeticReleaseError("Recolor of an existing design; create a new authored motif")
                 structures.add(structure)

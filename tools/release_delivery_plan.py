@@ -186,7 +186,7 @@ def render_index(releases, backlog):
         note = season_timing_note(r['season'])
         timing = f' ({note})' if note else ''
         target = r['target_release_on'] + f" ({publication_label(r)})"
-        if r.get('server_transition_policy'): target += ' paket hazırlığı; canlı S1 sonrası'
+        if r.get('server_transition_policy'): target += ' planlanan hazırlık; erken geçiş kararlılık kabulüne bağlı'
         lines.append(f"| {link(r['delivery_document'], INDEX, r['version'])} | {r['content']} | {r['work_starts_on']} | {r['scope_freezes_on']} | {r['tests_start_on']} | {target} | S{r['season']['number']}: {r['season']['starts_on']}, 03.00 TR{timing} |")
     for r in releases:
         if r.get('server_transition'):lines+=['',maintenance_summary(r)]

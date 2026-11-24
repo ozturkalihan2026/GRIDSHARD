@@ -128,7 +128,7 @@ test('new player and team cosmetics have distinct previews and remain locked', a
   await page.locator('#avatar-customization-screen [data-open-cosmetic-collection]').click();
   const preview=page.locator('#cosmetic-collection-dialog');
   await expect(preview).toBeVisible();
-  await expect(preview).toContainText('henüz ödül olarak açılmadı');
+  await expect(preview).toContainText('Önizleme sahiplik vermez');
   for(const theme of ['aurora','solar','abyss']) {
     await preview.locator(`[data-collection-theme="${theme}"]`).click();
     await expect(preview).toHaveAttribute('data-collection-theme',theme);
@@ -142,9 +142,9 @@ test('new player and team cosmetics have distinct previews and remain locked', a
   await page.evaluate(()=>window.GridshardI18n.apply('en'));
   await page.locator('#avatar-customization-screen [data-open-cosmetic-collection]').click();
   await expect(preview.locator('h2')).toHaveText('Upcoming Collections');
-  await expect(preview).toContainText('Previewing does not grant ownership');
+  await expect(preview).toContainText('Preview does not grant ownership');
   await preview.locator('[data-collection-theme="solar"]').click();
-  await expect(preview.locator('[data-collection-item="solar_frame"]')).toHaveText('Solar Forge Frame');
+  await expect(preview.locator('[data-collection-item="solar_frame"] > strong')).toHaveText('Solar Forge Frame');
   await page.screenshot({path:info.outputPath('collection-english.png')});
   await preview.locator('#cosmetic-collection-close').click();
   await page.evaluate(()=>window.GridshardI18n.apply('tr'));

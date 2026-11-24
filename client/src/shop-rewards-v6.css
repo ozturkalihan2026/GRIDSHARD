@@ -102,7 +102,13 @@
 :root body[data-app-screen] .season-reward-panel .season-pass-cell.is-premium { border-color:#a38a45 !important; background:#2a303c !important; }
 :root body[data-app-screen] .season-reward-panel .season-pass-cell[data-state="claimable"] { border-color:#71dfc6 !important; }
 :root body[data-app-screen] .season-reward-panel .season-pass-cell:is([data-state="locked"],[data-state="pass-locked"]) { border-style:dashed !important; }
-:root body[data-app-screen] .season-pass-tier strong { font:700 13px/1.3 var(--gs-font-display); }
+:root body[data-app-screen] .season-pass-tier {
+  min-width:0;
+  grid-template-columns:minmax(0,1fr);
+  align-self:start;
+  padding-block:8px;
+}
+:root body[data-app-screen] .season-pass-tier strong { font:700 13px/1.3 var(--gs-font-display); overflow-wrap:anywhere; }
 :root body[data-app-screen] .season-pass-tier small { font:600 12px/1.3 var(--gs-font-copy); color:#bed2e8; overflow-wrap:anywhere; }
 
 /* 09 / Alma satırları: mevcut mesaj kutusu teslimi ve hak kontrolü. */
@@ -164,5 +170,5 @@ html.monetization-paused body[data-app-screen] .season-reward-panel :is(
   .season-pass-columns,
   .season-pass-row
 ) {
-  grid-template-columns:48px minmax(0,1fr) !important;
+  grid-template-columns:minmax(88px,2fr) minmax(0,3fr) !important;
 }

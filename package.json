@@ -1,8 +1,8 @@
 {
   "name": "gridshard",
-  "version": "2.4.0",
+  "version": "2.5.0",
   "gridshard": {
-    "androidVersionCode": 15
+    "androidVersionCode": 16
   },
   "private": true,
   "packageManager": "pnpm@11.19.0",

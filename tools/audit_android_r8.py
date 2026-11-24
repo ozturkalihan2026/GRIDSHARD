@@ -49,6 +49,32 @@ def audit_no_monetization(bundle, plugins, classes, mapping):
             raise ValueError('Advertising/Billing manifest entry in free release: ' + name)
 
 
+def audit_free_runtime_plugins(plugins):
+    expected = set(POLICY['included_plugins'])
+    packages = {plugin.get('pkg') for plugin in plugins}
+    classpaths = {plugin.get('classpath') for plugin in plugins}
+    if (len(plugins) != len(expected) or packages != expected
+            or None in classpaths or '' in classpaths or len(classpaths) != len(expected)):
+        raise ValueError('Unexpected free release runtime plugin set')
+
+
+def audit_no_store_bridge(bundle, public_prefix):
+    bridge_assignment = re.compile(rb'(?:\.GridshardNativeStore|\[["\']GridshardNativeStore["\']\])\s*=(?!=)')
+    for name in bundle.namelist():
+        if name.startswith(public_prefix) and name.endswith('.js'):
+            if bridge_assignment.search(bundle.read(name)):
+                raise ValueError('Native store bridge implementation packaged: ' + name)
+
+
+def audit_visible_release_version(html, version):
+    boot = re.findall(r'<span\b[^>]*id="boot-version"[^>]*data-version="([^"]+)"[^>]*>([^<]*)</span>', html)
+    if [(data_version, text.strip()) for data_version, text in boot] != [(version, 'Sürüm: ' + version)]:
+        raise ValueError('Boot identity mismatch')
+    settings = re.findall(r'<dd\b[^>]*id="ui-build-version">([^<]*)</dd>', html)
+    if [text.strip() for text in settings] != [version]:
+        raise ValueError('Settings identity mismatch')
+
+
 def dex_classes(data):
     """Return defined classes, declared methods and runtime class annotations."""
     if data[:4] != b'dex\n' or data[4:7] not in (b'035', b'037', b'038', b'039', b'040'):
@@ -104,7 +130,7 @@ def dex_classes(data):
     return result
 
 
-def audit(aab):
+def audit(aab, expected_version=None):
     with zipfile.ZipFile(aab) as bundle:
         metadata = json.loads(bundle.read(R8_METADATA))
         options = metadata['options']
@@ -122,7 +148,7 @@ def audit(aab):
             raise ValueError('Missing R8 mapping')
         classes, dex_bytes, checksums = {}, 0, set()
         for name in bundle.namelist():
-            if re.fullmatch(r'base/dex/classes\d*\.dex', name):
+            if re.fullmatch(r'[^/]+/dex/classes\d*\.dex', name):
                 data = bundle.read(name); dex_bytes += len(data)
                 checksums.add(hashlib.sha256(data).hexdigest())
                 classes.update(dex_classes(data))
@@ -133,9 +159,14 @@ def audit(aab):
         versions = re.findall(r'id="boot-version"[^>]*data-version="([^"]+)"', html)
         if len(versions) != 1:
             raise ValueError('Missing unique packaged release version')
+        if expected_version is not None and versions[0] != expected_version:
+            raise ValueError(f'Packaged release {versions[0]} differs from expected {expected_version}')
         exclude_monetization = without_monetization(versions[0])
         if exclude_monetization:
+            audit_visible_release_version(html, versions[0])
             audit_no_monetization(bundle, plugins, classes, mapping)
+            audit_free_runtime_plugins(plugins)
+            audit_no_store_bridge(bundle, 'base/assets/public/')
         required = {plugin['classpath']: set() for plugin in plugins}
         required.update({
             'com.aparajita.capacitor.securestorage.SecureStorage': {'internalSetItem', 'internalGetItem'},
@@ -175,8 +206,9 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('aab', type=Path)
     parser.add_argument('--output', type=Path)
+    parser.add_argument('--expected-version')
     args = parser.parse_args()
-    result = audit(args.aab)
+    result = audit(args.aab, expected_version=args.expected_version)
     serialized = json.dumps(result, indent=2) + '\n'
     if args.output:
         args.output.write_text(serialized, encoding='utf-8')

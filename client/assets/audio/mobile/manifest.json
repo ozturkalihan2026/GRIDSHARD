@@ -13,6 +13,14 @@
       "m4a_bytes": 4488,
       "m4a_sha256": "94ccb312237c79108df5e59d664d2c09e1914345062af3d00c046313ecb523f7"
     },
+    "battle_critical_v250": {
+      "sha256": "84bede207743a1ea52a53c84e9e418c954f825485d7f14c50b656e99da1bac86",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 210842,
+      "ogg_sha256": "1987c92337a424d8955cc3724d50a4781d9d613449efd1125d61b35fd32a49e7",
+      "m4a_bytes": 521465,
+      "m4a_sha256": "cad937d0ea707fff877763357b0702d09e4f3d4c96b1166b02e8c0a5a6fa2fac"
+    },
     "battle_fracture_v5": {
       "sha256": "93a56bdf2662b7f500b8a5e1b8ba7728a99574d5508cbff638c10abc20b81a00",
       "wav_bytes": 2822444,
@@ -20,6 +28,30 @@
       "ogg_sha256": "b3f953b894eef20492bd402b9aa0ace980b132ef6836fdb7fa570bdbe08c5d3a",
       "m4a_bytes": 563009,
       "m4a_sha256": "6df96c091680deade8589bd4b0dd587b2b81bc865ce5964ab3b5142829c89d9b"
+    },
+    "battle_intro_v250": {
+      "sha256": "7e86c252a5f86558ac381460112c3851bf1d9645902ee765878a4b4a681a8732",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 175596,
+      "ogg_sha256": "487b7c9579ef6e88275515eff0430906b714a97e8fe0204f7dd432037b81a247",
+      "m4a_bytes": 495079,
+      "m4a_sha256": "49ce0cffc489a03d7dcf85693471c1cd4f9b103e34a12aad690180e7e4fb8f46"
+    },
+    "battle_main_v250": {
+      "sha256": "47ce5b44ccf9f8583b62e6475860c5fd892b249f385e883ca5964e26150f1596",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 206659,
+      "ogg_sha256": "22ae1a3dd329b87ff5cd9bc56a2775d43d1097238a14210c2854a9bbbe1758c6",
+      "m4a_bytes": 520009,
+      "m4a_sha256": "b34d11dd9a56874a764761680e1529b0411f2e8dfb856616938570eedbb1eaec"
+    },
+    "battle_pressure_v250": {
+      "sha256": "fd53f5cea3d028a252c58ad77698733e4a96594798a9ece318586856aa43335e",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 209218,
+      "ogg_sha256": "2b945656866c19110b804e444f8cb67ad39b7b7cf5056e0b1537163c68938875",
+      "m4a_bytes": 523047,
+      "m4a_sha256": "04696bacabbc964b08a9ad398a843fc0449dcd229b185aa4f68aea3ebf1a7bc6"
     },
     "battle_tension_v7_01_sub": {
       "sha256": "36c61d65f722fbafcc49e59cb442a615a4c94610caf8c4300f0504e59ccb7fd0",
@@ -76,6 +108,62 @@
       "ogg_sha256": "17bbfd83deabc646d354a91a73d52cdb754f5e5059f5ea7c34876cef4578a8ce",
       "m4a_bytes": 563009,
       "m4a_sha256": "12aa67cd98e4fd3da90521c2ee4a21f2145569d7498836397f3f599e75fda31e"
+    },
+    "battle_v250_01_sub": {
+      "sha256": "f16cdaad06f155ddcd7f951127147f97a65cbfbb4649df09d04ce7900f287a28",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 122870,
+      "ogg_sha256": "2970bdb17f2c6a474074bba85589657972164422f5e3d5fe042d1ceaa798c8bb",
+      "m4a_bytes": 354340,
+      "m4a_sha256": "21ee5558ceaba5945deae9fe9b04285d9bc28fcdd0a653e6fbb304b7a0574009"
+    },
+    "battle_v250_02_pulse": {
+      "sha256": "80508045a62e3f173e1c5e699939ce619cf4c935bcbbbf3e86244accfd6786dd",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 110997,
+      "ogg_sha256": "4a91f20faa27a9887f5d32e8928e21170623584fdf22a3f27e22c203ad4885c7",
+      "m4a_bytes": 284811,
+      "m4a_sha256": "421b7065dc23ed9e9fe929d816c6ddf9c7b15f3d7cab362efcaa91014469bd84"
+    },
+    "battle_v250_03_percussion": {
+      "sha256": "0aff4a9bc5b40699887eba5b91e55971a1a72f16f6579b7e6135368efcdf3b84",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 164442,
+      "ogg_sha256": "1fb44119a869ea9b694a12b0e39b4ed8fdd1af2a33d21577203aee92ef0cfd41",
+      "m4a_bytes": 462743,
+      "m4a_sha256": "cbf533b837aaf694605441fb18436a5ead313a53991e330e3b1e0b5f492b52f6"
+    },
+    "battle_v250_04_ostinato": {
+      "sha256": "468983039e324c8afe2f7238824666d2d54f9f46151d2c76d17380fa34e89a1d",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 114611,
+      "ogg_sha256": "32130b4404c7d1e43ac02e39e2a9a130b9a0ced8fa3379d8209262dfed6e6483",
+      "m4a_bytes": 431427,
+      "m4a_sha256": "10a27e2ba4cf3bd942cd5101778a3e9cde50f7f7bbe3975f4c16dd8838b6e98b"
+    },
+    "battle_v250_05_shards": {
+      "sha256": "2f242466f54270955d610db24ea1f5a20bd8831fc0419349467176d108404776",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 80532,
+      "ogg_sha256": "d4c0f2900d32f3fce5806e26e8e46ff4b35f7b2dbbf1173f6ef23195d10edb7d",
+      "m4a_bytes": 257192,
+      "m4a_sha256": "112ee9a9ecd0ad336d0ab36e4e6664c72607bf72075d6246ee3a89eba5c0bed9"
+    },
+    "battle_v250_06_dissonance": {
+      "sha256": "11fed658496a40650f85433b0194ca7aba43357b630555777328c26e06a31664",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 129819,
+      "ogg_sha256": "b5b961fd221a2818bff1060fd481c9917a2877a33b48285d4b5abcf971baf9bb",
+      "m4a_bytes": 471472,
+      "m4a_sha256": "bcd7c2c4737af517357fa40bdf7c5239d05c68a2de0538fff923cebe4d27decd"
+    },
+    "battle_v250_07_pressure": {
+      "sha256": "3ec816ee93335fa7d05ac29957b1a940218a10e32bf986eed034870d6a0d573c",
+      "wav_bytes": 2646044,
+      "ogg_bytes": 87991,
+      "ogg_sha256": "62a9a31bc4a21ceab69923cd32618d67e9685c681ee4d32f1f3e316dc6a2b9fc",
+      "m4a_bytes": 206560,
+      "m4a_sha256": "f94146c37b57c0c412447c12908a4ed51d0def6e90680d635154783ccd2f6cb9"
     },
     "battle_v9_01_sub": {
       "sha256": "3576954abbfb12d54b16f085a1ed343e1ac34f559fdb038c49ef32102981f454",
@@ -388,6 +476,14 @@
       "ogg_sha256": "9931d6f31ccda9acaea3fe63c3eae600a82587a78e27e22a5abb683613009bfb",
       "m4a_bytes": 527165,
       "m4a_sha256": "a29674e9dccadb12dda276035d0ff380f4fcbe6c1a50e8df5e52572d09dc743b"
+    },
+    "menu_v250_devrenin_ufku": {
+      "sha256": "3282a89151789ce5d1cbce2906419884699c894d2d81c6fefbbf15ac314832ed",
+      "wav_bytes": 11289644,
+      "ogg_bytes": 898216,
+      "ogg_sha256": "72a04b319bd660f10ae9ae6ee45caea4cd2a234bcf54a0a78284b3610d0227cc",
+      "m4a_bytes": 2076552,
+      "m4a_sha256": "7856287bb4f6b21826d74fe92e887941fe52a50db4187b2c0dc426ba861259be"
     },
     "menu_v8_01_durgun_devre": {
       "sha256": "ec766a40b9a564d91cca17cb312a0511b520361a744986c6f1310254fc8a2deb",

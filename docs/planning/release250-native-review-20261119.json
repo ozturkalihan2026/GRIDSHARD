@@ -1,0 +1,122 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-19",
+  "intended_release": "2.5.0",
+  "working_source_identity": "2.4.0",
+  "artifact_kind": "isolated_debug_apk",
+  "release_accepted": false,
+  "production_changed": false,
+  "main_roster_admitted": false,
+  "app_id": "com.gridshard.review250",
+  "apk_sha256": "2c3c532dec0bb16f225ee0275c2b045cea7eefe094a9d66b8030edd2274d434d",
+  "source_manifest_sha256": "e59efc41c6d9414be675481340c1d604434dcd8fccadd81d31c21a6d69561768",
+  "client_source_sha256": {
+    "client/src/app.js": "a4320d83306a93b5d9694708a1cc5c54c08477fd4d14c9774621bb8bf622e683",
+    "client/src/module-device-art.js": "e0940108c05bf228a190d47c09e34ff7e92a7cd019502ef215c1163c1918ab9e",
+    "client/src/gridshard-audio.js": "e6c8c7ff5da09036ccfff10e1b1431b98b28f9a7203dfc7c74e2da3e2d210404"
+  },
+  "package_audit": {
+    "status": "passed",
+    "version": "2.5.0",
+    "version_code": 15,
+    "defined_classes": 8596,
+    "plugins": [
+      "@aparajita/capacitor-secure-storage",
+      "@capacitor/app",
+      "@capacitor/browser",
+      "@capacitor/push-notifications"
+    ],
+    "advertising_and_billing_excluded": true,
+    "canonical_bridge_source_preserved": true,
+    "release_aab_accepted": false
+  },
+  "native_performance": {
+    "schema_version": 1,
+    "mode": "online",
+    "platform": "android",
+    "graphics_quality": "yuksek",
+    "graphics_auto": true,
+    "battle_perspective": true,
+    "device_memory_gb": 8,
+    "cpu_cores": 8,
+    "duration_ms": 15256,
+    "frame_count": 906,
+    "fps_avg": 59.4,
+    "frame_ms_p50": 16.5,
+    "frame_ms_p95": 16.5,
+    "frame_ms_p99": 16.5,
+    "frame_ms_max": 133.1,
+    "jank_count": 1,
+    "jank_ratio": 0.0011,
+    "freeze_count": 0,
+    "effect_nodes_max": 8,
+    "dom_nodes_max": 4042,
+    "js_heap_mb_max": 10.1,
+    "budget_passed": true,
+    "budget_violations": ""
+  },
+  "audio": {
+    "menu_percent": 5,
+    "battle_percent": 50,
+    "sfx_percent": 100,
+    "menu_status": {
+      "state": "menu",
+      "gestureObserved": true,
+      "pending": 0,
+      "contextState": "running",
+      "decodedAssets": 0,
+      "activeSfx": 0,
+      "currentAsset": "https://localhost/assets/audio/mobile/menu_v250_devrenin_ufku.ogg",
+      "lastError": null
+    },
+    "battle_status": {
+      "state": "battle_intro",
+      "gestureObserved": true,
+      "pending": 0,
+      "contextState": "running",
+      "decodedAssets": 14,
+      "activeSfx": 2,
+      "currentAsset": "./assets/audio/battle_v250_01_sub.wav",
+      "lastError": null
+    },
+    "first_menu_track_selected_for_audition": true,
+    "recoil_playbacks": 4,
+    "speaker_menu_accepted": true,
+    "speaker_battle_mix_accepted": true,
+    "headphone_mix_accepted": true,
+    "human_confirmation": [
+      {
+        "scope": "speaker_menu_5_percent",
+        "answer": "Duyuluyor, dengeli"
+      },
+      {
+        "scope": "speaker_battle_50_sfx_100",
+        "answer": "Müzik ve efektler dengeli"
+      },
+      {
+        "scope": "headphone_same_levels",
+        "answer": "Kulaklıkla da dengeli"
+      }
+    ]
+  },
+  "collection_tile": {
+    "real_image_loaded": true,
+    "natural_width": 512,
+    "asset": "assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+  },
+  "native_lifecycle_accepted": false,
+  "macos_webkit_accepted": false,
+  "human_pvp_accepted": false,
+  "console_accepted": false,
+  "remaining": [
+    "native_lifecycle",
+    "macos_webkit",
+    "manual_pvp_counterplay",
+    "final_signed_aab",
+    "console_declarations",
+    "s1_closeout"
+  ],
+  "runtime_lifecycle_changed_after_review": true,
+  "new_runtime_physical_retest_required": true,
+  "native_lifecycle_note": "The device checker waited for document.hidden after Home; that assumption was not confirmed. Native App state binding was subsequently added and tested on the computer. No new device acceptance is claimed."
+}

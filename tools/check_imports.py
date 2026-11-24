@@ -83,13 +83,8 @@ def top_level(path):
 
 
 def package_of(path):
-    rel = path.relative_to(SERVER).with_suffix("")
-    parts = list(rel.parts)
-    if parts[-1] == "__init__":
-        parts = parts[:-1]
-    else:
-        parts = parts[:-1]
-    return ".".join(parts)
+    source_root = SERVER if path.is_relative_to(SERVER) else ROOT
+    return ".".join(path.relative_to(source_root).parent.parts)
 
 
 def resolve(path, node):

@@ -66,6 +66,25 @@
       "released_body_tr": "S1 takvimi güncellendi!\n\nİlk sezon, Haftalık Devre Turnuvası ve Takımlar Arası Turnuva 24 Kasım 2026 saat 03.00 Türkiye saatiyle otomatik başlayacak. Önceki duyurudaki 30 Kasım tarihi yerine bu yeni tarih geçerlidir.\n\nS1 dört tam hafta sürer ve 22 Aralık 2026 saat 03.00’te kapanır. Haftalık dönemler 24 Kasım–1 Aralık, 1–8 Aralık, 8–15 Aralık ve 15–22 Aralık’tır; sınır saati 03.00’tür. Takım kaydı dönemin ilk üç gününde, eşleşmeler her haftanın 4. gününde, maçlar 5–7. günlerinde yapılır.\n\n240 bot ve 12 bot takımı ilk sezonda yer alır. Botlara ödül verilmez; gerçek sıranın ödülü korunur. Bütün ödül sıraları botlara giderse paket sonraki planın sonuna bir kez eklenir.\n\nSezon sonunda kazanılmış ödüller ve sıralama kasaları Mesaj Kutusu’na aktarılır; Topla ile alınır. Kapanış için oyuncunun çevrimiçi olması gerekmez. Sonrasında sezon arası vardır. S2 tarihi ayrıca duyurulacak; otomatik başlamayacak.\n\nBu takvim için yeni uygulama güncellemesi gerekmez.",
       "released_body_en": "The S1 schedule has changed!\n\nSeason 1, the Weekly Circuit Tournament and the Team Tournament will open automatically on November 24, 2026 at 03:00 Türkiye time (00:00 UTC). This replaces the previously announced November 30 date.\n\nS1 lasts four full weeks and closes on December 22, 2026 at 03:00 Türkiye time. Weekly periods run November 24–December 1, December 1–8, December 8–15 and December 15–22, with boundaries at 03:00 Türkiye time. Team registration is open during the first three days, pairings are on day 4 of each week, and matches run on days 5–7.\n\n240 bots and 12 bot teams join S1. Bots receive no prizes; humans keep their actual rank rewards. A package won entirely by bots is appended to the future reward plan once.\n\nAt closing, earned rewards and ranking crates are delivered to Inbox, where Collect claims them. Players do not need to be online for settlement. An intermission follows; S2 will be announced and approved separately, not started automatically.\n\nNo new app update is required for this schedule.",
       "campaign_type": "season_schedule"
+    },
+    {
+      "notice_id": "preview-2-5-0-stability-and-season-one",
+      "target_version": "2.5.0",
+      "min_server_version": "2.4.0",
+      "status": "published",
+      "delivery": "popup_and_system",
+      "publish_at": "2026-11-24T00:00:00Z",
+      "expires_at": "2026-12-22T00:00:00Z",
+      "target_release_on": "2026-12-21",
+      "season_starts_on": "2026-12-28",
+      "title_tr": "GRIDSHARD 2.5.0 ve ilk sezon",
+      "title_en": "GRIDSHARD 2.5.0 and the first season",
+      "body_tr": "İlk sezon 24 Kasım 2026 saat 03.00’te başlar. Haftalık ve takım turnuvaları aynı takvimi izler. 2.5.0 uzun savaşlarda tahta güncellemelerini iyileştirir. Sonraki sezonun yeni içerikleri kendi açılışında etkinleşir.",
+      "body_en": "Season 1 begins November 24, 2026 at 03:00 Türkiye time. Weekly and team tournaments follow the same schedule. Version 2.5.0 improves board updates in long battles. The next season's new content unlocks when that season opens.",
+      "released_title_tr": "GRIDSHARD 2.5.0 ve ilk sezon",
+      "released_title_en": "GRIDSHARD 2.5.0 and the first season",
+      "released_body_tr": "İlk sezon 24 Kasım 2026 saat 03.00’te başlar. Haftalık ve takım turnuvaları aynı takvimi izler. 2.5.0 uzun savaşlarda tahta güncellemelerini iyileştirir. Sonraki sezonun yeni içerikleri kendi açılışında etkinleşir.",
+      "released_body_en": "Season 1 begins November 24, 2026 at 03:00 Türkiye time. Weekly and team tournaments follow the same schedule. Version 2.5.0 improves board updates in long battles. The next season's new content unlocks when that season opens."
     }
   ]
 }

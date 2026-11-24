@@ -32,7 +32,30 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`S1 real rec
  await page.locator('#rewards-hub-screen [data-open-screen="rewards"]').click();
  await seenRequested;
  await expect(page.locator('#season-reward-track .season-pass-row')).toHaveCount(40);
- const previewTrigger=page.locator('#season-reward-track .reward-chest-button').first();
+ const rowGeometry=await page.locator('#season-reward-track .season-pass-row').evaluateAll(rows=>rows.map(row=>{
+  const tier=row.querySelector('.season-pass-tier');
+  const chest=row.querySelector('.season-pass-cell:not(.is-premium)');
+  const requiredExperience=tier.querySelector('small');
+  const title=tier.querySelector('strong');
+  const label=tier.getBoundingClientRect();
+  const reward=chest.getBoundingClientRect();
+  const fits=element=>{
+   const text=document.createRange();
+   text.selectNodeContents(element);
+   return [...text.getClientRects()].every(line=>line.left>=label.left-1&&line.right<=label.right+1);
+  };
+  return {title:title.textContent,fits:fits(title)&&fits(requiredExperience)&&label.right<reward.left};
+ }));
+ expect(rowGeometry.filter(row=>!row.fits)).toEqual([]);
+ const footerGeometry=await page.locator('#season-rewards-screen').evaluate(screen=>{
+  const panel=screen.querySelector('.season-reward-panel').getBoundingClientRect();
+  const back=screen.querySelector('.navigation-back').getBoundingClientRect();
+  return {panelBottom:panel.bottom,backTop:back.top};
+ });
+ expect(footerGeometry.panelBottom).toBeLessThanOrEqual(footerGeometry.backTop);
+ await page.screenshot({path:info.outputPath('s1-road-rows.png')});
+ const freeChests=page.locator('#season-reward-track .season-pass-cell:not(.is-premium) .reward-chest-button');
+ const previewTrigger=freeChests.first();
  if(isMobile)await previewTrigger.tap();else await previewTrigger.click();
  await expect(page.locator('.reward-preview-panel')).toBeVisible();
  const previewId=await page.locator('.reward-preview-panel').getAttribute('id');
@@ -46,7 +69,11 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`S1 real rec
  }));
  await expect(page.locator('.reward-preview-panel')).toHaveAttribute('id',previewId);
  if(!isMobile){
-  await page.locator('#season-reward-track .reward-chest-button').nth(1).hover();
+  // Playwright hover scrolls the second chest into view, which can legitimately
+  // move the pinned chest out of the scroll area at 320px. Exercise the hover
+  // handlers independently from the real scroll exercised above and below.
+  await freeChests.nth(1).dispatchEvent('pointerenter',{pointerType:'mouse'});
+  await freeChests.nth(1).dispatchEvent('mouseenter');
   await expect(page.locator('.reward-preview-panel')).toHaveAttribute('id',previewId);
  }
  // Resolve both current nodes and their layout in one browser task. A locator

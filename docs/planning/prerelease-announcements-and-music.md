@@ -104,8 +104,10 @@ bestesi; önceki melodinin yalnız yeniden enstrümantasyonu yeni parça sayılm
   savaş kare bütçesi ve SFX anlaşılabilirliği korunsun. Fiziksel Android
   hoparlör ve kulaklık, macOS WebKit ve Android Chrome kabulü kaydedilsin.
 
-Bu çalışma müzik üretimi/lisans alımı yapmaz. Bestelerin üretimi ve öznel
-karşılaştırma kabulü AUDIO-03/AUDIO-04 görevlerinin kendi sürüm kapısıdır.
+İlk brief müzik üretimi yapmıyordu.19 Kasım AUDIO-03 ilerlemesi
+[müzik kabul kaydında](release250-music-acceptance.md); sonraki türler ve
+kozmetik eşlemeleri [koleksiyon-müzik planında](collection-music-sets.md).
+Son cihaz/öznel karşılaştırma kabulü kendi sürüm kapısında kalır.
 
 ## Mevcut seslerin tarayıcı kabulü — 5 Kasım 2026
 

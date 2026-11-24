@@ -56,6 +56,19 @@ def test_publication_window_and_release_cutoff_do_not_open_a_season():
     assert not announcements.can_acknowledge('unknown', NOW)
 
 
+def test_stability_announcement_previews_on_240_and_publishes_on_250():
+    opening = datetime(2026, 11, 24, tzinfo=timezone.utc)
+    notice_id = 'preview-2-5-0-stability-and-season-one'
+    assert all(item['notice_id'] != notice_id
+               for item in announcements.active_announcements('2.3.0', opening))
+    for version, phase in (('2.4.0', 'release-preview'), ('2.5.0', 'season-preview')):
+        latest = announcements.active_announcements(version, opening)[-1]
+        assert latest['notice_id'] == notice_id
+        assert latest['phase'] == phase
+    closing = datetime(2026, 12, 22, tzinfo=timezone.utc)
+    assert not announcements.active_announcements('2.5.0', closing)
+
+
 @pytest.mark.parametrize('change', ['duplicate', 'language', 'timezone', 'window', 'version', 'late-publication', 'delivery', 'server-transition', 'weekly-start', 'maintenance-duration', 'maintenance-timezone', 'minimum-server'])
 def test_bad_catalog_is_rejected(change):
     document = deepcopy(announcements.CATALOG)

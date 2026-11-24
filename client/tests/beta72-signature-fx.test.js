@@ -27,7 +27,9 @@ assert.ok(reducedMotion.includes("animation:gs-arena-flash"));
 assert.ok(reducedMotion.includes(".module-signature-effect > i"));
 
 // Kart imza rozetleri anlık görüntüden gelir ve kart imzasına katılır.
-assert.equal((app.match(/signatureBadges:normalizeSignatureBadges\(/g) || []).length, 3);
+assert.equal((app.match(/signatureBadges:normalizeSignatureBadges\(/g) || []).length, 2);
+assert.ok(app.includes("applyOwnBattleModules(ownPlayer, snapshot)"));
+assert.ok(app.includes("applyOwnBattleModules(player, snapshot)"));
 assert.ok(app.includes("signatureBadges:module.signatureBadges,"));
 assert.ok(app.includes("normalizeSignatureBadges(moduleLike.signatureBadges).map("));
 const cardView = fs.readFileSync("./src/battle/module-card-state-view.js", "utf8");

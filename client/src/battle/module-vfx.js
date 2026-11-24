@@ -371,11 +371,12 @@
       }
       const records=new Map();
       for(const[player,state]of Object.entries(snapshot.players))for(const m of state.modules||[]){
-        const id=this.domId(player,m),deadAt=this.destroyed.get(JSON.stringify([player,m.instance_id]))??-Infinity;
-        if(alive(m)&&deadAt<elapsed){records.set(id,m);this.syncAmbient(id,m);
-          this.rigFor(id)?.classList.toggle("is-phase-active",(m.signature_badges||[]).some(b=>b.kind==="phase"));
-        }else this.forget(id);
+        if(!alive(m)||(this.destroyed.get(JSON.stringify([player,m.instance_id]))??-Infinity)>=elapsed)continue;
+        const id=this.domId(player,m);
+        records.set(id,m);this.syncAmbient(id,m);
+        this.rigFor(id)?.classList.toggle("is-phase-active",(m.signature_badges||[]).some(b=>b.kind==="phase"));
       }
+      for(const[key,at]of this.destroyed)if(at<elapsed)this.destroyed.delete(key);
       this.liveIds=new Set(records.keys());
       for(const id of this.strikes.keys())if(!records.has(id))this.clearStrike(id);
       for(const id of this.ambient.keys())if(!records.has(id)){this.ambient.get(id).remove();this.ambient.delete(id);}

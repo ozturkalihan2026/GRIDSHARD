@@ -37,6 +37,7 @@ assert.deepStrictEqual(
     "./assets/audio/menu_v8_01_durgun_devre.wav",
     "./assets/audio/menu_v8_02_akim_hatti.wav",
     "./assets/audio/menu_v8_03_cekirdek_odasi.wav",
+    "./assets/audio/menu_v250_devrenin_ufku.wav",
   ]
 );
 assert.strictEqual(
@@ -121,7 +122,7 @@ assert.strictEqual(
 
 assert.strictEqual(
   global.GRIDSHARD_AUDIO_MIX.version,
-  "shardglass-seamless-v21"
+  "shardglass-seamless-v22"
 );
 assert.strictEqual(global.GRIDSHARD_BATTLE_LAYERS.length, 7);
 assert.strictEqual(
@@ -146,7 +147,7 @@ assert.deepStrictEqual(
 );
 assert.ok(
   global.GRIDSHARD_CRITICAL_LAYER
-    .includes("battle_v9_07_pressure.wav")
+    .includes("battle_v250_07_pressure.wav")
 );
 assert.strictEqual(
   director.previewMusic("menu").ok,

@@ -72,6 +72,13 @@ from .product_analytics import (
     EVENT_DIMENSIONS, RETENTION_DAYS,
 )
 from .postgres_product_analytics import PostgresProductAnalyticsService
+from .analytics_operations import after_commit as analytics_after_commit, defer_measurement, MeasurementDispatcher
+from .analytics_runner import ObservedPvPTickRunner
+from .liveops_control import paused as new_content_paused, paused_sources
+from .liveops_calendar import load_calendar
+
+paused_sources()
+load_calendar()
 from .display_names import DisplayNameError
 from .account_export import build_personal_export
 from .postgres_repository import (
@@ -331,6 +338,7 @@ async def _runtime_maintenance_loop() -> None:
             last_analytics_prune = time.monotonic()
             try:
                 await asyncio.to_thread(product_analytics_service.prune_expired)
+                await asyncio.to_thread(product_analytics_service.measurement_heartbeat)
             except Exception:
                 logging.getLogger(__name__).warning("Product analytics retention cleanup will retry")
 
@@ -890,6 +898,9 @@ def process_completed_pvp_battle(state) -> None:
             # İsteğe bağlı analitik savaşın otoriter sonucunu değiştiremez.
             logging.getLogger(__name__).warning("Product analytics battle record failed", exc_info=True)
 
+    for player_id in account_player_ids:
+        _observe_battle_completed(state,player_id)
+
     player_ids=tuple(state.players)
     if player_ids:
         matchmaking_service.clear_match(
@@ -908,12 +919,41 @@ async def _finish_battle_off_thread(state):
         await _matchmaking_clear_match(next(iter(state.players)))
 
 
-pvp_tick_runner = PvPTickRunner(
+def _observe_battle_started(session):
+    state=session.engine.state
+    if state.match_type not in {'ranked_pvp','arena_ai',TUTORIAL_TRAINING_MATCH_TYPE}:
+        return
+    flow='training' if state.match_type==TUTORIAL_TRAINING_MATCH_TYPE else 'arena'
+    opponent='ai' if session.ai_player_ids else 'human'
+    owners=state.account_player_ids or tuple(p for p in state.players if p not in session.ai_player_ids)
+    for owner in owners:
+        _queue_product_measurement(owner,'journey_transition',{'step':'battle_started','flow':flow,'opponent':opponent},state.battle_id)
+        _queue_product_measurement(owner,'journey_transition',{'step':'changed_deck_battle_started','flow':flow,'opponent':opponent},state.battle_id)
+
+
+def _observe_battle_completed(state,owner):
+    if state.match_type not in {'ranked_pvp','arena_ai',TUTORIAL_TRAINING_MATCH_TYPE}:
+        return
+    try:
+        session=pvp_service.get_session(state.battle_id)
+        opponent='ai' if session.ai_player_ids else 'human'
+    except PvPSessionError:
+        # Missing session context is not guessed from an "arena" label.
+        _product_measurement_loss()
+        return
+    _queue_product_measurement(owner,'journey_transition',{
+        'step':'battle_completed','flow':'training' if state.match_type==TUTORIAL_TRAINING_MATCH_TYPE else 'arena',
+        'opponent':opponent,'completion':'normal' if state.finish_reason in {'core_destroyed','simultaneous_core_destroyed'} else 'forfeit',
+    },state.battle_id)
+
+
+pvp_tick_runner = ObservedPvPTickRunner(
     pvp_service,
     pvp_websocket_adapter,
     match_finished_callback=(
         _finish_battle_off_thread
     ),
+    match_started_callback=_observe_battle_started,
 )
 player_settings_service = PlayerSettingsService()
 
@@ -942,12 +982,42 @@ _analytics_options = (
     lambda player_id: bool(
         (snapshot := player_data_repository.load(player_id))
         and analytics_enabled(snapshot.settings)
+        and competition_eligible(player_id)
     ),
 )
 product_analytics_service = (
     PostgresProductAnalyticsService(postgres_pool, *_analytics_options)
     if RUNTIME_STRICT else ProductAnalyticsService(*_analytics_options)
 )
+
+
+def _product_measurement(player_id,event_type,dimensions,identity=None,epoch=None):
+    if event_type=='cohort_started':
+        return product_analytics_service.begin_cohort(player_id,dimensions['category'])
+    if event_type=='journey_transition':
+        return product_analytics_service.transition(player_id,**dimensions,transition_id=identity or '',_epoch=epoch)
+    token=hashlib.sha256(f'{product_analytics_service._subject(player_id)}:{event_type}:{identity}'.encode()).hexdigest()[:32] if identity else None
+    return product_analytics_service.record(player_id,event_type,dimensions,request_id=token,client=False,_epoch=epoch)
+
+
+def _product_measurement_loss():
+    product_analytics_service._measurement_write_failed=True
+
+
+product_measurement_dispatcher=MeasurementDispatcher(_product_measurement,_product_measurement_loss)
+
+
+def _queue_product_measurement(player_id,event_type,dimensions,identity=None):
+    try:
+        if RUNTIME_STRICT and PERSISTENT_STATE.active:
+            _product_measurement_loss();return
+        if not player_id or not analytics_enabled(player_settings_service.get_or_create(player_id).to_view()):
+            return
+        if event_type=='cohort_started':
+            _product_measurement(player_id,event_type,dimensions,identity)
+            return
+        product_measurement_dispatcher.submit(player_id,event_type,dimensions,identity,product_analytics_service._measurement_epoch)
+    except Exception:_product_measurement_loss()
 DEFAULT_BATTLE_POOL_PRESET_PATH = (
     PLAYER_DATA_PATH.with_name(
         "web_test_battle_pool_presets.json"
@@ -1141,7 +1211,11 @@ def persistent_operation(function):
             receipts.complete(actor_id, key, response, layout)
             return response
 
-    return guarded
+    observed=analytics_after_commit(guarded,_queue_product_measurement)
+    # Preserve the existing business-handler introspection contract; the
+    # production callable still executes both persistence and observation.
+    observed.__wrapped__=function
+    return observed
 
 
 @contextmanager
@@ -1224,6 +1298,8 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
                 )
         except Exception:
             logging.getLogger(__name__).warning("Committed battle observability unavailable", exc_info=True)
+        for owner in account_ids:
+            _observe_battle_completed(state,owner)
     if state.players:
         matchmaking_service.clear_match(next(iter(state.players)))
 
@@ -1688,6 +1764,7 @@ def create_participant_auth_session(
     request: AuthSessionRequest,
 ) -> dict:
     try:
+        newly_created=participant_auth_service.repository.get(request.player_id) is None
         device_id = str(request.device_id or "").strip() or hashlib.sha256(
             request.device_secret.encode("utf-8")
         ).hexdigest()[:24]
@@ -1716,6 +1793,7 @@ def create_participant_auth_session(
             player_profile_service.get_or_create(request.player_id)
             persist_player_data(request.player_id)
         review_access_service.record_session(request.player_id, device_id, result)
+        defer_measurement(request.player_id,'cohort_started',{'category':'new_player' if newly_created else 'existing_player'})
         return {**result, "device_id": device_id}
     except AuthenticationError as exc:
         raise HTTPException(
@@ -2653,6 +2731,9 @@ async def matchmaking_join(
             league_name_tr=profile["league_name_tr"],
             level=profile["match_level"],
         )
+        _queue_product_measurement(request.player_id,'journey_transition',{
+            'step':'match_requested','flow':'training' if tutorial_match else 'arena','opponent':'none',
+        },'first-accepted-match-request')
         if isinstance(queue_entry, MatchmakingPair):
             queue_entry = await _provision_match_session(
                 queue_entry,
@@ -2819,6 +2900,9 @@ def product_analytics_schema() -> dict:
 def record_product_analytics(request: Request, event: ProductAnalyticsEventRequest) -> dict:
     player_id = _analytics_actor(request)
     try:
+        product_analytics_service._validate(event.event_type,event.dimensions,client=True)
+        if event.event_type=='session_started':
+            product_analytics_service.begin_cohort(player_id,'existing_player')
         accepted = product_analytics_service.record(
             player_id, event.event_type, event.dimensions, request_id=event.request_id,
         )
@@ -2855,6 +2939,7 @@ def update_player_settings(
     player_id: str,
     request: PlayerSettingsRequest,
 ) -> dict:
+    previously_enabled=analytics_enabled(player_settings_service.get_or_create(player_id).to_view())
     try:
         settings = player_settings_service.update(
             player_id,
@@ -2888,6 +2973,8 @@ def update_player_settings(
             product_analytics_service.erase_player(player_id)
         except ProductAnalyticsStorageError as exc:
             raise HTTPException(status_code=503, detail=str(exc)) from exc
+    if not previously_enabled and analytics_enabled(settings.to_view()):
+        defer_measurement(player_id,'cohort_started',{'category':'late_opt_in'})
     return settings.to_view()
 
 
@@ -4981,6 +5068,8 @@ def update_team_cosmetics(team_id: str, request: TeamCosmeticsRequest) -> dict:
         )
     except TeamServiceError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    if not result["replayed"]:
+        defer_measurement(request.player_id,'cosmetic_equipped',{'scope':'team'},identity=request.request_id)
     return {**_current_team_operation_view(team_id, request.player_id), "replayed": result["replayed"]}
 
 
@@ -5286,8 +5375,13 @@ def get_profile(
 @app.get("/profile/{player_id}/meta-progression")
 @persistent_operation
 def get_player_meta_progression(player_id: str) -> dict:
+    from .competition_control import followup_season_active
+
     profile = player_profile_service.get_or_create(player_id)
-    return meta_progression_service.view(profile)
+    return {
+        **meta_progression_service.view(profile),
+        "followup_season_active": followup_season_active(),
+    }
 
 
 @app.middleware('http')
@@ -5373,6 +5467,7 @@ def purchase_player_shop_offer(player_id: str, offer_id: str, request: ShopOffer
     receipt = shop_transactions.purchase(profile,shop_offers.load_catalog,offer_id,request.revision,request.preview_hash,
         request_id=request.request_id,moment=player_profile_service.now(),secret=participant_auth_service.signing_key,
         persist=lambda:persist_player_data(player_id))
+    defer_measurement(player_id,'reward_delivered',{'source':'shop'},identity=f"offer:{receipt['purchase_id']}")
     return dict(profile=profile.to_view(),meta_progression=meta_progression_service.view(profile),shop_purchase_receipt=receipt)
 
 
@@ -5409,6 +5504,7 @@ def claim_player_reward_choice(player_id: str,entitlement_id: str,request: Rewar
             moment=player_profile_service.now(),repository=repository,
             persist=(lambda:persist_player_data(player_id)) if RUNTIME_STRICT else None)
         if not RUNTIME_STRICT:persist_player_data(player_id)
+        defer_measurement(player_id,'reward_delivered',{'source':'choice'},identity=f'choice:{entitlement_id}')
         return dict(profile=profile.to_view(),reward_choice_receipt=receipt)
     except (reward_choices.RewardChoiceError,RewardEntitlementError,RewardDefinitionError) as exc:
         raise HTTPException(status_code=422,detail=str(exc)) from exc
@@ -6255,6 +6351,8 @@ def register_weekly_tournament(request: EventRegistrationOperation) -> dict:
     period_id = str(view["weekly_tournament"]["period"]["id"])
     entry_fee = int(view["weekly_tournament"].get("entry_fee", 100))
     if profile.weekly_tournament_registered_period != period_id:
+        if new_content_paused('competitions'):
+            raise HTTPException(status_code=422,detail='Yeni turnuva kayıtları geçici olarak durduruldu; kazanılmış hakların korunuyor.')
         if profile.circuit_credits < entry_fee:
             raise HTTPException(status_code=422, detail="Turnuva katılımı için yeterli Devre Kredisi yok.")
         profile.circuit_credits -= entry_fee
@@ -6281,6 +6379,8 @@ def register_team_tournament(request: EventRegistrationOperation) -> dict:
         raise HTTPException(status_code=422, detail="Takım turnuvasına yalnız takım lideri kayıt yapabilir.")
     now = datetime.now(timezone.utc)
     period_id = team_tournament_period_id(now)
+    if new_content_paused('competitions') and str(team.get('team_id')) not in team_service.tournament_state(period_id).get('registrations',{}):
+        raise HTTPException(status_code=422,detail='Yeni turnuva kayıtları geçici olarak durduruldu; kazanılmış hakların korunuyor.')
     if not team_tournament_registration_open(period_id, now):
         raise HTTPException(
             status_code=422,
@@ -6778,6 +6878,7 @@ def update_profile_battle_pool(
     player_id: str,
     request: ProfileBattlePoolRequest,
 ) -> dict:
+    previous=set(player_profile_service.get_or_create(player_id).preferred_battle_pool_ids)
     try:
         profile = (
             player_profile_service
@@ -6794,6 +6895,8 @@ def update_profile_battle_pool(
     persist_player_data(
         player_id
     )
+    if previous!=set(profile.preferred_battle_pool_ids):
+        defer_measurement(player_id,'journey_transition',{'step':'deck_changed','flow':'arena','opponent':'none'},identity='first-valid-deck-change')
     return profile.to_view()
 
 
@@ -6803,6 +6906,8 @@ def update_profile_cosmetics(
     player_id: str,
     request: ProfileCosmeticsRequest,
 ) -> dict:
+    before=player_profile_service.get_or_create(player_id)
+    previous=(before.selected_avatar_id,before.selected_avatar_frame_id,before.selected_battle_emoji_id,before.selected_profile_background_id)
     try:
         profile = player_profile_service.set_cosmetics(
             player_id,
@@ -6814,6 +6919,8 @@ def update_profile_cosmetics(
     except PlayerProfileError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     persist_player_data(player_id)
+    current=(profile.selected_avatar_id,profile.selected_avatar_frame_id,profile.selected_battle_emoji_id,profile.selected_profile_background_id)
+    if previous!=current:defer_measurement(player_id,'cosmetic_equipped',{'scope':'player'})
     return profile.to_view()
 
 

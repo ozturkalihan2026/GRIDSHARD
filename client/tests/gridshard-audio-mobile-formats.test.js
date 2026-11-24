@@ -54,7 +54,7 @@ global.AudioContext = FakeAudioContext;
 global.fetch = async (src) => {
   fetched.push(src);
   // Pulse stem'inin mobil türevi sunucuda yokmuş gibi davranır.
-  if (src.endsWith("battle_v9_02_pulse.ogg")) return {ok: false};
+  if (src.endsWith("battle_v250_02_pulse.ogg")) return {ok: false};
   return {ok: true, arrayBuffer: async () => new ArrayBuffer(8)};
 };
 global.GRIDSHARD_AUDIO_ENCODINGS = {
@@ -64,13 +64,14 @@ global.GRIDSHARD_AUDIO_ENCODINGS = {
       "menu_v8_01_durgun_devre",
       "menu_v8_02_akim_hatti",
       "menu_v8_03_cekirdek_odasi",
-      "battle_v9_01_sub",
-      "battle_v9_02_pulse",
-      "battle_v9_03_percussion",
-      "battle_v9_04_ostinato",
-      "battle_v9_05_shards",
-      "battle_v9_06_dissonance",
-      "battle_v9_07_pressure",
+      "menu_v250_devrenin_ufku",
+      "battle_v250_01_sub",
+      "battle_v250_02_pulse",
+      "battle_v250_03_percussion",
+      "battle_v250_04_ostinato",
+      "battle_v250_05_shards",
+      "battle_v250_06_dissonance",
+      "battle_v250_07_pressure",
     ],
     m4a: [],
   },
@@ -98,7 +99,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
   assert.ok(menuDirector.currentTrack instanceof FakeAudio);
   assert.match(
     menuDirector.currentTrack.src,
-    /^\.\/assets\/audio\/mobile\/menu_v8_0[123]_[a-z_]+\.ogg$/
+    /^\.\/assets\/audio\/mobile\/menu_(?:v8_0[123]_[a-z_]+|v250_devrenin_ufku)\.ogg$/
   );
   assert.deepStrictEqual(fetched, []);
   menuDirector.setAppActive(false);
@@ -125,9 +126,9 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
   assert.strictEqual(starts.size, 1, "Yedi stem aynı bağlam zamanında başlamalı");
   assert.ok([...starts][0] > context.currentTime);
 
-  assert.ok(fetched.includes("./assets/audio/mobile/battle_v9_02_pulse.ogg"));
+  assert.ok(fetched.includes("./assets/audio/mobile/battle_v250_02_pulse.ogg"));
   assert.ok(
-    fetched.includes("./assets/audio/battle_v9_02_pulse.wav"),
+    fetched.includes("./assets/audio/battle_v250_02_pulse.wav"),
     "Eksik mobil türev WAV'a düşmeli"
   );
 

@@ -30,6 +30,8 @@ function fixture({ effects = true, motion = false, sampling = false } = {}) {
   };
   const context = vm.createContext({
     document, activePlayMode:"online",
+    performance:{ now:() => now },
+    isBattlePresentationRunning:() => document.body.dataset.onlineStatus === "battle",
     frameSamplingActive:() => sampling, sampleBattlePerformance() {},
     syncFirstMatchTutorial() {}, trackAutoGraphics() {},
     settingsState:{ analyticsConsent:false, viewModel() { throw new Error("frame cloned settings"); } },
@@ -41,8 +43,9 @@ function fixture({ effects = true, motion = false, sampling = false } = {}) {
     moduleFx:null, emitCoreIdleMotes() {},
     requestAnimationFrame(run) { frames.set(++serial, run); return serial; },
     window:{
-      setTimeout(run) { timers.set(++serial, run); return serial; },
+      setTimeout(run, delay) { timers.set(++serial, {run, delay}); return serial; },
       clearTimeout(id) { timers.delete(id); },
+      cancelAnimationFrame(id) { frames.delete(id); },
     },
   });
   if (effects) context.moduleFx = new CanvasFx({
@@ -52,8 +55,8 @@ function fixture({ effects = true, motion = false, sampling = false } = {}) {
   vm.runInContext(
     between("  let battleClockFrame = null;", "  function renderAppScreen()")
     + between("  function requestBattleMotionFrame()", "  // Otomatik grafik kademesi:")
-    + between("  function updateClock(now) {", "  // Savaş saati, HUD,")
-    + "\nbattleClockFrame = requestAnimationFrame(updateClock);", context);
+    + between("  function updateClock(", "  // Savaş saati, HUD,")
+    + "\nrequestBattleClockFrame();", context);
   return {
     context, frames, timers,
     get hudRenders() { return hudRenders; },
@@ -64,9 +67,9 @@ function fixture({ effects = true, motion = false, sampling = false } = {}) {
       for (const run of batch) run(time);
       return batch.length;
     },
-    timer() {
-      assert.equal(timers.size, 1);
-      const [id, run] = timers.entries().next().value;
+    timer(time = now, delay = null) {
+      now = time;
+      const [id, {run}] = [...timers].find(([, timer]) => delay === null || timer.delay === delay);
       timers.delete(id);
       run();
     },
@@ -92,7 +95,7 @@ test("core idle and impact wakes keep exactly one frame owner through a long bat
   for (let time = 16; time <= 90_000; time += 16) {
     assert.equal(f.step(time), 1, `callbacks at ${time} ms`);
     assert.equal(f.frames.size, 1, `pending frames at ${time} ms`);
-    assert.equal(f.timers.size, 0);
+    assert.equal(f.timers.size, 1, "one standby watchdog");
   }
   assert.ok(f.hudRenders <= 360, "animation never bypasses the 250 ms HUD throttle");
 });
@@ -105,7 +108,7 @@ test("an idle HUD timer is cancelled by motion and wakes coalesce", () => {
   f.context.moduleMotion.needsFrame = true;
   for (let i = 0; i < 100; i++) f.context.requestBattleMotionFrame();
   assert.equal(f.frames.size, 1);
-  assert.equal(f.timers.size, 0);
+  assert.equal(f.timers.size, 1);
   f.context.moduleMotion.tick = () => {
     for (let i = 0; i < 100; i++) f.context.requestBattleMotionFrame();
     f.context.moduleMotion.needsFrame = false;
@@ -115,7 +118,7 @@ test("an idle HUD timer is cancelled by motion and wakes coalesce", () => {
   assert.equal(f.timers.size, 1, "return to idle without a stray frame");
   f.timer();
   assert.equal(f.frames.size, 1);
-  assert.equal(f.timers.size, 0);
+  assert.equal(f.timers.size, 1);
 });
 
 test("hidden effects clear and suspend polling until the visibility owner wakes it", () => {
@@ -145,8 +148,28 @@ test("continuous performance sampling owns one frame even without effects", () =
   for (let time = 16; time <= 1000; time += 16) {
     assert.equal(f.step(time), 1);
     assert.equal(f.frames.size, 1);
-    assert.equal(f.timers.size, 0);
+    assert.equal(f.timers.size, 1);
   }
+});
+
+test("a requested frame that never arrives cannot stop the active motion and HUD", () => {
+  const f = fixture({ effects:true, motion:true, sampling:true });
+  const animationTicks = [], measuredFrames = [];
+  f.context.moduleMotion.tick = now => animationTicks.push(now);
+  f.context.sampleBattlePerformance = now => measuredFrames.push(now);
+  f.step(16);
+  f.timer(250, 250); // The outstanding frame is only 234ms old.
+  assert.deepEqual(animationTicks, [16]);
+  f.timer(500, 250);
+  f.timer(750, 250);
+  assert.deepEqual(animationTicks, [16, 500, 750]);
+  assert.deepEqual(measuredFrames, [16], "the fallback is not reported as rendered FPS");
+  assert.equal(f.hudRenders, 3);
+  assert.equal(f.frames.size, 1, "the stalled callbacks were cancelled");
+  f.step(780);
+  assert.deepEqual(animationTicks, [16, 500, 750, 780]);
+  assert.deepEqual(measuredFrames, [16, 780]);
+  assert.equal(f.timers.size, 1);
 });
 
 test("deployed artwork keeps non-intrinsic host and rig dimensions after renderer cleanup",()=>{

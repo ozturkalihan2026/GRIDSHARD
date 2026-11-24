@@ -14,6 +14,7 @@ from tempfile import NamedTemporaryFile
 from threading import RLock
 import time
 from uuid import uuid4
+from .analytics_journey import JourneyMeasurements, V2_DIMENSIONS, SERVER_ONLY, bounded, health_event, INTERNAL_SUBJECT, private_fraction
 
 
 RETENTION_DAYS = 30
@@ -40,7 +41,8 @@ EVENT_DIMENSIONS = {
         "fps": frozenset({"under_20", "20_29", "30_44", "45_59", "60_plus"}),
     },
 }
-CLIENT_EVENT_TYPES = frozenset(EVENT_DIMENSIONS) - {"battle_completed"}
+EVENT_DIMENSIONS.update(V2_DIMENSIONS)
+CLIENT_EVENT_TYPES = frozenset(EVENT_DIMENSIONS) - {"battle_completed", *SERVER_ONLY}
 
 
 class ProductAnalyticsError(ValueError):
@@ -61,6 +63,8 @@ def validate_product_events(events: list) -> list[dict]:
                 raise ProductAnalyticsStorageError("Analitik kimliği geçersiz.")
         if type(event["at_ms"]) is not int or event["type"] not in EVENT_DIMENSIONS:
             raise ProductAnalyticsStorageError("Analitik olay kaydı geçersiz.")
+        if (event['type']=='measurement_health') != (event['subject']==INTERNAL_SUBJECT):
+            raise ProductAnalyticsStorageError("Analitik kapsam kaydı geçersiz.")
         try:
             ProductAnalyticsService._validate(event["type"], event["dimensions"], client=False)
         except ProductAnalyticsError as exc:
@@ -68,13 +72,15 @@ def validate_product_events(events: list) -> list[dict]:
     return events
 
 
-class ProductAnalyticsService:
+class ProductAnalyticsService(JourneyMeasurements):
     def __init__(self, path: Path, signing_key: bytes, consent_provider, *, now_func=time.time):
         self.path = Path(path)
         self._key = hmac.new(signing_key, b"gridshard:product-analytics:v1", hashlib.sha256).digest()
         self._consent_provider = consent_provider
         self._now = now_func
         self._lock = RLock()
+        self._measurement_write_failed = False
+        self._measurement_epoch = 0
 
     @contextmanager
     def _file_lock(self):
@@ -148,7 +154,17 @@ class ProductAnalyticsService:
             raise ProductAnalyticsError("Analitik olay alanı geçersiz.")
         return {key: dimensions[key] for key in schema}
 
-    def record(self, player_id: str, event_type: str, dimensions: dict, *, request_id: str | None = None, client: bool = True) -> bool:
+    def record(self, player_id: str, event_type: str, dimensions: dict, *, request_id: str | None = None, client: bool = True, _epoch=None) -> bool:
+        try:
+            return self._record(player_id,event_type,dimensions,request_id=request_id,client=client,_epoch=_epoch)
+        except ProductAnalyticsError as exc:
+            if isinstance(exc,ProductAnalyticsStorageError):self._measurement_write_failed=True
+            raise
+        except Exception:
+            self._measurement_write_failed=True
+            raise
+
+    def _record(self, player_id: str, event_type: str, dimensions: dict, *, request_id: str | None = None, client: bool = True, _epoch=None) -> bool:
         # This check is on the server, not a UI-only opt-out.
         if not self._consent_provider(player_id):
             return False
@@ -160,6 +176,9 @@ class ProductAnalyticsService:
         now_ms = round(self._now() * 1000)
         subject = self._subject(player_id)
         with self._lock, self._file_lock():
+            if _epoch is not None and _epoch != self._measurement_epoch:
+                self._measurement_write_failed = True
+                return False
             # An opt-out can arrive between the first consent check and the
             # storage lock. Recheck so an in-flight event cannot reappear
             # after the player's erase operation.
@@ -167,12 +186,21 @@ class ProductAnalyticsService:
                 return False
             original = self._read()
             events = self._retained(original, now_ms)
+            if not self._journey_accept(events,subject,event_type,clean):
+                return False
             if any(item.get("id") == event_id and item.get("subject") == subject for item in events):
                 if len(events) != len(original):
                     self._write(events)
                 return False
             events.append({"id": event_id, "subject": subject, "type": event_type, "at_ms": now_ms, "dimensions": clean})
-            self._write(events[-MAX_EVENTS:])
+            if self._measurement_write_failed:
+                events.append(health_event(now_ms,'write_failure'))
+            try:
+                self._write(bounded(events,now_ms,MAX_EVENTS))
+            except Exception:
+                self._measurement_write_failed = True
+                raise
+            self._measurement_write_failed = False
         return True
 
     def events_for(self, player_id: str) -> list[dict]:
@@ -190,6 +218,9 @@ class ProductAnalyticsService:
     def erase_player(self, player_id: str) -> int:
         subject = self._subject(player_id)
         with self._lock, self._file_lock():
+            # Invalidate queued observations from before erasure. A global
+            # counter avoids keeping any hidden per-account tracking index.
+            self._measurement_epoch += 1
             original = self._read()
             events = self._retained(original, round(self._now() * 1000))
             remaining = [event for event in events if event.get("subject") != subject]
@@ -209,7 +240,7 @@ class ProductAnalyticsService:
 def aggregate_product_events(events: list[dict], *, now_ms: int) -> dict:
     """Aggregate only enumerated fields; never emit pseudonymous subjects."""
     cutoff = now_ms - RETENTION_DAYS * 24 * 60 * 60 * 1000
-    selected = [item for item in events if isinstance(item, dict) and type(item.get("at_ms")) is int and cutoff <= item["at_ms"] <= now_ms]
+    selected = [item for item in events if isinstance(item, dict) and type(item.get("at_ms")) is int and cutoff <= item["at_ms"] <= now_ms and item.get('type')!='measurement_health']
     distinct_players = len({item.get("subject") for item in selected})
     if distinct_players < MIN_REPORT_PLAYERS:
         return {
@@ -239,9 +270,10 @@ def aggregate_product_events(events: list[dict], *, now_ms: int) -> dict:
     for offset in (1, 7):
         eligible = [days for days in sessions.values() if min(days) <= today - timedelta(days=offset)]
         # Small groups are suppressed instead of exposing near-individual behavior.
-        retention[f"d{offset}"] = None if len(eligible) < MIN_REPORT_PLAYERS else {
+        returned = sum(min(days) + timedelta(days=offset) in days for days in eligible)
+        retention[f"d{offset}"] = None if private_fraction(returned,len(eligible))['status']=='suppressed' else {
             "eligible": len(eligible),
-            "returned": sum(min(days) + timedelta(days=offset) in days for days in eligible),
+            "returned": returned,
         }
     return {
         "schema_version": SCHEMA_VERSION,

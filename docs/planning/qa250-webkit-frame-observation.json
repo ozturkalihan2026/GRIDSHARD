@@ -1,0 +1,434 @@
+{
+  "schema_version": 1,
+  "observed_on": "2026-11-19",
+  "source_build_version": "2.4.0",
+  "intended_release": "2.5.0",
+  "release_accepted": false,
+  "qa_gate_passed": false,
+  "thresholds_relaxed": false,
+  "source_hashes": {
+    "client/src/app.js": "f65b64bbff0430554e039b6fb002b948cbf8358a8c9a40af67551bf20daa6059",
+    "client/src/battle/battle-performance.js": "8586cad7ee9fbf3af79f3c97fa41d7b2b874c2de8d7cd92a5ded226f399341ca",
+    "e2e/battle-render-budget.spec.js": "56b006f05a444ab178857d1ad7e35ee2d7991841b3d3c075a9a3176f91e8e5c6"
+  },
+  "scope": "Windows local Playwright WebKit emulation; not native iPhone or macOS Safari",
+  "observations": [
+    {
+      "log": "qa250-accessibility-frame-final.log",
+      "project": "desktop-chromium",
+      "performance": {
+        "schema_version": 1,
+        "mode": "online",
+        "platform": "web",
+        "graphics_quality": "yuksek",
+        "graphics_auto": true,
+        "battle_perspective": true,
+        "device_memory_gb": 16,
+        "cpu_cores": 12,
+        "duration_ms": 21932,
+        "frame_count": 2760,
+        "fps_avg": 125.8,
+        "frame_ms_p50": 7.5,
+        "frame_ms_p95": 8.5,
+        "frame_ms_p99": 8.5,
+        "frame_ms_max": 285.5,
+        "jank_count": 2,
+        "jank_ratio": 0.0007,
+        "freeze_count": 0,
+        "effect_nodes_max": 3,
+        "dom_nodes_max": 4036,
+        "js_heap_mb_max": 14.4,
+        "budget_passed": true,
+        "budget_violations": ""
+      },
+      "idle_baseline": {
+        "frames": 161,
+        "meanMs": 9.337267080745342,
+        "p95Ms": 8.299999999999955
+      },
+      "measured_methods": {
+        "motion": {
+          "calls": 2761,
+          "totalMs": 78.70000052452087,
+          "maxMs": 0.8000000715255737
+        },
+        "canvas": {
+          "calls": 2761,
+          "totalMs": 235.6999945640564,
+          "maxMs": 0.6999999284744263
+        },
+        "vfx": {
+          "calls": 67,
+          "totalMs": 63.10000026226044,
+          "maxMs": 4.5
+        }
+      },
+      "measured_phases": {
+        "frame": {
+          "calls": 2761,
+          "totalMs": 481.3999947309494,
+          "maxMs": 18
+        },
+        "hud": {
+          "calls": 126,
+          "totalMs": 116.89999997615814,
+          "maxMs": 16
+        },
+        "snapshot": {
+          "calls": 67,
+          "totalMs": 135.10000038146973,
+          "maxMs": 10.800000071525574
+        },
+        "enemy": {
+          "calls": 126,
+          "totalMs": 23.69999933242798,
+          "maxMs": 7.300000071525574
+        },
+        "board": {
+          "calls": 126,
+          "totalMs": 18.90000021457672,
+          "maxMs": 3.8000000715255737
+        },
+        "shelf": {
+          "calls": 146,
+          "totalMs": 59.50000035762787,
+          "maxMs": 7.399999976158142
+        },
+        "tutorial": {
+          "calls": 2761,
+          "totalMs": 9.800000309944153,
+          "maxMs": 0.20000004768371582
+        },
+        "coreSummary": {
+          "calls": 126,
+          "totalMs": 11.700000286102295,
+          "maxMs": 0.5
+        }
+      }
+    },
+    {
+      "log": "qa250-accessibility-frame-final.log",
+      "project": "android-chrome-emulated",
+      "performance": {
+        "schema_version": 1,
+        "mode": "online",
+        "platform": "web",
+        "graphics_quality": "yuksek",
+        "graphics_auto": true,
+        "battle_perspective": true,
+        "device_memory_gb": 16,
+        "cpu_cores": 12,
+        "duration_ms": 21949,
+        "frame_count": 2770,
+        "fps_avg": 126.2,
+        "frame_ms_p50": 7.5,
+        "frame_ms_p95": 8.5,
+        "frame_ms_p99": 10.5,
+        "frame_ms_max": 282.7,
+        "jank_count": 2,
+        "jank_ratio": 0.0007,
+        "freeze_count": 0,
+        "effect_nodes_max": 7,
+        "dom_nodes_max": 4072,
+        "js_heap_mb_max": 14.5,
+        "budget_passed": true,
+        "budget_violations": ""
+      },
+      "idle_baseline": {
+        "frames": 195,
+        "meanMs": 7.713333333333333,
+        "p95Ms": 8.399999999999977
+      },
+      "measured_methods": {
+        "motion": {
+          "calls": 2771,
+          "totalMs": 98.99999940395355,
+          "maxMs": 1.399999976158142
+        },
+        "canvas": {
+          "calls": 2771,
+          "totalMs": 269.7000021934509,
+          "maxMs": 1.600000023841858
+        },
+        "vfx": {
+          "calls": 73,
+          "totalMs": 75.80000030994415,
+          "maxMs": 5.5
+        }
+      },
+      "measured_phases": {
+        "frame": {
+          "calls": 2771,
+          "totalMs": 542.2000033855438,
+          "maxMs": 19.09999990463257
+        },
+        "hud": {
+          "calls": 130,
+          "totalMs": 134.39999890327454,
+          "maxMs": 16.799999952316284
+        },
+        "snapshot": {
+          "calls": 73,
+          "totalMs": 199.79999923706055,
+          "maxMs": 12.399999976158142
+        },
+        "enemy": {
+          "calls": 130,
+          "totalMs": 25,
+          "maxMs": 5.600000023841858
+        },
+        "board": {
+          "calls": 130,
+          "totalMs": 25.00000011920929,
+          "maxMs": 4.799999952316284
+        },
+        "shelf": {
+          "calls": 150,
+          "totalMs": 66.49999976158142,
+          "maxMs": 7.200000047683716
+        },
+        "tutorial": {
+          "calls": 2771,
+          "totalMs": 8.09999966621399,
+          "maxMs": 0.19999992847442627
+        },
+        "coreSummary": {
+          "calls": 130,
+          "totalMs": 13.200000405311584,
+          "maxMs": 0.7000000476837158
+        }
+      }
+    },
+    {
+      "log": "qa250-accessibility-frame-final.log",
+      "project": "iphone-safari-emulated",
+      "performance": {
+        "schema_version": 1,
+        "mode": "online",
+        "platform": "web",
+        "graphics_quality": "yuksek",
+        "graphics_auto": true,
+        "battle_perspective": true,
+        "device_memory_gb": null,
+        "cpu_cores": 8,
+        "duration_ms": 21745,
+        "frame_count": 217,
+        "fps_avg": 10,
+        "frame_ms_p50": 104.5,
+        "frame_ms_p95": 129.5,
+        "frame_ms_p99": 152.5,
+        "frame_ms_max": 198,
+        "jank_count": 216,
+        "jank_ratio": 0.9954,
+        "freeze_count": 0,
+        "effect_nodes_max": 3,
+        "dom_nodes_max": 4033,
+        "js_heap_mb_max": null,
+        "budget_passed": false,
+        "budget_violations": "sample_too_short,p95_frame_time,jank_ratio"
+      },
+      "idle_baseline": {
+        "frames": 94,
+        "meanMs": 16.06382978723404,
+        "p95Ms": 17
+      },
+      "measured_methods": {
+        "motion": {
+          "calls": 218,
+          "totalMs": 20,
+          "maxMs": 5
+        },
+        "canvas": {
+          "calls": 218,
+          "totalMs": 18,
+          "maxMs": 1
+        },
+        "vfx": {
+          "calls": 67,
+          "totalMs": 64,
+          "maxMs": 4
+        }
+      },
+      "measured_phases": {
+        "frame": {
+          "calls": 218,
+          "totalMs": 126,
+          "maxMs": 16
+        },
+        "hud": {
+          "calls": 109,
+          "totalMs": 131,
+          "maxMs": 15
+        },
+        "snapshot": {
+          "calls": 67,
+          "totalMs": 154,
+          "maxMs": 15
+        },
+        "enemy": {
+          "calls": 109,
+          "totalMs": 21,
+          "maxMs": 5
+        },
+        "board": {
+          "calls": 109,
+          "totalMs": 26,
+          "maxMs": 7
+        },
+        "shelf": {
+          "calls": 129,
+          "totalMs": 58,
+          "maxMs": 7
+        },
+        "tutorial": {
+          "calls": 218,
+          "totalMs": 1,
+          "maxMs": 1
+        },
+        "coreSummary": {
+          "calls": 109,
+          "totalMs": 25,
+          "maxMs": 1
+        }
+      }
+    },
+    {
+      "log": "qa250-webkit-frame-isolated.log",
+      "project": "iphone-safari-emulated",
+      "performance": {
+        "schema_version": 1,
+        "mode": "online",
+        "platform": "web",
+        "graphics_quality": "yuksek",
+        "graphics_auto": true,
+        "battle_perspective": true,
+        "device_memory_gb": null,
+        "cpu_cores": 8,
+        "duration_ms": 21735,
+        "frame_count": 180,
+        "fps_avg": 8.3,
+        "frame_ms_p50": 123.5,
+        "frame_ms_p95": 148.5,
+        "frame_ms_p99": 160.5,
+        "frame_ms_max": 197,
+        "jank_count": 180,
+        "jank_ratio": 1,
+        "freeze_count": 0,
+        "effect_nodes_max": 12,
+        "dom_nodes_max": 4087,
+        "js_heap_mb_max": null,
+        "budget_passed": false,
+        "budget_violations": "sample_too_short,p95_frame_time,jank_ratio"
+      },
+      "idle_baseline": {
+        "frames": 93,
+        "meanMs": 16.161290322580644,
+        "p95Ms": 17
+      },
+      "measured_methods": {
+        "motion": {
+          "calls": 181,
+          "totalMs": 33,
+          "maxMs": 7
+        },
+        "canvas": {
+          "calls": 181,
+          "totalMs": 16,
+          "maxMs": 1
+        },
+        "vfx": {
+          "calls": 71,
+          "totalMs": 93,
+          "maxMs": 5
+        }
+      },
+      "measured_phases": {
+        "frame": {
+          "calls": 181,
+          "totalMs": 159,
+          "maxMs": 18
+        },
+        "hud": {
+          "calls": 122,
+          "totalMs": 172,
+          "maxMs": 17
+        },
+        "snapshot": {
+          "calls": 71,
+          "totalMs": 193,
+          "maxMs": 13
+        },
+        "enemy": {
+          "calls": 122,
+          "totalMs": 44,
+          "maxMs": 6
+        },
+        "board": {
+          "calls": 122,
+          "totalMs": 29,
+          "maxMs": 5
+        },
+        "shelf": {
+          "calls": 142,
+          "totalMs": 71,
+          "maxMs": 7
+        },
+        "tutorial": {
+          "calls": 181,
+          "totalMs": 4,
+          "maxMs": 1
+        },
+        "coreSummary": {
+          "calls": 122,
+          "totalMs": 27,
+          "maxMs": 1
+        }
+      }
+    }
+  ],
+  "conclusion": "Chromium projects passed. Windows WebKit failed again alone. Runtime JS measurements do not establish the cause of frame delay; native/macOS proof and diagnosis remain open.",
+  "post_motion_fix": {
+    "observed_on": "2026-11-20",
+    "qa_gate_passed": false,
+    "platform": "Windows Playwright WebKit, iPhone emulation",
+    "source_hashes": {
+      "client/src/app.js": "d4d2f68a868764871778ee70f19717bf1b77440cf7b9b990d7b0f04bd9dcc873",
+      "client/src/battle/battle-performance.js": "8586cad7ee9fbf3af79f3c97fa41d7b2b874c2de8d7cd92a5ded226f399341ca",
+      "e2e/battle-render-budget.spec.js": "56b006f05a444ab178857d1ad7e35ee2d7991841b3d3c075a9a3176f91e8e5c6",
+      "client/src/battle/module-motion.js": "e3b68e961504d1913ee1697d6282ed800d53273f66a7ca18224e5d98c7f44136"
+    },
+    "scheduler_baseline": {
+      "frames": 94,
+      "meanMs": 16,
+      "p95Ms": 17
+    },
+    "performance": {
+      "schema_version": 1,
+      "mode": "online",
+      "platform": "web",
+      "graphics_quality": "yuksek",
+      "graphics_auto": true,
+      "battle_perspective": true,
+      "device_memory_gb": null,
+      "cpu_cores": 8,
+      "duration_ms": 21746,
+      "frame_count": 206,
+      "fps_avg": 9.5,
+      "frame_ms_p50": 110.5,
+      "frame_ms_p95": 134.5,
+      "frame_ms_p99": 140.5,
+      "frame_ms_max": 184,
+      "jank_count": 206,
+      "jank_ratio": 1,
+      "freeze_count": 0,
+      "effect_nodes_max": 10,
+      "dom_nodes_max": 4086,
+      "js_heap_mb_max": null,
+      "budget_passed": false,
+      "budget_violations": "sample_too_short,p95_frame_time,jank_ratio"
+    },
+    "devices": 8,
+    "rig_layout_reads": 0,
+    "log": "release250-webkit-budget-retest.log"
+  }
+}

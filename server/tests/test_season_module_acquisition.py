@@ -155,6 +155,37 @@ def test_new_account_stays_locked_until_peak600_and_cannot_get_candidate_from_re
     assert 'recoil_cannon' in arena.unlocked_reward_module_ids(600, 600, ('recoil_cannon',))
 
 
+def test_future_public_and_collection_copy_uses_real_bilingual_catalog(admitted_collection, monkeypatch):
+    from app.game import catalog_view
+    from app.game.recoil_cannon_copy import DESCRIPTION_TR, DESCRIPTION_EN
+    profiles, _, service = admitted_collection
+    spec = {**MODULE_SPECS['recoil_cannon'], 'one_job':definition().description_tr,
+            'candidate_effect':'50 hasar / 3 sn; 16 kendi CAN'}
+    monkeypatch.setitem(MODULE_SPECS, 'recoil_cannon', spec)
+    public = next(m for m in catalog_view.build_module_catalog_view()['modules'] if m['id']=='recoil_cannon')
+    assert public['description_tr'] == DESCRIPTION_TR
+    assert public['description_en'] == DESCRIPTION_EN
+    assert public['signature_mechanic_en'] == 'Recoil'
+    assert 'EMP' in public['counterplay_en']
+    monkeypatch.setitem(meta.MODULE_CATALOG_VIEW, 'recoil_cannon', public)
+    monkeypatch.setitem(meta.MODULE_EFFECT_LINES, 'recoil_cannon', public['effect_lines'])
+    profile = profiles.get_or_create('test-bilingual-card')
+    profile.rating = 0
+    profile.highest_rating = 600
+    profile.circuit_credits = profile.flux_shards = 0
+    for level in range(15):
+        profile.module_upgrade_levels['recoil_cannon'] = level
+        item = card(service, profile)
+        assert item['unlocked'] and item['level'] == level
+        assert item['description_en'] == DESCRIPTION_EN
+        assert item['effect_lines'] == [DESCRIPTION_TR]
+        assert item['stats']['level'] == level+1
+        assert [n['level'] for n in item['talents']] == [6,9,12,15]
+        assert all(c['description_en'] and c['description_tr'] for n in item['talents'] for c in n['choices'])
+        assert (item['next_stats'] is None) == (level == 14)
+    assert profile.circuit_credits == profile.flux_shards == 0
+
+
 def test_arena_drop_season_close_save_load_and_repeat_do_not_relock_or_reset_collection(admitted_collection):
     profiles, store, service = admitted_collection
     profile = profiles.get_or_create('test-permanent')

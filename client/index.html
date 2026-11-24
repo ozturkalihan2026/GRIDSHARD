@@ -236,7 +236,7 @@
       </div>
     </div>
     <div class="boot-screen-meta">
-      <span id="boot-version" class="boot-version" data-version="2.4.0">Sürüm: 2.4.0</span>
+      <span id="boot-version" class="boot-version" data-version="2.5.0">Sürüm: 2.5.0</span>
     </div>
     <div class="boot-brand">
       <h1 id="startup-title" class="boot-title">GRIDSHARD</h1>
@@ -1026,12 +1026,12 @@
 
     <dialog id="cosmetic-collection-dialog" class="cosmetic-collection-dialog" aria-labelledby="cosmetic-collection-title" aria-describedby="cosmetic-collection-note">
       <header><h2 id="cosmetic-collection-title">Yeni Dönem Koleksiyonları</h2><button type="button" id="cosmetic-collection-close" aria-label="Kapat">×</button></header>
-      <p id="cosmetic-collection-note">Bu koleksiyonlar henüz ödül olarak açılmadı. Önizleme sahiplik vermez; kazanılmadan kuşanılamaz.</p>
+      <p id="cosmetic-collection-note">Önizleme sahiplik vermez. Kazandığın görünümler sezon sonunda kalır; kozmetik ekranından kuşanabilirsin.</p>
       <nav id="cosmetic-collection-themes" aria-label="Koleksiyon temaları"></nav>
       <div id="cosmetic-collection-player" class="cosmetic-collection-identity"><span class="profile-avatar"></span><strong></strong></div>
       <div id="cosmetic-collection-team" class="cosmetic-collection-identity team-public-identity"><span class="team-appearance-badge"></span><strong></strong></div>
       <ul id="cosmetic-collection-items"></ul>
-      <p class="cosmetic-collection-lock">ÖNİZLEME · HENÜZ AÇILMADI</p>
+      <p class="cosmetic-collection-lock">ÖNİZLEME · GÜÇ AVANTAJI VERMEZ</p>
     </dialog>
 
     <section class="engagement-summary-panel rewards-hub-screen" id="rewards-hub-screen" data-screen-panel="daily" hidden>
@@ -1083,6 +1083,7 @@
           <span id="daily-mission-reset" class="daily-mission-reset">Yenilenme —</span>
         </div>
         <div id="daily-mission-list" class="daily-mission-list" role="tabpanel" aria-labelledby="mission-tab-daily"></div>
+        <details id="reward-source-guide"><summary>Kaynakları nasıl kazanırım?</summary><p>Akı ve Devre Kredisi için emirleri tamamla ve uygun Arena maçlarını oyna. Günlük emirler ve maç geliri sezon arasında da sürer. Giriş takvimi, sezon yolu ve sezonluk emirler açık sezonda işler. Güncel miktarlar her ödülün üzerinde gösterilir; sıralamaya girmen veya alışveriş yapman gerekmez.</p></details>
       </section>
       <p id="daily-action-status" class="season-action-status" role="status"></p>
       <button aria-label="Ödül bölümlerine dön" type="button" class="reward-back-link navigation-back" data-open-screen="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h15"/></svg></button>
@@ -1102,8 +1103,8 @@
         </div>
         <p id="season-action-status" class="season-action-status" role="status"></p>
         <div id="season-reward-track" class="season-reward-track"></div>
-        <button aria-label="Ödül bölümlerine dön" type="button" class="reward-back-link navigation-back" data-open-screen="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h15"/></svg></button>
       </section>
+      <button aria-label="Ödül bölümlerine dön" type="button" class="reward-back-link navigation-back" data-open-screen="daily"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 5-7 7 7 7M5 12h15"/></svg></button>
     </section>
 
     <section class="statistics-summary-panel" id="statistics-summary-panel" data-screen-panel="statistics" hidden>
@@ -1246,7 +1247,7 @@
           <p>Kalabalık savunmaya karşı zincir ve alan hasarı sağlayan saldırıları dene.</p>
           <p>Çekirdeğin aldığı veya verdiği hasar bu iki sayacı doldurmaz. Akım veren çekirdek yetenekleri kendi açıklamalarındaki gibi çalışır.</p>
         </details>
-        <dl><div><dt>Sürüm</dt><dd id="ui-build-version">2.4.0</dd></div></dl>
+        <dl><div><dt>Sürüm</dt><dd id="ui-build-version">2.5.0</dd></div></dl>
       </section>
       </section>
       <section id="settings-panel-audio" role="tabpanel" aria-labelledby="settings-tab-audio" data-settings-panel="audio" hidden>
@@ -1325,7 +1326,7 @@
           <p id="ad-privacy-status" role="status" aria-live="polite"></p>
         </section>
         <label class="settings-toggle"><input id="settings-analytics-consent" type="checkbox" /> Takma kimlikli ürün analitiğine izin ver</label>
-        <p class="settings-privacy-note">İsteğe bağlıdır. Oturum, ekran, eşleştirme, savaş sonucu ve performans kategorileri 30 gün tutulur; kapattığında kayıtların silinir.</p>
+        <p class="settings-privacy-note">İsteğe bağlıdır. Oturum, ekran, eşleştirme, savaş, deste değişimi, mağaza/ödül/kozmetik etkileşimi ve performans kategorileri 30 gün tutulur; kapattığında kayıtların silinir. İsim, sohbet ve deste içeriği kaydedilmez.</p>
         <!-- Yaş sorusu yönlendirmesizdir: ön değer ve gereken yaş yazmaz. Yıl sunucuya
              yalnız kararı vermesi için gider ve saklanmaz (server/app/player_settings.py). -->
         <div id="analytics-age-panel" class="analytics-age-panel" hidden>
@@ -2094,6 +2095,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/i18n-catalog.js"></script>
   <script src="./src/i18n.js"></script>
   <script src="./src/liveops-cosmetic-catalog.js"></script>
+  <script src="./src/collection-view.js"></script>
   <script src="./src/boot-screen.js"></script>
   <script src="./src/startup-loading.js"></script>
   <script src="./src/account-session-controls.js"></script>

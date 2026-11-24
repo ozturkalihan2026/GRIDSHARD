@@ -180,6 +180,7 @@ const auditSeam = `
     present:renderBattleHud,
     applyLocal:applyLocalServerSnapshotEnvelope,
     core:() => client.requireModule("core-1"),
+    hasModule:id => client.modules.has(id),
     enemyCard,
     rememberDestructions:rememberServerDestructions,
     bindLocal(id) { activePlayMode="local"; localServerSessionId=id; localServerState.bindSession(id); },
@@ -325,6 +326,21 @@ if (activeWithoutServer.some((moduleId) => moduleId !== "core-1")) {
   assert.equal(audit.core().hp,0,"local snapshot at destruction time cannot revive the module");
   assert.equal(audit.applyLocal({snapshot:snapshot(13,90,600),events:[],event_cursor:11}),true);
   assert.equal(audit.core().hp,90,"a later authoritative revival remains valid");
+  const longBattle = snapshot(6000, 90, 600);
+  const ownModules = longBattle.players[audit.playerId].modules;
+  const laser = {instance_id:"active-laser",definition_id:"laser",status:"active",x:0,y:0,hp:100,max_hp:100};
+  ownModules.push(laser);
+  assert.equal(audit.applyOnline(longBattle), true);
+  assert.equal(audit.hasModule(laser.instance_id), true);
+  laser.status = "destroyed";
+  laser.hp = 0;
+  audit.applyOnline(longBattle, true);
+  assert.equal(audit.hasModule(laser.instance_id), false, "destroyed deployments leave the render state");
+  ownModules.push(...Array.from({length:500}, (_, i) => ({...laser,instance_id:`old-laser-${i}`})));
+  ownModules.push({...laser,instance_id:"next-laser",status:"active",hp:100});
+  assert.equal(audit.applyLocal({snapshot:longBattle}), true);
+  assert.equal(audit.hasModule("old-laser-499"), false, "the historical snapshot must not register dead cards again");
+  assert.equal(audit.hasModule("next-laser"), true);
   audit.onlineTransport(false);
   assert.equal(audit.transportReady(),false);
   audit.onlineTransport(true);

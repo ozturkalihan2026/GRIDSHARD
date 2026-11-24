@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "periods": [
+    {
+      "id": "gridshard_2026_12_28",
+      "season_number": 2,
+      "status": "draft",
+      "starts_at": "2026-12-28T00:00:00Z",
+      "ends_at": "2027-01-25T00:00:00Z",
+      "team_starts_at": "2026-12-28T00:00:00Z",
+      "minimum_server_version": "2.5.0",
+      "new_module_ids": [
+        "recoil_cannon"
+      ],
+      "free_economy_revision": 1,
+      "source_hashes": {
+        "season_road:gridshard_2026_12_28": "fb8179d1f10ae07722adf663face103dc34336aa6ee0286bf95d5c4a578b7485",
+        "season_leaderboard:gridshard_2026_12_28": "a8f9c43ebeff48940076fc89bedbf7490a66de6ffe35ad1d3e06940ea7278b06",
+        "team_tournament:2026-12-28": "ffab7158029067ae17080a365b1f6c10d483a01dad01fcf36c6f402668063733",
+        "weekly_tournament:2026-W53": "babd9f7d70afbfc411f5d66a840d47a1dd4bd0e9b6eb9bc18850ef5c66aac1b0",
+        "weekly_tournament:2027-W01": "cf5b016cc5b391f43a4f1e4302be50075d7200ff34e65ad89cef64034099fc04",
+        "weekly_tournament:2027-W02": "21ab08deeaedf2ac3bddeb88b29f9d3d9f9d2aae6c38397347b34d663b8c6c11",
+        "weekly_tournament:2027-W03": "64c3cd000a0380811f53619c76110d9e404a7f8a0a73a92d655aed73ce72a810"
+      },
+      "resource_budget": {
+        "circuit_credits": 7140,
+        "flux_shards": 525,
+        "module_shards": 234
+      },
+      "budget_sources": {
+        "server/data/reward_definitions_v1.json": "c85cee1677a22a43d961479519bb8f6429d5975dc2a3f63d5105a7578dd4166e",
+        "server/data/free_economy_rewards_v1.json": "f7a1a38252accd446d1ec51885ab28fe2d409aa7a5d7ca969e85c1c461f1c102",
+        "server/app/season_competition.py": "de50a0e209cb7f3af87bb53f18c1eb3b6cca41571fd3c338899d451097aeed8c",
+        "server/app/player_profile.py": "66f1fa77912f55c68b93d42f4797083a385861334da1e687265dbec44a76c7f1"
+      },
+      "content_hash": "fc9e67519d9aa927e330b4fbeea78004c5f80caa2023cdd813faf2f9a066fb2e"
+    }
+  ]
+}

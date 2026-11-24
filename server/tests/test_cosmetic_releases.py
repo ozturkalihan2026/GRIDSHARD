@@ -20,7 +20,8 @@ def registry():
 
 def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_fallback():
     r = registry()
-    assert len([i for i in r.items.values() if i.get('inventory_pool','competition')=='competition']) == 15
+    assert len([i for i in r.items.values() if i['theme'] in {'aurora','solar','abyss'}]) == 15
+    assert len([i for i in r.items.values() if i.get('inventory_pool','competition')=='competition']) == 21
     assert len([i for i in r.items.values() if i.get('inventory_pool')=='shop']) == 4
     assert not r.used and not r.releases
     service = PlayerProfileService()
@@ -64,10 +65,11 @@ def test_drafts_do_not_award_and_two_periods_receive_different_real_designs():
 
 def test_stock_exhaustion_never_wraps_and_a_published_reward_cannot_change():
     r = registry()
-    for week in range(1, 4):
+    available = sum(i['field'] == 'avatar_frame_id' and i.get('inventory_pool','competition') == 'competition' for i in r.items.values())
+    for week in range(1, available+1):
         r = r.reserve("weekly_tournament", f"2027-W{week:02}", f"week-{week}").publish(f"week-{week}", now=NOW)
     with pytest.raises(CosmeticReleaseError, match="exhausted"):
-        r.reserve("weekly_tournament", "2027-W04", "week-4")
+        r.reserve("weekly_tournament", f"2027-W{available+1:02}", "week-exhausted")
     modified = deepcopy(r.document)
     modified["releases"][0]["placements"][0]["cosmetics"]["avatar_frame_id"] = "solar_frame"
     with pytest.raises(CosmeticReleaseError):

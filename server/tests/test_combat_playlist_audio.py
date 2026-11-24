@@ -68,7 +68,9 @@ def test_new_music_uses_menu_instruments_and_existing_dynamic_layer_contract():
     generator = (ROOT / "tools/generate_combat_playlist_audio.py").read_text(encoding="utf-8")
     runtime = (ROOT / "client/src/gridshard-audio.js").read_text(encoding="utf-8")
     assert "import menu_playlist_synth as synth" in generator
-    for name in (*STEMS, MATCH):
+    composer = (ROOT / "tools/compose_release250_music.py").read_text(encoding="utf-8")
+    assert "import menu_playlist_synth as s" in composer
+    for name in (*(name.replace('battle_v9_', 'battle_v250_') for name in STEMS), MATCH):
         assert name in runtime
     for name in LAYERS:
         assert f'id:"{name}"' in runtime

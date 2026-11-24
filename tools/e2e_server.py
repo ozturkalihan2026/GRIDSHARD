@@ -11,10 +11,36 @@ import time
 from urllib.parse import urlsplit
 
 import uvicorn
+from fastapi import HTTPException, Request
 
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
+
+
+def install_terminal_battle_fixture() -> None:
+    from app import main as gateway
+
+    @gateway.app.post("/__e2e/battle/{player_id}/defeat-core")
+    async def defeat_core(player_id: str, request: Request):
+        if (request.client is None or request.client.host not in {"127.0.0.1", "::1"}
+                or request.headers.get("x-gridshard-e2e") != "terminal-battle-local-only"):
+            raise HTTPException(status_code=403)
+        session = next((session for session in gateway.pvp_service._sessions.values()
+                        if player_id in session.slots and player_id not in session.ai_player_ids
+                        and session.ai_player_ids and session.engine.state.status.value == "running"), None)
+        if session is None:
+            raise HTTPException(status_code=409, detail="No running isolated AI match")
+        engine = session.engine
+        core = engine._core_module(engine.state.players[player_id])
+        if core is None or core.hp <= 0:
+            raise HTTPException(status_code=409, detail="No living player core")
+        # Exercise authoritative damage and terminal-state delivery. The service's
+        # next tick owns finalization and broadcasts the snapshot normally.
+        engine.apply_damage(player_id, core.instance_id, core.hp, ignore_shields=True)
+        return {"core_id": core.instance_id}
+
+    gateway.app.router.routes.insert(0, gateway.app.router.routes.pop())
 
 
 def main() -> None:
@@ -53,7 +79,8 @@ def main() -> None:
     os.environ.pop("GRIDSHARD_AUTH_SIGNING_KEY_FILE", None)
     pid_path.parent.mkdir(parents=True, exist_ok=True)
     pid_path.write_text(
-        json.dumps({"pid": os.getpid(), "port": base.port or 8879, "started_at_ms": int(time.time() * 1000)}),
+        json.dumps({"pid": os.getpid(), "port": base.port or 8879, "started_at_ms": int(time.time() * 1000),
+                    "run_id": os.environ.get('GRIDSHARD_E2E_RUN_ID','')}),
         encoding="utf-8",
     )
     # Browser fixtures must keep exercising a real announcement after the live
@@ -85,9 +112,14 @@ def main() -> None:
     if os.environ.get('GRIDSHARD_E2E_SHOP_COSMETICS') == '1':
         from shop_cosmetics_browser_fixture import install
         install()
+    if os.environ.get('GRIDSHARD_E2E_SEASON_COSMETICS') == '1':
+        from shop_cosmetics_browser_fixture import install
+        install(pool='competition')
     if os.environ.get('GRIDSHARD_E2E_RECOIL_CANNON') == '1':
         from recoil_cannon_browser_fixture import install
         install()
+    if not args.runtime_dir and os.environ.get("GRIDSHARD_MATCHMAKING_AI_ONLY") == "1":
+        install_terminal_battle_fixture()
     config = uvicorn.Config("app.main:app", host="127.0.0.1", port=base.port or 8879, access_log=False,
                             log_level='warning' if os.environ.get('GRIDSHARD_E2E_RECOIL_CANNON') == '1' else 'info')
     server = uvicorn.Server(config)
@@ -116,7 +148,12 @@ def main() -> None:
     try:
         server.run()
     finally:
-        pid_path.unlink(missing_ok=True)
+        if pid_path.exists():
+            try:
+                if json.loads(pid_path.read_text(encoding='utf-8')).get('pid') == os.getpid():
+                    pid_path.unlink(missing_ok=True)
+            except (OSError,ValueError):
+                pass
         if isolated is not None:
             isolated.cleanup()
         # Windows'ta AnyIO/Psycopg yardımcı thread'leri Uvicorn kapandıktan

@@ -186,3 +186,21 @@ sanat/ses/cihaz kapılarını tamamlanmış saydırmaz veya tarihi kendiliğinde
 - [ ] Sanat, modül, müzik ve final AAB/cihaz üretimi.
 
 Bu belgede işaretli analiz maddeleri canlı özellik veya nihai denge kabulü değildir.
+
+## 6. Maç içi bonus Akım — 19 Kasım çalışma yönü
+
+Şimdilik mevcut 100/50 hak koşulu ve beklemesiz bonus ödemesi korunur.
+3 saniye ve 2,5 saniye akış sınırları yalnız çevrimdışı deney olarak kalır;
+2.5.0 yayın kapsamına entegrasyon eklenmez. Koşullu 180 saniye hipotezi de
+aktif sonraki iş değildir. [Deneylerin karşılaştırması](current-bonus-rate-2500-review.md)
+gelecekte kullanılmak üzere saklanır.
+
+Uzun savaş, savunma/onarım deste tercihinin kabul edilebilir sonucu olabilir.
+Hedef sırası ve yeniden üretimi besleyen Akım ekonomisi de süreyi etkilediği
+için bulgu yalnız oyuncu tercihine bağlanmaz. Gerçek maç verisi oluşursa
+süre/çekirdeğe ilerleme ve strateji çeşitliliği birlikte değerlendirilir;
+otomatik süreyle bitiş veya yeni bonus sınırı uygulanmaz.
+
+Yeni saldırı kartının insan karşı oyun/denge ve son Android paket kabulleri
+açık kalır. Genel maç ekonomisini değiştirmek, bu kartı tamamlamanın zorunlu
+ön koşulu olarak kabul edilmez; mevcut kuralla da kartın kendi dengesi sınanır.

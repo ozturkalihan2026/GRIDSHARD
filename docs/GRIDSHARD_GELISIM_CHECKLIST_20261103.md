@@ -2,9 +2,9 @@
 
 **Tarih: 3 Kasım 2026 · Proje: mağaza, ödül, içerik ve yaşayan oyun**
 
-Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **78 iş** vardır: **36 yapılacak**, **22 dalda hazır; canlıda yok**, **5 çalışılıyor**, **8 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
+Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **78 iş** vardır: **27 yapılacak**, **28 dalda hazır; canlıda yok**, **8 çalışılıyor**, **8 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
 
-**Son plan güncellemesi: 2026-11-16.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.4.0, Android code15. Mağaza yayını kullanıcı tarafından teyit edilmiş. Aktif geliştirme 2.5.0; paket hazırlık hedefi 2026-12-21. Canlı sunucu geçişi S1 kapanışı/ödül kabulünden sonra; kesin bakım penceresi belirlenmedi. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
+**Son plan güncellemesi: 2026-11-19.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.4.0, Android code15. Mağaza yayını kullanıcı tarafından teyit edilmiş. Aktif geliştirme 2.5.0; paket hazırlık hedefi 2026-12-21. Canlı sunucu geçişi S1 kapanışı/ödül kabulünden sonra; kesin bakım penceresi belirlenmedi. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
 
 ## 1. Proje dosyaları ve kullanım
 
@@ -75,9 +75,9 @@ R1/R2/R3 bir takvim günü veya kesin sürüm sözü değildir. Tek geliştirici
 | --- | --- | --- | --- | --- |
 | **2.3.0 — Kilitli kozmetik ve önizleme** | Yayımlandı | Kutup Işığı, Güneş Ocağı ve Derin Akım: 15 kilitli oyuncu/takım öğesi, adlar, önizleme ve açık kilit açıklaması. | Sezon/turnuva başlangıcı, yeni ödül tahsisi, yeni mağaza ürünü ve yeni modlar. | RELEASE-00: Kilit/kuşanma, eski sahiplik, TR/EN ve iki mobil boyut; sürüm mesajı, yeşil CI, veri koruyan sunucu ve yeni imzalı AAB. |
 | **[2.4.0](planning/releases/2.4.0.md) — Mevcut içerikle ilk sezon** | 2026-11-13 | Mevcut 24 modülle ilk sezon; mevcut kozmetiklerin tekil tahsisi, kaynak ödüllü haftalar, güvenli kapanış ve sürüm geçişi. Bütün geri/ileri gezinme düğmelerinde ortak son sarı tasarım; saldırı VFX ve çekirdek seslerinde eksik bağlantı/cızırtı düzeltmesi. Sabit ödül kasalarında çekirdek teslimi ve Topla açılış animasyonu; mevcut XP eşiğini koruyan günlük/sezonluk Devre Emirleri. AAB değiştirmeden 2.3.0 Sistem mesajında 13 Kasım 22.00–14 Kasım 00.00 TR bakım ön duyurusu; 2.4.0 sunucu/AAB sonrasında ayrı kimlikli turnuva penceresi. S1 ve ilk haftalık turnuva 24 Kasım 03.00 TR. Arkadaşlar sayfasındaki Gelen/Giden İstek yazılarının üstüne taşan çizgi düzeltilir. İlk sezonda 240 bot, 12 takım, gerçek sıra ve kalıcı ödül ertelemesi; turnuvalarda ÖDÜLLER sekmesi; bütün arkadaş sekmelerinde çizgisiz tasarım. Zorunlu yama için erken geçiş duyurusu ayrı kimlikle yeniden gönderilir. Gerçek para satın alma girişleri ve savaş sonu reklamı kod silinmeden istemcide gizlenir; mevcut haklar ve oyun içi para sandıkları korunur. | Yeni modül, 18 yeni kozmetik, seçim kasası, yeni mağaza ve yeni oyun modu. | RELEASE-01, UI-09, SEASON-02, UI-10: İlk sezona özel başlangıç kuralı, açık resource-only ödül türü, sabit/tek teslim, kapanışta hak koruma, 2.3/2.2.1 istemci uyumu ve yeşil CI/Play cihaz testi. Sarı gezinme kontrolü envanteri, tam saldırı/çekirdek ses matrisi ve gerçek Android dinleme kabulü zorunludur. REWARD-06, UI-08 ve SEASON-01; tekil makbuz, güvenli açılış ve 1.800 sezonluk XP tavanı kabulü. COMM-01 kabulü ve ön duyuru standardı sürüm kapısındadır. |
-| **[2.5.0](planning/releases/2.5.0.md) — Seçim kasası, mağaza ve ilk yeni modül** | 2026-12-21 paket hazırlığı; canlı S1 sonrası | Mühendis seçim kasası ve tek garantili parça teklifi; Geri Tepme Topu; ikinci sezon için 6 yeni oyuncu kozmetiği ve mağazaya ayrı 4 öğe. En az bir yeni menü ve bir özgün savaş bestesi; merak/umut ve kontrollü rekabet. Tamamen ücretsiz/reklamsız ilerleme için Akı ve Devre Kredisi kaynak-harcama dengesi; mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunun para dengesi ve sezon arası erişim. | Yeni gerçek para ürünü, yeni para birimi, ücretli yeniden çekiliş ve PvP deneme gücü artışı. | RELEASE-02: Seçim hakkı/sabit seçenek/tek teslim, atomik limit/harcama, ücretsiz yeni modül edinimi, denge/karşı oyun ve kanal stok ayrımı. AUDIO-03 kabulü ve ön duyuru standardı sürüm kapısındadır. Reklam/ödeme SDK’ları ve BILLING izni son AAB’de bulunmaz; geçmiş haklar korunur. Takım turnuvasının bütün sabit hafta günü açıklamaları TR/EN olarak başlangıca göre gün numaralarıyla eşleşir. ECON-01 ücretsiz kaynak-harcama kararı ve ECON-02 beş ödül kanalının tek teslim/yeni sezon/sezon arası kabulü zorunludur; temel ilerleme reklam, yeni premium veya sıralama kazanımı varsaymaz. |
+| **[2.5.0](planning/releases/2.5.0.md) — Seçim kasası, mağaza ve ilk yeni modül** | 2026-12-21 planlanan hazırlık; erken geçiş kararlılık kabulüne bağlı | Mühendis seçim kasası ve tek garantili parça teklifi; Geri Tepme Topu; ikinci sezon için 6 yeni oyuncu kozmetiği ve mağazaya ayrı 4 öğe. En az bir yeni menü ve bir özgün savaş bestesi; merak/umut ve kontrollü rekabet. Tamamen ücretsiz/reklamsız ilerleme için Akı ve Devre Kredisi kaynak-harcama dengesi; mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunun para dengesi ve sezon arası erişim. | Yeni gerçek para ürünü, yeni para birimi, ücretli yeniden çekiliş ve PvP deneme gücü artışı. | RELEASE-02: Seçim hakkı/sabit seçenek/tek teslim, atomik limit/harcama, ücretsiz yeni modül edinimi, denge/karşı oyun ve kanal stok ayrımı. AUDIO-03 kabulü ve ön duyuru standardı sürüm kapısındadır. Reklam/ödeme SDK’ları ve BILLING izni son AAB’de bulunmaz; geçmiş haklar korunur. Takım turnuvasının bütün sabit hafta günü açıklamaları TR/EN olarak başlangıca göre gün numaralarıyla eşleşir. ECON-01 ücretsiz kaynak-harcama kararı ve ECON-02 beş ödül kanalının tek teslim/yeni sezon/sezon arası kabulü zorunludur; temel ilerleme reklam, yeni premium veya sıralama kazanımı varsaymaz. |
 | **[2.6.0](planning/releases/2.6.0.md) — Günlük deney ve ikinci yeni modül** | 2027-01-18 | Günlük Devre Deneyi: önce 7 özgün problem, ilk başarı ödülü ve keşif günlüğü; Kor Fırlatıcı; üçüncü sezon için 6 yeni oyuncu kozmetiği. | Dereceli maçta kiralık güç, PvE seferi ve ayrı kalıcı PvP kuyruğu. | RELEASE-03: Sunucu doğrulaması, ilk/tekrar ödülü ayrımı, gün değişimi, kaynak bütçesi, yeni problem stoğu ve modül karşı oyunu. |
-| **[2.7.0](planning/releases/2.7.0.md) — PvE Seferi** | 2027-02-15 | Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. | Takım boss'u ve gerçek zamanlı 2v2. | RELEASE-04: Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır. |
+| **[2.7.0](planning/releases/2.7.0.md) — PvE Seferi** | 2027-02-15 | Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü. | Takım boss'u ve gerçek zamanlı 2v2. | RELEASE-04: Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır. |
 | **[2.8.0](planning/releases/2.8.0.md) — Takım ortak hedefi ve ustalık** | 2027-03-15 | Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi. | Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı. | RELEASE-05: Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. |
 | **[2.9.0](planning/releases/2.9.0.md) — Eşit seviyeli Draft Arenası — koşullu pilot** | 2027-04-12 | Yeterli gerçek rakip varsa eşit seviyeli Draft Arenası için sınırlı pilot; altıncı sezon ödül/modül hazırlığı. | Kalıcı draft kuyruğu, BO3 ve 2v2. | RELEASE-06: Aktif rakip ve bekleme verisi, adalet/bağlantı testi, altıncı sezon için yeni modül ve yeni stok. Modül brief'i 1 Mart kontrolüne kadar kesinleşir. |
 
@@ -227,8 +227,8 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="ui-04"></a>
 
-- [ ] **UI-04 — Tema, sezon ve takım vitrini oluştur**
-  - Durum: Yapılacak. Öncelik: P1; rol: İstemci / sanat; efor: L.
+- [x] **UI-04 — Tema, sezon ve takım vitrini oluştur**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: İstemci / sanat; efor: L.
   - Önkoşullar: UI-01, COS-01.
   - Mevcut bağlar: `client/src/social-profile-v5.css`, `client/src/liveops-cosmetics-v1.css`, `client/src/app.js`, `e2e/liveops-cosmetics.spec.js`.
   - Yeni teslim önerisi: `client/src/liveops/collection-view.js`.
@@ -237,11 +237,12 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 2: Ücretsiz/premium/katkı/prestij ayrımı, dönem arşivi ve sahiplik kuşanma akışı tutarlı olur.
   - Kabul 3: Takım turnuvası yardım metinleri sabit Pazartesi–Pazar adları yerine operatör başlangıcına göre ilk üç gün / 4. gün / 5–7. gün olarak TR/EN gösterilir; 24 Kasım S1 takvimiyle çelişmez.
   - Kabul 4: ECON-02 ile mevcut emir/giriş/sezon yolu/maç sonucu para artışı ve sezon arası erişim mevcut görev/ödül yüzeyinde TR/EN gösterilir; temel kaynak kazanımı ücretli ürün satırına veya sıralamaya yönlendirmez.
+  - Geçmiş hazırlık kanıtı: `docs/planning/collection-showcase-250-acceptance.md`, `client/src/collection-view.js`, `client/tests/collection-view.test.js`, `e2e/season-cosmetics.spec.js`, `e2e/liveops-cosmetics.spec.js`.
 
 <a id="qa-01"></a>
 
 - [ ] **QA-01 — Ortak mobil, dil ve erişilebilirlik kapısını kur**
-  - Durum: Yapılacak. Öncelik: P0; rol: QA / istemci; efor: M.
+  - Durum: Çalışılıyor. Öncelik: P0; rol: QA / istemci; efor: M.
   - Önkoşullar: UI-01.
   - Mevcut bağlar: `client/src/i18n-catalog.js`, `playwright.config.js`, `e2e/presentation-refinements.spec.js`, `e2e/battle-render-budget.spec.js`, `docs/SANAT_YONU_VE_GORSEL_YAYIN_KAPISI.md`.
   - Yeni teslim önerisi: `docs/planning/ui-acceptance-matrix.md`.
@@ -249,6 +250,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: 320x568 ve 393x852, TR/EN, uzun ad, hata/boş/yükleme/yeniden deneme ve en az 44px hedef doğrulanır.
   - Kabul 2: Azaltılmış hareket, ses tercihi ve odak sırası korunur; Chromium/WebKit performans eşikleri gevşetilmez.
   - Kabul 3: Mevcut boyalı/hacimli sanat ailesi korunur; yan yana mobil önizleme ve görsel kabul kaydı tamamlanır. Yön değişikliği ayrı brief ve geçiş planı gerektirir.
+  - Geçmiş hazırlık kanıtı: `docs/planning/ui-acceptance-matrix.md`, `e2e/collection-accessibility.spec.js`, `e2e/battle-render-budget.spec.js`, `docs/planning/collection-showcase-250-acceptance.md`, `docs/planning/qa250-webkit-frame-observation.json`, `docs/planning/release250-native-review-20261119.md`, `docs/planning/qa250-webkit-diagnosis.md`, `docs/planning/qa250-webkit-diagnostic-summary.json`, `client/tests/mobile-app-lifecycle.test.js`, `tools/report_recoil_pvp.py`, `tools/tests/test_recoil_pvp_report.py`, `docs/planning/qa250-webkit-motion-observation.json`, `docs/planning/release250-native-lifecycle-20261120.json`.
 
 <a id="data-01"></a>
 
@@ -264,8 +266,8 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="analyt-01"></a>
 
-- [ ] **ANALYT-01 — Mağaza/ödül/etkinlik olay şemasını genişlet**
-  - Durum: Yapılacak. Öncelik: P0; rol: Analiz / backend / istemci; efor: M.
+- [x] **ANALYT-01 — Mağaza/ödül/etkinlik olay şemasını genişlet**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P0; rol: Analiz / backend / istemci; efor: M.
   - Önkoşullar: BASE-02, UI-01.
   - Mevcut bağlar: `server/app/product_analytics.py`, `tools/product_analytics_report.py`, `server/tests/test_product_analytics.py`, `server/tests/test_analytics_age_gate.py`.
   - Yeni teslim önerisi: `docs/planning/liveops-analytics-schema.md`.
@@ -274,28 +276,31 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 2: Yaş/onay/silme/retention korunur; olay kaybı oyunu veya ödül teslimini bozmaz, kimlik/serbest metin eklenmez.
   - Kabul 3: measurement-baseline.md sözleşmesiyle yeni/eski/geç izin kohortu, olgun UTC D1/D7/D28, sıralı ilk maç/deste değişimi ve sunucu kaynaklı geçiş tekilliği uygulanır; onaysız geçmiş doldurulmaz.
   - Kabul 4: Küçük pay/payda/tamamlayıcı gruplar birlikte bastırılır; 30 gün/20.000 olay kaybı ve toplama kesintisi kapsam eksikliği verir. PG kaynaklı güvenli toplu rapor yolu JSON dosyasından ayrılır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/liveops-analytics-schema.md`, `server/app/analytics_journey.py`, `server/app/analytics_operations.py`, `server/app/analytics_runner.py`, `server/tests/test_analytics_journey.py`, `server/tests/test_analytics_operations.py`, `server/tests/test_analytics_runner.py`, `server/tests/test_postgres_analytics_journey.py`, `tools/tests/test_product_analytics_report.py`, `e2e/product-analytics.spec.js`.
 
 <a id="live-01"></a>
 
-- [ ] **LIVE-01 — Birleşik içerik ve etkinlik yayın kapısını kur**
-  - Durum: Yapılacak. Öncelik: P0; rol: Backend / içerik araçları; efor: L.
+- [x] **LIVE-01 — Birleşik içerik ve etkinlik yayın kapısını kur**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P0; rol: Backend / içerik araçları; efor: L.
   - Önkoşullar: COS-04, REWARD-01.
   - Mevcut bağlar: `server/app/competition_control.py`, `server/app/competition_cycle.py`, `server/app/cosmetic_releases.py`, `server/app/season_module_releases.py`.
   - Yeni teslim önerisi: `server/app/liveops_calendar.py`, `server/data/liveops_calendar_v1.json`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Kaynak türü, dönem profili, modül hazırlığı, gerçek kozmetik ihtiyacı ve bütçe birlikte doğrulanır. Yalnız S1 için kodlanmış başlangıç istisnası vardır; eksikte sonraki dönem açılmaz.
   - Kabul 2: Taslak yayın operatör başlangıcını açmaz; UTC sınırı, başlamış maç ve kazanılmış haklar sürümünü korur.
+  - Geçmiş hazırlık kanıtı: `docs/planning/liveops-release-and-rollback.md`, `server/app/liveops_calendar.py`, `server/app/liveops_control.py`, `server/app/release_compatibility.py`, `server/tests/test_liveops_calendar.py`, `server/tests/test_liveops_control.py`, `server/tests/test_release_compatibility.py`, `tools/release_rollback_guard.py`, `tools/liveops_admissions.py`, `tools/prepare_liveops_calendar.py`, `docs/planning/s2-liveops-calendar-draft-v1.json`.
 
 <a id="balance-01"></a>
 
 - [ ] **BALANCE-01 — Katalog büyümesi için denge ve karşı oyun raporu kur**
-  - Durum: Yapılacak. Öncelik: P1; rol: Oyun tasarımı / QA; efor: L.
+  - Durum: Çalışılıyor. Öncelik: P1; rol: Oyun tasarımı / QA; efor: L.
   - Önkoşullar: BASE-01, CARD-01.
   - Mevcut bağlar: `server/app/module_roster.py`, `server/app/game/engine.py`, `server/tests/test_catalog_migration_v2.py`.
   - Yeni teslim önerisi: `tools/report_module_balance.py`.
   - Sürüm briefleri: [2.5.0](planning/releases/2.5.0.md).
   - Kabul 1: Kart seçilme/kazanma yanında arena, seviye farkı ve AI/insan ayrımlı yorum yapılır.
   - Kabul 2: Yeni kartlar için karşı oyun senaryosu ve eski altılı destelerle regresyon seti oluşturulur; düşük örneklemde kesin güç iddiası kurulmaz.
+  - Geçmiş hazırlık kanıtı: `tools/report_module_balance.py`, `tools/tests/test_module_balance_report.py`, `docs/planning/module-balance-250-v1.json`, `docs/planning/module-balance-250-acceptance.md`, `docs/planning/recoil-cannon-pvp-250-v1.json`, `tools/report_recoil_pvp.py`, `tools/tests/test_recoil_pvp_report.py`.
 
 <a id="ops-01"></a>
 
@@ -311,8 +316,8 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="ops-02"></a>
 
-- [ ] **OPS-02 — Yayın durdurma ve hak koruyan rollback akışını kur**
-  - Durum: Yapılacak. Öncelik: P0; rol: Backend / operasyon; efor: M.
+- [x] **OPS-02 — Yayın durdurma ve hak koruyan rollback akışını kur**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P0; rol: Backend / operasyon; efor: M.
   - Önkoşullar: LIVE-01, DATA-01.
   - Mevcut bağlar: `server/app/release_updates.py`, `tools/release_guard.py`, `tools/package_release.py`, `docs/SURUM_VE_GUNCELLEME_MESAJLARI.md`, `Dockerfile`, `.dockerignore`, `.gitignore`.
   - Yeni teslim önerisi: `docs/planning/liveops-release-and-rollback.md`.
@@ -320,6 +325,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: Yeni satış/etkinliği durdurma ile kazanılmış hakkı teslim alma ayrılır; içerik hash ve sürüm notu korunur.
   - Kabul 2: Uygulanmış SQL baytları sabit; veri sıfırlama/otomatik live restore yok, eski sürümün yeni hakkı okuyamadığı durum açıkça ele alınır.
   - Kabul 3: Yeni statik JSON kaynak/Docker paket izin listeleri ve eşlenik release-boundary kontrollerine eklenir; özel runtime veri pakete girmez.
+  - Geçmiş hazırlık kanıtı: `docs/planning/liveops-release-and-rollback.md`, `server/app/liveops_calendar.py`, `server/app/liveops_control.py`, `server/app/release_compatibility.py`, `server/tests/test_liveops_calendar.py`, `server/tests/test_liveops_control.py`, `server/tests/test_release_compatibility.py`, `tools/release_rollback_guard.py`, `tools/liveops_admissions.py`, `tools/prepare_liveops_calendar.py`, `docs/planning/s2-liveops-calendar-draft-v1.json`.
 
 <a id="release-01"></a>
 
@@ -545,7 +551,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Sürüm briefleri: [2.5.0](planning/releases/2.5.0.md).
   - Kabul 1: Planlı recoil_cannon saldırı modülüdür; dost silahı güçlendirmez. Güçlü tek doğrudan atış ve kendi CAN bedeli, karşı oyun, VFX/ses, aktif katalog ve arena3/ücretsiz edinim kabulü tamamlanır. Kendi CAN kaybı V8 geliri üretmez; kaynak en az1 CAN kalır.
   - Kabul 2: Ücretsiz kazanım yolu ve otomatik yerleşim/hedefleme sözleşmeleri test edilir; planlı kart hazır diye ödül havuzuna girmez.
-  - Geçmiş hazırlık kanıtı: `docs/planning/recoil-cannon-prototype-acceptance.md`, `docs/planning/recoil-cannon-prototype-balance-v1.json`, `server/app/game/recoil_cannon.py`, `server/tests/game/test_recoil_cannon.py`, `client/src/battle/recoil-cannon-presentation.js`, `client/tests/recoil-cannon-presentation.test.js`, `client/assets/ui/module-candidates-v1/README.md`, `client/assets/audio/candidates-v1/recoil_cannon-audit.json`, `docs/planning/prototypes/recoil-cannon/index.html`, `e2e/recoil-cannon.spec.js`, `docs/planning/recoil-cannon-free-acquisition-acceptance.md`, `server/tests/test_season_module_acquisition.py`, `client/assets/ui/module-candidates-v1/recoil_cannon-directions.json`, `tools/prepare-recoil-cannon-atlas.cjs`, `docs/planning/recoil-cannon-battle-integration.md`, `client/src/battle/recoil-cannon-art-data.js`, `client/tests/recoil-cannon-integration.test.js`, `e2e/recoil-cannon-battle.spec.js`, `tools/recoil_cannon_browser_fixture.py`, `tools/tests/client-build.test.js`.
+  - Geçmiş hazırlık kanıtı: `docs/planning/recoil-cannon-prototype-acceptance.md`, `docs/planning/recoil-cannon-prototype-balance-v1.json`, `server/app/game/recoil_cannon.py`, `server/tests/game/test_recoil_cannon.py`, `client/src/battle/recoil-cannon-presentation.js`, `client/tests/recoil-cannon-presentation.test.js`, `client/assets/ui/module-candidates-v1/README.md`, `client/assets/audio/candidates-v1/recoil_cannon-audit.json`, `docs/planning/prototypes/recoil-cannon/index.html`, `e2e/recoil-cannon.spec.js`, `docs/planning/recoil-cannon-free-acquisition-acceptance.md`, `server/tests/test_season_module_acquisition.py`, `client/assets/ui/module-candidates-v1/recoil_cannon-directions.json`, `tools/prepare-recoil-cannon-atlas.cjs`, `docs/planning/recoil-cannon-battle-integration.md`, `client/src/battle/recoil-cannon-art-data.js`, `client/tests/recoil-cannon-integration.test.js`, `e2e/recoil-cannon-battle.spec.js`, `tools/recoil_cannon_browser_fixture.py`, `tools/tests/client-build.test.js`, `docs/planning/recoil-cannon-balance-v2.md`, `docs/planning/recoil-cannon-balance-v2.json`, `docs/planning/recoil-cannon-rare-reference-v1.json`, `tools/balance_recoil_cannon.py`, `tools/balance_recoil_rare_reference.py`, `tools/check_recoil_balance.py`, `tools/tests/test_recoil_balance.py`, `tools/tests/test_recoil_balance_report.py`, `docs/planning/recoil-cannon-collection-acceptance.md`, `e2e/recoil-cannon-collection.spec.js`, `server/app/game/recoil_cannon_copy.py`, `client/tests/detail-cards-v10.test.js`, `docs/planning/recoil-cannon-density-acceptance.md`, `docs/planning/recoil-cannon-density-v1.json`, `e2e/recoil-density-audit.js`, `tools/report_recoil_density.py`, `tools/tests/test_recoil_density_report.py`, `tools/check_recoil_on_phone.cjs`, `tools/check_recoil_motion_on_phone.cjs`, `docs/planning/recoil-cannon-counterplay-review.md`, `docs/planning/recoil-cannon-counterplay-v1.json`, `tools/recoil_counterplay_review.py`, `tools/check_recoil_counterplay_review.py`, `tools/tests/test_recoil_counterplay_review.py`, `docs/planning/long-battle-investigation.md`, `docs/planning/long-battle-investigation-v1.json`, `docs/planning/long-battle-income-pilots-v1.json`, `tools/inspect_long_battles.py`, `tools/check_long_battle_investigation.py`, `tools/probe_long_battle_income.py`, `tools/check_long_battle_income.py`, `tools/tests/test_long_battle_investigation.py`, `docs/planning/current-bonus-rate-review.md`, `docs/planning/current-bonus-rate-late-v1.json`, `docs/planning/current-bonus-rate-fresh-v1.json`, `tools/current_bonus_rate_candidate.py`, `tools/probe_current_bonus_rate.py`, `tools/check_current_bonus_rate.py`, `tools/tests/test_current_bonus_rate_candidate.py`, `tools/tests/test_current_bonus_rate_report.py`, `docs/planning/current-bonus-rate-2500-review.md`, `docs/planning/current-bonus-rate-2500-late-v1.json`, `docs/planning/current-bonus-rate-2500-fresh-v1.json`, `tools/probe_current_bonus_2500.py`, `tools/check_current_bonus_2500.py`, `tools/tests/test_current_bonus_2500_report.py`, `e2e/recoil-cannon-pvp.spec.js`, `client/tests/module-identity-art.test.js`, `docs/planning/recoil-cannon-pvp-250-v1.json`, `docs/planning/release250-native-review-20261119.json`, `tools/report_recoil_pvp.py`, `tools/tests/test_recoil_pvp_report.py`, `docs/planning/qa250-webkit-motion-observation.json`.
 
 <a id="reward-02"></a>
 
@@ -623,8 +629,8 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="ui-03"></a>
 
-- [ ] **UI-03 — Seçim kasası ve sandık sonucunu geliştir**
-  - Durum: Çalışılıyor. Öncelik: P1; rol: İstemci / sanat; efor: L.
+- [x] **UI-03 — Seçim kasası ve sandık sonucunu geliştir**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: İstemci / sanat; efor: L.
   - Önkoşullar: UI-01, REWARD-02.
   - Mevcut bağlar: `client/src/app.js`, `client/src/reward-chest-art-v5.css`, `e2e/casual-chest-opening.spec.js`, `client/src/rewards/choice-view.js`, `client/src/rewards/choice-view.css`, `client/assets/ui/engineer-case-v1`, `client/index.html`.
   - Yeni teslim önerisi: `client/src/rewards/choice-view.js`.
@@ -632,7 +638,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: Özgün petrol/fildişi/bakır Mühendis Kasası; gerçek üç seçenek, seçim inceleme/onay/tek teslim, Ödüller ve Mesaj Kutusu erişimi. Çıkış ve bağlantı kopmasında hak korunur.
   - Kabul 2: Sonuç gerçek makbuzla eşleşir; garanti/tek seçim etiketi, 320/393 px TR/EN, klavye, Atla, mute/azaltılmış hareket/düşük grafik ve tekrar bağlantı doğrulanır. Normal sandığın toplu açma özeti korunur; seçim hakları tek tek seçilir. Son fiziksel cihaz kabulü yayın kapısındadır.
   - Kabul 3: Mühendis Kasası yerel ekran dilimi uygulanmıştır; genel ekran hiyerarşisi/prototipi UI-01 kapanmadan üst UI-03 görevi branch_ready olmaz. Kasa kabul kanıtı ayrı kayıttadır.
-  - Geçmiş hazırlık kanıtı: `docs/planning/engineer-case-ui-250-acceptance.md`, `client/assets/ui/engineer-case-v1/README.md`, `e2e/engineer-case.spec.js`, `e2e/casual-chest-opening.spec.js`, `client/tests/visible-ui-work.test.js`.
+  - Geçmiş hazırlık kanıtı: `docs/planning/engineer-case-ui-250-acceptance.md`, `client/assets/ui/engineer-case-v1/README.md`, `e2e/engineer-case.spec.js`, `e2e/casual-chest-opening.spec.js`, `client/tests/visible-ui-work.test.js`, `docs/planning/screen-and-component-spec.md`.
 
 <a id="policy-01"></a>
 
@@ -646,11 +652,12 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 2: O gün geçerli Play/varsa iOS ve hedef bölge politikası kontrol edilir; reklam/IAP/analitik rolloutları kendiliğinden açılmaz.
   - Kabul 3: 2.5.0 ve sonrası AAB’lerde AdMob/Native Purchases SDK’ları, native mağaza köprüsü, BILLING ve reklam/AdServices izinleri bulunmaz. Kaynaklar silinmez; son imzalı AAB denetimi ve gerçek cihaz kabulü gerekir.
   - Kabul 4: Yeni ürün veya temel ilerleme için gerçek para/reklam varsayılmaz; Akı ve kredi fiyatları ECON-01 ücretsiz kaynak/harcama kararına bağlıdır. Kozmetik harcama zorunlu savaş gücünün yerine geçirilmez.
+  - Geçmiş hazırlık kanıtı: `docs/planning/new-products-store-review.md`, `docs/planning/mobile-250-without-monetization.md`, `tools/tests/mobile-distribution.test.js`, `tools/tests/test_android_r8_audit.py`, `tools/prepare_mobile_review.py`, `tools/audit_mobile_review.py`, `tools/tests/test_mobile_review_source.py`, `tools/tests/test_mobile_review_audit.py`, `docs/planning/release250-native-review-20261119.json`.
 
 <a id="release-02"></a>
 
 - [ ] **RELEASE-02 — 2.5.0 mağaza ve seçim kasası pilotunu yayıma hazırla**
-  - Durum: Yapılacak. Öncelik: P0; rol: Ürün / QA / operasyon; efor: L.
+  - Durum: Çalışılıyor. Öncelik: P0; rol: Ürün / QA / operasyon; efor: L.
   - Önkoşullar: RELEASE-01, SHOP-03, UI-02, UI-03, REWARD-03, POLICY-01, CARD-01, BALANCE-01, COS-03, DATA-01, OPS-02, QA-01, COS-05, ANALYT-01, UI-04, AUDIO-03, ECON-02.
   - Mevcut bağlar: `e2e/reward-navigation.spec.js`, `server/tests/test_reward_delivery.py`, `.github/workflows/quality.yml`.
   - Yeni teslim önerisi: `docs/planning/release-r2-evidence.md`.
@@ -659,22 +666,24 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 2: Kazanılmış haklar korunarak pilot kapatılabilir; fiyat/miktar kararı ve sonraki minor numarası kayıtlanır.
   - Kabul 3: S2 için COS-02 ilk altı öğelik kilometre taşı ve Geri Tepme Topu hazırdır; üst 18 öğelik görevin tamamı veya Kor Fırlatıcı beklenmez.
   - Kabul 4: Ücretsiz/reklamsız Akı ve kredi bütçesi, sezon arası erişim, mevcut beş ödül kanalındaki kaynak artışı ve yeni modülün ücretsiz edinimi kanıtlanır; eski S1 kataloğu/bakiyesi ve satın alınmış haklar korunur.
+  - Geçmiş hazırlık kanıtı: `docs/planning/release-r2-evidence.md`, `docs/planning/release-250-execution.md`, `docs/planning/mobile-250-without-monetization.md`, `tools/release_candidate.py`, `tools/tests/test_release_candidate.py`, `docs/planning/release250-native-review-20261119.md`, `docs/planning/release250-native-lifecycle-20261120.json`.
 
 <a id="cos-05"></a>
 
-- [ ] **COS-05 — 2.5.0 için altı özgün oyuncu kozmetiğini teslim et**
-  - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
+- [x] **COS-05 — 2.5.0 için altı özgün oyuncu kozmetiğini teslim et**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
   - Önkoşullar: COS-01.
   - Mevcut bağlar: `docs/planning/two-cycle-art-manifest.md`, `server/data/cosmetic_releases_v1.json`, `client/src/liveops-cosmetic-catalog.js`, `client/src/liveops-cosmetics-v1.css`, `e2e/liveops-cosmetics.spec.js`, `docs/planning/art-2.5.0-acceptance.md`, `docs/planning/two-cycle-production-calendar.md`.
   - Yeni teslim önerisi: `docs/planning/art-2.5.0-acceptance.md`.
   - Sürüm briefleri: [2.5.0](planning/releases/2.5.0.md).
   - Kabul 1: Manyetik Köprü, Bakır Örgü, Kırık Halka: üç çerçeve ve üç zemin; her biri ayrı tasarım kimliği, özgün geometri, TR/EN, kilit/sahiplik/kuşanma ve 320/393 px kabulü alır.
   - Kabul 2: Sezon yolu/sıralama/son hafta için üç çift tekil tahsis edilir; diğer haftaların kaynak profili ayrıca hesaplanır. Bu altı öğe mağaza veya takım stoğu sayılmaz; COS-02 üst işi yalnız bütün üç grup bitince kapanır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/art-2.5.0-acceptance.md`, `client/assets/ui/cosmetics-season-v1/README.md`, `tools/generate_season_cosmetics.py`, `server/tests/test_season_cosmetic_art.py`, `e2e/season-cosmetics.spec.js`, `tools/prepare_s2_reward_draft.py`, `tools/tests/test_s2_reward_draft.py`, `docs/planning/season-2-reward-draft-v1.json`.
 
 <a id="audio-03"></a>
 
 - [ ] **AUDIO-03 — 2.5.0 için keşif menüsü ve rekabet savaş müziği üret**
-  - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / ses tasarımı / QA; efor: M.
+  - Durum: Çalışılıyor. Öncelik: P1; rol: Geliştirme / ses tasarımı / QA; efor: M.
   - Önkoşullar: AUDIO-01, AUDIO-02.
   - Mevcut bağlar: `client/src/gridshard-audio.js`, `client/src/audio-mix.js`, `client/src/gridshard-audio-formats.js`, `tools/encode_mobile_audio.py`, `docs/AUDIO_DIRECTION.md`.
   - Yeni teslim önerisi: `docs/planning/prerelease-announcements-and-music.md`.
@@ -682,7 +691,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: En az bir yeni menü ve bir özgün savaş bestesi; Devrenin Ufku merak/umut, Akımın Nabzı kontrollü rekabet ve taktik odak duygusunu karşılaştırmalı dinlemeyle taşır.
   - Kabul 2: Loop/stem/crossfade, düşük-orta-kritik yoğunluk, tekrar engeli ve tercih/mute/arka plan/codec hattı; paket/bellek/kare bütçesi ile yoğun savaşta SFX okunabilirliği kanıtlanır.
   - Kabul 3: Kaynak/lisans/hash ve loudness/true peak/clip/DC/decode raporu; fiziksel Android hoparlör/kulaklık ve macOS WebKit kabulü bulunur. Global master/gain kendiliğinden değişmez.
-  - Geçmiş hazırlık kanıtı: `docs/planning/prerelease-announcements-and-music.md`.
+  - Geçmiş hazırlık kanıtı: `docs/planning/prerelease-announcements-and-music.md`, `docs/planning/release250-music-acceptance.md`, `docs/planning/collection-music-sets.md`, `tools/compose_release250_music.py`, `tools/audit_release250_music.py`, `client/assets/audio/release250-music-source.json`, `docs/planning/release250-music-audit.json`, `docs/planning/release250-native-review-20261119.json`, `docs/planning/release250-native-review-20261119.md`, `client/tests/mobile-app-lifecycle.test.js`, `docs/planning/release250-native-lifecycle-20261120.json`.
 
 ### R3 — Günlük deney ve öğrenme döngüsü
 
@@ -850,7 +859,8 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: En az bir menü ve iki özgün savaş bestesi: Derin Devre dinginlik/gizem; Bilinmeyen Hat keşif gerilimi; Son Bağlantı baskı/cesaret/çözülme. Yeniden renklendirilmiş aynı melodi yeni eser sayılmaz.
   - Kabul 2: Sefer/arena bağlamı, yoğunluk geçişi ve ardışık tekrar koruması mevcut çalıcıda; önceki repertuvar ve kullanıcı tercihleri korunur.
   - Kabul 3: AUDIO-03 ile aynı loop/lisans/mastering/codec/performans ve fiziksel cihaz kabulü; önceki sürümden duygusal ayrım A/B oyun içi dinlemeyle kanıtlanır.
-  - Geçmiş hazırlık kanıtı: `docs/planning/prerelease-announcements-and-music.md`.
+  - Kabul 4: Koleksiyon kimliğiyle rock/elektro için özgün A/B eskizleri; sonraki hip-hop/pop setleri ayrı kapasite kapısında. Ortak sanat yönü, mevcut çalar ve ücretsiz haklar korunur.
+  - Geçmiş hazırlık kanıtı: `docs/planning/prerelease-announcements-and-music.md`, `docs/planning/collection-music-sets.md`.
 
 ### R4 — Ölçüme bağlı büyüme
 

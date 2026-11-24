@@ -34,8 +34,14 @@ def launch_status(moment=None, *, team=False):
                 'starts_at': start.isoformat().replace('+00:00', 'Z') if start else '',
                 'intermission': True}
     if active and season:
-        from .first_season_profile import content_ready
-        if not content_ready(current, season):
+        from .first_season_profile import content_ready, PROFILE
+        first_start=datetime.fromisoformat(PROFILE['starts_at'].replace('Z','+00:00'))
+        if season>first_start:
+            from .liveops_calendar import content_ready as reviewed_content_ready
+            ready=reviewed_content_ready(current,season)
+        else:
+            ready=content_ready(current,season)
+        if not ready:
             return {"active": False, "status": "waiting_for_content", "starts_at": start.isoformat().replace("+00:00", "Z")}
         if team:
             from .first_season_profile import PROFILE
@@ -51,6 +57,15 @@ def launch_status(moment=None, *, team=False):
 def minimum_participants(*, team=False):
     key = "GRIDSHARD_TEAM_MIN_TEAMS" if team else "GRIDSHARD_WEEKLY_MIN_PLAYERS"
     return max(2, int(os.environ.get(key, "4")))
+
+
+def followup_season_active(moment=None):
+    """New season presentation follows the same reviewed launch as its rewards."""
+    from .first_season_profile import PROFILE
+
+    start = configured_start()
+    first_start = datetime.fromisoformat(PROFILE["starts_at"].replace("Z", "+00:00"))
+    return bool(start and start > first_start and launch_status(moment)["active"])
 
 
 def competition_eligible(player_id, *, is_bot=False):

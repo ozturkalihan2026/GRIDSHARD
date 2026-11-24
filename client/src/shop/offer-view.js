@@ -48,7 +48,7 @@
     const bytes=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(value.trim()));
     return [...new Uint8Array(bytes)].map(b=>b.toString(16).padStart(2,'0')).join('');
   }
-  function create({document,playerId,request,requestId,applyPayload,previewCollections}){
+  function create({document,playerId,request,requestId,applyPayload,previewCollections,observe=()=>{}}){
     const $=id=>document.getElementById(id),dialog=$('shop-offer-dialog'),body=$('shop-offer-body');
     let owner=null,epoch=0,detailEpoch=0,loading=false,busy=false,problem=null,list=[],item=null,phase='detail',pending=null,corrupt=false,delivered=null,returnFocus=null,returnOfferId=null,tab='featured',artReady=false;
     const lang=()=>document.documentElement.lang==='en'?'en':'tr';
@@ -178,7 +178,10 @@
       try{const q=await request(base(who)+'/'+encodeURIComponent(id)+'?revision='+revision,{cache:'no-store'});if(!active())return;await verifyQuote(q);
         if(!active())return;item=q;phase='detail';
       }catch(error){if(!active())return;phase='error';problem=error.code?messageKey(error.code):'preview_error';}
-      if(active())renderDialog();
+      if(active()){
+        renderDialog();
+        if(phase==='detail'){try{observe();}catch(_error){}}
+      }
     }
     function messageKey(code){return ({insufficient_funds:'funds',purchase_limit_reached:'limit_reached',already_owned:'owned',arena_locked:'locked',offer_expired:'expired',offer_revision_stale:'stale',offer_preview_stale:'stale'})[code]||'failed';}
     function renderDialog(){

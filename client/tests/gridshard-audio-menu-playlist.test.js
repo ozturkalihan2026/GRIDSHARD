@@ -87,10 +87,22 @@ function playlistDirector(t, {start = 0, playlist = TRACKS} = {}) {
 
 const asset = (director) => director.currentTrack?._gridshardAsset;
 
-test("varsayılan liste üç parçadır ve akıtılarak çalınır", (t) => {
+test("the existing soundtrack plays until the reviewed follow-up season opens", (t) => {
+  const director = new global.GridshardAudioDirector({followupSeasonMusic:false});
+  t.after(() => director.setAppActive(false));
+  assert.equal(director._menuPlaylist.length, 3);
+  assert.ok(director._battleLayerSet().every(layer => layer.asset.includes("/battle_v9_")));
+  director.setFollowupSeasonMusic(true);
+  assert.equal(director._menuPlaylist.length, 4);
+  assert.ok(director._battleLayerSet().every(layer => layer.asset.includes("/battle_v250_")));
+  director.setFollowupSeasonMusic(false);
+  assert.equal(director._menuPlaylist.length, 3);
+});
+
+test("varsayılan liste dört özgün parçadır ve akıtılarak çalınır", (t) => {
   const playlist = global.GRIDSHARD_MENU_PLAYLIST;
-  assert.equal(playlist.length, 3);
-  assert.equal(new Set(playlist).size, 3);
+  assert.equal(playlist.length, 4);
+  assert.equal(new Set(playlist).size, 4);
   assert.equal(playlist[0], global.GRIDSHARD_MUSIC_ASSETS.menu);
   const director = new global.GridshardAudioDirector();
   t.after(() => director.setAppActive(false));

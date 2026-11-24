@@ -1,5 +1,25 @@
 # 2.5.0 / UI-03 — Mühendis Kasası ekranı ve açılışı
 
+## 19 Kasım güncel kapanış
+
+UI-01 ekran hiyerarşisi/prototipi ve REWARD-02 dalda hazırdır. Aşağıdaki
+16 Kasım önkoşul bekleme kaydı tarihsel kalır; UI-03 artık `branch_ready`.
+Gerçek API ile25 senaryoluk Chrome/Android/WebKit kontrolünde24 geçti;
+WebKit TR393 Atla testi,1 saniyelik doğal animasyon bittikten sonra gizlenen
+düğmeyi tıklamayı bekleyerek timeout oldu. Ürün teslimi ve makbuz başarılıydı.
+
+Yalnız bu Atla senaryosu gerçek CSS animasyonu aktifken `getAnimations`
+ile durdurularak zamandan bağımsız hale getirildi; diğer dil/boyut örnekleri
+doğal tamamlanmayı sınamaya devam eder. Son odaklı Chrome/Android/WebKit
+tekrarında3 PASS. Böylece25 benzersiz senaryonun tamamı kapsandı; bunlar
+tek kesintisiz25 PASS veya27 bağımsız senaryo değildir.
+Son odaklı kayıt: `qa_reports/ui03-skip-final.log`.
+
+Fiziksel cihaz/son imzalı paket kabulü RELEASE-02'de açık kalır. Kasa
+uygulaması yayına çıkmış sayılmaz; sahiplik/gerçek teslim ve S1 aynı kalır.
+
+## 16 Kasım uygulama kaydı
+
 16 Kasım 2026. `codex/develop-2.5.0`. Kullanıcı sonraki adımı ve mevcut
 kasalardan farklı renk/tip istedi; açılış animasyonunu serbest bıraktı.
 Bu çalışma seçim kasasının oyuncu arayüzüdür. Mağaza gezinmesi UI-02,

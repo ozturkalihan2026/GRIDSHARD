@@ -1,0 +1,196 @@
+{
+  "schema_version": 1,
+  "origin": "windows_playwright_webkit",
+  "status": "failed",
+  "reason": "no_moving_sled_observed",
+  "project": "iphone-safari-emulated",
+  "performance_accepted": false,
+  "release_accepted": false,
+  "source_sha256": {
+    "client/src/app.js": "d4d2f68a868764871778ee70f19717bf1b77440cf7b9b990d7b0f04bd9dcc873",
+    "client/src/module-device-art.js": "e0940108c05bf228a190d47c09e34ff7e92a7cd019502ef215c1163c1918ab9e",
+    "client/src/battle/module-motion.js": "612c9fef3688f7f699408088f115976ee3b9d3973108752a077a96ff7410831a",
+    "client/src/battle/graphics-tier.js": "cf9cc8664ecebc5177d53ff91c4801226bc30f05a83e7d515b59c8b5761a0046",
+    "client/src/module-layers-v15.css": "c9bc20d244160d657646066a2835465b1edc705a31740d448c29b4f81b759b5b",
+    "client/src/battle/module-vfx.js": "87f477d1e7c41360ac5eae5755970bbead32ada19df24870cd4367b2448571d3",
+    "client/src/battle/module-fx-canvas.js": "6c2745c2357a9ec9bc35d06ce8d51c82c9ba5daa1071fd835af2bd389530ad2a",
+    "client/src/gridshard-audio.js": "13d93af4d0129827c3cf7d5c5ba2e1698252586a66dd112a6e0d482176177acf",
+    "tools/recoil_cannon_browser_fixture.py": "aeb65ef94f9eedff822638a8d8739648e7213b486225bc3020e186fb8b722cb6",
+    "e2e/recoil-density-audit.js": "a53eb30dd854b02763147cf9a9feee32f6f870c97af6daeb82d3651cb8498aad",
+    "e2e/recoil-cannon-battle.spec.js": "0e231009a30a21554d3199161262a632d1b62a1d6f605fbe1d49fc0450193113"
+  },
+  "motion": {
+    "quality": "yuksek",
+    "reduced": false,
+    "hidden": false,
+    "samples": [
+      {
+        "at": 927,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 1275,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 1641,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 2009,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 2394,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 2786,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 3154,
+        "heading": "ne",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-ne.webp"
+      },
+      {
+        "at": 3533,
+        "heading": "nw",
+        "phase": "work",
+        "translate": "0% 0%",
+        "animation": "gs-recoil-sled",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 3900,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 4299,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 4674,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 5069,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 5379,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 5743,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 6119,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 6488,
+        "heading": "nw",
+        "phase": "work",
+        "translate": "0% 0%",
+        "animation": "gs-recoil-sled",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 6871,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      },
+      {
+        "at": 7225,
+        "heading": "nw",
+        "phase": "rest",
+        "translate": "none",
+        "animation": "none",
+        "pedestal": "none",
+        "src": "./assets/ui/module-candidates-v1/recoil_cannon-nw.webp"
+      }
+    ]
+  },
+  "observed_frames": 18,
+  "observation_ms": 7225,
+  "log": "qa_reports/release250-webkit-motion-final.log",
+  "log_sha256": "c0c0c5d95a7b804ad9aeaa7406c022a7a31a060013f57a8c5a6d56e17e8d4453",
+  "scope": "Isolated Windows WebKit repeat. Work/animation started, but 18 sampled frames in 7.225s observed no moving sled. No FPS/animation/quality threshold changed; this is a failed gate, not a passing motion review."
+}

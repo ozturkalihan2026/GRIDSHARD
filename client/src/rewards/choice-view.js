@@ -1,7 +1,8 @@
 /* Engineer Case presentation. Only authenticated server records award pieces. */
 (function(root) {
   'use strict';
-  function create({document,playerId,request,applyProfile,refreshProfile=async()=>{},moduleArt,requestId,onChange=()=>{},navigate=()=>{},cue=()=>{}}) {
+  function create({document,playerId,request,applyProfile,refreshProfile=async()=>{},moduleArt,requestId,onChange=()=>{},navigate=()=>{},cue=()=>{},observe=()=>{}}) {
+    const note=stage=>{try{observe(stage);}catch(_error){}};
     const hub=document.getElementById('engineer-case-hub');
     const inbox=document.getElementById('engineer-case-inbox');
     const dialog=document.getElementById('engineer-case-dialog');
@@ -130,6 +131,7 @@
         else {const saved=pending(id);selected=saved?.option_id||null;phase=saved?'confirm':'choices';}
       }catch(_error){if(dialog.dataset.entitlement===id)phase='load-error';}
       renderDialog();
+      if(dialog.open&&item&&!receipt)note('opened');
     }
     function renderDialog() {
       card.dataset.state=phase;card.dataset.skip=String(skip);
@@ -160,6 +162,7 @@
     }
     async function submit() {
       if(busy||!item||!selected)return;
+      note('confirmed');
       busy=true;problem=false;phase='submitting';renderDialog();
       const identity=item.entitlement_id;
       const action=pending(identity)||{option_id:selected,request_id:requestId()};pending(identity,action);

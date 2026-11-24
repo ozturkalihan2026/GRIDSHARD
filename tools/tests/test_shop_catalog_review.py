@@ -24,7 +24,7 @@ def test_publication_is_new_artifact_not_a_catalog_or_runtime_change(tmp_path, c
     original = CATALOG_PATH.read_bytes()
     output = tmp_path/'reviewed.json'
     assert main(publish_args(output)) == 0
-    assert json.loads(output.read_text())['offers'][0]['status'] == 'published'
+    assert json.loads(output.read_text(encoding='utf-8'))['offers'][0]['status'] == 'published'
     assert CATALOG_PATH.read_bytes() == original
     assert main(publish_args(CATALOG_PATH)) == 2
     assert CATALOG_PATH.read_bytes() == original
@@ -36,9 +36,10 @@ def test_publication_is_new_artifact_not_a_catalog_or_runtime_change(tmp_path, c
 def test_recomputed_catalog_cannot_erase_published_history(tmp_path, capsys):
     baseline = tmp_path/'baseline.json'
     assert main(publish_args(baseline)) == 0
-    document = json.loads(baseline.read_text())
-    document['offers'][0]['body_en'] = 'An unreviewed rewrite with a valid recomputed hash'
-    document['offers'][0] = seal_offer(document['offers'][0])
+    document = json.loads(baseline.read_text(encoding='utf-8'))
+    published = next(row for row in document['offers'] if row['status'] == 'published')
+    published['body_en'] = 'An unreviewed rewrite with a valid recomputed hash'
+    document['offers'][document['offers'].index(published)] = seal_offer(published)
     candidate = tmp_path/'candidate.json'
     candidate.write_text(json.dumps(document), encoding='utf-8')
     assert main(['check', '--catalog', str(candidate), '--against', str(baseline)]) == 2

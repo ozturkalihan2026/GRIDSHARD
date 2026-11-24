@@ -519,6 +519,7 @@
   let rewardInboxState = null;
   let engineerChoicesPrimed = false;
   const engineerChoices = globalThis.GridshardRewardChoices.create({
+    observe:stage=>recordProductEvent('choice_interaction',{stage}),
     document, playerId:() => participantPlayerId,
     request:(path, options) => requestJsonWithDeadline(path, options, 12000),
     requestId:() => operationRequestId('engineer'),
@@ -534,6 +535,7 @@
     cue:() => gridshardAudioDirector?.triggerCue('energy_transfer'),
   });
   const shopOffers = globalThis.GridshardShopOffers.create({
+    observe:()=>recordProductEvent('offer_viewed',{surface:'shop'}),
     document, playerId:() => participantPlayerId,
     request:(path, options) => requestJsonWithDeadline(path, options, 12000),
     requestId:() => operationRequestId('shop-offer'),
@@ -999,6 +1001,8 @@
 
   let battleClockFrame = null;
   let battleClockTimer = null;
+  let battleClockWatchdog = null;
+  let battleClockRequestedAt = 0;
   let battleClockUpdating = false;
 
   function renderAppScreen() {
@@ -1084,6 +1088,9 @@
 
     renderAppScreen();
     recordProductEvent("screen_view", {screen});
+    if (screen === 'modules') recordProductEvent('journey_view',{step:'strategy_shown',flow:'arena'});
+    if (screen === 'daily-missions') recordProductEvent('journey_view',{step:'daily_target',flow:'returning'});
+    if (screen === 'weekly-event' || screen === 'team-event') recordProductEvent('offer_viewed',{surface:screen==='weekly-event'?'weekly_event':'team_event'});
     if (screen === 'daily') void engineerChoices.load({force:true});
     if (screen === 'shop') void shopOffers.load();
 
@@ -1220,6 +1227,7 @@
       );
       if (!response.ok) throw new Error("Koleksiyon yüklenemedi.");
       metaProgressionState = withCanonicalModuleNames(payload);
+      gridshardAudioDirector?.setFollowupSeasonMusic?.(payload.followup_season_active === true);
       const repair = repairBattleDeckAgainstCollection();
       if (repair.changed) {
         await persistBattlePoolDefinitionIds(repair.definitionIds);
@@ -1341,7 +1349,8 @@
     const required = Number(cost?.shards || 1);
     const specificShards = Number(item?.shards || 0);
     const usableShards = specificShards + Math.max(0, Number(metaProgressionState?.universal_module_shards || 0));
-    if (!item?.unlocked) return `${item?.unlock_trophies ?? 0} kupada açılır.`;
+    if (!item?.unlocked) return permanentFreeModule(item)
+      ? freeModuleUnlockCopy(item) : `${item?.unlock_trophies ?? 0} kupada açılır.`;
     if (!cost) return "Azami seviye.";
     if (specificShards < 0) return "Bu modül parçasının iade açığını oynayarak kapatmalısın.";
     if (usableShards < required) return `Gerekli parça: ${usableShards}/${required}`;
@@ -1349,6 +1358,40 @@
     // Efsanevi modül seviye 8'den sonra Akı da ister.
     if (Number(metaProgressionState?.flux_shards || 0) < Number(cost.flux_shards || 0)) return `Gerekli Akı: ${cost.flux_shards}`;
     return "";
+  }
+
+  function permanentFreeModule(item) {
+    const a = item?.acquisition;
+    return a?.kind === "arena_peak" && a.permanent === true && a.starting_level === 1
+      && a.circuit_credits_cost === 0 && a.flux_cost === 0;
+  }
+
+  function freeModuleUnlockCopy(item) {
+    return localizedMessage("module.free_peak", {
+      arena:localizedNumber(item.unlock_arena),
+      count:localizedNumber(item.acquisition.peak_trophies ?? item.unlock_trophies),
+    });
+  }
+
+  function appendPermanentModuleNotes(host, item) {
+    if (!permanentFreeModule(item)) return;
+    const acquisition = document.createElement("section");
+    acquisition.className = "module-stat-signature module-acquisition-note";
+    const heading = document.createElement("strong"), unlock = document.createElement("p"), copy = document.createElement("p");
+    heading.textContent = localizedMessage(item.unlocked ? "module.permanent_title" : "module.free_title");
+    unlock.textContent = freeModuleUnlockCopy(item);
+    copy.textContent = localizedMessage("module.permanent_copy");
+    acquisition.append(heading, unlock, copy);
+    host.appendChild(acquisition);
+    if (item.counterplay_tr) {
+      const counter = document.createElement("section");
+      counter.className = "module-stat-signature module-counterplay-note";
+      const title = document.createElement("strong"), explanation = document.createElement("p");
+      title.textContent = localizedMessage("module.counterplay");
+      explanation.textContent = serverCopy(item.counterplay_tr, item.counterplay_en);
+      counter.append(title, explanation);
+      host.appendChild(counter);
+    }
   }
 
   // Modülü açan aşama: arena numarası ya da (sıra 12'den büyükse) lige giriş.
@@ -1529,7 +1572,8 @@
     }
     const art = document.createElement("span");
     art.className = "unified-module-art";
-    mountModuleEmblem(art, { nameTr: item.name_tr || definition.nameTr });
+    mountModuleEmblem(art, { definition_id: item.definition_id || definition.definitionId,
+      nameTr: item.name_tr || definition.nameTr });
     art.setAttribute("aria-hidden", "true");
     tile.appendChild(art);
     if (selected) {
@@ -4798,6 +4842,7 @@
       const saved = await deckSaveQueue;
       if (revision !== deckEditRevision) return { ok: true };
       profileState.applyProfile(saved.profile);
+      recordProductEvent('journey_view',{step:'strategy_confirmed',flow:'arena'});
       if (saved.presetPayload?.presets) {
         battlePoolPresets = withStarterBattlePoolPresets(
           saved.presetPayload.presets
@@ -4935,6 +4980,7 @@
       next:upcoming.has(special.key) ? Number(upcoming.get(special.key).value) : undefined,
       unit:special.unit || "",
       times:special.times,
+      ...(special.key === "recoil_hp" ? {cost:true} : {}),
       icon:(STAT_ICONS[special.key] || ["star", "cyan"])[0],
       tone:(STAT_ICONS[special.key] || ["star", "cyan"])[1],
     }));
@@ -4988,6 +5034,7 @@
       const value = document.createElement("dd");
       value.textContent = tile.value;
       const gain = createStatGain(tile.current, tile.next, tile.unit);
+      if (gain && tile.cost && Number(tile.next) > Number(tile.current)) gain.classList.add("is-cost-increase");
       if (gain) value.append(" ", gain);
       row.append(createUiIcon(tile.icon, tile.tone), name, value);
       if (tile.meter !== undefined) {
@@ -5134,7 +5181,8 @@
         const resetPanel = document.createElement("section");
         resetPanel.className = "module-talent-reset-panel";
         const resetCopy = document.createElement("span");
-        resetCopy.textContent = item.talent_transition_reselection ? "Yeni özellikler: bir defalık ücretsiz yeniden seçim" : `${selectedCount} seçim`;
+        resetCopy.textContent = item.talent_transition_reselection ? "Yeni özellikler: bir defalık ücretsiz yeniden seçim"
+          : localizedMessage("module.talent_selections", {count:localizedNumber(selectedCount)});
         const resetButton = document.createElement("button");
         resetButton.type = "button";
         resetButton.className = "module-talent-reset";
@@ -5158,7 +5206,9 @@
       }
     } else {
       text.textContent = GridshardDetailPages.description(item, {english:document.documentElement.lang === "en"});
+      if (permanentFreeModule(item)) text.textContent = serverCopy(item.effect_lines?.[0] || item.description_tr, item.description_en);
       text.title = serverCopy(item.description_tr, item.description_en);
+      appendPermanentModuleNotes(host, item);
     }
     host.prepend(text);
     window.GridshardDetailPages?.mount(host, {item});
@@ -5204,7 +5254,7 @@
       art.dataset.category = item.category || "";
       art.dataset.module = item.definition_id || "";
       mountModuleEmblem(art, definition);
-      art.setAttribute("aria-label", `${item.name_tr} görseli`);
+      art.setAttribute("aria-label", localizedMessage("module.art_label", {name:localizedUiText(item.name_tr)}));
     }
     const nextStats = item.unlocked ? item.next_stats : null;
     // Üç kutu: CAN, modülün kendi çevrimi ve asıl işi. Saldırı modülünde asıl iş
@@ -5239,6 +5289,7 @@
     for (const button of document.querySelectorAll("[data-module-detail-tab]")) button.classList.toggle("is-active", button.dataset.moduleDetailTab === "overview");
     renderModuleDetailTab("overview");
     const dialog = document.getElementById("module-detail-dialog");
+    if (dialog) dialog.dataset.permanentModule = String(permanentFreeModule(item));
     if (dialog?.showModal && !dialog.open) dialog.showModal();
   }
 
@@ -6739,7 +6790,7 @@
       note.textContent = !viewer.team_id
         ? "Katkı listesini görmek için bir takıma katıl."
         : !viewerTeam
-          ? "Takımın bu dönem turnuvada değil; kayıt dönemin ilk Pazartesi–Çarşamba günlerinde takım lideri tarafından yapılır."
+          ? "Takımın bu dönem turnuvada değil; kaydı dönemin ilk üç gününde takım lideri yapar. Eşleşme 4. gün, savaşlar 5–7. günlerdedir."
           : viewer.team_roster_member === false
             ? "Takıma kayıttan sonra katıldın; kadro kayıtta sabitlendiği için bu dönem maçın yok."
             : `Her galibiyet 1, mağlubiyet 0 puan. Ödül için en az ${minimum} puan katkı gerekir.`;
@@ -6809,7 +6860,7 @@
     if (!viewer.team_registered) {
       empty(tournament.registration_open
         ? "Takımın turnuvaya kayıtlı değil; kaydı takım lideri yapar."
-        : "Takımın bu dönem turnuvada değil; kayıt dönemin ilk Pazartesi–Çarşamba günlerinde yapılır.");
+        : "Takımın bu dönem turnuvada değil; kayıt ilk üç gün, eşleşme 4. gün, savaşlar 5–7. günlerdedir.");
       return;
     }
     if (viewer.team_roster_member === false) {
@@ -9631,11 +9682,14 @@
   const onlineBattlePresentation = new GridshardBattlePresentationQueue({
     requestFrame:(run) => window.requestAnimationFrame(run),
     cancelFrame:(id) => window.cancelAnimationFrame(id),
+    setTimer:(run, delay) => window.setTimeout(run, delay),
+    clearTimer:(id) => window.clearTimeout(id),
+    canAnimate:() => !document.hidden && document.body.dataset.appScreen === "play",
     rememberEvents:rememberServerDestructions,
     // Sahnede karşılığı olmayan olaylar (bkz. processLocalServerEvents).
     ignoredTypes:["module_cooldown_started"],
-    present:({ snapshot, events, snapshotChanged }) => syncOnlineServerBattle({
-      type:"presentation", payload:{ snapshot, events, snapshotChanged },
+    present:(payload) => syncOnlineServerBattle({
+      type:"presentation", payload,
     }),
   });
   const pvpConnection =
@@ -10002,7 +10056,7 @@
         resetBattleResultPresentation();
         destructionFxPlayed.clear();
         preparedCorePowerFx.clear();
-        snapshotModuleHp.clear();
+        snapshotLivingModules.clear();
         serverDestroyedModuleAt.clear();
       }
       if (document.documentElement) document.documentElement.scrollTop = 0;
@@ -10696,10 +10750,10 @@
   let battleStartedAt = performance.now();
   gridshardAudioDirector =
     typeof GridshardAudioDirector === "function"
-      ? new GridshardAudioDirector()
+      ? new GridshardAudioDirector({ followupSeasonMusic:false })
       : null;
   gridshardAudioDirector?.bindUserGestureUnlock?.(document);
-  gridshardAudioDirector?.bindAppLifecycle?.(document, globalThis);
+  gridshardAudioDirector?.bindAppLifecycle?.(document, globalThis, nativeAppPlugin);
   if (globalThis.Capacitor?.isNativePlatform?.()) {
     const systemBars = globalThis.Capacitor.Plugins?.SystemBars;
     const restoreImmersiveMode = () => {
@@ -10817,7 +10871,7 @@
   let localServerFinalResult = null;
   let localBattleOutcome = "pending";
   const destructionFxPlayed = new Set();
-  const snapshotModuleHp = new Map();
+  let snapshotLivingModules = new Set();
   // Oyuncu:modül → sunucudaki yok etme anı (at_ms). Anlık görüntü saniyede bir
   // gelir; olaydan önce alınmış bayat bir görüntü ölü modülü geri getirmez.
   const serverDestroyedModuleAt = new Map();
@@ -11379,13 +11433,10 @@
   function clientModuleForDefinitionId(
     definitionId
   ) {
-    return [
-      ...client.modules.values(),
-    ].find(
-      (module) =>
-        (module.definitionId || clientDefinitionId(module.instanceId))
-          === definitionId
-    ) || null;
+    for (const module of client.modules.values()) {
+      if ((module.definitionId || clientDefinitionId(module.instanceId)) === definitionId) return module;
+    }
+    return null;
   }
 
   function ensureClientModuleForServer(serverModule) {
@@ -11424,7 +11475,7 @@
   ) {
     if (!serverModule) return null;
     if (playerId === participantPlayerId) {
-      return localServerClientModuleId(serverModule);
+      return serverModule.definition_id === "core" ? "core-1" : serverModule.instance_id || null;
     }
     if (serverModule.definition_id === "core") {
       return "enemy-core";
@@ -11928,17 +11979,21 @@
     return emitModuleExplosion(moduleDomId, { core });
   }
 
-  function processSnapshotDestructionFx(snapshot) {
+  function processSnapshotDestructionFx(snapshot, suppressEffects) {
+    const living = new Set();
     for (const player of Object.values(snapshot?.players || {})) {
       for (const module of player.modules || []) {
         const key = `${player.player_id}:${module.instance_id}`;
-        const hp = Number(module.hp || 0);
-        const previousHp = snapshotModuleHp.get(key);
-        if (previousHp > 0 && hp <= 0) {
+        if (Number(module.hp) > 0 && !destroyedAfterSnapshot(player.player_id, module.instance_id, snapshot)) {
+          living.add(key);
+        } else if (!suppressEffects && snapshotLivingModules.has(key)) {
           emitServerModuleDestruction(player.player_id, module);
         }
-        snapshotModuleHp.set(key, hp);
       }
+    }
+    snapshotLivingModules = living;
+    for (const [key, at] of serverDestroyedModuleAt) {
+      if (at < snapshot.elapsed_ms) serverDestroyedModuleAt.delete(key);
     }
   }
 
@@ -12465,12 +12520,18 @@
   }
 
   function rememberServerDestructions(events) {
+    let changed = false;
     for (const event of events || []) {
       if (event?.type !== "module_destroyed") continue;
       const data = event.data || {};
       if (!data.player_id || !data.module_id) continue;
-      serverDestroyedModuleAt.set(`${data.player_id}:${data.module_id}`, Number(event.at_ms ?? 0));
+      const key = `${data.player_id}:${data.module_id}`;
+      const at = Number(event.at_ms ?? 0);
+      if (at <= (serverDestroyedModuleAt.get(key) ?? -Infinity)) continue;
+      serverDestroyedModuleAt.set(key, at);
+      changed = true;
     }
+    return changed;
   }
 
   // Görüntü yok etme anında ya da öncesinde alınmışsa modül ölü sayılır;
@@ -12478,6 +12539,31 @@
   function destroyedAfterSnapshot(playerId, instanceId, snapshot) {
     const destroyedAt = serverDestroyedModuleAt.get(`${playerId}:${instanceId}`);
     return destroyedAt !== undefined && Number(snapshot?.elapsed_ms ?? 0) <= destroyedAt;
+  }
+
+  function applyOwnBattleModules(player, snapshot) {
+    for (const serverModule of player.modules || []) {
+      const destroyed = serverModule.status === "destroyed"
+        || destroyedAfterSnapshot(participantPlayerId, serverModule.instance_id, snapshot);
+      const existing = client.modules.get(serverModule.instance_id);
+      if (destroyed && serverModule.definition_id !== "core" && !existing?.isDeckTemplate) {
+        client.modules.delete(serverModule.instance_id);
+        continue;
+      }
+      const instanceId = localServerClientModuleId(serverModule);
+      if (!instanceId) continue;
+      client.applyServerModuleState({
+        instanceId,
+        hp:destroyed ? 0 : Number(serverModule.hp || 0),
+        maxHp:Number(serverModule.max_hp ?? client.requireModule(instanceId).maxHp),
+        status:destroyed ? "destroyed" : serverModule.status,
+        position:destroyed || serverModule.x === null || serverModule.y === null
+          ? null : { x:Number(serverModule.x), y:Number(serverModule.y) },
+        operational:serverModule.operational !== false,
+        debuffs:Array.isArray(serverModule.debuffs) ? serverModule.debuffs : [],
+        signatureBadges:normalizeSignatureBadges(serverModule.signature_badges),
+      });
+    }
   }
 
   function applyEnemyServerSnapshot(
@@ -12592,16 +12678,18 @@
     }
 
     const events = payload.events || [];
-    const applyState = payload.snapshotChanged !== false || events.some(event => event.type === "module_destroyed");
+    const suppressEffects = payload.suppressEffects === true;
+    const applyState = payload.snapshotChanged !== false || payload.destructionsChanged;
 
-    if (applyState && !applyOnlineBattleSnapshot(snapshot)) return false;
+    if (suppressEffects) clearBattleEffects();
+    if (applyState && !applyOnlineBattleSnapshot(snapshot, suppressEffects)) return false;
     processLocalServerEvents(events, snapshot);
     renderBattleHud();
     if (snapshot.status === "finished") presentOnlineMatchFinished();
     return true;
   }
 
-  function applyOnlineBattleSnapshot(snapshot) {
+  function applyOnlineBattleSnapshot(snapshot, suppressEffects = false) {
     battleCountdown.sync(snapshot);
     const ownPlayer = snapshot.players[participantPlayerId];
     syncCorePowerFromSnapshot(ownPlayer);
@@ -12613,37 +12701,11 @@
       client.applyServerEconomyState({
         circuitCredits:Number(ownPlayer.circuit_credits || 0),
       });
-      for (const serverModule of ownPlayer.modules || []) {
-        const clientModuleId = localServerClientModuleId(serverModule);
-        if (!clientModuleId) continue;
-        const destroyed = destroyedAfterSnapshot(participantPlayerId, serverModule.instance_id, snapshot);
-        client.applyServerModuleState({
-          instanceId:clientModuleId,
-          hp:destroyed ? 0 : Number(serverModule.hp || 0),
-          maxHp:Number(serverModule.max_hp ?? client.requireModule(clientModuleId).maxHp),
-          status:destroyed ? "destroyed" : serverModule.status,
-          position:
-            destroyed || serverModule.x === null || serverModule.y === null
-              ? null
-              : {x:Number(serverModule.x), y:Number(serverModule.y)},
-          operational:serverModule.operational !== false,
-
-
-
-
-
-
-
-          debuffs:Array.isArray(serverModule.debuffs) ? serverModule.debuffs : [],
-          signatureBadges:normalizeSignatureBadges(serverModule.signature_badges),
-        });
-      }
+      applyOwnBattleModules(ownPlayer, snapshot);
       client.clearPendingPlacements();
     }
 
-    processSnapshotDestructionFx(
-      snapshot
-    );
+    processSnapshotDestructionFx(snapshot, suppressEffects);
     if (!applyEnemyServerSnapshot(snapshot)) {
       return false;
     }
@@ -12659,37 +12721,42 @@
   function applyLocalServerSnapshotEnvelope(
     envelope
   ) {
-    const snapshot=
+    const incoming=
       envelope?.snapshot
       || envelope;
     if (
-      !snapshot?.players
-      || !snapshot.players[
+      !incoming?.players
+      || !incoming.players[
         participantPlayerId
       ]
     ) {
       return false;
     }
 
-    if (snapshot.session_id !== localServerSessionId) return false;
-    const changed = localServerState.applySnapshot(snapshot) !== false;
+    if (incoming.session_id !== localServerSessionId) return false;
+    const previousElapsed = localServerState.snapshot?.elapsed_ms;
+    const changed = localServerState.applySnapshot(incoming) !== false;
     const events = localServerState.applyEventsPage({
       events:envelope?.events || [], cursor:envelope?.event_cursor,
     });
     localServerEventCursor = localServerState.eventCursor;
-    if (!changed) {
-      processLocalServerEvents(events, localServerState.snapshot);
+    const snapshot = localServerState.snapshot;
+    const destructionsChanged = rememberServerDestructions(events);
+    const suppressEffects = document.hidden
+      || GridshardBattlePresentationQueue.missedSnapshots(previousElapsed, snapshot.elapsed_ms);
+    const presentedEvents = suppressEffects ? events.filter(GridshardBattlePresentationQueue.isNotice) : events;
+    if (!changed && !destructionsChanged) {
+      processLocalServerEvents(presentedEvents, snapshot);
       return false;
     }
 
+    if (suppressEffects) clearBattleEffects();
     battleCountdown.sync(snapshot);
     processLocalServerEvents(
-      events,
+      presentedEvents,
       snapshot
     );
-    processSnapshotDestructionFx(
-      snapshot
-    );
+    processSnapshotDestructionFx(snapshot, suppressEffects);
 
     const player=
       snapshot.players[
@@ -12739,45 +12806,7 @@
           player.circuit_credits || 0
         ),
     });
-    for (
-      const serverModule
-      of player.modules || []
-    ) {
-      const clientModuleId=
-        localServerClientModuleId(
-          serverModule
-        );
-      if (!clientModuleId) {
-        continue;
-      }
-      client.applyServerModuleState({
-        instanceId:clientModuleId,
-        hp:destroyedAfterSnapshot(participantPlayerId, serverModule.instance_id, snapshot) ? 0 : Number(serverModule.hp || 0),
-        maxHp:Number(serverModule.max_hp ?? client.requireModule(clientModuleId).maxHp),
-        status:destroyedAfterSnapshot(participantPlayerId, serverModule.instance_id, snapshot) ? "destroyed" : serverModule.status,
-        position:
-          destroyedAfterSnapshot(participantPlayerId, serverModule.instance_id, snapshot) || serverModule.x === null
-          || serverModule.y === null
-            ? null
-            : {
-                x:Number(serverModule.x),
-                y:Number(serverModule.y),
-              },
-        operational:serverModule.operational !== false,
-
-
-
-
-
-
-
-        debuffs:Array.isArray(serverModule.debuffs)
-          ? serverModule.debuffs
-          : [],
-        signatureBadges:normalizeSignatureBadges(serverModule.signature_badges),
-      });
-
-    }
+    applyOwnBattleModules(player, snapshot);
     client.clearPendingPlacements();
 
     applyEnemyServerSnapshot(
@@ -13008,6 +13037,9 @@
     }
     battleEffectAggregator?.clear?.();
     clearBattleVisualElement(document.getElementById("battle-effect-layer"));
+    for (const card of document.querySelectorAll("#board .module-card, #enemy-board .module-card")) {
+      card.classList.remove(...BATTLE_CARD_FX_CLASSES);
+    }
   }
 
   // Uygulama arka plandan dönünce: beklemiş olaylar ve yarım kalmış efektler
@@ -13034,8 +13066,8 @@
     onlineBattlePresentation.discardEffects();
     clearBattleEffects();
     battleTimerLagMs = 0;
-    for (const card of document.querySelectorAll("#board .module-card, #enemy-board .module-card")) {
-      card.classList.remove(...BATTLE_CARD_FX_CLASSES);
+    if (activePlayMode === "online" && document.body.dataset.appScreen === "play") {
+      onlineBattlePresentation.flush();
     }
   }
 
@@ -13158,7 +13190,7 @@
     resetBattleResultPresentation();
     destructionFxPlayed.clear();
     preparedCorePowerFx.clear();
-    snapshotModuleHp.clear();
+    snapshotLivingModules.clear();
     serverDestroyedModuleAt.clear();
     moduleAnchorRects.clear();
     moduleAnchorCells.clear();
@@ -17376,6 +17408,10 @@
       () => leaderboardPayload && renderLeaderboard(),
       renderAccountPlatform,
       renderStatisticsSummary,
+      () => {
+        const dialog = document.getElementById("cosmetic-collection-dialog");
+        if (dialog?.open) renderCosmeticCollection(dialog.dataset.collectionTheme);
+      },
     ]) {
       try {
         rerender();
@@ -18108,6 +18144,9 @@
     const catalog = globalThis.GRIDSHARD_LIVEOPS_COSMETICS;
     const theme = catalog?.themes?.find(item => item.id === themeId) || catalog?.themes?.[0];
     if (!theme) return;
+    const language = document.documentElement.lang === 'en' ? 'en' : 'tr';
+    const nameOf = item => language === 'en' ? item.nameEn : item.nameTr;
+    const view = profileState.viewModel() || {};
     const values = [...catalog.avatarFrames, ...catalog.backgrounds, ...Object.values(catalog.teamEmblems),
       ...Object.values(catalog.teamFrames), ...Object.values(catalog.teamNameColors)].filter(item => item.theme === theme.id);
     const find = group => Object.values(group).find(item => item.theme === theme.id);
@@ -18121,7 +18160,7 @@
       button.type = "button";
       button.dataset.collectionTheme = item.id;
       button.setAttribute("aria-pressed", String(item.id === theme.id));
-      button.textContent = item.nameTr;
+      button.textContent = nameOf(item);
       button.addEventListener("click", () => {
         renderCosmeticCollection(item.id);
         nav.querySelector(`[data-collection-theme="${item.id}"]`)?.focus();
@@ -18131,20 +18170,40 @@
     const player = document.getElementById("cosmetic-collection-player");
     player.dataset.profileBackground = background.id;
     applyAvatarVisual(player.querySelector(".profile-avatar"), profileState.viewModel()?.cosmetics?.selected_avatar_id || "default", frame.id);
-    player.querySelector("strong").textContent = "Profil Önizlemesi";
+    player.querySelector("strong").textContent = view.displayName || (language === 'en' ? 'Your profile' : 'Profilin');
     const team = document.getElementById("cosmetic-collection-team");
     team.hidden = !emblem || !teamFrame || !color;
     if (!team.hidden) {
       applyTeamAppearance(team, {emblem_id:emblem.id,frame_id:teamFrame.id,name_color_id:color.id},
         {emblemHost:team.querySelector(".team-appearance-badge"),nameHost:team.querySelector("strong")});
-      team.querySelector("strong").textContent = teamState?.name || "Takım Önizlemesi";
+      team.querySelector("strong").textContent = teamState?.name || (language === 'en' ? 'Team preview' : 'Takım Önizlemesi');
     }
     const items = document.getElementById("cosmetic-collection-items");
     items.replaceChildren();
     for (const item of values) {
       const li = document.createElement("li");
       li.dataset.collectionItem = item.id;
-      li.textContent = item.nameTr;
+      const state = globalThis.GridshardCollectionView.itemState(item, {cosmetics:view.cosmetics,team:teamState || {},language});
+      li.dataset.owned = String(state.owned);
+      li.dataset.equipped = String(state.equipped);
+      const title = document.createElement('strong'); title.textContent = state.name;
+      const source = document.createElement('span'); source.className = 'collection-source'; source.textContent = `${state.source} · ${state.track}`;
+      const lock = document.createElement('span'); lock.textContent = state.state;
+      li.append(title,source,lock);
+      if (state.archive.length) {
+        const history = document.createElement('small'); history.className = 'collection-archive';
+        history.textContent = state.archive.join(' / ');li.append(history);
+      }
+      if (state.owned) {
+        const action = document.createElement('button');action.type = 'button';
+        action.textContent = language === 'en' ? 'Open cosmetics' : 'Kozmetik ekranına git';
+        action.addEventListener('click',()=>{
+          document.getElementById('cosmetic-collection-dialog').close();
+          openAppScreen(item.field.startsWith('team_') ? 'team' : 'avatar');
+          if (item.field === 'avatar_frame_id') document.querySelector('[data-cosmetic-tab="frame"]')?.click();
+          if (item.field === 'profile_background_id') document.querySelector('[data-cosmetic-tab="background"]')?.click();
+        });li.append(action);
+      }
       items.append(li);
     }
     document.getElementById("cosmetic-collection-dialog").dataset.collectionTheme = theme.id;
@@ -18153,8 +18212,24 @@
     renderCosmeticCollection();
     const dialog = document.getElementById("cosmetic-collection-dialog");
     if (!dialog.open) dialog.showModal();
+    recordProductEvent('cosmetic_previewed',{scope:button.closest('#team-screen')?'team':'player'});
   }));
   document.getElementById("cosmetic-collection-close")?.addEventListener("click", () => document.getElementById("cosmetic-collection-dialog").close());
+  // Keep keyboard navigation inside the preview, including browsers which
+  // otherwise place focus on the document between native dialog tab cycles.
+  document.getElementById("cosmetic-collection-dialog")?.addEventListener("keydown", event => {
+    if (event.key !== "Tab") return;
+    const dialog = event.currentTarget;
+    const controls = [...dialog.querySelectorAll('button:not(:disabled),a[href],input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex="0"]')]
+      .filter(control => control.getClientRects().length && !control.closest('[inert]'));
+    if (!controls.length) return;
+    const first = controls[0], last = controls[controls.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+      event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+      event.preventDefault(); first.focus();
+    }
+  });
 
   const renderedAvatarArt = new WeakMap();
   function applyAvatarVisual(element, avatarId, frameId) {
@@ -20739,7 +20814,36 @@
     // handoff; queuing here as well would multiply rAF chains every core pulse.
     if (battleClockUpdating || document.hidden || document.body.dataset.appScreen !== "play" || !(moduleMotion.needsFrame || moduleFx?.active)) return;
     if (battleClockTimer !== null) { window.clearTimeout(battleClockTimer); battleClockTimer = null; }
-    if (battleClockFrame === null) battleClockFrame = requestAnimationFrame(updateClock);
+    requestBattleClockFrame();
+  }
+
+  function stopBattleClockWatchdog() {
+    if (battleClockWatchdog !== null) window.clearTimeout(battleClockWatchdog);
+    battleClockWatchdog = null;
+  }
+
+  function watchBattleClockFrame() {
+    if (battleClockWatchdog !== null || !isBattlePresentationRunning() || typeof window.setTimeout !== "function") return;
+    battleClockWatchdog = window.setTimeout(() => {
+      battleClockWatchdog = null;
+      if (battleClockFrame === null || document.hidden || document.body.dataset.appScreen !== "play" || !isBattlePresentationRunning()) return;
+      const now = performance.now();
+      if (now - battleClockRequestedAt >= BATTLE_HUD_RENDER_INTERVAL_MS) {
+        // The browser can keep dispatching socket and timer tasks while a
+        // requested rendering frame is stalled. Keep the battle clock and
+        // active animation timelines moving at the HUD rate in that case.
+        window.cancelAnimationFrame(battleClockFrame);
+        updateClock(now, { timerFallback:true });
+      }
+      watchBattleClockFrame();
+    }, BATTLE_HUD_RENDER_INTERVAL_MS);
+  }
+
+  function requestBattleClockFrame() {
+    if (battleClockFrame !== null) return;
+    battleClockRequestedAt = performance.now();
+    battleClockFrame = requestAnimationFrame(updateClock);
+    watchBattleClockFrame();
   }
 
   // Otomatik grafik kademesi: ölçüm pencerelerinde kare hızı art arda iki kez
@@ -20791,38 +20895,40 @@
     if(document.hidden || document.body.dataset.appScreen !== "play"){
       if(battleClockFrame !== null)window.cancelAnimationFrame?.(battleClockFrame);
       if(battleClockTimer !== null)window.clearTimeout(battleClockTimer);
+      stopBattleClockWatchdog();
       battleClockFrame=battleClockTimer=null;
     }else if(!battleClockUpdating && battleClockFrame === null && battleClockTimer === null){
-      battleClockFrame=requestAnimationFrame(updateClock);
+      requestBattleClockFrame();
     }
   }
 
-  function updateClock(now) {
+  function updateClock(now, { timerFallback = false } = {}) {
     battleClockFrame = null;
     battleClockTimer = null;
     battleClockUpdating = true;
     let frameSampling = false;
     try {
-      frameSampling = renderBattleFrame(now);
+      frameSampling = renderBattleFrame(now, { timerFallback });
     } finally {
       // A transient render error must remain visible to error reporting, but
       // must not permanently kill the clock while transport/audio keep running.
       battleClockUpdating = false;
       if(document.hidden || document.body.dataset.appScreen !== "play"){
-        // The visible screen / visibility handler owns the next wakeup.
+        stopBattleClockWatchdog();
       }else if (frameSampling || moduleMotion.needsFrame || moduleFx?.active || typeof window.setTimeout !== "function") {
-        battleClockFrame = requestAnimationFrame(updateClock);
+        requestBattleClockFrame();
       } else {
+        stopBattleClockWatchdog();
         // rAF waits in background tabs; the timer only sets the HUD interval.
         battleClockTimer = window.setTimeout(
-          () => { battleClockTimer = null; battleClockFrame = requestAnimationFrame(updateClock); },
+          () => { battleClockTimer = null; requestBattleClockFrame(); },
           BATTLE_HUD_RENDER_INTERVAL_MS - 16
         );
       }
     }
   }
 
-  function renderBattleFrame(now) {
+  function renderBattleFrame(now, { timerFallback = false } = {}) {
     if(document.hidden || document.body.dataset.appScreen !== "play"){
       moduleMotion.clear();
       if(moduleFx?.active)moduleFx.clear();
@@ -20834,10 +20940,11 @@
       ? document.body.dataset.onlineStatus === "battle"
       : activePlayMode === "local" && localBattleStarted && !localBattleFinished;
     const frameSampling = frameSamplingActive(now, analyticsBattleActive);
-    sampleBattlePerformance(now, frameSampling);
+    // Timers advance the visuals, but they are not browser-rendered frames.
+    if (!timerFallback) sampleBattlePerformance(now, frameSampling);
     syncFirstMatchTutorial(now);
-    trackAutoGraphics(now, frameSampling);
-    if (frameSampling && !document.hidden && settingsState.analyticsConsent) {
+    if (!timerFallback) trackAutoGraphics(now, frameSampling);
+    if (!timerFallback && frameSampling && !document.hidden && settingsState.analyticsConsent) {
       // Yalnız ölçüm penceresindeki ardışık kareler sayılır.
       const gap = analyticsLastFrameAt === null ? null : now - analyticsLastFrameAt;
       analyticsLastFrameAt = now;
@@ -20855,7 +20962,7 @@
         analyticsFrameDurationMs = 0;
         analyticsFrameCount = 0;
       }
-    } else {
+    } else if (!timerFallback) {
       analyticsLastFrameAt = null;
       if (!analyticsBattleActive) {
         analyticsFrameDurationMs = 0;

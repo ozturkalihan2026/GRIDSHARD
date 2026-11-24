@@ -190,6 +190,9 @@ class ShopOfferCatalog:
         return ShopOfferCatalog(document, previous=self, assets=self._assets)
 
     def offer(self, identity, revision, *, moment):
+        from .liveops_control import paused
+        if paused('shop_offers'):
+            raise ShopOfferError('offer_rollout_closed','Yeni teklif edinimleri geçici olarak kapalı; kazanılmış hakların korunuyor.')
         if not isinstance(identity, str) or type(revision) is not int:
             raise ShopOfferError('offer_not_found', 'Geçerli teklif ID/revision gerekli.')
         row = self._offers.get((identity, revision))

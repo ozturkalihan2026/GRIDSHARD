@@ -1,6 +1,8 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict"),fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const api=require("../src/detail-card-layout.js");
+require("../src/i18n-catalog.js");
+const i18n=require("../src/i18n.js");
 const read=n=>fs.readFileSync(path.join(__dirname,n),"utf8");
 const app=read("../src/app.js"),css=read("../src/detail-cards-v10.css"),layout=read("../src/detail-card-layout.js"),html=read("../index.html");
 const between=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)));
@@ -77,7 +79,7 @@ function appFixture(){
     next_upgrade_cost:{shards:4,circuit_credits:200,flux_shards:0},stats:{max_hp:106,base_damage:13.2,cooldown_ms:980,energy_per_second:1.2},next_stats:{max_hp:109,base_damage:13.86,cooldown_ms:970,energy_per_second:1.21}};
   const core={id:"core_resonance",name_tr:"Rezonans Çekirdeği",unlocked:true,selected:false,level:2,shards:1,legacy_shards:1,max_hp:486,next_stats:{max_hp:525},next_upgrade_cost:{shards:3,flux_shards:20},skills:[]};
   const icon=()=>f.make("span","ui-icon"),calls=[];
-  const context={document:f.doc,window:{GridshardDetailPages:{mount:()=>{}}},GridshardDetailPages:api,item,core,calls,participantPlayerId:"preview",
+  const context={document:f.doc,window:{GridshardDetailPages:{mount:()=>{}}},GridshardDetailPages:api,GridshardI18n:i18n,item,core,calls,participantPlayerId:"preview",
     metaProgressionState:{unavailable:false,universal_module_shards:0,circuit_credits:500,flux_shards:100,cores:{types:[core]},module_collection:[item]},
     activeMetaModule:()=>item,activeMetaCore:()=>core,metaModuleDefinition:()=>({maxHp:100}),deckEditorSlots:[],selectedCollectionModuleId:"laser",selectedCollectionCoreId:core.id,
     clientDefinitionId:id=>id,uiLocale:()=>"tr-TR",localizedUiText:s=>s,moduleRarityLabel:()=>"Yaygın",setRarityBadge(){},
@@ -91,6 +93,7 @@ function appFixture(){
   context.moduleTalentAvailable=()=>false;context.coreSkillAvailable=()=>false;
   vm.createContext(context);
   vm.runInContext(between("  function moduleUpgradeBlockReason(","  // Modülü açan aşama")+
+    between("  function localizedMessage(","  function definitionIdFromInstanceId(")+
     between("  function moduleTalentSelectable(","  // Göstergeler yalnız")+
     between("  function metaIndicatorsLive(","  function moduleTalentAvailable(")+
     between("  function createStatSignature(", "  // Çevrim karosu:")+
@@ -101,6 +104,23 @@ function appFixture(){
     "\nthis.openModule=openModuleDetail;this.openCore=openCoreDetail;",context);
   return{...f,m,c,item,core,context,calls};
 }
+test("free peak unlock copy requires the permanent zero-cost server policy",()=>{
+  const f=appFixture();
+  f.item.unlocked=false;f.item.unlock_trophies=600;f.item.unlock_arena=3;
+  const policy={kind:"arena_peak",permanent:true,starting_level:1,circuit_credits_cost:0,flux_cost:0,peak_trophies:600};
+  for(const language of ["tr","en"]){
+    f.doc.documentElement.lang=language;
+    f.item.acquisition={...policy};f.context.openModule();
+    assert.match(f.byId.get("module-detail-status").textContent,language==="en"?/600 peak trophies/:/600 zirve kupasında/);
+    assert.equal(f.byId.get("module-detail-upgrade").disabled,true);
+    assert.equal(f.byId.get("module-detail-select").disabled,true);
+  }
+  for(const change of [{permanent:false},{circuit_credits_cost:1},{flux_cost:1},{starting_level:2}]){
+    f.item.acquisition={...policy,...change};f.context.openModule();
+    assert.doesNotMatch(f.byId.get("module-detail-status").textContent,/for free|ücretsiz/);
+  }
+  assert.deepEqual(f.calls,[]);
+});
 test("actual module dialog disables upgrades for every resource/lock/max/offline condition",()=>{
   const f=appFixture(),button=f.byId.get("module-detail-upgrade"),state=f.context.metaProgressionState;
   f.context.openModule();assert.equal(button.disabled,true);assert.equal(button.attrs["aria-disabled"],"true");

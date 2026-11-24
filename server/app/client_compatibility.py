@@ -8,8 +8,8 @@ from .version import LEGACY_HEALTH_VERSION, LEGACY_RELEASE_VERSION, LEGACY_SERVE
 
 API_CONTRACT_VERSION = 1
 MINIMUM_CLIENT_VERSION = "2.2.1"
-SUPPORTED_CLIENT_VERSIONS = ("2.2.1", "2.3.0", "2.4.0")
-SUPPORTED_CLIENT_RELEASE_LINES = ("2.2", "2.3", "2.4")
+SUPPORTED_CLIENT_VERSIONS = ("2.2.1", "2.3.0", "2.4.0", "2.5.0")
+SUPPORTED_CLIENT_RELEASE_LINES = ("2.2", "2.3", "2.4", "2.5")
 CAPABILITIES = ("game.v1", "profile.v1", "season.stock.v1", "season.missions.v1", "reward-inbox.open.v1")
 
 

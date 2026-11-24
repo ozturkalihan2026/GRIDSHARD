@@ -52,8 +52,7 @@ jobs:
           python tools/release_calendar.py --check
           python tools/release_delivery_plan.py --check
       - name: Run server regression tests
-        working-directory: server
-        run: python -m pytest
+        run: python -m pytest server/tests
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -154,6 +153,7 @@ jobs:
           server/tests/test_postgres_battle_results.py
           server/tests/test_postgres_reward_entitlements.py
           server/tests/test_postgres_reward_choices.py
+          server/tests/test_postgres_analytics_journey.py
           server/tests/test_postgres_free_economy.py
           server/tests/test_review_access_postgres.py
           server/tests/test_worker_ownership.py
@@ -271,6 +271,16 @@ jobs:
           e2e/battle-polish.spec.js e2e/battle-audio.spec.js e2e/release221-social.spec.js e2e/liveops-cosmetics.spec.js e2e/navigation-back.spec.js
           e2e/beta381-battle-events.spec.js e2e/battle-density.spec.js
           e2e/mobile-battle.spec.js
+          ${{ matrix.projects }}
+      - name: Recoil Cannon movement and dense battle
+        if: success() || failure()
+        timeout-minutes: 8
+        env:
+          GRIDSHARD_E2E_RECOIL_CANNON: '1'
+          GRIDSHARD_E2E_HUMAN_MATCHMAKING: '0'
+        run: >-
+          pnpm exec playwright test e2e/recoil-cannon-battle.spec.js
+          --grep 'thirty real units|target changes'
           ${{ matrix.projects }}
       - name: Preserve browser performance and failure evidence
         if: always()

@@ -97,8 +97,13 @@ Son dört boyut ölçümünde taban–gösterge aralığı0.5–2px kabulünü s
 
 ## Açık kalan teslim
 
-Yoğun savaşta sanat/efekt bütçesi, geniş çekirdek/yetenek/onarım denge matrisi,
-insan karşı oyun ve fiziksel Android'de ses/okunurluk kabulü sürüyor. Gerçek
+Geniş çekirdek/yetenek/onarım ve ortak kaynak motor matrisi18 Kasım'da
+[544 koşuyla ölçüldü](recoil-cannon-balance-v2.md); açık denge bulguları
+ayrıca kayıtlıdır. Yoğun savaşta sanat/efekt bütçesi, insan karşı oyun ve
+fiziksel Android'de ses/okunurluk kabulü sürüyor. Gerçek
 roster/ücretsiz dönem kaydı ancak bu kabullerle yükseltilecek. Son imzalı
 paket, eski istemci ve yayın kontrolleri tamamlanmadan CARD-01 branch_ready
 veya yayınlandı sayılmaz. S1 kapanış+ödül kabulü ve S2 ayrı onayı korunur.
+
+Kart/yetenek/kilit ekranlarının TR/EN koleksiyon kabulü ayrı
+[18 Kasım teslimindedir](recoil-cannon-collection-acceptance.md).

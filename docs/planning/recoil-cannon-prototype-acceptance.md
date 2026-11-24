@@ -132,11 +132,18 @@ Bu komut deploy değildir; inceleme bitince Ctrl+C ile kapatılır.
 1. Atlas/namlu/renderer bağlantısı hazır; ortak sanat, yoğun savaş ve fiziksel
    cihaz okunurluk kabulü sürüyor.
 2. Gerçek savaş mermi/VFX/AudioDirector, EMP/reduced-motion ve TR/EN kendi CAN
-   etiketi hazır; yoğun savaş ve tam kart/yetenek/kilit ekran kabulü sürüyor.
-3. Talant/çekirdek/onarım ve ücretsiz parça bütçesiyle geniş denge; fiziksel
-   Android'de müzik üstünde duyulabilirlik ve insan karşı oyun kabulü.
+   etiketi hazır. [Tam TR/EN kart/yetenek/kilit ekranı](recoil-cannon-collection-acceptance.md)
+   gerçek koleksiyon yolunda atılabilir kabul fixture'ıyla sınandı; yoğun
+   savaş bütçesi ve yön/geri tepme [18 Kasım kademesinde](recoil-cannon-density-acceptance.md)
+   sınandı. Fiziksel Chrome yön/ses kullanıcı onayı var; son kurulu native
+   paketin cihaz kabulü ayrıca yapılır. Kaynak katalog24 olarak kalır.
+3. Yetenek/çekirdek/onarım ve ortak kredi/karta bağlı parça bütçesiyle geniş
+   [motor ölçümü tamamlandı](recoil-cannon-balance-v2.md):436+108 koşu,
+   54 tekrar birebir. Koruma ağırlıklı maçların kapanışı ve dayanıklılık
+   dalının değeri açık bulgudur; nihai denge/insan karşı oyun ve fiziksel
+   Android'de müzik üstünde duyulabilirlik kabulü sürüyor.
 4. Arena3/600 zirve kalıcı ücretsiz edinim altyapısı test edildi; yayın
-   kapılarının ardından gerçek katalog/TR/EN ekran ve dönem edinim kabulü.
+   kapılarının ardından aktif katalog ve dönem edinim yayın kabulü.
    Henüz aktive edilmedi.
 5. Katalog/atlas/ücretsiz edinim/restart ve Android/CI birlikte kabul edilince
    planlı kayıt yükseltilecek. Aday kendi kendine25. kart veya S2 ödülü olmaz.

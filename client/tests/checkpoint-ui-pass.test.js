@@ -8,18 +8,13 @@ const app = fs.readFileSync("./src/app.js", "utf8");
 const css = fs.readFileSync("./src/canon.css", "utf8");
 
 const seasonPanel = html.match(
-  /<section id="season-reward-panel"[\s\S]*?<\/section>\s*<\/section>/
+  /<section id="season-reward-panel"[\s\S]*?<\/section>/
 )?.[0] || "";
 
 assert.ok(seasonPanel.includes('id="season-reward-track"'));
-assert.ok(seasonPanel.includes('class="reward-back-link navigation-back"'));
-assert.ok(
-  seasonPanel.indexOf('id="season-reward-track"')
-    < seasonPanel.indexOf('class="reward-back-link navigation-back"')
-);
 assert.match(
-  css,
-  /\.season-reward-panel > \.reward-back-link[\s\S]*margin:14px auto 5px/
+  html,
+  /id="season-reward-track"[^>]*><\/div>\s*<\/section>\s*<button[^>]*class="reward-back-link navigation-back"/
 );
 assert.match(
   css,

@@ -27,6 +27,12 @@
 #cosmetic-collection-player .ui-art { display:block; width:44px; height:44px; background-position:center; background-repeat:no-repeat; background-size:contain; }
 #cosmetic-collection-team .team-appearance-badge { flex:0 0 56px; width:56px; height:56px; display:grid; place-items:center; border-radius:12px; background:linear-gradient(#244b66,#0b2136); box-shadow:inset 0 2px #ffffff35,0 3px #041322; }
 #cosmetic-collection-team svg { width:42px; height:46px; }
-#cosmetic-collection-items { margin:16px 0; padding-left:20px; color:#e2edf5; font-size:14px; line-height:1.5; }
+#cosmetic-collection-items { margin:16px 0; padding:0; list-style:none; color:#e2edf5; font-size:14px; line-height:1.5; }
+#cosmetic-collection-items li { display:grid; gap:5px; margin:10px 0; padding:12px; border:1px solid #52758b; border-radius:10px; background:#0b2235; overflow-wrap:anywhere; }
+#cosmetic-collection-items .collection-source { color:#a9e1dc; }
+#cosmetic-collection-items button { min-height:44px; white-space:normal; }
+#cosmetic-collection-items [data-owned="true"] { border-color:#79b4a3; }
+#reward-source-guide { margin:14px 0; padding:10px; color:#d5e5f2; border:1px solid #52758b; border-radius:10px; }
+#reward-source-guide summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
 .cosmetic-collection-lock { margin:10px 0 0; padding:10px; border-radius:8px; background:#091e31; color:#ffe39c; font-size:12px; text-align:center; }
 @media(prefers-reduced-motion:reduce) { .cosmetic-collection-dialog * { transition:none !important; animation:none !important; } }

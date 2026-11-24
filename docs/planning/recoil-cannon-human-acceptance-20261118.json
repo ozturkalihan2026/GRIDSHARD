@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-18",
+  "scope": "Physical Chrome directions and sound after presentation adjustment",
+  "user_statement": "tamam yönler ve ses tamam olmuş telefonda işimiz bitti kapat ve devam et",
+  "render_source_hashes": {
+    "client/src/module-device-art.js": "7cf47b93ac94fe7af7de0e6b195f9b252064a8a5a0a89f2b6f8378c736045eb0",
+    "client/src/battle/module-motion.js": "612c9fef3688f7f699408088f115976ee3b9d3973108752a077a96ff7410831a",
+    "client/src/module-layers-v15.css": "c9bc20d244160d657646066a2835465b1edc705a31740d448c29b4f81b759b5b",
+    "client/src/gridshard-audio.js": "b4da172df6c261979949ef3177100d43bc66770873449159464435f03576de79"
+  }
+}

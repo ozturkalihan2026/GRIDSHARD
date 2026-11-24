@@ -71,9 +71,9 @@ test("sayfalar: düz koyu bölüm kutuları kalkar, öğeler levhadır", () => {
   }
 });
 
-test("geri düğmesi liste kayarken görünür kalır", () => {
+test("günlük ödül geri düğmesi kaydırmada görünür kalır", () => {
   const back = block.slice(block.indexOf("/* --- Geri düğmesi: liste kayarken"));
-  assert.match(back, /\.engagement-summary-panel \.reward-back-link,[^{]*\{[^}]*position:sticky !important;[^}]*bottom:5px;/);
+  assert.match(back, /\.engagement-summary-panel:not\(\.season-rewards-screen\) \.reward-back-link \{[^}]*position:sticky !important;[^}]*bottom:5px;/);
 });
 
 test("ilk oyun deneyimi: rehber kartı levha, İleri düğmesi altın", () => {

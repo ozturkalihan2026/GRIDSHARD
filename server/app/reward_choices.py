@@ -15,6 +15,7 @@ from .reward_definitions import seal,fingerprint,checked
 from .arena_canon import unlocked_reward_module_ids
 from .module_roster import MODULE_SPECS
 from .competition_control import competition_eligible
+from .liveops_control import paused
 from .game.models import BattleStatus
 from .catalog_migration import award_module_shards
 
@@ -113,6 +114,7 @@ def _validate(profile,item):
 
 
 def record_battle(profile,state,*,moment,secret,repository=None):
+    if paused('engineer_case'):return None
     if not economy.enabled(moment) or not _qualified(profile,state):return None
     current=week(moment);period=current['period_id'];saved=_state(profile)
     battle=sha256(state.battle_id.encode()).hexdigest()
@@ -182,7 +184,7 @@ def view(profile,*,moment,limit=20,after=None,repository=None):
     else:
         entries=[_validate(profile,x) for _,x in sorted(saved.get('rights',{}).items())]
         items=[x for x in entries if not x.get('receipt') and (after is None or x['record']['entitlement_id']>after)][:limit]
-    return dict(protocol='engineer-choice-v1',earning_enabled=economy.enabled(moment) and competition_eligible(profile.player_id),
+    return dict(protocol='engineer-choice-v1',earning_enabled=economy.enabled(moment) and competition_eligible(profile.player_id) and not paused('engineer_case'),
         week=dict(**current,progress=info['progress'] if info else 0,target=config['completed_qualified_battles_per_utc_week'],
             earned=bool(info and info['entitlement_id']),entitlement_id=info['entitlement_id'] if info else None),
         pending=[public(_validate(profile,x)) for x in items],

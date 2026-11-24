@@ -8,12 +8,12 @@
   "source_hash_normalization": "CRLF-to-LF",
   "source_sha256": {
     "server/data/first_season_launch_v1.json": "89147da7284ac6ea07bc2621e9370d84a4c06aca5bb5c84fe628ffe18e14897a",
-    "server/data/cosmetic_releases_v1.json": "80dd80285ea4c3a895927e41918604b2e905e311d2c13c7330dfb3fcf4a70f54",
-    "server/data/liveops_content_sources_v1.json": "fdac5048019eca1fc4c14c5b665465c838c75d33b8116bdfb5b534866a7273c8",
-    "server/app/liveops_content.py": "8afb6822266a012f624b3a649bc6e1caa65fb43802e75516aedd5e64043cdcac",
-    "server/app/cosmetic_releases.py": "12a8c1ec82a5e2567a62c5c28b145db1265ed87b369252950cdf022aa5a2aa83",
+    "server/data/cosmetic_releases_v1.json": "a3344e98180fef79d4c04543d355869729532a30e1b8459e0ef2869874d686d5",
+    "server/data/liveops_content_sources_v1.json": "6ea0f5decc41ac1958b00bf1ae120a2df28dd4d0ec44758555b7ee5cc4a6686d",
+    "server/app/liveops_content.py": "0869497f919fcef03c441e7c465d2f89c083ed9ed7efffb3fc67a1887cdc2811",
+    "server/app/cosmetic_releases.py": "b8c3ab14449f3ded424208da0869f9bf46dafd5d7313115b0f0fe8450ba6e420",
     "server/app/first_season_profile.py": "a5a66f74dda01b7750752eb928e2b5960d4d2aecaa6a34f75658ef96b91d79e0",
-    "docs/planning/release_calendar_v1.json": "6dfb571084c28c726431d9207605ba53257712a243ec219ef468e7ade8a9d106",
+    "docs/planning/release_calendar_v1.json": "c085fe4f3a0182788b765287f29f2efa8ed7ff990fbc0ed9f4e085a772773d18",
     "tools/prepare_first_season.py": "3ee023ef85e8fbb1a9b2155513dcd33e9eee770765b01a9828d6c6c04b1a97cd"
   },
   "season_calendar": {
@@ -66,7 +66,7 @@
     },
     {
       "id": "shop_collection",
-      "state": "planned",
+      "state": "supported",
       "schedule": "manual",
       "stock_pool": "shop",
       "cosmetics_per_period": {
@@ -364,7 +364,7 @@
         "field": "avatar_frame_id",
         "required": 3,
         "reserved_for_calendar": 3,
-        "ready_unassigned": 0,
+        "ready_unassigned": 3,
         "create_and_review": 0
       },
       {
@@ -372,7 +372,7 @@
         "field": "profile_background_id",
         "required": 3,
         "reserved_for_calendar": 3,
-        "ready_unassigned": 0,
+        "ready_unassigned": 3,
         "create_and_review": 0
       },
       {
@@ -506,16 +506,16 @@
         "field": "avatar_frame_id",
         "required": 12,
         "reserved_for_calendar": 0,
-        "ready_unassigned": 3,
-        "create_and_review": 9
+        "ready_unassigned": 6,
+        "create_and_review": 6
       },
       {
         "stock_pool": "competition",
         "field": "profile_background_id",
         "required": 12,
         "reserved_for_calendar": 0,
-        "ready_unassigned": 3,
-        "create_and_review": 9
+        "ready_unassigned": 6,
+        "create_and_review": 6
       },
       {
         "stock_pool": "competition",
@@ -648,16 +648,16 @@
         "field": "avatar_frame_id",
         "required": 12,
         "reserved_for_calendar": 0,
-        "ready_unassigned": 0,
-        "create_and_review": 12
+        "ready_unassigned": 3,
+        "create_and_review": 9
       },
       {
         "stock_pool": "competition",
         "field": "profile_background_id",
         "required": 12,
         "reserved_for_calendar": 0,
-        "ready_unassigned": 0,
-        "create_and_review": 12
+        "ready_unassigned": 3,
+        "create_and_review": 9
       },
       {
         "stock_pool": "competition",

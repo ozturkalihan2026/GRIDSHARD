@@ -8,3 +8,8 @@
 /config/season-releases/**/*.json text eol=lf
 # Authored shop artwork is verified against catalog SHA256 on every platform.
 /client/assets/ui/cosmetics-shop-v1/*.svg text eol=lf
+/client/assets/ui/cosmetics-season-v1/*.svg text eol=lf
+# Parent byte hashes in offline balance evidence must survive Windows checkouts.
+/docs/planning/recoil-cannon-counterplay-v1.json text eol=lf
+/docs/planning/long-battle-investigation-v1.json text eol=lf
+/docs/planning/current-bonus-rate-*-v1.json text eol=lf

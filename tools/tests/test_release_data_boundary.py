@@ -10,7 +10,7 @@ from tools.package_release import ROOT, STATIC_SERVER_DATA_FILES, release_files,
 
 class ReleaseDataBoundaryTests(unittest.TestCase):
     def test_content_source_contract_ships_without_admitting_runtime_data(self) -> None:
-        for relative in ("server/data/liveops_content_sources_v1.json", "server/data/first_season_launch_v1.json",
+        for relative in ("server/data/liveops_content_sources_v1.json", "server/data/liveops_calendar_v1.json", "server/data/first_season_launch_v1.json",
                          "server/data/release_announcements_v1.json", "server/data/bot_nicknames_v1.json",
                          "server/data/reward_definitions_v1.json", "server/data/free_economy_rewards_v1.json"):
             self.assertIn(relative, STATIC_SERVER_DATA_FILES)
@@ -19,6 +19,7 @@ class ReleaseDataBoundaryTests(unittest.TestCase):
             for name in (".dockerignore", ".gitignore"):
                 self.assertIn("!" + relative, (ROOT / name).read_text())
         self.assertFalse(is_release_input("server/data/liveops_player_entitlements.json"))
+        self.assertFalse(is_release_input("server/data/liveops_admission_pauses.json"))
 
     def test_source_package_rejects_checkout_line_ending_changes_to_migrations(self) -> None:
         with tempfile.TemporaryDirectory(prefix="gridshard-migration-bytes-") as temporary:

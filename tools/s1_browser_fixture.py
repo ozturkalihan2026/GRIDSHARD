@@ -59,7 +59,7 @@ def install():
             profile.season_xp = player_profile.SEASON_REWARD_TRACK[-1]['required_xp']
             gateway.player_profile_service.get_or_create(player_id)
             for source, period, prize in (
-                ('weekly_tournament','2026-W49',gateway.WEEKLY_PRIZES[0]),
+                ('weekly_tournament',document['resource_weeks'][0]['period_id'],gateway.WEEKLY_PRIZES[0]),
                 ('season_leaderboard',document['season_id'],gateway.LEADERBOARD_PRIZES[0]),
             ):
                 gateway._queue_competition_reward(profile,source=source,period_id=period,position=1,prize=prize)

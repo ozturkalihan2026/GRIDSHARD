@@ -881,7 +881,7 @@
   ],
   "voice_budget": 3,
   "mix": {
-    "version": "shardglass-seamless-v21",
+    "version": "shardglass-seamless-v22",
     "crossfadeMs": 1200,
     "menuPoolCrossfadeMs": 480,
     "resultCrossfadeMs": 320,

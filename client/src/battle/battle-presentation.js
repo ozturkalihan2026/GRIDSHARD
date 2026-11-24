@@ -1,8 +1,8 @@
 (function (global) {
   "use strict";
 
-  // Transport state is applied immediately; presentation is bounded to one
-  // frame. Old particles are not gameplay and must never become a replay queue.
+  // Coalesce transport updates into one presentation. A stalled frame may
+  // delay particles, but must not block the authoritative board and clock.
   const IMPORTANT_EVENTS = new Set([
     "command_rejected", "inactivity_warning", "player_inactive",
     "battle_forfeited",
@@ -14,11 +14,24 @@
   const DECISIVE_EVENTS = new Set([
     "module_destroyed",
     "core_power_ready", "core_power_activated", "core_power_used",
-     "battle_emoji",
+    "battle_emoji",
   ]);
+  const BATTLE_PRESENTATION_STALL_MS = 250;
+  // Live snapshots are sent about once a second. A larger jump means the
+  // board missed intermediate states and should reconcile without old effects.
+  const BATTLE_SNAPSHOT_GAP_MS = 2500;
+
   class GridshardBattlePresentationQueue {
+    static missedSnapshots(previousElapsed, elapsed) {
+      return previousElapsed != null && elapsed - previousElapsed > BATTLE_SNAPSHOT_GAP_MS;
+    }
+    static isNotice(event) {
+      return IMPORTANT_EVENTS.has(event.type);
+    }
     constructor({
       requestFrame, cancelFrame, present, rememberEvents = () => {},
+      setTimer = () => null, clearTimer = () => {}, now = () => performance.now(),
+      canAnimate = () => true,
       maxEffects = 80, maxAgeMs = 1200, routineMaxAgeMs = 500, maxRoutinePerFrame = 36,
       // Event types the presenter draws nothing for; they must not use up the
       // effect budgets (about a third of a dense battle's events).
@@ -26,26 +39,36 @@
     }) {
       Object.assign(this, {
         requestFrame, cancelFrame, present, rememberEvents,
+        setTimer, clearTimer, now, canAnimate,
         maxEffects, maxAgeMs, routineMaxAgeMs, maxRoutinePerFrame,
       });
       this.ignoredTypes = new Set(ignoredTypes);
       this.reset();
     }
     reset() {
-      if (this.frame != null) this.cancelFrame(this.frame);
-      this.frame = null;
+      this.cancelWakeup();
       this.sessionId = null;
       this.snapshot = null;
+      this.lastSnapshotElapsed = null;
       this.snapshotChanged = false;
+      this.destructionsChanged = false;
+      this.stateOnly = false;
       this.effects = [];
       this.important = new Map();
       this.droppedEffects = 0;
+    }
+    cancelWakeup() {
+      if (this.frame != null) this.cancelFrame(this.frame);
+      if (this.timer != null) this.clearTimer(this.timer);
+      this.frame = this.timer = null;
+      this.queuedAt = null;
     }
     // Drops the queued particles but keeps the newest state, e.g. when the
     // page was hidden and nothing of the backlog should be replayed.
     discardEffects() {
       this.droppedEffects += this.effects.length;
       this.effects = [];
+      this.stateOnly = true;
     }
     push(message, result = {}) {
       if (!["snapshot", "events", "reconnect_state"].includes(message?.type)) return false;
@@ -63,25 +86,39 @@
         this.snapshot = snapshot;
         this.snapshotChanged = true;
       }
-      this.rememberEvents(events);
+      this.destructionsChanged = this.rememberEvents(events) === true || this.destructionsChanged;
+      if (message.type === "reconnect_state") this.discardEffects();
       for (const event of events) {
-        if (IMPORTANT_EVENTS.has(event.type)) this.important.set(`${event.type}:${event.data?.player_id || ""}`, event);
+        if (GridshardBattlePresentationQueue.isNotice(event)) this.important.set(`${event.type}:${event.data?.player_id || ""}`, event);
         else if (!this.ignoredTypes.has(event.type)) this.effects.push(event);
       }
       if (this.effects.length > this.maxEffects) {
         this.droppedEffects += this.effects.length - this.maxEffects;
         this.effects.splice(0, this.effects.length - this.maxEffects);
       }
-      if (this.frame == null) this.frame = this.requestFrame(() => this.flush());
+      if (this.frame == null) {
+        this.queuedAt = this.now();
+        this.frame = this.requestFrame(() => this.flush());
+      }
+      if (this.timer == null && this.canAnimate()) {
+        this.timer = this.setTimer(() => {
+          this.timer = null;
+          if (this.canAnimate()) this.flush({ stateOnly:true });
+        }, BATTLE_PRESENTATION_STALL_MS);
+      }
       return true;
     }
-    flush() {
-      if (this.frame != null) this.cancelFrame(this.frame);
-      this.frame = null;
+    flush({ stateOnly = false } = {}) {
+      const delayed = this.queuedAt !== null && this.now() - this.queuedAt >= BATTLE_PRESENTATION_STALL_MS;
+      this.cancelWakeup();
       const snapshot = this.snapshot;
+      const elapsed = Number(snapshot?.elapsed_ms || 0);
+      const skippedSnapshots = GridshardBattlePresentationQueue.missedSnapshots(this.lastSnapshotElapsed, elapsed);
+      const suppressEffects = stateOnly || this.stateOnly || delayed || skippedSnapshots || !this.canAnimate();
+      if (suppressEffects) this.discardEffects();
       // Snapshots arrive about once a second and events every tick, so the
       // newest battle time is the later of the two.
-      let latest = Number(snapshot?.elapsed_ms || 0);
+      let latest = elapsed;
       for (const event of this.effects) latest = Math.max(latest, Number(event.at_ms || 0));
       const decisiveCutoff = latest - this.maxAgeMs;
       const routineCutoff = latest - this.routineMaxAgeMs;
@@ -97,10 +134,16 @@
       this.droppedEffects += this.effects.length - effects.length;
       const events = [...this.important.values(), ...effects].sort((a, b) => Number(a.at_ms || 0) - Number(b.at_ms || 0));
       const snapshotChanged = this.snapshotChanged;
+      const destructionsChanged = this.destructionsChanged;
       this.effects = [];
       this.important.clear();
       this.snapshotChanged = false;
-      if (snapshot && (snapshotChanged || events.length)) this.present({ snapshot, events, snapshotChanged });
+      this.destructionsChanged = false;
+      this.stateOnly = false;
+      if (snapshot && (snapshotChanged || destructionsChanged || events.length || suppressEffects)) {
+        this.lastSnapshotElapsed = elapsed;
+        this.present({ snapshot, events, snapshotChanged, destructionsChanged, suppressEffects });
+      }
     }
   }
   global.GridshardBattlePresentationQueue = GridshardBattlePresentationQueue;

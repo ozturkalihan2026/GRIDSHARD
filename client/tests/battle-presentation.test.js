@@ -106,10 +106,10 @@ test("countdown keeps its input gate but neither its overlay nor its numeral pai
   assert.match(base,/\.battle-start-countdown\[hidden\]\s*\{ display:none/);
 });
 
-test("a stale reconnect snapshot cannot discard fresh destruction events", () => {
+test("a stale reconnect snapshot cannot lose a destruction needed by the board", () => {
   const renders = [], remembered = [];
   const queue = new GridshardBattlePresentationQueue({requestFrame:() => 1, cancelFrame:() => {},
-    present:batch => renders.push(batch), rememberEvents:events => remembered.push(...events)});
+    present:batch => renders.push(batch), rememberEvents:events => events.length > 0 && Boolean(remembered.push(...events))});
   queue.push({type:"snapshot",payload:snapshot(200)});
   queue.flush();
   const destruction = {type:"module_destroyed",cursor:20,at_ms:20000,data:{player_id:"a",module_id:"laser"}};
@@ -117,7 +117,9 @@ test("a stale reconnect snapshot cannot discard fresh destruction events", () =>
   queue.flush();
   assert.equal(renders[1].snapshot.tick, 200);
   assert.equal(renders[1].snapshotChanged, false);
-  assert.deepEqual(renders[1].events, [destruction]);
+  assert.equal(renders[1].destructionsChanged, true);
+  assert.equal(renders[1].suppressEffects, true);
+  assert.deepEqual(renders[1].events, []);
   assert.deepEqual(remembered, [destruction]);
 });
 
@@ -127,6 +129,58 @@ function presentationHarness(options = {}) {
     present:batch => renders.push(batch), ...options});
   return {queue, renders};
 }
+
+test("an interrupted frame at ten minutes reconciles the board without replaying effects", () => {
+  let now = 0, frame, timer;
+  const {queue, renders} = presentationHarness({
+    now:() => now,
+    requestFrame:run => { frame = run; return 1; },
+    cancelFrame:() => { frame = null; },
+    setTimer:run => { timer = run; return 2; },
+    clearTimer:() => { timer = null; },
+    rememberEvents:events => events.some(event => event.type === "module_destroyed"),
+  });
+  queue.push({type:"snapshot",payload:snapshot(6000)});
+  frame();
+  assert.equal(timer, null);
+
+  const hit = {type:"attack_performed",at_ms:600100};
+  const death = {type:"module_destroyed",at_ms:600100};
+  const notice = {type:"inactivity_warning",at_ms:600100};
+  queue.push({type:"events"}, {events:[hit, death, notice]});
+  now = 500;
+  timer();
+  assert.equal(frame, null);
+  assert.deepEqual(renders[1].events, [notice]);
+  assert.equal(renders[1].destructionsChanged, true);
+  assert.equal(renders[1].suppressEffects, true);
+
+  const newHit = {type:"attack_performed",at_ms:600600};
+  queue.push({type:"snapshot",payload:snapshot(6006)});
+  queue.push({type:"events"}, {events:[newHit]});
+  frame();
+  assert.deepEqual(renders[2].events, [newHit]);
+  assert.equal(renders[2].suppressEffects, false);
+});
+
+test("a delayed frame or skipped snapshots independently suppress catch-up effects", () => {
+  let now = 0;
+  const {queue, renders} = presentationHarness({ now:() => now });
+  queue.push({type:"snapshot",payload:snapshot(6000)});
+  queue.flush();
+  queue.push({type:"events"}, {events:[{type:"attack_performed",at_ms:600100}]});
+  now = 700;
+  queue.flush();
+  assert.equal(renders[1].suppressEffects, true);
+  assert.deepEqual(renders[1].events, []);
+
+  queue.push({type:"snapshot",payload:snapshot(6050)});
+  queue.push({type:"events"}, {events:[{type:"module_destroyed",at_ms:604990}]});
+  queue.flush();
+  assert.equal(renders[2].snapshot.elapsed_ms, 605000);
+  assert.equal(renders[2].suppressEffects, true);
+  assert.deepEqual(renders[2].events, []);
+});
 
 test("a late batch shows only the newest routine effects, measured from the newest event", () => {
   const {queue, renders} = presentationHarness();

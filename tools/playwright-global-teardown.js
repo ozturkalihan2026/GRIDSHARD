@@ -10,9 +10,10 @@ module.exports = async () => {
 
   try {
     const evidence = JSON.parse(fs.readFileSync(pidPath, "utf8"));
+    if (!process.env.GRIDSHARD_E2E_RUN_ID || evidence.run_id !== process.env.GRIDSHARD_E2E_RUN_ID) return;
     const pid = Number(evidence.pid);
     const ageMs = Date.now() - Number(evidence.started_at_ms || 0);
-    if (!Number.isInteger(pid) || pid <= 0 || Number(evidence.port) !== port || ageMs < 0 || ageMs > 3_600_000) return;
+    if (!Number.isInteger(pid) || pid <= 0 || Number(evidence.port) !== port || ageMs < 0 || ageMs > 86_400_000) return;
 
     try {
       process.kill(pid, "SIGKILL");
@@ -26,6 +27,12 @@ module.exports = async () => {
       if (fallback.status !== 0) throw error;
     }
   } finally {
-    fs.rmSync(pidPath, { force: true });
+    // The next run may already have replaced this shared marker.
+    if (fs.existsSync(pidPath)) {
+      try {
+        const current = JSON.parse(fs.readFileSync(pidPath, 'utf8'));
+        if (current.run_id === process.env.GRIDSHARD_E2E_RUN_ID) fs.rmSync(pidPath, {force:true});
+      } catch (_) { /* Another runner may have replaced/removed the marker. */ }
+    }
   }
 };

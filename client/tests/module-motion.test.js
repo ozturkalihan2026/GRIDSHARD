@@ -30,6 +30,39 @@ test("new support and reflector events retain the actual server target",()=>{
     assert.equal(s.motion.aimLocks.get('["own","same"]').target,JSON.stringify([player,target]),definition);
   }
 });
+test("Recoil Cannon completes its visible recoil while preserving reduced motion",()=>{
+  const s=setup('recoil_cannon');s.receive([s.attack()]);
+  const pose=()=>s.draws.filter(d=>d.key==='["own","same"]').at(-1);
+  s.setTime(100);s.motion.tick();assert.equal(pose().phase,'work');
+  s.setTime(330);s.motion.tick();assert.equal(pose().phase,'work');
+  s.setTime(381);s.motion.tick();assert.equal(pose().phase,'recover');
+  const reduced=setup('recoil_cannon');reduced.setReduced(true);reduced.receive([reduced.attack()]);
+  reduced.setTime(100);reduced.motion.tick();assert.equal(reduced.draws.at(-1).phase,'rest');
+});
+test("a delayed recoil frame still leaves time for the sled to move", () => {
+  const s = setup("recoil_cannon");
+  s.setTime(100);
+  s.receive([s.attack()]);
+  const pose = () => s.draws.filter(d => d.key === '["own","same"]').at(-1);
+  s.motion.tick(95);
+  assert.equal(pose().phase, "aim");
+  s.setTime(490);
+  s.motion.tick();
+  assert.equal(pose().phase, "work", "late frame can still show a fresh shot");
+  s.setTime(750);
+  s.motion.tick();
+  assert.equal(pose().phase, "work", "recoil window starts at the applied pose");
+  s.setTime(775);
+  s.motion.tick();
+  assert.equal(pose().phase, "recover");
+
+  const stale = setup("recoil_cannon");
+  stale.receive([stale.attack()]);
+  stale.setTime(600);
+  stale.motion.tick();
+  assert.ok(stale.draws.every(draw => draw.phase !== "work"));
+  assert.equal(stale.motion.actions.size, 0);
+});
 test("extended attacker contribution does not replace the primary shot target",()=>{
   const s=setup("plasma_mortar");
   s.snapshot.players.rival.modules.push(moduleAt("splash","shield",2,0));

@@ -1,0 +1,252 @@
+{
+  "schema_version": 1,
+  "recorded_on": "2026-11-19",
+  "diagnostic_only": true,
+  "release_accepted": false,
+  "scope": "Windows Playwright 1.62.1 WebKit on a live evolving scene; short probes, not matched-population FPS acceptance",
+  "suites": {
+    "paint": {
+      "launch_options": {},
+      "observations": [
+        {
+          "name": "baseline",
+          "frames": 57,
+          "mean_ms": 88.70175438596492,
+          "p95_ms": 126,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-filters",
+          "frames": 57,
+          "mean_ms": 88.17543859649123,
+          "p95_ms": 122,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-shadows",
+          "frames": 128,
+          "mean_ms": 40.0078125,
+          "p95_ms": 136,
+          "devices": 6,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-animations",
+          "frames": 39,
+          "mean_ms": 130.66666666666666,
+          "p95_ms": 179,
+          "devices": 8,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-images",
+          "frames": 65,
+          "mean_ms": 78.12307692307692,
+          "p95_ms": 93,
+          "devices": 8,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-arena",
+          "frames": 55,
+          "mean_ms": 92.0909090909091,
+          "p95_ms": 110,
+          "devices": 7,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-transforms",
+          "frames": 43,
+          "mean_ms": 119.16279069767442,
+          "p95_ms": 138,
+          "devices": 8,
+          "battle_state": "battle"
+        },
+        {
+          "name": "baseline-repeat",
+          "frames": 39,
+          "mean_ms": 130.2051282051282,
+          "p95_ms": 156,
+          "devices": 9,
+          "battle_state": "battle"
+        }
+      ]
+    },
+    "style": {
+      "launch_options": {},
+      "observations": [
+        {
+          "name": "baseline",
+          "frames": 60,
+          "mean_ms": 84.25,
+          "p95_ms": 129,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-canon",
+          "frames": 71,
+          "mean_ms": 71.22535211267606,
+          "p95_ms": 116,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-styles",
+          "frames": 111,
+          "mean_ms": 45.234234234234236,
+          "p95_ms": 61,
+          "devices": 5,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-cosmetics",
+          "frames": 42,
+          "mean_ms": 121.38095238095238,
+          "p95_ms": 181,
+          "devices": 6,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-stylesheets",
+          "frames": 296,
+          "mean_ms": 16.93918918918919,
+          "p95_ms": 30,
+          "devices": 7,
+          "battle_state": "battle"
+        },
+        {
+          "name": "hidden-body",
+          "frames": 59,
+          "mean_ms": 85.67796610169492,
+          "p95_ms": 106,
+          "devices": 8,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-layout",
+          "frames": 289,
+          "mean_ms": 17.33910034602076,
+          "p95_ms": 30,
+          "devices": 8,
+          "battle_state": "battle"
+        },
+        {
+          "name": "baseline-repeat",
+          "frames": 39,
+          "mean_ms": 129.23076923076923,
+          "p95_ms": 152,
+          "devices": 9,
+          "battle_state": "battle"
+        }
+      ]
+    },
+    "layout": {
+      "launch_options": {},
+      "observations": [
+        {
+          "name": "baseline",
+          "frames": 65,
+          "mean_ms": 77.95384615384616,
+          "p95_ms": 113,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "shell-containment",
+          "frames": 74,
+          "mean_ms": 68.43243243243244,
+          "p95_ms": 122,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "arena-containment",
+          "frames": 129,
+          "mean_ms": 39.34108527131783,
+          "p95_ms": 106,
+          "devices": 5,
+          "battle_state": "battle"
+        },
+        {
+          "name": "card-containment",
+          "frames": 46,
+          "mean_ms": 111.1086956521739,
+          "p95_ms": 160,
+          "devices": 6,
+          "battle_state": "battle"
+        },
+        {
+          "name": "no-static-ui",
+          "frames": 52,
+          "mean_ms": 96.5,
+          "p95_ms": 126,
+          "devices": 7,
+          "battle_state": "battle"
+        },
+        {
+          "name": "baseline-repeat",
+          "frames": 49,
+          "mean_ms": 103.91836734693878,
+          "p95_ms": 132,
+          "devices": 8,
+          "battle_state": "battle"
+        }
+      ]
+    },
+    "accelerated": {
+      "launch_options": {
+        "ignoreDefaultArgs": [
+          "--disable-accelerated-compositing"
+        ]
+      },
+      "observations": [
+        {
+          "name": "baseline",
+          "frames": 119,
+          "mean_ms": 42.0672268907563,
+          "p95_ms": 63,
+          "devices": 4,
+          "battle_state": "battle"
+        },
+        {
+          "name": "baseline-repeat",
+          "frames": 144,
+          "mean_ms": 34.854166666666664,
+          "p95_ms": 61,
+          "devices": 4,
+          "battle_state": "battle"
+        }
+      ]
+    }
+  },
+  "historical_240_rc2": {
+    "schema_version": 1,
+    "mode": "online",
+    "platform": "web",
+    "graphics_quality": "yuksek",
+    "graphics_auto": true,
+    "battle_perspective": true,
+    "device_memory_gb": null,
+    "cpu_cores": 8,
+    "duration_ms": 21939,
+    "frame_count": 286,
+    "fps_avg": 13,
+    "frame_ms_p50": 78.5,
+    "frame_ms_p95": 93.5,
+    "frame_ms_p99": 110.5,
+    "frame_ms_max": 172,
+    "jank_count": 276,
+    "jank_ratio": 0.965,
+    "freeze_count": 0,
+    "effect_nodes_max": 5,
+    "dom_nodes_max": 3960,
+    "js_heap_mb_max": null,
+    "budget_passed": false,
+    "budget_violations": "sample_too_short,p95_frame_time,jank_ratio"
+  },
+  "installed_runtime_reference": "node_modules/.pnpm/playwright-core@1.62.1/node_modules/playwright-core/lib/coreBundle.js: Windows default arguments include --disable-accelerated-compositing",
+  "decision": "Do not change visual quality, thresholds, device scale or skip the FPS test. Keep macOS CI gate and native evidence separate; no product cause proven."
+}

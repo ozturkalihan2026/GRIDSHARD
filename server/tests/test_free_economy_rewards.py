@@ -3,7 +3,7 @@ from datetime import datetime,timedelta,timezone
 
 import pytest
 
-from app import free_economy_rewards as economy, version, first_season_profile, season_missions
+from app import free_economy_rewards as economy, version, first_season_profile, season_missions, liveops_calendar
 from app import player_profile as profiles
 from app.meta_progression import archive_and_soft_reset_season
 from app.player_data_store import PlayerDataStoreService,JsonFilePlayerDataRepository
@@ -28,6 +28,9 @@ def clock(monkeypatch):
     monkeypatch.setattr(economy,'POLICY',policy)
     # Only the fixture simulates an approved S2; no planned card is published.
     monkeypatch.setattr(first_season_profile,'content_ready',lambda *args:True)
+    # This fixture tests currency delivery inside an already reviewed period.
+    # Finite calendar admission itself is tested without this fixture.
+    monkeypatch.setattr(liveops_calendar,'content_ready',lambda *args:True)
     return current
 
 

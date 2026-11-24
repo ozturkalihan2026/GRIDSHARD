@@ -2,6 +2,7 @@
 from .catalog import BASIC_MODULE_DEFINITIONS
 from .module_sheet import module_specials
 from ..module_roster import MODULE_SPECS
+from .recoil_cannon_copy import DESCRIPTION_EN, ROLE_EN, catalog_copy as recoil_catalog_copy
 
 CATEGORY_ORDER=('saldırı','savunma','taktik')
 CATEGORY_LABELS={'saldırı':'Saldırı','savunma':'Savunma','taktik':'Taktik','çekirdek':'Çekirdek'}
@@ -31,6 +32,7 @@ MODULE_COPY_EN={
  'virus':('Slowing virus','Briefly lengthens one enemy module action interval.'),
  'cleanser':('Cleanse','Removes one negative effect from one ally.'),
  'speed_relay':('Reload charge','Shortens the cooldown after one allied weapon next shot.'),
+ 'recoil_cannon':(ROLE_EN,DESCRIPTION_EN),
 }
 
 
@@ -46,6 +48,8 @@ def build_module_catalog_view():
             'effect_lines':[m['one_job'],m['candidate_effect']], 'effect_lines_en':[en[1]],
             'rarity':d.rarity,'signature_mechanic':d.signature_mechanic,'telegraph_tr':d.telegraph_tr,
             'counterplay_tr':d.counterplay_tr})
+        if key == 'recoil_cannon':
+            modules[-1].update(recoil_catalog_copy())
     return {'ruleset':'akim_24_v2','category_order':list(CATEGORY_ORDER),'category_labels':CATEGORY_LABELS,
             'category_labels_en':CATEGORY_LABELS_EN,'modules':modules,
             'battle_rules':{'energy':False,'heat':False,'copy_limit':None,'class_limit':None,'target_selection':'preserved',

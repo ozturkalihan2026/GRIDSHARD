@@ -18,13 +18,14 @@ ECONOMY_OUTPUT = ROOT/'server/data/free_economy_rewards_v1.json'
 def economy_policy():
     policy=json.loads((ROOT/'docs/planning/free-economy-250-v1.json').read_text(encoding='utf-8'))
     calendar=json.loads((ROOT/'docs/planning/release_calendar_v1.json').read_text(encoding='utf-8'))
-    release=next(r for r in calendar['releases'] if r['version']=='2.5.0')
+    first_season=next(r['season'] for r in calendar['releases'] if r['season']['number']==1)
+    earliest_effective_at=f"{first_season['ends_on']}T{first_season['starts_at_utc']}:00Z"
     manifest=json.loads((ROOT/'server/data/season_module_releases_v2.json').read_text(encoding='utf-8'))
     progression=json.loads((ROOT/'docs/planning/free-economy-250-progression-v1.json').read_text(encoding='utf-8'))
     seasons=[r['season_id'] for r in manifest['roadmap']
              if r.get('status')=='published' and r.get('free_economy_revision')==1 and r.get('season_number',0)>1]
     return dict(schema_version=1,minimum_server_version='2.5.0',
-        earliest_effective_at=release['server_transition_policy']['not_before'],approved_seasons=seasons,
+        earliest_effective_at=earliest_effective_at,approved_seasons=seasons,
         match_rewards=policy['match_rewards'],engineer_choice=dict(revision=1,**progression['choice_crate_candidate']))
 
 

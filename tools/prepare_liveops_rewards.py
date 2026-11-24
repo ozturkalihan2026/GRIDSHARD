@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "server"))
-from app.cosmetic_releases import CATALOG_PATH, CosmeticReleaseRegistry
+from app.cosmetic_releases import CATALOG_PATH, CosmeticReleaseRegistry, AUTHORED_PATTERNS
 from app.liveops_content import ContentPlanError, content_coverage, load_sources
 
 
@@ -16,7 +16,11 @@ def frontend_catalog(registry):
     for item in registry.items.values():
         look = item["look"]
         published = any(r["status"] in {"published","retired"} and any(item["id"] in p["cosmetics"].values() for p in r["placements"]) for r in registry.releases.values())
-        view = {"id": item["id"], "theme":item["theme"], "upcoming":not published, "nameTr": item["name_tr"], "nameEn": item["name_en"], **look}
+        provenance = [{"source":r["source"], "periodId":r["period_id"], "status":r["status"]}
+            for r in registry.releases.values() if r["status"] in {"published","retired"}
+            and any(item["id"] in p["cosmetics"].values() for p in r["placements"])]
+        view = {"id": item["id"], "field":item["field"], "releases":provenance,
+                "theme":item["theme"], "upcoming":not published, "nameTr": item["name_tr"], "nameEn": item["name_en"], **look}
         if 'inventory_pool' in item:
             view['inventoryPool'] = item['inventory_pool']
         field = item["field"]
@@ -42,7 +46,7 @@ def render_styles(registry):
     for item in registry.items.values():
         identity, look, field = item["id"], item["look"], item["field"]
         color, accent, pattern = look["color"], look["accent"], look["pattern"]
-        if pattern in {'dockyard_latch', 'workshop_shelf', 'dockyard_deck', 'workshop_bay'}:
+        if pattern in AUTHORED_PATTERNS:
             image = 'url("../' + look['asset']['path'] + '")'
             if field == 'avatar_frame_id':
                 selector = ':root body[data-app-screen] .profile-avatar[data-frame="' + identity + '"]:not([data-frame="none"])'

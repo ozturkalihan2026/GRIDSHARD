@@ -73,7 +73,9 @@ def test_menu_playlist_lists_exactly_the_generated_tracks():
     playlist = re.search(
         r"const GRIDSHARD_MENU_PLAYLIST = Object\.freeze\(\[(.*?)\]\);", runtime, re.S
     ).group(1)
-    assert tuple(re.findall(r'"\./assets/audio/([a-z0-9_]+\.wav)"', playlist)) == TRACKS
+    assert tuple(re.findall(r'"\./assets/audio/([a-z0-9_]+\.wav)"', playlist)) == (*TRACKS,'menu_v250_devrenin_ufku.wav')
 
     generator = (ROOT / "tools" / "generate_menu_playlist_audio.py").read_text(encoding="utf-8")
     assert tuple(re.findall(r'"(menu_v8_[a-z0-9_]+\.wav)"', generator)) == TRACKS
+    composer=(ROOT/'tools/compose_release250_music.py').read_text(encoding='utf-8')
+    assert 'menu_v250_devrenin_ufku.wav' in composer

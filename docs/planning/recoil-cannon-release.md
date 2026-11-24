@@ -11,11 +11,22 @@ sanat atlası, özgün iki SFX ve gerçek motor verili önizleme hazır.
 Ücretsiz Arena3/600 zirve ve sezon sonrası kalıcı koleksiyon altyapısı gerçek
 kod yolunda test edildi. Gerçek savaş renderer/ankraj/mermi/ses bağlantısı
 derlenmiş kadro kapısıyla hazır; üç tarayıcıda normal/EMP/Faz ve TR/EN sınandı.
-CARD-01 **in_progress**; aktif katalog, geniş denge ve fiziksel cihaz/yayın
-kabulü tamamlanmadı.
+18 Kasım: 436 ana +108 nadir referans motor koşusuyla geniş çekirdek,
+yetenek, destek ve ortak kaynak bütçesi ölçümü tamamlandı. 54 tekrar sonucu
+birebir aynı; sıfır kendi CAN alt sınır ihlali. Koruma ağırlıklı destelerde
+hem aday hem eski kartlar 900 sn gözlem sınırına ulaşabiliyor; nihai denge/
+insan karşı oyun kabulü sürüyor. İlk aday sayıları değiştirilmedi.
+CARD-01 **in_progress**; aktif katalog ve fiziksel cihaz/yayın kabulü açık.
 [Prototip kabulü ve kalan kapılar](recoil-cannon-prototype-acceptance.md).
 [Ücretsiz edinim kabulü](recoil-cannon-free-acquisition-acceptance.md).
 [Savaş sunum kabulü](recoil-cannon-battle-integration.md).
+[Geniş denge ölçümü ve açık bulgular](recoil-cannon-balance-v2.md).
+[TR/EN kart, yetenek ve kilit ekranları](recoil-cannon-collection-acceptance.md).
+[Yoğun sahne, yön ve fiziksel Chrome ses kabulü](recoil-cannon-density-acceptance.md).
+[Kapanış, deste cevabı ve izole imza incelemesi — 176 ek koşu](recoil-cannon-counterplay-review.md).
+[Uzayan savaşların kök nedeni ve kontrollü gelir pilotları](long-battle-investigation.md).
+[Oyuncu başına 3 saniyelik bonus akış adayının karşılaştırması](current-bonus-rate-review.md).
+[Aynı senaryolarda 2,5 saniye /3 saniye karşılaştırması](current-bonus-rate-2500-review.md).
 
 ## Oyuncuya davranış ve ayrışma
 

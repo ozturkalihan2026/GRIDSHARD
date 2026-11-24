@@ -12,6 +12,16 @@
   // Registration is measured from the art by tools/prepare-module-layers.cjs.
   const LAYERS = global.GridshardModuleLayerData || (typeof module !== "undefined" && module.exports ? require("./module-layer-data.js") : null);
   if (LAYERS?.recoil_cannon) IDS.add('recoil_cannon');
+  // Older reward/collection callers sometimes have a name only. Resolve
+  // those through the admitted canon as well as historical spelling aliases;
+  // registering new artwork must not leave those views on the generic chip.
+  const CANON_NAMES = new Map();
+  for (const row of global.GRIDSHARD_CANON_MODULES || []) {
+    if (!IDS.has(row.id)) continue;
+    for (const name of [row.name_tr, row.name_en]) {
+      if (typeof name === 'string' && name) CANON_NAMES.set(name, row.id);
+    }
+  }
   // The painted stage is a little larger than the cell and rises above it,
   // like an upright object standing on its socket. Square, bottom anchored.
   // Both stand on one socket. The reactor is the visual anchor, rather than
@@ -109,7 +119,8 @@
     if (IDS.has(id)) return id;
     // An explicit, different definition must NOT inherit another module's art.
     if (model?.definition_id || model?.definitionId) return null;
-    return NAMES[model?.nameTr || model?.name_tr] || null;
+    const name = model?.nameTr || model?.name_tr;
+    return NAMES[name] || CANON_NAMES.get(name) || null;
   }
   const V3_IDS = new Set(["burst_cannon","shield_breaker","buffer_shield","last_bastion","cleanser","speed_relay"]);
   const url = name => (V3_IDS.has(name) ? "./assets/ui/modules-physical-v3/" : ATLAS_IDS.has(name) ? ROOT : "./assets/ui/modules-physical-v2/") + name + ".webp";
@@ -252,8 +263,9 @@
       if(view.foot){boxStyle(view.foot,part);view.foot.src=view.head.src;}
       view.headKey=key; view.rig.dataset.heading=heading; view.rig.dataset.headPose=key;
       const yaw=GROUND_YAW[heading];
-      view.rig.style?.setProperty?.("--layer-recoil-x",`${Math.round(-Math.cos(yaw)*40)/10}%`);
-      view.rig.style?.setProperty?.("--layer-recoil-y",`${Math.round(-Math.sin(yaw)*20)/10}%`);
+      const recoil=view.layer.recoilSplit ? 2 : 1;
+      view.rig.style?.setProperty?.("--layer-recoil-x",`${Math.round(-Math.cos(yaw)*40*recoil)/10}%`);
+      view.rig.style?.setProperty?.("--layer-recoil-y",`${Math.round(-Math.sin(yaw)*20*recoil)/10}%`);
       // No per-device squash timer on a heading change. A 70ms squeeze on
       // every painted view switch made a steady aim look like dropped frames.
     }

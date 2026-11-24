@@ -1,3 +1,667 @@
+# 24 Kasım 2026 — İş bilgisayarına devir
+
+`codex/develop-2.5.0` dalından devam et. Kaynak, testler ve kabul
+kayıtları Git'te. İmzalı AAB, sunucu ZIP'i ve ham test kayıtları ev
+bilgisayarındaki `deliverables` ve `qa_reports` klasörlerinde. Bunlar
+Git'e dahil edilmez. Sunucu adayını yeniden üretmek için
+`python tools/package_release.py --published-s1` komutunu kullan.
+
+Son kullanıcı tercihi Android'i PC'de sınamak ve Play Console'a dosya
+yüklememek. İmzalı AAB yerel R8 ve bundletool denetimlerini geçti.
+AAB'den çıkan APK, Pixel 10 emülatöründe 2.5.0 (16) olarak kuruldu ve
+ana aktivite açıldı. Oyun WebView'ı ve ekrandaki sürüm etiketi ölçümde
+doğrulanamadı. Console'da 10 ücretli ürünün etkin satın alma seçeneği
+sıfır. Reklam Kimliği kapalı, Reklam beyanı açık. Dahili testte paketsiz
+bir taslak var. 2.5.0 Console'a yüklenmedi ve canlı geçiş yapılmadı.
+
+Yeni menü ve savaş müzikleri masaüstü ve Android Chrome öykünmesinde
+çözüldü. macOS WebKit ses ve kare testi açık. Windows WebKit'te savaş
+donması ölçülmedi, p95 108,5 ms ile 34 ms hedefini aşmaya devam ediyor.
+İki otomatik istemciyle PvP geçti. İnsanlı PvP ve denge kabulü için
+ikinci oyuncu gerekiyor. Ayrıntı `docs/planning/release-250-execution.md`.
+
+# 24 Kasım 2026 — 2.5.0 kararlılık yayını ve S1 sınırı
+
+Canlı 2.4.0 testindeki yaklaşık 2 sn kare kesintisi, 00:56:35 TR'de
+Windows Kernel-Power 507 Modern Bekleme çıkışıyla eşleşti. Nedeni fare
+girişiydi. İzli canlı tekrar 650,8 sn sürdü, en uzun kare 180,6 ms oldu.
+Uç hesabındaki özgün cihazın tetikleyicisi ayrı.
+
+2.5.0, bekleyen tarayıcı karesinde tahta, saat ve animasyon zamanlamasını
+zamanlayıcıdan ilerletiyor. Gerçek kare ölçümüne bu zamanlayıcı dahil
+edilmiyor. Üç tarayıcıda kesinti ve sonuç testleri 6/6 geçti. 2.5.0 yerel
+dolu devre testi 616,6 sn, 6.102 saldırı ve en uzun 480 ms kare aralığı.
+10. dakikadan sonra kareler 2,6 sn tutulduğunda 10 animasyon adımı çalıştı
+ve sunucu otoritesindeki savaş saati 3 sn ilerledi.
+
+2.5.0/versionCode 16. Erken kararlılık geçişinde S1 ve yedi dondurulmuş
+ödül kaydı korunur. S1 24 Kasım 03.00 TR'de açılır, 22 Aralık 03.00 TR'de
+kapanır. S2'nin yayın takvimi boş, mağaza teklifleri taslak, Geri Tepme
+Topu oynanabilir değil. Yeni müzikler sunucu sonraki sezonun açılışını
+doğruladığında seçilir. S1 için önceki müzik dosyaları açıkça paketlenir.
+Canlı sağlık yanıtında 24 Kasım 06.57 TR'de 2.4.0 doğrulandı. S1'in
+03.00'te otomatik açıldığı canlı durum yanıtından doğrulandı. Canlı sunucu
+geçişi ve Play Console yüklemesi bekliyor.
+
+Son dağıtım dosyaları `deliverables/2.5.0-S1-20261124` altında.
+`GRIDSHARD-2.5.0-16.aab` SHA-256
+`ad586ffeaed5e831046992b37739dfdd93f9acf0d228219a75bab179817d13c4`.
+Önceki yükleme sertifikasıyla eşleşti. S1 ve sonraki müzikler iki codec
+ile mevcut. İmzalı dosya R8, versionCode 16, görünür 2.5.0 ve reklam/ödeme
+dışlama denetimlerini geçti. Fiziksel cihazda son imzalı dosya denenmedi.
+`GRIDSHARD-2.5.0-season-one.zip` SHA-256
+`534b6d9ebc7f0575750852e05269a1c6f6c3f5dd3372f4aad20a06e3bfe59baa`.
+Bu kaynaktan kurulan `gridshard:2.5.0-s1-release` yerel PostgreSQL ve Redis
+ile üretim açılışı ve yedekten geri dönüş denetimini geçti.
+Son yerel istemci koşusu 819 geçti. Sunucu koşusu 2.324 geçti ve dış
+servis gerektiren 99 test atlandı. Son duyuru kuralı ayrıca 22 odaklı
+duyuru ve müzik testiyle doğrulandı.
+Geri Tepme Topu tarayıcı matrisindeki 8 senaryo, ilk Chrome açılış
+hatasının tekrarı dahil geçti. Yoğunluk ve iki istemcili PvP kanıtları
+güncellendi. Yerel araç testleri 240 + 20 geçti.
+
+Planın altı açık ana maddesinin S1 kararlılık paketi ve sonraki içerik
+açılışı kapsamları `docs/planning/release-250-execution.md` içinde.
+
+# 24 Kasım 2026 — Canlı 2.4.0 maçında görüntü donması
+
+HTTPS sağlık yanıtında `runtime_release_version=2.4.0` doğrulandı.
+Onaylı kupasız arkadaş maçı yeni misafir test profilleriyle oynandı.
+İlk davet kabul edildi ancak tarayıcı giriş adımı zaman aşımına uğradı.
+Giriş yerelde doğrulandı, ikinci canlı deneme iki yeni profille tamamlandı.
+Toplam dört misafir test profili oluştu. Uç profili kullanılmadı.
+
+Normal yerleştirmelerle iki devre 15/15 olduktan sonra 610,2 sn ölçüm
+alındı. Maç saati 11:57, ölçülen saldırı olayı 2.265, tahtalar 14–15 modül.
+11:23 civarında kare aralığı 1.998,6 ms oldu. Bu sırada ekrandaki saat
+2.816,3 ms güncellenmedi. Maç boyunca sunucu anlık görüntülerinin en uzun
+aralığı 1.125,9 ms. Sonraki kare kesintileri 479 ve 507 ms. Chrome / Pixel 7
+öykünmesi, yüksek grafik, görünür sekme. Kullanıcının canlıda bildirdiği
+görüntü duraklaması bu koşuda yeniden görüldü. Fiziksel cihaz ve kesin
+tetikleyici açık. Canlıya kod değişikliği yapılmadı.
+
+Ölçümler `qa_reports/battle-live-20261124/summary.json` ve
+`measurements.ndjson` altında.
+
+# 24 Kasım 2026 — Uzun savaşta görüntünün donması
+
+Kullanıcının isteği üzerine donma ayrıca gerçek zamanlı 10 dk 16 sn yoğun
+savaşta izlendi. Yerel 2.5.0 çalışma ağacı, Windows Chrome Pixel 7 öykünmesi,
+yüksek grafik ve açık perspektif kullanıldı. İki devre 15'er modülle başladı.
+Yükü korumak için test sunucusu boş hücreleri otomatik doldurdu. Hasar ve
+imhalar normal motordan geldi. Sunucu 124 örneğin 122'sinde iki devreyi de
+15/15 gördü. Tarayıcı 6.244 saldırı işledi. 48.741 kare aralığında en uzun
+boşluk 145,9 ms ve 250 ms üstü sıfır. Savaş saatindeki en uzun güncelleme
+aralığı 1,113 sn, sunucu anlık görüntülerinde 1,125 sn. Bu koşuda donma
+tekrarlanmadı. Fiziksel telefon ve canlı maç bu ölçümün kapsamı dışındaydı.
+Ham veriler ve özet `qa_reports/battle-soak-20261124` altında.
+
+Kullanıcı Uç hesabıyla oynadığı uzun savaşta müzik sürerken savaş
+görüntüsünün durduğunu, dönüşte modül etkilerinin birlikte göründüğünü
+bildirdi. Canlı maçın tetikleyicisi doğrulanmadı. Yerel senaryoda tarayıcı
+kareleri dururken sunucu mesajları ve zamanlayıcılar çalışmaya devam etti.
+
+Savaş sunumu kare gecikirse güncel tahtayı zamanlayıcıyla uyguluyor.
+Atlanan durumlar, yeniden bağlanma ve arka plandan dönüş eski efektleri
+oynatmadan işleniyor. İmha geçmişi aktif çizim durumunu büyütmüyor.
+Testler simüle edilen 10. dakikada kare gecikmesini, önceki 500 imhayı ve
+ardından yeni saldırı efektlerini kapsıyor. İstemci testleri 817/817,
+derleme testleri 15/15, üç tarayıcıda kare kesintisi ve sonuç görünümü
+6/6 geçti. Yerel web derlemesi 21f434f0b84fcd3e. Canlıya dağıtılmadı.
+İki oyunculu yeniden bağlantı senaryosu Android Chrome öykünmesinde geçti.
+Masaüstü Chrome ilk koşuda bir donma örneği kaydetti, tek başına tekrar geçti.
+Ham sonuçlar `qa_reports/battle-stall-*-20261124.log` altında.
+
+# 24 Kasım 2026 — 2.5.0 yerel CI ve sezon ödül yolu
+
+Sezon ödül yolunda Kademe 2 ve diğer kademe etiketleri kendi sütununa
+sığıyor. Geri düğmesi ödül listesinin altında, listenin dışında duruyor.
+Üç tarayıcı, iki dil ve 320/393 pikselde 40 satır ile ödül alma 12/12 geçti.
+Windows yerel CI koşuları ve ilk tarayıcı hatalarının başarılı hedefli
+tekrarları `docs/planning/release-250-execution.md` içinde kayıtlı.
+PostgreSQL 16 üzerinde S1 otomatik açılış, kapanış ve ödül teslimi 4/4 geçti.
+
+Genel savaş kare bütçesi Chrome'da geçti. Windows WebKit 145,5 ms p95
+ile 34 ms sınırını karşılamadı. macOS doğrulaması bekliyor. GitHub CI,
+commit, push, dağıtım ve imzalı 2.5.0 AAB üretimi yapılmadı.
+
+# 20 Kasım 2026 — 2.5.0 hareket ve yayın denetimleri
+
+Kullanıcı telefon oturumunun bittiğini belirtti ve açık işlerden devam
+etmemizi istedi. Windows WebKit'te geciken karelerin Geri Tepme Topu
+animasyonunu erken bitirmesi düzeltildi. İlk uygulanan poz hareketin
+başlangıcı. Üç tarayıcıda yön ve yoğunluk 6/6 geçti. Chromium ve macOS
+CI akışı bu iki testi çalıştıracak şekilde güncellendi. GitHub CI henüz
+çalıştırılmadı. Windows WebKit genel kare bütçesi 134,5 ms p95 ile açık;
+boş sayfa 17 ms. Sonuçlar qa250-webkit-frame-observation.json ve
+recoil-cannon-density-v1.json dosyalarında. Önceki başarısız hareket
+örneği kendi kaynaklarına bağlı arşivdir.
+
+Üretim AAB denetimi beklenen sürüm, açılış ve ayarlar yazısı, dört eklenti,
+tüm modüllerin DEX dosyaları ve JavaScript ödeme köprüsünü kontrol ediyor.
+Mevcut 2.4 rc5 AAB ve 20 Kasım ayrı test APK denetimleri geçti. Son
+imzalı 2.5 AAB ve Play Console bekliyor. Fiziksel 20 Kasım ses kanıtı
+daha önce kurulmuş test APK'sına bağlı.
+
+İstemci 815, araç 259, build 19 ve tarayıcı 6 geçti. Paket ile S1 kapanış
+odaklı testleri 102 geçti, 2 atlandı. S1 stok denetimi geçti. Gerçek ödül
+teslimi ve S1 kapanışı, insan PvP, macOS ve son APK/AAB koşulları açık.
+Toplam 6 ana madde açık. Commit, push ve dağıtım yapılmadı.
+
+# 20 Kasım 2026 — 2.5.0 fiziksel Android ses kontrolü
+
+Kullanıcı telefonu yeniden bağladı ve açık 2.5.0 maddelerinin ilkinden
+başlamamızı istedi. AUDIO-03 kapsamında güncel ayrı test APK’sı kuruldu.
+Menü arka planda durdu, dönüşte aynı parçayı sürdürdü. Yeniden açılışta
+test profili ve menü %5, savaş %50, efekt %100 değerleri korundu. Savaşın
+yedi katmanı arka planda durup döndüğünde yeniden çaldı ve Lazer efekti
+oynatıldı. APK denetimi reklam/Billing dışlamasını doğruladı.
+Ölçümler docs/planning/release250-native-lifecycle-20261120.json dosyasında.
+İlk savaş denemesinde aday kart test destesine alınmamıştı. Lazer ile
+tekrarda ses doğrulandı ve son koşuda test maçı da kapatıldı.
+macOS WebKit ve nihai paket doğrulaması bekliyor. 6 ana madde açık.
+
+# 19 Kasım 2026 — önceki oturum
+
+Oturum talimatı: “sen kodlama ve düzenlemelerine devam et”. Telefon oturumu
+kullanıcının çıkmasıyla bitti; yeni cihaz isteği veya cihaz işlemi yapılmaz.
+Çalışma dalı codex/develop-2.5.0. Commit/push bu oturumda istenmedi/yapılmadı.
+Ana kaynak 2.4.0/code15, aktif24/başlangıç6 ve Recoil planned korunuyor.
+Canlı/main/AAB/S1 takvimine geçiş yapılmadı. Altajan kullanılmadı.
+
+## Tamamlanan yazılım ve inceleme
+
+- Küçük Geri Tepme Topu koleksiyon görseli düzeltildi. unifiedModuleTile kalıcı
+  kimlik geçiriyor; eski adla çağrılar yalnız kabul edilmiş canon üzerinden
+  eşleniyor. Bilinmeyen açık kimlik başka kartın resmini alamıyor. İki birim
+  testi ve küçük gerçek img için tarayıcı kontrolü eklendi. Telefonda512px
+  görsel yüklendi; koleksiyon/savaş24 PASS (yaşam döngüsü değişiminden önce).
+- Ayrı GRIDSHARD 2.5 TEST / com.gridshard.review250 debug APK üretildi,
+  yüklenip incelendi. Gerçek8596 tanımlı DEX sınıfı/dört eklenti; Billing,
+  AdMob, Native Purchases ve reklam izinleri yok. Köprü kaynağı korunuyor.
+- Kullanıcı hoparlör menü%5 için “Duyuluyor, dengeli”, savaş%50/efekt%100 için
+  “Müzik ve efektler dengeli”, kulaklık için “Kulaklıkla da dengeli” dedi.
+  Gerçek native yüksek grafik/perspektif59,4FPS/p9516,5ms/donma0; Recoil SFX
+  playback doğrulandı. Sonuçlar release250-native-review-20261119.json/md.
+- Kabul edilmiş APK SHA256:
+  2c3c532dec0bb16f225ee0275c2b045cea7eefe094a9d66b8030edd2274d434d.
+  İzole kopya qa_reports/mobile-review/250-20261119T145545Z-00cf69de/source
+  ve APK artık değişmez; ileride prepare_mobile_review.py ile YENİ kopya.
+- prepare_mobile_review.py kopya/kimlik/hash sınırı ve eşzamanlı değişiklik
+  koruması; audit_mobile_review.py görünür sürüm, gerçek sınıf/eklenti kaydı,
+  manifest/SDK/izin/bundle denetimi. İlgili35 test PASS. Son AAB kabulü değildir.
+- Telefon kapandıktan sonra App.appStateChange/getState native sinyali ses
+  yöneticisine bağlandı. Geç focus eski inactive bilgisini aşamaz; eski async
+  snapshot yeni olayı ezemez; geç handle unbind sonrası kaldırılır. DOM fallback
+  korunur. Dokuz odaklı/814 toplam istemci PASS; build/dağıtım19 PASS,
+  web build0159ca600d5a55f3. Bu kod telefona kurulmadı; fiziksel tekrar açık.
+- Eski fiziksel helper document.hidden varsayımını doğrulayamadı; native
+  yaşam döngüsü PASS sayılmaz. Helper native App durumunu izleyecek biçimde
+  düzeltildi fakat yeniden telefonda çalıştırılmadı. Native JSON yeni kod için
+  runtime_lifecycle_changed_after_review ve physical_retest_required kaydeder.
+- Gerçek iki tarayıcı istemcisi: legal Lazer karşı oyunu, kendi CAN aşınması,
+  reconnect/tekrar yokluğu, ölüm sonrası atış yokluğu ve aynı sonuç doğrulandı.
+  tools/report_recoil_pvp.py kaydı kaynak/iki görünüm/olay sırası/1CAN alt sınırı
+  ile doğrular. On negatif/pozitif araç testi PASS. Otomatik PvP insan denge
+  veya oyuncu seçilme oranı değildir; eski onay yeni kaynaklara aktarılmaz.
+- Son ses/PvP tarayıcı tekrarı7 PASS/1 Windows WebKit AudioContext SKIP
+  (7,6dk). İlk26 koşusunda21 PASS/1 SKIP/4 FAIL korunur. PvP beklentisi,
+  düşman hasarı sonrası16 yerine kalan CAN-1 aşınmasını hesaba katacak biçimde
+  düzeltildi; ses ayarı navigasyonu DOM hazır olmasını bekler. Host yavaşlama
+  kayıtları var. Kalite/FPS sınırı veya test zaman aşımı gevşetilmedi.
+
+## Son kontroller ve gerçek açıklar
+
+Aktif test/telefon sunucusu kalmadı. Son araç koşusu252 PASS
+(qa_reports/release250-tools-final.log); ardından eklenen etiketle gizleme
+engeli dahil20 odaklı kanıt testi PASS. Örtüşen testler toplanmaz; gelecekte
+bütün tools/tests koleksiyonu253 beklenir. Yeni kodda istemci814 ve build19
+PASS geçerlidir. Ses/PvP tekrarı7 PASS/1 SKIP (7,6dk); gerçek iki istemcili
+PvP kaydı son source hash'lerine güncellendi, report_recoil_pvp.py PASS.
+
+Windows WebKit tek hareket tekrarı FAIL (session41775 kapandı).7,225sn/18
+karede work/gs-recoil-sled görüldü fakat hareketli kayma yakalanamadı.
+qa_reports/release250-webkit-motion-final.log ve kalıcı
+qa250-webkit-motion-observation.json son başarısızlığı saklar. Fiziksel
+Android onayı bunu kapatmaz. Animasyon/kalite/süre/FPS/test eşiği değiştirilmedi.
+
+Yoğunluk raporu schema3 artık son başarısız hareket örneğini taşır:
+iphone motion_status=failed, browser_motion_accepted=false. Raporun doğrulanması
+kayıt tutarlılığıdır, hareket/FPS kabulü değildir. Eski başarılı hareket
+kaydını yeniden etiketleyerek gizleme reddedilir. report_recoil_density.py
+--write/parametresiz kontrol PASS;20 odaklı test bu sınırları kapsar.
+
+Son plan/backlog üretimleri, üç --check ve kaynak/rollback kontrolleri PASS.
+Son diff kontrolü ayrıca çalıştırıldı. Sonuçlar
+release-250-execution.md içinde günceldir. Yeni bağımsız2.5 TODO yok;
+çalışmaların geri kalanı aşağıdaki gerçek kabul/yayın koşullarına bağlıdır.
+
+Kaynak/rollback, S1 stok, S2 taslak, liveops takvimi,36 maçlık modül raporu,
+544 denge/176 karşı oyun raporu ve plan kontrolleri PASS. S1 tahsisi ve boş
+runtime takvimi değişmez. Genel sunucu2420 PASS/1 haricî Redis SKIP önceki
+aynı sunucu kaynağının sonucu; gereksiz tekrar yok. PostgreSQL kümesi kapalı.
+Native API sunucusu durduruldu; paylaşılan ADB'ye dokunulmadı. Yeni cihaz yok.
+
+11 özgün işte5 branch_ready/6 in_progress. AUDIO-03, CARD-01, BALANCE-01,
+POLICY-01, QA-01, RELEASE-02 kapanmadı. macOS WebKit, yeni native hook fiziksel
+tekrarı, insan PvP, son imzalı AAB/Console ve gelecekte S1 kapanış/ödül makbuzu
+ayrı koşullardır. Windows WebKit kare bütçesi FAIL korunuyor; Android PASS
+bunu kapatmaz. QA tanısı qa250-webkit-diagnosis.md/json. Kalite/matris değişmedi.
+
+Mevcut100/50 beklemesiz bonus korunur. S1 24Kasım–22Aralık;21Aralık paket
+hazırlığı canlı geçiş değildir. S2 28Aralık koşullu. Yeni hak/taslak açılmadı.
+Aşağıdaki eski kayıtlar tarihseldir; güncel durum için bu başlığı esas al.
+
+---
+
+# 2.5.0 / mevcut bonus Akım korunuyor; 19 Kasım 2026
+
+Son kullanıcı mesajı:3 sn iyi gibi veya hiç değiştirmeyelim; uzunluğu oyuncu
+tercihi olarak değerlendirdi. Kesin3snentegrasyon talimatı değildir. Asistan
+önerisi/şimdiki çalışma yönü mevcut100/50beklemesizbonusu korumak oldu.
+3sn/2.5sn adaylarını üretime/yayınkapsamına alma;180snkoşullu hipotez aktif
+sonraki iş değil. Yeni bir tercih gelene kadar bonusdeneyine otomatik devam
+etme. Deneykodları/kanıtlar referans olarak korunur, silinmez.
+
+release-250-design-and-production.md bölüm6 ve iki bonusreview belgesi bu
+yönde güncellendi. Uzunsavaş oyuncustratejisinin kabul edilebilir sonucu
+olabilir; teknikhedef/generationdöngüsünün katkısı da var. Tek başına uzunluk
+hata veya yalnızoyuncutercihi diyeetiketlenmez. Gerçekmaçverisi oluşunca
+yeniden değerlendirilebilir. Mevcutkuralda yeni kartın kendi insanPvPdenge/
+karşıoyun ve nativepaket kabulleri açık; genelbonusdeğişimi zorunluönkoşul
+değil. CARD-01in_progress,adayplanned,2.5 için11açık; source2.4code15/24/6,
+S1/main/canlı/AAB aynı. Önceki dosyaları temizleme/deneyleri silme.
+
+Bu turn yalnız belge/checkpoint güncellemesi; yeni simülasyon/oyunkodufarkı
+yok. Önceki59araç/plan/kanıtcheckleri ve66game PASS kaydı korunur. Henüz
+commit/push yok. Dal codex/develop-2.5.0 HEAD7688496f. Telefon işi bitti.
+
+## Önceki 2,5 saniyelik karşılaştırmanın kaydı
+
+# 2.5.0 / 2,5 saniyelik bonus karşılaştırması tamamlandı; 19 Kasım 2026
+
+Son istek:2,5 saniyede deneyelim. Aynı118maçbaşı +9geçmüdahale senaryosunda
+127yeni2.5snkoşusu tamamlandı. 127mevcut baseline satırı önceki doğrulanmış
+3snraporundan birebiralındı, yeni koşu olarak sayılmadı. YeniJSON254eşli
+satır içerir(127yeni/127reused). 3snJSON/source korunur; üstüneyazılmadı.
+İkiaday da yalnızçevrimdışı. Kullanıcıyayın/üretimgeçişi istemedi. Appkuralı,
+S1/main/canlı/AAB/sürüm aynı. Dal codex/develop-2.5.0 HEAD7688496f; önceki
+ve yeni işler commit/push edilmedi. Öncekidosyaları temizleme. Telefonbitti.
+
+Ana belge docs/planning/current-bonus-rate-2500-review.md. Hamlar current-
+bonus-rate-2500-{late,fresh}-v1.json. Üretici tools/probe_current_bonus_2500.py
+eski3snrunner'a sadece BonusRateCandidate(interval_ms=2500) fabrikası bağlar;
+seed/case/deck/core/skills/levels/maliyet/scheduleraynı. Eski runner dosyası
+ve adayclassdosyası değiştirilmedi; kaynakhashleri geçerli. Yeni check_current_
+bonus_2500.py, test_current_bonus_2500_report.py(4) var. Eski checker varsayılan
+3snkorunarakinterval/arm/hash/matrix parametrelerine ayrıldı, eski6raportest
+PASS; adaykontratta2500/2499ms+sessiztick/bankboundary testi eklendi(1).
+
+Maçbaşı stock68/118bitmiş50limit;3sn118/118;2.5sn118/118, AFK0,hepsi core_destroyed.
+Medyan gözlem stock794.1,3sn312.8,2.5sn412.35sn (13:14/5:13/6:52).
+İlkcore749/298.75/405.5sn;10dküstü73/11/21;5dkaltı27/56/37.
+2.5max815.1sn,3snmax852.1; tekmaxiyileşirken medyan/uzunsayıarttı.
+Koruma54stres med900/525.4/565.15;diversity48 med415.9/255.35/344.35;
+full16 med364.7/163.3/182.95. 2.5vs3 25kısa/3aynı/90uzun;
+stock'a göre94kısa/3aynı/21uzun. Stockherikibiten68eşleşmede winnerflips
+3s18,2.5s20; ikiadayarasında13winnerfarklı. SabitAI,insanwinrate değil.
+
+ÖNEMLİ:aynı9stocksonuçlanmış repair-protection testinde zaferstock8,3sn3,
+2.5sn2 (kayıp1/6/7, sansür0). 2.5korumadengesini toparlamadı. RecoilL1sideb
+3snkayıp→2.5zafer, ama recoilL9sidea/railL9sidea 3snzafer→2.5kayıp.
+Mevcutortak5onarımsızzafer5/5/5,ortak4yansıma4/4/3. Sonuçlanmayanstock
+koşularıkayıp sayma. Karar:2.5 bu kümede3s'ye karşıtercihsebebi değil;
+3s de korumadengesikabulüne sahipdeğil. Önceki180s coreilerlememe koşullu
+hipotezi buistekte denenmedi/uygulanmadı; sonrakiisteğegöreilerle.
+
+Geç9tümü2.5'tecoreimhası;600snmüdahaleden57.1–141.1sn sonra, med84.6sn
+(3sn87.6). İlk600hashaynı,600sonrasıAFK kapalıortak. FreshbütünmaçAFKaçık.
+Referanssha/parenthashlervebaselineverbatimeşitliğicheck PASS; yeni4raportest
+PASS. İlgiliJSONbyteparenthashleriWindows/Linux'takorunsun diye.gitattributes
+LF eklendi:recoil-counterplay-v1,long-battle-investigation-v1,current-bonus-
+rate-*-v1. git check-attr ilgili4dosya eol=lf doğruladı; runtimekaynakdeğişmez.
+
+Son tur59araç/plan testi PASS(önceki54+1kontrat+4rapor). Yeni2.5/önceki3s,
+84/176/544 ve yoğunlukkanıtcheckleri PASS. Checklist/calendar/delivery
+yenilendi ve3check PASS; git diff --check PASS. Önceki66oyun testi bu tur
+yenidenkoşulmadı; appkoduaynı. UzakCI/nativepaketkabulü yapılmadı.
+Kaynak2.4code15/aktif24/starter6,adayplanned,CARD-01in_progress,2.5 için11açık.
+Session72685(late)/53770(fresh) tamamlandı; çalışanüretici yok. Telefon işiyok.
+
+## Önceki 3 saniyelik adayın kaydı
+
+# 2.5.0 / 3 saniyelik bonus Akım adayı denendi; 19 Kasım 2026
+
+Son istek: önerdiğin bonus hız sınırını dene. Çevrimdışı deney tamamlandı:
+127eşleştirme/254koşu (18geç müdahale +236maçbaşı). Kullanıcı bu aşamada
+yayına/üretimkuralına geçiş istemedi; aday hâlâtools içinde, app/sunucu
+kaynağında V8beklemesiz100/50kuralı aynı. DonmuşS1/main/canlı/AAB/sürüm
+değişmedi. Dal codex/develop-2.5.0 HEAD7688496f. Önceki işler ve yeniler
+henüz commit/push edilmedi, önceki dosyaları temizleme. Telefon işi bitti.
+
+Ana belge docs/planning/current-bonus-rate-review.md; raw current-bonus-rate-
+late-v1.json (404KB) ve fresh-v1.json (~15.7MB). Yeni tools/current_bonus_rate_
+candidate.py, probe_current_bonus_rate.py, check_current_bonus_rate.py;
+test_current_bonus_rate_candidate.py (5) ve report.py (6) toplam11PASS.
+254koşu kaynak/çift/maliyet/gerçeködeme/3sn aralıkcheck PASS.
+
+Aday: oyuncu başına ilk uygun100yeni saldırıCAN+50yeni savunmaCAN kaybında
+hemen+1; sonraki+1 en erken3000ms. Fazla bankalar korunur, cap12 dolarsa
+mevcutnormaltemizlik; harcama/tavana çıkma timerıresetlemez. Sessiztick
+öncedenkazanılan bankayıöder, uzunboşluk catchup/bulködeme yok. Pasif3sn,
+başlangıç7/depo12,hedefler/CAN/hasar/onarım aynı. Sadece damage_exchange;
+coreexecutiontalent istisnaAkımı sınırlanmaz. Kontroller gametime'a bağlı,
+heroyuncu bağımsız. Hookswith/finally geri kapanır, üretimimportu yok.
+
+Geç müdahalede9eski900snsonuçlanmayanmatchte ilk600sn hashaynı, baseline
+eski176report alanlarıyla tam aynı. Bütünkollarda600sonrası AFKkapalı ortak
+teşhis. Aday9/9coredestroyed, müdahaleden44.1–132.6sn,median87.6sn sonra.
+
+Maçbaşı118çiftte live30sn cap-idleAFK herikikolbütünmaçaçık.54korumastresi
+(3support x3slot x3level x2side),48eski8desteçeşidi(3level x2side),16full
+yetenekuçları(all uygun modulepower +3coreenergy/charge) var.7core,24mevcut
+kart girdi ve gerçekyerleşimde kapsandı;adayla25ID. Tümkarma talent/core
+çaprazları değildir, sentetik tam sahiplik;insanwinrate veya earn-time değil.
+Çifttelevels/deck/core/skills/talents/modül kaynakdefteri aynı,seedaynı.
+
+Maçbaşı baseline68/118bitiş50limit,aday118/118bitiş0limit. Hepsi core_destroyed;
+AFKbitişi yok. Medyan gözlem794.1→312.8sn (13:14→5:13); firstcore749→298.75sn;
+10dküstü73→11,5dkiçinde27→56. 900sansür gerçekbitmiş sayılmaz. Korumastresi
+18/54→54/54,median900→525.4;diversity36/48→48/48,415.9→255.35;full14/16→16/16,
+364.7→163.3sn. Adaymax852.1sn;11adet10dküstünün hepsi repair-protection.
+
+ÖNEMLİdenge etkisi:96çiftkısaldı,2aynı,20uzadı. Herikikolbiten68çiftin18'inde
+kazananfarklı. Aynı9biten repair-protection çiftinde testdeste8zafer→3zafer;
+5kazanımkayba (3recoil/2rail). Baseline sonuçlanmayanlarıkaybetmiş sayma.
+Onarımsız ortak5,yansımaortak4çiftte winnersaynı. Fortress/missileslevel9sideb
+128.6→477.1sn uzuyor, winneraynı. Yalnız kapanışa bakarakdengeonayı verme.
+
+KARAR:3snaday kapanıştaetkili,üretim/yayın dengesi kabul edilmedi. Sonraki
+dar iş 5koruma flipi+11uzunörnek; başlangıçtanpace ile sadeceuzamış core-
+ilerlemesinde(ör.180s coredamageyoksa) etkinleşme hipotezi karşılaştırılabilir.
+Bu180s hipotezi henüzuygulanmadı/onaylanmadı; zorlasürebitimi/otoCorehasarı
+değil. Gerçektimerstate, reconnect/snapshot/idempotency/görünürbekleme ve
+insanPvPkabulü üretimöncesiaçık. Savaşnumaraları/diğerkartHPneyapmadık.
+
+Son tur: eski43 araç/plan+11yeni=54test PASS; ilgili66game testi PASS.
+Yeni254/önceki84+176+544 ve yoğunluk kanıtcheckleri PASS. Checklist/calendar/
+delivery yenilendi ve3check PASS; git diff --check PASS. UzakCI çalıştırılmadı.
+Kaynak2.4code15/aktif24/starter6,adayplanned,CARD-01in_progress,2.5 için11açık
+aynı. Önceki803client/98server/15build/9densitybrowser bu tur tekrarlanmadı;
+runtime kodu aynı. Session21908(late)/90743(fresh) ikisi tamamlandı, süreçyok.
+
+## Önceki uzun savaş kök neden incelemesinin kaydı
+
+# 2.5.0 / uzun savaş kök nedeni ve gelir pilotları; 19 Kasım 2026
+
+Son kullanıcı isteği: uzayan savaşları incele. İnceleme tamamlandı; canlı
+kurallarda veya oyun kaynak kodunda bu kademede değişiklik yapılmadı.
+Dal codex/develop-2.5.0, HEAD7688496f. Önceki denge/TR-EN/yoğunluk ve bu
+araç/rapor işleri henüz commit/push edilmedi; önceki dosyaları temizleme.
+
+Ana belge docs/planning/long-battle-investigation.md. Yeni üreticiler
+tools/inspect_long_battles.py +probe_long_battle_income.py; denetleyiciler
+check_long_battle_investigation.py +check_long_battle_income.py. Ham JSON'lar
+long-battle-investigation-v1.json ve long-battle-income-pilots-v1.json.
+66 ana koşu (36 tekrar/27 müdahale/3 uzun) +18 eşik pilotu tamamlandı.
+36 temel yeniden oynatma, önceki176 raporundaki ilgili satırların bütün
+kaydedilmiş alanlarıyla eşit. Gözlemci oyun sonucunu değiştirmedi.
+
+combat.selectable_targets: herhangi bir yaşayan normal modül varsa core
+aday listesine girmez. Savunma/sabotaj/destek/enerji/saldırı sırası, savunma
+içinde öncebarrier. Yeni savunma yaşayan eski düşük öncelikli hedefin önüne
+geçebilir. 100yeni saldırıCAN +50yeni savunmaCAN kaybı=+1Akım, bonusbekleme
+yok; başlangıç7/depo12/pasif3sn. Yeni kopyanın tazeCAN tabanı yeni gelir
+üretir; iyileştirilen aynıCAN tekrar sayılmaz. İyileşme/geri tepme/kalkan/
+faz/overkill gelir üretmiyor; ilgili66 mevcut motor testi PASS.
+
+36 temel koşuda7bitiş/29limit. Sonuçlanmayan29'un son300sn'sinde her iki
+core precombat100ms örneklerinin%100'ünde normal modüllerle kapalı, her
+tarafta min7normal birim. 6121yerleşim/6130imha; bonusAkım17308/pasif2153
+(gözlenen gelirin~%89'u bonus),162110gerçek saldırı/3344194CAN hasarı,
+0core saldırısı. Motor donması/yeni karta özgü hata değil; gelirle beslenen
+yeniden üretim +mutlak modüller-önce hedef kuralının birleşimi.
+
+Her destek/aday-Darbe-Ray için ilk sonuçlanmamış örnek=9zorlayıcı senaryo.
+İlk600sn prefixhash bütün kollardaaynı; müdahaleler iki tarafa uygulanır.
+AFK kontrolü600sn'de BÜTÜN kollarda ortak kapatılır: bilerek kart basmayı
+durdurma kontrolü AFK'ya kaybetmesin. Bu bir canlı kural değişimi değildir.
+900sn'ye kadar sonuç: değişimsiz0/9, healskapalı2/9(corehasarı3), yeniden
+basımkapalı8/9(corehasarı9), bonusAkımkapalı9/9(corehasarı9). Bonuskapalı
+bakiye/pasif/kartbasımı sürer,35.1–72.5sn içinde coreimhasıyla biter.
+Basımkapalı kalanörnekte iki coreyalnız517/386; Rezonans her35sn canazaltır,
+henüz900'de bitmemiştir; coreerişimi hâlâkapalı diyeetiketleme.
+
+3uzun gözlem kendi-onarımsız/delici/saha a: aday1197.1sn, Darbe1569.1sn,
+Ray1757.6sn core_destroyed. İlk900aynı; normal hedef/hasar/gelir/AI korunur,
+AFK ortak600sonrasıkapalı. Bu üçünde ilkcorehasarı1192/1562.4/1748.5sn;
+ilkhasardan5.1–9.1sn sonra bitiş. 900limit sonsuz maç kanıtı değildir;
+oyuncuyu20–29dk coreilerlemesiz tutan döngü bulgusudur.
+
+18kısmi pilot aynı9durumdan600sn sonra: eşik150/75=>0/9bitiş/hasar,
+200/100=>7/9bitiş/hasar; onarımsız-Darbe ve onarım-yansıma-Darbe sürüyor.
+Bonuskorunur, bakiye/kısmi banklarresetlenmez; sadeceeşik değişir. Salt
+eşikartırımı genel kapanış çözümü olarak kabul edilmedi. Gerçekinsan oranı,
+maçbaşından denge veya liveonay iddiası yok. Sonrakiöneri bonus verilme hızına
+dar akış tavanı adayı denemek; 100/50/pasifhedefleme korunup önceçevrimdışı
+ölçülmeli. Mevcut V8 beklemesizbonus kanonuna değişiklik gerektireceği açık;
+henüz uygulanmadı/onaylanmadı. Sonra seviye1/9/15,iki taraf,eski24/coreler
+ve maçbaşından karşılaştırma/insanPvP gerekiyor. SavunmaCAN/newcard sayılarını
+ve süre/otomatikcorehasarı gibi kuralları bu bulguyla körlemesine değiştirme.
+
+Yeni7 kanıt/bozulma testi PASS; gelir/cüzdan ve saat/prefix/kapsam/kaynak
+denetimleri PASS. 66ilgili server PASS (pytestcache yazma uyarısı, testhatası
+yok). Toplam43 ilgili araç/plan testi PASS; yeni84 ve önceki176/544/yoğunluk
+rapor denetimleri PASS. Checklist/release/calendar yenilendi ve3check PASS;
+git diff --check PASS. CARD-01in_progress, adayplanned, aktif24/başlangıç6/kaynak2.4code15
+ve2.5 için11açık aynı. Main/canlı/AAB/donmuşS1 değişmedi. Telefon işi bitti;
+yeniden bağlama isteme veya paket kurma. Önceki yön/sesonayı aynı kapsamda.
+
+## Önceki hedefli kapanış/imza incelemesinin kaydı
+
+# 2.5.0 / CARD-01 — hedefli kapanış/imza incelemesi tamamlandı; 19 Kasım 2026
+
+Kullanıcı devam et dedi. Önceki yoğun sahne/yön/ses kademesinden sonraki
+176 koşuluk motor incelemesi tamamlandı. Dal codex/develop-2.5.0, HEAD7688496f;
+önceki denge/TR-EN/yoğunluk ve bu yeni işler henüz commit/push edilmedi.
+Kullanıcının önceki değişikliklerini temizleme, main'e taşıma veya yayımlama.
+
+Ana belge docs/planning/recoil-cannon-counterplay-review.md; ham kanıt
+recoil-cannon-counterplay-v1.json. Üretici tools/recoil_counterplay_review.py,
+denetleyici check_recoil_counterplay_review.py. 176 ek koşu: closure36,
+AFKcontrol12, deckanswer24, signature48, coreextremes56. 109 sonuçlandı,
+67 koşu900sn'de sonuçlanmadı. Tamamı gerçek motor CAN/seviye/AI koşuluyla;
+900sn gözlem sınırı, oyun süresi/otomatik bitiş değildir. AFK30sn açık,
+yalnız12 kontrolde kapalı. Geçici aday kataloğu finally geri kapatılır.
+
+67 sonuçlanmamış koşunun hepsinde iki core hiç CAN kaybetmedi; son300sn'de
+her birinde>=155 modül imhası oldu. Sürekli yeniden kurulan ön hat; yalnız
+onarım/yeni kart açıklaması yeterli değil. Aynı12 koruma eşleşmesinde aday
+3 sonuç/9limit, Darbe2/10, Ray2/10. Adayın AFK açık/kapalı12 çifti winner,
+süre ve total sayaçlarında aynı. Savunma yuvasına Ray/Füze koymak24 koşunun
+12'sini bitirdi, aday taraf4 kazandı; onarımsızda8/8 bitti ama8/8 kayıp.
+Onarım/yansıma çoğunlukla sürüyor. Bitmek=zafer değil; garantili çözüm yok.
+
+İmza izolasyonunda diğer modül yetenekleri uygun eşiklerde power sabit;
+yalnız adayın tier1 power/resilience değişir. Gerçek imza fiyatı4000kredi,
+0Akı; modül yükseltme/talent ve bağlı parça defteri kayıtlı. Çekirdek fiyatı
+çift içinde ortak, modül defterine dahil değil. Sentetik tam sahiplik,
+kazanma süresi vaadi değil; gerçek para yok. İmza48 koşu güç12/24 zafer,
+dayanıklılık6/24; yalnız güç9, yalnız dayanıklılık3, ikisi3, ikisi kazanmadı9.
+Dayanıklılığın değersiz olduğu iddiası desteklenmiyor; denge onayı da değil.
+7core x iki tam yetenek yolu x iki taraf x iki imza=56, hepsi core_destroyed;
+güç10/28, dayanıklılık5/28. Kontrol desteği/tek rakiple sınırlı, tüm karma
+yol/destek çaprazları yapılmış sayılmaz. Rakip core listede+3;49core çifti değil.
+
+Bu kademede runtime sayıları/hedefleme/onarım/süre/ekonomi değişmedi.
+İnsan PvP karşı oyun, koruma kapanışı/imza tercihi ve son paket native
+kurulum/ses/arka plan/güncelleme kabulü açık. Önceki kullanıcının telefon
+yön/ses onayı korunur; telefon işi bitti, yeniden bağlama/deneme isteme.
+Kaynak2.4.0/code15/aktif24/başlangıç6, adayplanned, CARD-01in_progress,
+2.5.0 için11 açık. Canlı/AAB/S1/main değişmedi;28AralıkS2 koşullu.
+
+Yeni araç/protokol/bozulma testleri9 PASS; toplam ilgili araç/plan36 PASS.
+176kaynak/kapsam/maliyet/izolasyon/sonuçcheck, önceki544denge ve yoğunluk
+kanıtcheck PASS. Checklist/calendar/delivery yenilendi; önceki803client,
+98server,15build ve9density E2E bu turn'da tekrarlanmadı (runtime aynı).
+Son normal web0989e54741b90546. Bu bölüm güncel, aşağıdakiler tarihsel kayıt.
+
+## Önceki yoğun sahne/yön/ses kademesinin kaydı
+
+# 2.5.0 / CARD-01 — yoğun savaş/yön/ses kademesi tamamlandı; 18 Kasım 2026
+
+Son kullanıcı isteği sıradaki işi tamamla; ardından Geri Tepme Topu yön ve
+geri tepmesinin bağlılığını kontrol et dedi. Telefon Chrome yerel testinde
+denediğini belirtti; son mesajıyla yön/sesi onayladı ve telefon işini bitirip
+kapatmamızı istedi. Onay yalnız yön/ses; insan PvP dengesi/native son paket
+kabulü değildir. Yerel8893 sunucu ve telefon kontrol süreci kapatıldı, PID
+marker yok. Kullanıcı USB'yi ayırdığı için cihaz sekmesi/ADB mapping kaldırma
+komutu uygulanamadı; tekrar bağlama isteme, telefonda iş yapmaya devam etme.
+
+Dal codex/develop-2.5.0 HEAD7688496f. Önceki denge/TR-EN ve bu yoğunluk işleri
+henüz commit/push edilmedi. Kullanıcı dosyalarını temizleme/main'e taşıma.
+
+Yeni e2e/recoil-density-audit.js gerçek30 birim/12 aday/30CAN/tekcanvas,
+SVG24/hareket30/voice3 ve canvas520/64/48/96/64/1024 üst sınırlarını okur.
+Toolfixture iki gerçek altılı havuz, yapayHP ile uzun render örneği kurar;
+motor atış/onarım/EMP olayları gerçektir, normal denge ölçümü değildir.
+Temizlikte sözlükten silmek yerine gerçek imha olayları kullanılır. Saldırı
+kuyrukları boşalır; iki yaşayan çekirdeğin normal dot parçaları<=30 kalabilir.
+İlk testin bütün parts==0 varsayımı bu yüzden yanlıştı; test yalnız gerçek
+saldırı kalıntılarını reddeder. Runtime cap/ses müzik değerleri değiştirilmedi.
+
+Kullanıcı hareket sorusu: düşük grafik geri tepmeyi kapatır; aynı QA sekmesinin
+çoğalması/arkada kalması ve45sn cap-idle AFK demo gözlemini bozuyordu. Tek
+QA sekmesi öne alındı, yalnız atılabilir profilde manuelYüksek seçildi. AI
+kimliği korunur, yalnız karar zamanı ileri alınır. Gözlemde hiçbir komut
+gönderilmemesi nedeniyle yalnız QA engine.inactivity_forfeit_ms=None; gerçek
+oyunda AFK kuralı aynıdır. tools/check_recoil_on_phone.cjs +motion_on_phone
+tek/yoğun/EMP/Faz/sol/sağ/karşıateş yerel düğmeleriyle test sağlar.
+
+client module-device-art yalnız recoilSplit için atımı2x(%8/%4) yapar.
+module-motion yalnız adayın work süresini170→280ms yapar;240ms CSS animasyonu
+tamamlanır. Kaide sabit,8 gerçek boyalı yön, projectile/muzzle aynı. Hasar/
+CAN/3sn çevrim/Akım/ekonomi veya diğer modül süreleri değişmedi.803 client,
+98 odaklıserver,15build PASS; import549/0;544motor raporu check PASS.
+Son normalweb0989e54741b90546; önceki24b32... artık eski UI kademesidir.
+
+FizikselChrome25113PN0EG yoğun örneği PASS:30/12/30/1, routine3, SVG17,
+motion p95.5ms, cap-limits içinde, imha sonrası saldırı0/normal idle-dot10.
+Bu fiziksel zamanlama son recoil görsel ayarı ÖNCESİ tabandır; son ayarın
+aynı FPS'yi sağladığı/native APK kabulü iddiası yok. Son ayarlı telefon
+hareket örneği Yüksek/reducedFalse,aim-work-recover-rest ve28 hareketli kare;
+kullanıcı yön/ses onayını bunun ardından verdi. Telefon işi bitti.
+
+SON E2E qa_reports/card01-dense-final.log:Chrome3/Android3/Safari3=9 PASS,
+4.7dk; aynı koşuda yoğun/karşıateş/yön. Önceki birleşik8/9 koşudaki Android
+testi iki dar hedefte aynı45°resmi engellediği
+için yanlıştı; şimdi gerçek zemin projeksiyonu+4°histerezis uyumu ölçülür,
+resim gereksiz dönmeye zorlanmaz. Son test Chrome'da>46sn canlılığı da ölçer.
+report_recoil_density.py --write +bayraksızcheck PASS; density-v1.json
+kalıcı706KB kanıt, yalnız güncel tarayıcı kaynağına hash bağlı. Fiziksel
+taban görselayar öncesi olarak açıkça etiketli, son hareket örneği/insan
+onayı ayrı. İnsan onayı kaynak hash'leri korunur; yeni renderkoduna otomatik
+aktarılmaz. Yeni6 rapor testi+önceki21 araç/plan=27 PASS. Güncel yoğunluk
+ChromeSVG16/Android16/Safari11, routine3; imha sonrası saldırı0/yalnız
+yaşayan core dot13/12/0. Son görseller incelendi. 803client/98server/15build,
+import549/0 ve544motor raporcheck PASS. Normal build adaybinary/testAPI
+dışlama PASS; kaynak2.4/code15/24modül/başlangıç6/planned korunur.
+Ana belge recoil-cannon-density-acceptance.md; checklist/calendar/delivery
+kanıtları yenilendi. Henüz commit/push yok; main/canlı/AAB/S1 değişmedi.
+Sırada gerçek insan PvP dengesi/uzun koruma maçları/dayanıklılık dalı ve son
+native paketin kurulum/ses/arka plan/güncelleme kabulü kalır. CARD-01
+in_progress,2.5 için11 açık; S1/main/canlı/AAB/sürüm değişmez.
+
+## Önceki TR/EN koleksiyon kademesinin kaydı
+
+# 2.5.0 / CARD-01 — TR/EN koleksiyon ekranı tamamlandı; 18 Kasım 2026
+
+Son kullanıcı isteği: Sıradaki işi tamamla. TR/EN kart/yetenek/kilit kademesi
+tamamlandı; son sıkı tarayıcı matrisi6 PASS. Dal codex/develop-2.5.0 HEAD
+7688496f. Önceki geniş denge işleri ile bu yeni UI işleri henüz commit/push
+edilmedi; kullanıcının dosyalarını veya önceki aşamayı temizleme.
+
+server/app/game/recoil_cannon_copy.py kalıcı iki dilli katalog metnini
+barındırır; catalog_view yalnız gerçek runtime satırı varsa kullanır.
+Browser fixture'ının İngilizce metin eklemesi kaldırıldı; gerçek kaynak
+okunur. Meta/motor/ekonomi kaynakları değişmedi;544 koşu denetimi hâlâPASS.
+client app Genel sekmesine ücretsiz Arena3/600 ZİRVE ve kalıcı seviye1
+edinim bilgisi +EMP/kalkan/zırh/Faz karşı oyunu koyar. Yalnız sunucunun
+arena_peak/permanent/level1/0kredi/0Akı sözleşmesinde görünür; kartı açmaz.
+Kendi CAN bedeli artışı yeşil kazanç değil koyu kırmızıdır. Seçim sayısı/
+SIFIRLA→selections/RESET ve artwork erişilebilir etiketi TR/EN düzeltildi.
+
+Safari görsel incelemesinde uzun açıklama alt sekmeleri kırpıyordu.
+Yalnız data-permanent-module=true Genel görünümünde açıklama kendi içinde
+kayar, en az80px; hero126px, kısa/dar ekranda96px ve tekrar eden başlık
+istatistikleri İstatistik sekmesine bırakılır. Mevcut24 kartın CSS'i aynı.
+E2E footer sekmelerini%99 viewport ve açıklamayı>=80px ile ölçer.
+
+e2e/recoil-cannon-collection.spec.js fixture ile gerçek meta/renderer:
+599kilitli,600zirve/mevcut0,seviye1/15,8 dalın TR/EN açıklamaları,4 seçili
+dal,0cüzdan/100Akı reset kapalı, bedel/sonraki seviye/taşma/aria ve
+hiç modül/yetenekPOST yok. SON koşu Chrome2/Android2/Safari2=6 PASS(3.9dk),
+qa_reports/card01-collection-final.log. Footer%99 ve prose>=80px bu son
+koşuda zorunludur; önceki geometrisiz6 PASS eski denemedir. Son TR/EN
+görselleri incelendi. Harmless Proactor10054 sayfa kapanış callback'i logda
+görünebilir; testler6 PASS ve PID marker kapanışta yoktur.
+
+802 istemci PASS,98 odaklı sunucu PASS,15 build PASS,21 araç/plan PASS,
+import547/0. Son web24b32c866c351d11;3f132/cb7... önceki denemelerdir.
+Kaynak2.4.0/code15 ve adayplanned/roster24/başlangıç6 korunur. Son build
+adaybinary/testAPI dışlama denetimi,üç plancheck ve git diff check PASS.
+Ana belge docs/planning/recoil-cannon-collection-acceptance.md. Backlog/
+checklist/delivery kanıtları güncellendi; CARD-01 in_progress,2.5 için11açık.
+Sonraki ayrı kademe: yoğun savaş sanat/efekt bütçesi, insan karşı oyun ve
+fizikselAndroid ses/okunurluk; denge raporunun uzun koruma maçları ve
+dayanıklılık dalı açık. Main/canlı/S1/AAB/sürüm değişimi yok.
+
+## Önceki geniş motor dengesi kademesinin kaydı
+
+# 2.5.0 / CARD-01 — geniş motor denge ölçümü tamamlandı; 18 Kasım 2026
+
+Son kullanıcı isteği: Sıradaki işi tamamla. Önceki CARD-01 toplu çalışma
+7688496f ile commit/push edildi; dal codex/develop-2.5.0. Bu tur yeni denge
+araçları/rapor/test/doc değişiklikleri henüz commit edilmedi.
+
+tools/balance_recoil_cannon.py --write tamamlandı:218 çift/436 gerçek AI
+motor maçı. Yedi çekirdek/seviye1-15/iki tohum/iki saha, beş destek destesi/
+dört eski rakip,16 modül yetenek birleşimi ve üç ortak kredi/karta bağlı
+parça bütçesi. Kendi CAN/onarım/atış/imha/Akım telemetrisi. Aday76/218,
+Darbe55/218 zafer;26/28 gözlem sınırına ulaştı. Aday medyan373.95sn,
+Darbe411.3sn; gözlem sınırları medyana dahil. Sonuçlanmayan aday26 maçın
+12'si onarım/yansıma,10'u onarımsız-zırh/barikat,4'ü onarım/koruma.
+Çekirdek/yetenek/bütçe eksenlerinde gözlem sınırına ulaşan yok.
+93040 atış/2203 yerleşim/1715 imha;0HP taban ihlali.18389 atış1HP'de
+bitti,13661'i0 kendi bedelli. Bu sözleşmeye uygundur; normal düşman hasarı
+öldürür. Koruma savaşlarının kapanışı ve dayanıklılık yeteneğinin değeri
+açık bulgu; tam güç3/4, tam dayanıklılık0/4 küçük AI örneği.
+
+tools/balance_recoil_rare_reference.py tamamlandı:54 çift/108 maç. Darbe
+referansına ek aynı nadir/Arena3/4Akım Ray kontrolü. Aday21/54, Ray6/54
+kazanç; AI teşhisidir, insan oranı veya yayın kabulü değildir. Aday1/Ray3
+900sn gözlem sınırı, onarım-koruma ağırlıklı destelerde. Aday400 yerleşim/
+295 imha,0HP taban ihlali.20228 atıştan158'i1HP'de0 kendi bedelle. Toplam
+544 motor koşusu bağımsız544 istatistik örneği değildir:54 aday senaryosu
+iki kontrolde tekrarlanmıştır.54 tekrarın kaydedilen sonuçları birebir aynı.
+
+Yeni docs/planning/recoil-cannon-balance-v2.md protokol/bütçe/sonuç/karar ve
+sınırları açıklar. İki JSON depoda kalıcıdır; qa_reports'a bağımlı değildir.
+tools/check_recoil_balance.py iki raporun kapsamını, kayıtlı kaynak hash'lerini,
+atış/bedel ve bütçe defterini denetler; LF/CRLF farkına izin verir.544 koşu
+denetimi PASS. Yeni araç/rapor10 test ve plan11 test birlikte21 PASS;
+odaklı motor/edinim/yayın/V7/ana oyun95 PASS; import546/0. Oynanış/katalog/
+S1/canlı/main/AAB/sürüm değişmedi. Kartplanned, CARD-01 in_progress.
+Statlar4Akım/240CAN/50hasar/3sn/16bedel korunur; nihai denge kabulü verilmedi.
+
+Backlog kanıtlarından checklist/calendar/delivery üretildi; üçcheck ve
+git diff --check PASS. Genel2.5 açık sayısı11:14branch_ready/3in_progress/
+8todo. Sonraki ayrı kademe: tam TR/EN kart/yetenek/kilit ekranı; insan karşı
+oyun/fiziksel cihaz ve koruma savaşlarının kapanışı yayın kapısı olarak açık.
+22 Aralık03TR S1 kapanış+ödül kabulü öncesi2.5 geçiş yok; S2 ayrıca onaylanır.
+
+## Önceki savaş sunum kademesinin kaydı
+
 # 2.5.0 / CARD-01 — gerçek savaş sunumu bağlandı; 17 Kasım 2026
 
 Son kullanıcı isteği devam et: sıradaki gerçek savaş yön/atış/ses bağlantısı

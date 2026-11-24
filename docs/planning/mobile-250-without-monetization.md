@@ -2,7 +2,7 @@
 
 14 Kasım 2026 kullanıcı kararı: yayımlanan **2.4.0 / versionCode 15** değiştirilmez.
 Bu düzenleme **2.5.0** kapsamındadır; ayrı 2.4.1 paketi hazırlanmaz.
-21 Aralık paket yayın hedefi korunur. S1 24 Kasım–22 Aralık 03.00 TR'dir;
+21 Aralık paket hazırlık hedefi korunur; canlı geçiş S1 kapanışı/ödül doğrulamasından sonradır. S1 24 Kasım–22 Aralık 03.00 TR'dir;
 sonrasında düzenleme/dinlenme arası vardır. 28 Aralık S2 yalnız koşullu hedef,
 kesin başlangıç ayrıca onaylanacak; paket yayını sezonu açmayacak.
 
@@ -29,7 +29,7 @@ kesin başlangıç ayrıca onaylanacak; paket yayını sezonu açmayacak.
 - [x] Son AAB denetimi paket sürümünü kendi HTML varlığından okur; 2.5+ için
   eklenti listesi, DEX sınıfları, obfuscation öncesi R8 mapping adları ve bütün
   modüllerin manifestlerini tarar. Eski 2.4 denetim beklentileri korunur.
-- [ ] Son 2.5.0 imzalı AAB üretilecek ve `tools/audit_android_r8.py` PASS verecek.
+- [x] 2.5.0/code 16 imzalı AAB üretildi ve `tools/audit_android_r8.py` denetimi geçti.
 - [ ] Gerçek telefonda giriş, Play Games, bildirim tercihi, ücretsiz mağaza,
   sandık açma ve eski hakların korunması doğrulanacak. Bekleyen eski satın almaların
   SDK olmadan otomatik kurtarılmayacağı dikkate alınarak eski işlem/iade desteği kabul edilecek.
@@ -49,3 +49,29 @@ imzalı dosyaları, tag'leri ve canlı oyuncu verileri korunur.
 - Mevcut rc.5 / 2.4.0 AAB, güncellenen R8 denetiminde 9 runtime eklentisiyle
   PASS; eski sürüme yeni SDK hariç tutma şartı uygulanmıyor.
 - `git diff --check` PASS. GitHub CI çalıştırılmadı; bu sonuçlar yerel kontrollerdir.
+
+## 19 Kasım kontrolü
+
+Kullanıcının hatırlatmasıyla koşul yeniden yayın listesine işlendi. Son
+dağıtım/gerçek web paketleme kontrolleri19 PASS; R8 örnekleri, sandık
+açıklaması ve yaş/onay43 PASS. Bu kanıt son imzalı2.5 AAB değildir.
+`release-r2-evidence.md` içindeki zorunlu son dosya/cihaz/Console kutuları
+açık kalır. Kaynak/lockfile ve geçmiş haklar silinmedi; yeni gerçek para
+ürünü veya reklam erişimi eklenmedi.
+
+## Gerçek ayrı debug APK ·19 Kasım devamı
+
+İzole2.5 test APK'sında8596 DEX sınıfı ve dört beklenen, runtime keşfedilebilir
+eklenti doğrulandı. Reklam/Billing sınıfı/izni ve native mağaza uygulaması yok;
+kanonik kaynak dosyası korunuyor. Görünür boot/ayarlar2.5.0 ile metadata aynı;
+üretim kimliğiyle bu testten geçilemez. İlgili35 ret/keşif/kopya/R8 kontrolü
+PASS. İnceleme kopyası, SHA ve kapsam `release250-native-review-20261119.*`.
+Son imzalı AAB ve Console kutuları açık kalır; bu test onları işaretlemez.
+
+## 20 Kasım paket denetimi
+
+Üretim derlemesi beklenen sürümü AAB denetimine geçiriyor. Denetim 2.5.0
+ve sonrasında açılış ve ayarlar sürümünü, dört gerekli eklentinin tekil
+kaydını ve JavaScript paketinde ödeme köprüsünün bulunmamasını doğruluyor.
+DEX bütün modüllerde R8 çıktısıyla karşılaştırılıyor. Bu kuralların
+regresyon örnekleri ve mevcut 2.4.0 rc5 arşivi denetimden geçti.

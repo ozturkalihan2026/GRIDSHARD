@@ -41,6 +41,17 @@ def test_rechecking_a_modified_module_does_not_use_stale_ast(tmp_path, monkeypat
     assert len(checker.check_imports([caller])[1]) == 1
 
 
+def test_tool_relative_import_does_not_crash_server_symbol_check(tmp_path, monkeypatch):
+    fixture(tmp_path, monkeypatch, "")
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    caller = tools / "review.py"
+    caller.write_text("from .audit import option\nfrom app.target import MISSING\n", encoding="utf-8")
+    _, problems = checker.check_imports([caller])
+    assert len(problems) == 1
+    assert "MISSING" in problems[0]
+
+
 def test_retired_balance_sources_are_absent_from_active_package():
     retired = ["server/app/balance_change_drafts.py", "server/app/balance_regression.py", "server/app/balance_simulation.py",
                "tools/beta23_balance_report.py", "tools/beta24_energy_port_report.py", "tools/beta32_fix_acceptance_report.py", "tools/beta37_ai_archetype_report.py"]

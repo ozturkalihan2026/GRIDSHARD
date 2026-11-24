@@ -98,6 +98,7 @@
           if (!previous || this.disabled(previous) !== this.disabled(record)) this.dirty.add(key);
         }
       }
+      for (const [key, at] of this.destroyedAt) if (at < elapsed) this.destroyedAt.delete(key);
       this.records = records;
       // Retain the last real target between actions. A lost
       // target/source releases the lock; no invented retargeting or extra shot.
@@ -184,7 +185,8 @@
       if (this.hidden()) { this.clear(); return; }
       for (const [key, action] of this.actions) {
         const source = this.records.get(key);
-        let age = time - action.start;
+        // rAF can carry an earlier timestamp than the event received just before it.
+        let age = Math.max(0, time - action.start);
         const sequence=action.targets?.length>1;
         if(sequence){
           const index=Math.min(action.targets.length-1,Math.max(0,Math.floor(age/240)));
@@ -196,8 +198,12 @@
         if (!source || this.disabled(source) || (action.target && !target)) {
           this.actions.delete(key); this.dirty.add(key); continue;
         }
-        const work = source.definition === "repair" ? 340 : 170;
-        if (age < 0 || age > action.aim + (action.windup ? 120 : work + 150)) {
+        const recoil = source.definition === "recoil_cannon" && !action.windup;
+        const work = source.definition === "repair" ? 340 : recoil ? 280 : 170;
+        if (recoil && action.recoilStartedAt !== undefined) {
+          age = action.aim + Math.max(0, time - action.recoilStartedAt);
+        }
+        if (age > action.aim + (action.windup ? 120 : work + 150)) {
           this.actions.delete(key); this.dirty.add(key); continue;
         }
         if (!action.heading) {
@@ -215,13 +221,17 @@
           this.aimLocks.set(key, {target:action.target, heading:action.heading, angle:action.angle, targetPoint:action.targetPoint});
         }
         const reduced = this.reduced();
+        // Let the 240ms CSS recoil finish after its first applied work pose.
+        // The expiry above still discards a shot that missed its entire window.
+        const startRecoil = recoil && !reduced && age >= action.aim && action.recoilStartedAt === undefined;
         const phase = age < action.aim ? "aim" : action.windup ? "recover"
-          : age < action.aim + work ? "work" : "recover";
+          : startRecoil || age < action.aim + work ? "work" : "recover";
         const visualPhase = reduced ? "rest" : phase;
         const frame = 0;
         if (action.phase !== visualPhase || action.frame !== frame || this.dirty.has(key) || (!reduced && phase === "aim" && action.aimAge !== age)) {
           if (this.draw(source, { heading:action.heading, angle:action.angle, targetPoint:action.targetPoint, phase:visualPhase, frame,
             aimProgress:phase === "aim" ? Math.min(1,age/Math.max(1,action.aim)) : 1, disabled:false }) !== false) {
+            if (startRecoil) action.recoilStartedAt = Math.max(time, this.now());
             action.phase = visualPhase; action.frame = frame; action.aimAge=age; this.dirty.delete(key);
           }
         }

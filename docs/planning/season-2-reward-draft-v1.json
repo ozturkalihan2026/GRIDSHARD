@@ -1,0 +1,972 @@
+{
+  "schema_version": 1,
+  "status": "draft",
+  "season_id": "gridshard_2026_12_28",
+  "season_number": 2,
+  "operator_approval_required": true,
+  "runtime_activation": false,
+  "starts_at_proposed": "2026-12-28T00:00:00Z",
+  "ends_at_proposed": "2027-01-25T00:00:00Z",
+  "planned_module_id": "recoil_cannon",
+  "minimum_server_version": "2.5.0",
+  "allocations": [
+    {
+      "source": "season_road",
+      "period_id": "gridshard_2026_12_28",
+      "slot": 40,
+      "cosmetics": {
+        "avatar_frame_id": "magnetic_bridge_frame",
+        "profile_background_id": "magnetic_bridge_background"
+      }
+    },
+    {
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2026_12_28",
+      "slot": 1,
+      "cosmetics": {
+        "avatar_frame_id": "copper_weave_frame",
+        "profile_background_id": "copper_weave_background"
+      }
+    },
+    {
+      "source": "weekly_tournament",
+      "period_id": "2027-W03",
+      "slot": 1,
+      "cosmetics": {
+        "avatar_frame_id": "broken_ring_frame",
+        "profile_background_id": "broken_ring_background"
+      }
+    },
+    {
+      "source": "team_tournament",
+      "period_id": "2026-12-28",
+      "slot": 1,
+      "cosmetics": {
+        "team_emblem_id": "solar_sigil",
+        "team_frame_id": "solar_team_frame",
+        "team_name_color_id": "solar_team_name"
+      }
+    }
+  ],
+  "resource_weeks": [
+    {
+      "period_id": "2026-W53",
+      "prizes": [
+        {
+          "position": 1,
+          "circuit_credits": 1200,
+          "flux_shards": 90,
+          "module_definition_id": "armor",
+          "module_shards": 36
+        },
+        {
+          "position": 2,
+          "circuit_credits": 760,
+          "flux_shards": 55,
+          "module_definition_id": "armor",
+          "module_shards": 24
+        },
+        {
+          "position": 3,
+          "circuit_credits": 420,
+          "flux_shards": 30,
+          "module_definition_id": "armor",
+          "module_shards": 18
+        }
+      ]
+    },
+    {
+      "period_id": "2027-W01",
+      "prizes": [
+        {
+          "position": 1,
+          "circuit_credits": 1200,
+          "flux_shards": 90,
+          "module_definition_id": "repair",
+          "module_shards": 36
+        },
+        {
+          "position": 2,
+          "circuit_credits": 760,
+          "flux_shards": 55,
+          "module_definition_id": "repair",
+          "module_shards": 24
+        },
+        {
+          "position": 3,
+          "circuit_credits": 420,
+          "flux_shards": 30,
+          "module_definition_id": "repair",
+          "module_shards": 18
+        }
+      ]
+    },
+    {
+      "period_id": "2027-W02",
+      "prizes": [
+        {
+          "position": 1,
+          "circuit_credits": 1200,
+          "flux_shards": 90,
+          "module_definition_id": "amplifier",
+          "module_shards": 36
+        },
+        {
+          "position": 2,
+          "circuit_credits": 760,
+          "flux_shards": 55,
+          "module_definition_id": "amplifier",
+          "module_shards": 24
+        },
+        {
+          "position": 3,
+          "circuit_credits": 420,
+          "flux_shards": 30,
+          "module_definition_id": "amplifier",
+          "module_shards": 18
+        }
+      ]
+    }
+  ],
+  "resource_budget": {
+    "circuit_credits": 7140,
+    "flux_shards": 525,
+    "module_shards": 234
+  },
+  "player_cosmetic_items": 6,
+  "team_cosmetic_items": 3,
+  "acceptance": {
+    "art_and_stock_reviewed": true,
+    "general_runtime_profile_ready": false,
+    "new_module_release_ready": false,
+    "economy_and_operator_approved": false,
+    "final_native_accepted": false,
+    "live_ownership_reconciled": false
+  },
+  "frozen_s1_sha256": {
+    "cosmetic_releases_v1.json": "a51a14a151da13c9de559d092d84e04161bac539071204471767e18bb5eecdca",
+    "first_season_launch_v1.json": "7933a929cdaa6efb7466d2570bad271d8c3e2e6eae6854ad2b41edafea74ade8",
+    "manifest.json": "cbc49589b6840981e7ed5f86af29c5db3b4a4e836818a42cee9bada45fc8642d"
+  },
+  "cosmetic_catalog": {
+    "schema_version": 1,
+    "themes": [
+      {
+        "id": "aurora",
+        "name_tr": "Kutup Işığı",
+        "name_en": "Aurora"
+      },
+      {
+        "id": "solar",
+        "name_tr": "Güneş Ocağı",
+        "name_en": "Solar Forge"
+      },
+      {
+        "id": "abyss",
+        "name_tr": "Derin Akım",
+        "name_en": "Deep Current"
+      },
+      {
+        "id": "dockyard",
+        "name_tr": "Tersane",
+        "name_en": "Dockyard"
+      },
+      {
+        "id": "workshop",
+        "name_tr": "Atölye",
+        "name_en": "Workshop"
+      },
+      {
+        "id": "magnetic_bridge",
+        "name_tr": "Manyetik Köprü",
+        "name_en": "Magnetic Bridge"
+      },
+      {
+        "id": "copper_weave",
+        "name_tr": "Bakır Örgü",
+        "name_en": "Copper Weave"
+      },
+      {
+        "id": "broken_ring",
+        "name_tr": "Kırık Halka",
+        "name_en": "Broken Ring"
+      }
+    ],
+    "require_fresh_from": {
+      "season_road": "gridshard_2026_11_24",
+      "season_leaderboard": "gridshard_2026_11_24",
+      "weekly_tournament": "2026-W48",
+      "team_tournament": "2026-11-24"
+    },
+    "items": [
+      {
+        "id": "aurora_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Kutup Işığı Halkası",
+        "name_en": "Aurora Frame",
+        "theme": "aurora",
+        "design_id": "aurora_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#83f7d7",
+          "accent": "#173d6d",
+          "pattern": "arcs"
+        }
+      },
+      {
+        "id": "aurora_banner",
+        "field": "profile_background_id",
+        "name_tr": "Kutup Işığı Devresi",
+        "name_en": "Aurora Circuit",
+        "theme": "aurora",
+        "design_id": "aurora_banner_v1",
+        "status": "approved",
+        "look": {
+          "color": "#83f7d7",
+          "accent": "#173d6d",
+          "pattern": "arcs"
+        }
+      },
+      {
+        "id": "aurora_sigil",
+        "field": "team_emblem_id",
+        "name_tr": "Kutup Işığı Arması",
+        "name_en": "Aurora Sigil",
+        "theme": "aurora",
+        "design_id": "aurora_sigil_v1",
+        "status": "approved",
+        "look": {
+          "color": "#83f7d7",
+          "accent": "#173d6d",
+          "pattern": "arcs",
+          "path": "M3 17 14 3l-2 8 9-2-14 14 2-8Z"
+        }
+      },
+      {
+        "id": "aurora_team_frame",
+        "field": "team_frame_id",
+        "name_tr": "Kutup Işığı Takım Çerçevesi",
+        "name_en": "Aurora Team Frame",
+        "theme": "aurora",
+        "design_id": "aurora_team_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#83f7d7",
+          "accent": "#173d6d",
+          "pattern": "arcs"
+        }
+      },
+      {
+        "id": "aurora_team_name",
+        "field": "team_name_color_id",
+        "name_tr": "Kutup Işığı İsim Rengi",
+        "name_en": "Aurora Name Color",
+        "theme": "aurora",
+        "design_id": "aurora_team_name_v1",
+        "status": "approved",
+        "look": {
+          "color": "#83f7d7",
+          "accent": "#173d6d",
+          "pattern": "arcs"
+        }
+      },
+      {
+        "id": "solar_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Güneş Ocağı Halkası",
+        "name_en": "Solar Forge Frame",
+        "theme": "solar",
+        "design_id": "solar_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#ffd078",
+          "accent": "#7a3429",
+          "pattern": "rays"
+        }
+      },
+      {
+        "id": "solar_banner",
+        "field": "profile_background_id",
+        "name_tr": "Güneş Ocağı Devresi",
+        "name_en": "Solar Forge Circuit",
+        "theme": "solar",
+        "design_id": "solar_banner_v1",
+        "status": "approved",
+        "look": {
+          "color": "#ffd078",
+          "accent": "#7a3429",
+          "pattern": "rays"
+        }
+      },
+      {
+        "id": "solar_sigil",
+        "field": "team_emblem_id",
+        "name_tr": "Güneş Ocağı Arması",
+        "name_en": "Solar Forge Sigil",
+        "theme": "solar",
+        "design_id": "solar_sigil_v1",
+        "status": "approved",
+        "look": {
+          "color": "#ffd078",
+          "accent": "#7a3429",
+          "pattern": "rays",
+          "path": "M12 3 15 8 21 8 18 13 21 18 15 18 12 23 9 18 3 18 6 13 3 8 9 8Z"
+        }
+      },
+      {
+        "id": "solar_team_frame",
+        "field": "team_frame_id",
+        "name_tr": "Güneş Ocağı Takım Çerçevesi",
+        "name_en": "Solar Forge Team Frame",
+        "theme": "solar",
+        "design_id": "solar_team_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#ffd078",
+          "accent": "#7a3429",
+          "pattern": "rays"
+        }
+      },
+      {
+        "id": "solar_team_name",
+        "field": "team_name_color_id",
+        "name_tr": "Güneş Ocağı İsim Rengi",
+        "name_en": "Solar Forge Name Color",
+        "theme": "solar",
+        "design_id": "solar_team_name_v1",
+        "status": "approved",
+        "look": {
+          "color": "#ffd078",
+          "accent": "#7a3429",
+          "pattern": "rays"
+        }
+      },
+      {
+        "id": "abyss_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Derin Akım Halkası",
+        "name_en": "Deep Current Frame",
+        "theme": "abyss",
+        "design_id": "abyss_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#a8c8ff",
+          "accent": "#352361",
+          "pattern": "tides"
+        }
+      },
+      {
+        "id": "abyss_banner",
+        "field": "profile_background_id",
+        "name_tr": "Derin Akım Devresi",
+        "name_en": "Deep Current Circuit",
+        "theme": "abyss",
+        "design_id": "abyss_banner_v1",
+        "status": "approved",
+        "look": {
+          "color": "#a8c8ff",
+          "accent": "#352361",
+          "pattern": "tides"
+        }
+      },
+      {
+        "id": "abyss_sigil",
+        "field": "team_emblem_id",
+        "name_tr": "Derin Akım Arması",
+        "name_en": "Deep Current Sigil",
+        "theme": "abyss",
+        "design_id": "abyss_sigil_v1",
+        "status": "approved",
+        "look": {
+          "color": "#a8c8ff",
+          "accent": "#352361",
+          "pattern": "tides",
+          "path": "M12 3 17 8 17 14 21 12 18 20 12 24 6 20 3 12 7 14 7 8Z"
+        }
+      },
+      {
+        "id": "abyss_team_frame",
+        "field": "team_frame_id",
+        "name_tr": "Derin Akım Takım Çerçevesi",
+        "name_en": "Deep Current Team Frame",
+        "theme": "abyss",
+        "design_id": "abyss_team_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#a8c8ff",
+          "accent": "#352361",
+          "pattern": "tides"
+        }
+      },
+      {
+        "id": "abyss_team_name",
+        "field": "team_name_color_id",
+        "name_tr": "Derin Akım İsim Rengi",
+        "name_en": "Deep Current Name Color",
+        "theme": "abyss",
+        "design_id": "abyss_team_name_v1",
+        "status": "approved",
+        "look": {
+          "color": "#a8c8ff",
+          "accent": "#352361",
+          "pattern": "tides"
+        }
+      },
+      {
+        "id": "dockyard_latch_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Tersane Kilidi Çerçevesi",
+        "name_en": "Dockyard Latch Frame",
+        "theme": "dockyard",
+        "design_id": "dockyard_latch_frame_v1",
+        "status": "approved",
+        "inventory_pool": "shop",
+        "look": {
+          "color": "#c7dee3",
+          "accent": "#294b60",
+          "pattern": "dockyard_latch",
+          "asset": {
+            "path": "assets/ui/cosmetics-shop-v1/dockyard_latch.svg",
+            "sha256": "39a1ca9f1a03d3cae68ce67c25903347774e0605e014696e2ae19ab53affea4d"
+          }
+        }
+      },
+      {
+        "id": "dockyard_deck_background",
+        "field": "profile_background_id",
+        "name_tr": "Tersane Güvertesi",
+        "name_en": "Dockyard Deck",
+        "theme": "dockyard",
+        "design_id": "dockyard_deck_background_v1",
+        "status": "approved",
+        "inventory_pool": "shop",
+        "look": {
+          "color": "#b9c7b5",
+          "accent": "#17354a",
+          "pattern": "dockyard_deck",
+          "asset": {
+            "path": "assets/ui/cosmetics-shop-v1/dockyard_deck.svg",
+            "sha256": "38f3eabfb37b5675cb2a8e60f134aa3064d7c462a94c8ed47121a4d844b1eeac"
+          }
+        }
+      },
+      {
+        "id": "workshop_shelf_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Atölye Rafı Çerçevesi",
+        "name_en": "Workshop Shelf Frame",
+        "theme": "workshop",
+        "design_id": "workshop_shelf_frame_v1",
+        "status": "approved",
+        "inventory_pool": "shop",
+        "look": {
+          "color": "#e2b28b",
+          "accent": "#554843",
+          "pattern": "workshop_shelf",
+          "asset": {
+            "path": "assets/ui/cosmetics-shop-v1/workshop_shelf.svg",
+            "sha256": "8a425421111234b2c538ca862494b3404d2018957ee0533adb172ff3fbf9a5a1"
+          }
+        }
+      },
+      {
+        "id": "workshop_bay_background",
+        "field": "profile_background_id",
+        "name_tr": "Atölye Bölmesi",
+        "name_en": "Workshop Bay",
+        "theme": "workshop",
+        "design_id": "workshop_bay_background_v1",
+        "status": "approved",
+        "inventory_pool": "shop",
+        "look": {
+          "color": "#d1a27a",
+          "accent": "#243748",
+          "pattern": "workshop_bay",
+          "asset": {
+            "path": "assets/ui/cosmetics-shop-v1/workshop_bay.svg",
+            "sha256": "44216057239ede7d8744f09090123deb19a0f5b37f085d382d1b450021d8064f"
+          }
+        }
+      },
+      {
+        "id": "magnetic_bridge_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Manyetik Köprü Çerçevesi",
+        "name_en": "Magnetic Bridge Frame",
+        "theme": "magnetic_bridge",
+        "design_id": "magnetic_bridge_frame_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#a3e2d2",
+          "accent": "#102c43",
+          "pattern": "magnetic_bridge_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/magnetic_bridge_frame.svg",
+            "sha256": "78953a45043c886672e2935a6ced2013d91ef7fd3f61a406cbf876b7442fa293"
+          }
+        }
+      },
+      {
+        "id": "magnetic_bridge_background",
+        "field": "profile_background_id",
+        "name_tr": "Manyetik Köprü Zemini",
+        "name_en": "Magnetic Bridge Background",
+        "theme": "magnetic_bridge",
+        "design_id": "magnetic_bridge_background_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#a3e2d2",
+          "accent": "#102c43",
+          "pattern": "magnetic_bridge_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/magnetic_bridge_background.svg",
+            "sha256": "5759306ccc3e72bf739c16675561252f12543400d3349ffda4c7e8dcd68301be"
+          }
+        }
+      },
+      {
+        "id": "copper_weave_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Bakır Örgü Çerçevesi",
+        "name_en": "Copper Weave Frame",
+        "theme": "copper_weave",
+        "design_id": "copper_weave_frame_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#e0b28a",
+          "accent": "#102c43",
+          "pattern": "copper_weave_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/copper_weave_frame.svg",
+            "sha256": "e03be6f703ebbea727597d42a5df4390bcbb3860dfca1b847db1d27a99bbf8b6"
+          }
+        }
+      },
+      {
+        "id": "copper_weave_background",
+        "field": "profile_background_id",
+        "name_tr": "Bakır Örgü Zemini",
+        "name_en": "Copper Weave Background",
+        "theme": "copper_weave",
+        "design_id": "copper_weave_background_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#e0b28a",
+          "accent": "#102c43",
+          "pattern": "copper_weave_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/copper_weave_background.svg",
+            "sha256": "83b6cb2bc2c8261734b0179a394b456b61c5515a27acf52454d0f74f6aa1685a"
+          }
+        }
+      },
+      {
+        "id": "broken_ring_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Kırık Halka Çerçevesi",
+        "name_en": "Broken Ring Frame",
+        "theme": "broken_ring",
+        "design_id": "broken_ring_frame_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#e9c78e",
+          "accent": "#102c43",
+          "pattern": "broken_ring_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/broken_ring_frame.svg",
+            "sha256": "e0c7f53c929d5192684bcb88dc58d9fbf79d082436472c7d4d461a0af37124ee"
+          }
+        }
+      },
+      {
+        "id": "broken_ring_background",
+        "field": "profile_background_id",
+        "name_tr": "Kırık Halka Zemini",
+        "name_en": "Broken Ring Background",
+        "theme": "broken_ring",
+        "design_id": "broken_ring_background_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#e9c78e",
+          "accent": "#102c43",
+          "pattern": "broken_ring_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/broken_ring_background.svg",
+            "sha256": "3da695e49cb0f7a3665a8c12f68cbf444c6ecc75a78712914fe0d60932bb181d"
+          }
+        }
+      }
+    ],
+    "releases": [
+      {
+        "id": "s1-cosmetics-1",
+        "source": "season_road",
+        "period_id": "gridshard_2026_11_24",
+        "status": "published",
+        "placements": [
+          {
+            "slot": 40,
+            "cosmetics": {
+              "avatar_frame_id": "aurora_frame",
+              "profile_background_id": "aurora_banner"
+            }
+          }
+        ],
+        "content_hash": "f446e95a3b822c46411c2623d507447df026ba898d5d3d6b66318c81c34e94cc"
+      },
+      {
+        "id": "s1-cosmetics-2",
+        "source": "season_leaderboard",
+        "period_id": "gridshard_2026_11_24",
+        "status": "published",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {
+              "avatar_frame_id": "solar_frame",
+              "profile_background_id": "solar_banner"
+            }
+          }
+        ],
+        "content_hash": "e64ba04e012d9f1d974750139fe38eb1be71aa4959bc215e620ce76e4bc0f77d"
+      },
+      {
+        "id": "s1-cosmetics-3",
+        "source": "weekly_tournament",
+        "period_id": "2026-W51",
+        "status": "published",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {
+              "avatar_frame_id": "abyss_frame",
+              "profile_background_id": "abyss_banner"
+            }
+          }
+        ],
+        "content_hash": "71af269eafc10c97cb24fe83534ed59a23790b0aacd092c7d64bb75da7826e1f"
+      },
+      {
+        "id": "s1-cosmetics-4",
+        "source": "team_tournament",
+        "period_id": "2026-11-24",
+        "status": "published",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {
+              "team_emblem_id": "aurora_sigil",
+              "team_frame_id": "aurora_team_frame",
+              "team_name_color_id": "aurora_team_name"
+            }
+          }
+        ],
+        "content_hash": "13de06942036fc82d082a42249a1da61e0ef060fb6315cd43e77da8cf807de9a"
+      },
+      {
+        "id": "s1-resources-1",
+        "source": "weekly_tournament",
+        "period_id": "2026-W48",
+        "status": "published",
+        "reward_kind": "resource_only",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 1200,
+              "flux_shards": 90,
+              "module_definition_id": "laser",
+              "module_shards": 36
+            }
+          },
+          {
+            "slot": 2,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 760,
+              "flux_shards": 55,
+              "module_definition_id": "laser",
+              "module_shards": 24
+            }
+          },
+          {
+            "slot": 3,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 420,
+              "flux_shards": 30,
+              "module_definition_id": "laser",
+              "module_shards": 18
+            }
+          }
+        ],
+        "content_hash": "5413811fcd71b17bdd7a76cca832c3dd490b13093e207556a42ca4262238bf01"
+      },
+      {
+        "id": "s1-resources-2",
+        "source": "weekly_tournament",
+        "period_id": "2026-W49",
+        "status": "published",
+        "reward_kind": "resource_only",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 1200,
+              "flux_shards": 90,
+              "module_definition_id": "shield",
+              "module_shards": 36
+            }
+          },
+          {
+            "slot": 2,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 760,
+              "flux_shards": 55,
+              "module_definition_id": "shield",
+              "module_shards": 24
+            }
+          },
+          {
+            "slot": 3,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 420,
+              "flux_shards": 30,
+              "module_definition_id": "shield",
+              "module_shards": 18
+            }
+          }
+        ],
+        "content_hash": "c3417939bbabe15cca7208fc6f48488a3ebbf1bbcc4e4ac9c84091e7f5e2fdae"
+      },
+      {
+        "id": "s1-resources-3",
+        "source": "weekly_tournament",
+        "period_id": "2026-W50",
+        "status": "published",
+        "reward_kind": "resource_only",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 1200,
+              "flux_shards": 90,
+              "module_definition_id": "pulse_cannon",
+              "module_shards": 36
+            }
+          },
+          {
+            "slot": 2,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 760,
+              "flux_shards": 55,
+              "module_definition_id": "pulse_cannon",
+              "module_shards": 24
+            }
+          },
+          {
+            "slot": 3,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 420,
+              "flux_shards": 30,
+              "module_definition_id": "pulse_cannon",
+              "module_shards": 18
+            }
+          }
+        ],
+        "content_hash": "7f28a409e8315f056f0921cfd8c64d8d393e435775cacd013ebe4f739af98778"
+      },
+      {
+        "id": "s2-draft-season_road",
+        "source": "season_road",
+        "period_id": "gridshard_2026_12_28",
+        "status": "draft",
+        "placements": [
+          {
+            "slot": 40,
+            "cosmetics": {
+              "avatar_frame_id": "magnetic_bridge_frame",
+              "profile_background_id": "magnetic_bridge_background"
+            }
+          }
+        ]
+      },
+      {
+        "id": "s2-draft-season_leaderboard",
+        "source": "season_leaderboard",
+        "period_id": "gridshard_2026_12_28",
+        "status": "draft",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {
+              "avatar_frame_id": "copper_weave_frame",
+              "profile_background_id": "copper_weave_background"
+            }
+          }
+        ]
+      },
+      {
+        "id": "s2-draft-weekly_tournament",
+        "source": "weekly_tournament",
+        "period_id": "2027-W03",
+        "status": "draft",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {
+              "avatar_frame_id": "broken_ring_frame",
+              "profile_background_id": "broken_ring_background"
+            }
+          }
+        ]
+      },
+      {
+        "id": "s2-draft-team_tournament",
+        "source": "team_tournament",
+        "period_id": "2026-12-28",
+        "status": "draft",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {
+              "team_emblem_id": "solar_sigil",
+              "team_frame_id": "solar_team_frame",
+              "team_name_color_id": "solar_team_name"
+            }
+          }
+        ]
+      },
+      {
+        "id": "s2-draft-week-1",
+        "source": "weekly_tournament",
+        "period_id": "2026-W53",
+        "status": "draft",
+        "reward_kind": "resource_only",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 1200,
+              "flux_shards": 90,
+              "module_definition_id": "armor",
+              "module_shards": 36
+            }
+          },
+          {
+            "slot": 2,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 760,
+              "flux_shards": 55,
+              "module_definition_id": "armor",
+              "module_shards": 24
+            }
+          },
+          {
+            "slot": 3,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 420,
+              "flux_shards": 30,
+              "module_definition_id": "armor",
+              "module_shards": 18
+            }
+          }
+        ]
+      },
+      {
+        "id": "s2-draft-week-2",
+        "source": "weekly_tournament",
+        "period_id": "2027-W01",
+        "status": "draft",
+        "reward_kind": "resource_only",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 1200,
+              "flux_shards": 90,
+              "module_definition_id": "repair",
+              "module_shards": 36
+            }
+          },
+          {
+            "slot": 2,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 760,
+              "flux_shards": 55,
+              "module_definition_id": "repair",
+              "module_shards": 24
+            }
+          },
+          {
+            "slot": 3,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 420,
+              "flux_shards": 30,
+              "module_definition_id": "repair",
+              "module_shards": 18
+            }
+          }
+        ]
+      },
+      {
+        "id": "s2-draft-week-3",
+        "source": "weekly_tournament",
+        "period_id": "2027-W02",
+        "status": "draft",
+        "reward_kind": "resource_only",
+        "placements": [
+          {
+            "slot": 1,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 1200,
+              "flux_shards": 90,
+              "module_definition_id": "amplifier",
+              "module_shards": 36
+            }
+          },
+          {
+            "slot": 2,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 760,
+              "flux_shards": 55,
+              "module_definition_id": "amplifier",
+              "module_shards": 24
+            }
+          },
+          {
+            "slot": 3,
+            "cosmetics": {},
+            "resources": {
+              "circuit_credits": 420,
+              "flux_shards": 30,
+              "module_definition_id": "amplifier",
+              "module_shards": 18
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

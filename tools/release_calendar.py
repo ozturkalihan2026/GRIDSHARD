@@ -35,15 +35,15 @@ def validate(document):
         if plans[version].get('server_transition_policy') != policy:
             raise ValueError('Backlog and calendar transition policies differ: '+version)
         if policy:
-            prior = next((r for r in releases if r['season']['number'] == policy['after_season_number']), None)
+            prior = next((r for r in releases if r['season']['number'] == policy['preserve_season_number']), None)
             if prior is None or prior['season']['number'] >= release['season']['number']:
                 raise ValueError('Transition policy requires an earlier season: '+version)
             earliest = datetime.fromisoformat(policy['not_before'].replace('Z','+00:00'))
-            season_end = datetime.fromisoformat(prior['season']['ends_on']+'T'+prior['season']['starts_at_utc']+':00+00:00')
-            if (earliest.tzinfo is None or earliest < season_end
-                    or policy['requires_closeout_acceptance'] is not True
+            season_start = datetime.fromisoformat(prior['season']['starts_on']+'T'+prior['season']['starts_at_utc']+':00+00:00')
+            if (earliest.tzinfo is None or earliest < season_start
+                    or policy['requires_stability_acceptance'] is not True
                     or policy['exact_window_status'] != 'not_scheduled'):
-                raise ValueError('Server transition must follow accepted season closeout: '+version)
+                raise ValueError('Server transition requires verified stability and the preserved season opening: '+version)
         maintenance=release.get('server_transition')
         if maintenance:
             start=datetime.fromisoformat(maintenance['starts_at'].replace('Z','+00:00'))
@@ -110,9 +110,9 @@ def transition_policy_summary(release):
     policy = release.get('server_transition_policy')
     if not policy: return ''
     local = datetime.fromisoformat(policy['not_before'].replace('Z','+00:00')).astimezone(timezone(timedelta(hours=3)))
-    return (f"**Canlı sunucu geçişi:** S{policy['after_season_number']} kapanışı ve ödül teslimi "
-            f"doğrulandıktan sonra; en erken {local.strftime('%d.%m.%Y %H.%M')} TR. "
-            'Kesin bakım penceresi henüz belirlenmedi. Paket hazırlık hedefi canlı geçiş tarihi değildir.')
+    return (f"**Canlı sunucu geçişi:** Uzun savaş kararlılığı doğrulandıktan sonra "
+            f"S{policy['preserve_season_number']} sürerken yapılabilir. En erken "
+            f"{local.strftime('%d.%m.%Y %H.%M')} TR. Kesin bakım penceresi bekliyor.")
 
 
 def render(document, releases):
@@ -130,7 +130,7 @@ def render(document, releases):
         note = season_timing_note(r['season'])
         timing = f" ({note})" if note else ''
         target = f"**{display(r['target_release_on'])}**"
-        if r.get('server_transition_policy'): target += ' paket hazırlığı; canlı S1 sonrası'
+        if r.get('server_transition_policy'): target += ' planlanan hazırlık; erken geçiş kararlılık kabulüne bağlı'
         rows.append(f"| **{label}** | {display(r['work_starts_on'])}–{display(r['scope_freezes_on'])} | {display(r['scope_freezes_on'])} | {target} | {display(r['season']['starts_on'])}, 03.00 TR{timing} | {r['content']} | {publication_label(r)} |")
     rows += ['', '| Sezon | Başlangıç — bitiş (bitiş hariç) | Modül planı |', '| --- | --- | --- |']
     for r in releases:

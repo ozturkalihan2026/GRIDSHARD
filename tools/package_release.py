@@ -5,13 +5,14 @@ import fnmatch
 import hashlib
 import json
 import subprocess
+import sys
 import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "2.4.0"
+VERSION = "2.5.0"
 PACKAGE_LABEL = "season-one"
 ARCHIVE_ROOT = f"GRIDSHARD-{VERSION}-{PACKAGE_LABEL}"
 
@@ -32,6 +33,7 @@ STATIC_SERVER_DATA_FILES = {
     "server/data/game_updates.json",
     "server/data/cosmetic_releases_v1.json",
     "server/data/liveops_content_sources_v1.json",
+    "server/data/liveops_calendar_v1.json",
     "server/data/arena_bot_profiles_v1.json",
     "server/data/bot_nicknames_v1.json",
     "server/data/arena_progression_v1.json",
@@ -138,13 +140,25 @@ def assert_canonical_migration_bytes(files: list[Path]) -> None:
             raise ValueError("Migration bytes differ from the Git index (including line endings): " + relative)
 
 
-def main(output_dir: Path | None = None) -> int:
+def published_s1_files() -> dict[str, bytes]:
+    sys.path.insert(0, str(ROOT))
+    from tools.prepare_s2_reward_draft import FROZEN, published_s1_catalog
+
+    _, registry = published_s1_catalog()
+    return {
+        "server/data/first_season_launch_v1.json": (FROZEN / "first_season_launch_v1.json").read_bytes(),
+        "server/data/cosmetic_releases_v1.json": (json.dumps(registry.document, ensure_ascii=False, indent=2) + "\n").encode("utf-8"),
+    }
+
+
+def main(output_dir: Path | None = None, *, include_published_s1: bool = False) -> int:
     release_dir = (output_dir or ROOT).resolve()
     release_dir.mkdir(parents=True, exist_ok=True)
     archive = release_dir / f"GRIDSHARD-{VERSION}-{PACKAGE_LABEL}.zip"
     checksum = release_dir / f"GRIDSHARD-{VERSION}-{PACKAGE_LABEL}.zip.sha256"
     files = release_files()
     assert_canonical_migration_bytes(files)
+    overrides = published_s1_files() if include_published_s1 else {}
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"],
         cwd=ROOT,
@@ -161,6 +175,7 @@ def main(output_dir: Path | None = None) -> int:
         "runtime_player_and_telemetry_data_included": False,
         "file_count": len(files),
         "files": [path.relative_to(ROOT).as_posix() for path in files],
+        "published_s1_overrides": {name: hashlib.sha256(body).hexdigest() for name, body in overrides.items()},
     }
 
     with zipfile.ZipFile(
@@ -171,7 +186,10 @@ def main(output_dir: Path | None = None) -> int:
     ) as package:
         for path in files:
             relative = path.relative_to(ROOT).as_posix()
-            package.write(path, f"{ARCHIVE_ROOT}/{relative}")
+            if relative in overrides:
+                package.writestr(f"{ARCHIVE_ROOT}/{relative}", overrides[relative])
+            else:
+                package.write(path, f"{ARCHIVE_ROOT}/{relative}")
         package.writestr(
             f"{ARCHIVE_ROOT}/RELEASE_MANIFEST.json",
             json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
@@ -193,5 +211,6 @@ if __name__ == "__main__":
         default=ROOT,
         help="ZIP ve SHA-256 dosyalarının yazılacağı klasör.",
     )
+    parser.add_argument("--published-s1", action="store_true", help="Preserve the pinned live S1 catalog in a production candidate")
     args = parser.parse_args()
-    raise SystemExit(main(args.output_dir))
+    raise SystemExit(main(args.output_dir, include_published_s1=args.published_s1))

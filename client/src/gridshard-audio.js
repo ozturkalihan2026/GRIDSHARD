@@ -26,7 +26,7 @@
   });
 
   const GRIDSHARD_AUDIO_MIX = Object.freeze({
-    version:"shardglass-seamless-v21",
+    version:"shardglass-seamless-v22",
     crossfadeMs:1200,
     menuPoolCrossfadeMs:480,
     resultCrossfadeMs:320,
@@ -100,6 +100,7 @@
     "./assets/audio/menu_v8_01_durgun_devre.wav",
     "./assets/audio/menu_v8_02_akim_hatti.wav",
     "./assets/audio/menu_v8_03_cekirdek_odasi.wav",
+    "./assets/audio/menu_v250_devrenin_ufku.wav",
   ]);
 
   const GRIDSHARD_MUSIC_ASSETS = Object.freeze({
@@ -108,16 +109,34 @@
     matchmaking:"./assets/audio/matchmaking_v9_akis.wav",
     // Savaş durumları katmanlı çalar; buradaki değer o durumu tanımlayan
     // imza stem'idir. Durumlar artık aynı dosyayı paylaşmaz.
-    battle_intro:"./assets/audio/battle_v9_02_pulse.wav",
-    battle:"./assets/audio/battle_v9_04_ostinato.wav",
-    battle_pressure:"./assets/audio/battle_v9_06_dissonance.wav",
-    critical_core:"./assets/audio/battle_v9_07_pressure.wav",
+    battle_intro:"./assets/audio/battle_v250_02_pulse.wav",
+    battle:"./assets/audio/battle_v250_04_ostinato.wav",
+    battle_pressure:"./assets/audio/battle_v250_06_dissonance.wav",
+    critical_core:"./assets/audio/battle_v250_07_pressure.wav",
     victory:"./assets/audio/victory_v9_devre.wav",
     defeat:"./assets/audio/defeat_v9_devre.wav",
   });
 
   const GRIDSHARD_CRITICAL_LAYER =
-    "./assets/audio/battle_v9_07_pressure.wav";
+    "./assets/audio/battle_v250_07_pressure.wav";
+
+  const FIRST_SEASON_MENU_PLAYLIST = Object.freeze(GRIDSHARD_MENU_PLAYLIST.slice(0, 3));
+  const FIRST_SEASON_LAYER_ASSETS = Object.freeze({
+    sub:"./assets/audio/battle_v9_01_sub.wav",
+    pulse:"./assets/audio/battle_v9_02_pulse.wav",
+    percussion:"./assets/audio/battle_v9_03_percussion.wav",
+    ostinato:"./assets/audio/battle_v9_04_ostinato.wav",
+    shards:"./assets/audio/battle_v9_05_shards.wav",
+    dissonance:"./assets/audio/battle_v9_06_dissonance.wav",
+    pressure:"./assets/audio/battle_v9_07_pressure.wav",
+  });
+  const FIRST_SEASON_MUSIC_ASSETS = Object.freeze({
+    ...GRIDSHARD_MUSIC_ASSETS,
+    battle_intro:FIRST_SEASON_LAYER_ASSETS.pulse,
+    battle:FIRST_SEASON_LAYER_ASSETS.ostinato,
+    battle_pressure:FIRST_SEASON_LAYER_ASSETS.dissonance,
+    critical_core:FIRST_SEASON_LAYER_ASSETS.pressure,
+  });
 
   const GRIDSHARD_CONTINUOUS_LOOP_SECONDS = 32;
   const GRIDSHARD_BATTLE_MUSIC_ENABLED = true;
@@ -232,14 +251,17 @@
     // Menu-v8 instruments; 16 whole bars at 128 BPM (30 s, not the menu's
     // 32 s grid). Playback uses each decoded buffer's actual duration.
     // Seven voices / low-memory subset and all mix gains remain unchanged.
-    {id:"sub", asset:"./assets/audio/battle_v9_01_sub.wav", baseGain:.41, pressureGain:.10},
-    {id:"pulse", asset:"./assets/audio/battle_v9_02_pulse.wav", baseGain:.35, pressureGain:.14},
-    {id:"percussion", asset:"./assets/audio/battle_v9_03_percussion.wav", baseGain:.31, pressureGain:.18},
-    {id:"ostinato", asset:"./assets/audio/battle_v9_04_ostinato.wav", baseGain:.28, pressureGain:.20},
-    {id:"shards", asset:"./assets/audio/battle_v9_05_shards.wav", baseGain:.18, pressureGain:.24},
-    {id:"dissonance", asset:"./assets/audio/battle_v9_06_dissonance.wav", baseGain:.15, pressureGain:.27},
-    {id:"pressure", asset:"./assets/audio/battle_v9_07_pressure.wav", baseGain:.07, pressureGain:.36},
+    {id:"sub", asset:"./assets/audio/battle_v250_01_sub.wav", baseGain:.41, pressureGain:.10},
+    {id:"pulse", asset:"./assets/audio/battle_v250_02_pulse.wav", baseGain:.35, pressureGain:.14},
+    {id:"percussion", asset:"./assets/audio/battle_v250_03_percussion.wav", baseGain:.31, pressureGain:.18},
+    {id:"ostinato", asset:"./assets/audio/battle_v250_04_ostinato.wav", baseGain:.28, pressureGain:.20},
+    {id:"shards", asset:"./assets/audio/battle_v250_05_shards.wav", baseGain:.18, pressureGain:.24},
+    {id:"dissonance", asset:"./assets/audio/battle_v250_06_dissonance.wav", baseGain:.15, pressureGain:.27},
+    {id:"pressure", asset:"./assets/audio/battle_v250_07_pressure.wav", baseGain:.07, pressureGain:.36},
   ]);
+  const FIRST_SEASON_BATTLE_LAYERS = Object.freeze(GRIDSHARD_BATTLE_LAYERS.map(
+    layer => ({ ...layer, asset:FIRST_SEASON_LAYER_ASSETS[layer.id] })
+  ));
 
   // Savaşta iki tarafın her saldırısı ateş ve isabet efekti çalar; yığılan
   // efektler müziği bastırıyordu. Aynı efekt kısa aralıkla tekrar çalmaz ve
@@ -623,10 +645,11 @@
   }
 
   class GridshardAudioDirector {
-    constructor({menuPlaylist=GRIDSHARD_MENU_PLAYLIST}={}) {
+    constructor({menuPlaylist, followupSeasonMusic = true}={}) {
       // Menü çalma listesi: sıradaki parça, bitiş denetimi ve (arka plandan ya
       // da Hazırlık ekranından dönüşte) kalınan yer.
-      this._menuPlaylist = [...menuPlaylist];
+      this._followupSeasonMusic = followupSeasonMusic;
+      this._menuPlaylist = [...(menuPlaylist ?? this._seasonMenuPlaylist())];
       this._menuPlaylistIndex = -1;
       this._menuAdvanceTimer = null;
       this._menuResume = null;
@@ -680,6 +703,29 @@
       this._lifecycleHandlers = null;
     }
 
+    _seasonMenuPlaylist() {
+      return this._followupSeasonMusic ? GRIDSHARD_MENU_PLAYLIST : FIRST_SEASON_MENU_PLAYLIST;
+    }
+
+    get _musicAssets() {
+      return this._followupSeasonMusic ? GRIDSHARD_MUSIC_ASSETS : FIRST_SEASON_MUSIC_ASSETS;
+    }
+
+    get _criticalLayerAsset() {
+      return this._followupSeasonMusic ? GRIDSHARD_CRITICAL_LAYER : FIRST_SEASON_LAYER_ASSETS.pressure;
+    }
+
+    setFollowupSeasonMusic(enabled) {
+      const next = enabled === true;
+      if (next === this._followupSeasonMusic) return;
+      this._stopAllMusic();
+      this._followupSeasonMusic = next;
+      this._menuPlaylist = [...this._seasonMenuPlaylist()];
+      this._menuPlaylistIndex = -1;
+      this._menuResume = null;
+      this._transitionToStateAsset(this.state);
+    }
+
     setAppActive(active) {
       const next = Boolean(active);
       if (this._appActive === next) return {active:next, changed:false};
@@ -707,10 +753,11 @@
       return {active:next, changed:true};
     }
 
-    bindAppLifecycle(targetDocument=global.document, targetWindow=global) {
+    bindAppLifecycle(targetDocument=global.document, targetWindow=global, nativeApp=null) {
       if (!targetDocument?.addEventListener || !targetWindow?.addEventListener) return false;
       this.unbindAppLifecycle();
-      const visible = () => this.setAppActive(!targetDocument.hidden);
+      const binding = {nativeActive:true, revision:0, nativeListener:null};
+      const visible = () => this.setAppActive(!targetDocument.hidden && binding.nativeActive);
       const hidden = () => this.setAppActive(false);
       const native = Boolean(targetWindow.Capacitor?.isNativePlatform?.());
       targetDocument.addEventListener("visibilitychange", visible);
@@ -723,8 +770,35 @@
       }
       this._lifecycleDocument = targetDocument;
       this._lifecycleWindow = targetWindow;
-      this._lifecycleHandlers = {visible, hidden, native};
+      Object.assign(binding, {visible, hidden, native});
+      this._lifecycleHandlers = binding;
       visible();
+      if (native && typeof nativeApp?.addListener === "function") {
+        const current = () => this._lifecycleHandlers === binding;
+        const remove = listener => {
+          try { Promise.resolve(listener?.remove?.()).catch(() => {}); } catch (_) {}
+        };
+        const changed = state => {
+          if (!current() || typeof state?.isActive !== "boolean") return;
+          binding.nativeActive = state.isActive;
+          binding.revision += 1;
+          visible();
+        };
+        // Android may leave document.hidden false after Home. The native App
+        // signal also prevents a late DOM focus from restarting background audio.
+        try {
+          Promise.resolve(nativeApp.addListener("appStateChange", changed)).then(listener => {
+            if (!current()) { remove(listener); return; }
+            binding.nativeListener = listener;
+            if (typeof nativeApp.getState !== "function" || binding.revision !== 0) return;
+            const revision = binding.revision;
+            // A newer native event wins over an older async initial snapshot.
+            return Promise.resolve().then(() => nativeApp.getState()).then(state => {
+              if (current() && binding.revision === revision) changed(state);
+            });
+          }).catch(() => {}); // DOM lifecycle remains the fallback if unavailable.
+        } catch (_) {}
+      }
       return true;
     }
 
@@ -743,6 +817,7 @@
       this._lifecycleDocument = null;
       this._lifecycleWindow = null;
       this._lifecycleHandlers = null;
+      try { Promise.resolve(handlers.nativeListener?.remove?.()).catch(() => {}); } catch (_) {}
       return true;
     }
 
@@ -1421,7 +1496,7 @@
         currentAsset:String(
           (
             this._resultBufferOutcome
-              ? GRIDSHARD_MUSIC_ASSETS[this._resultBufferOutcome]
+              ? this._musicAssets[this._resultBufferOutcome]
               : ""
           )
           || this._resultTrack?.src
@@ -1573,7 +1648,7 @@
 
       const layer=
         this._createHtmlAudio(
-          GRIDSHARD_CRITICAL_LAYER
+          this._criticalLayerAsset
         );
       layer.loop=true;
       layer.volume=0;
@@ -1610,13 +1685,14 @@
     }
 
     _battleLayerSet() {
+      const layers = this._followupSeasonMusic ? GRIDSHARD_BATTLE_LAYERS : FIRST_SEASON_BATTLE_LAYERS;
       const memory = Number(global.navigator?.deviceMemory);
       if (Number.isFinite(memory) && memory > 0 && memory <= 2) {
-        return GRIDSHARD_BATTLE_LAYERS.filter(
+        return layers.filter(
           layer => GRIDSHARD_LOW_MEMORY_BATTLE_LAYERS.includes(layer.id)
         );
       }
-      return [...GRIDSHARD_BATTLE_LAYERS];
+      return [...layers];
     }
 
     _battleLayerTrack(id) {
@@ -1864,7 +1940,7 @@
             state === GRIDSHARD_AUDIO_STATES.MENU
             && this._menuPlaylist[0]
           )
-          || GRIDSHARD_MUSIC_ASSETS[
+          || this._musicAssets[
             state
           ];
       if (!asset) return;
@@ -2047,7 +2123,7 @@
     _playHtmlResultSting(outcome) {
       if (this._resultSuppressed || !this._appActive || !this._canPlayAudio()) return Promise.resolve(false);
       this._stopResultTrack();
-      const asset=GRIDSHARD_MUSIC_ASSETS[outcome];
+      const asset=this._musicAssets[outcome];
       const track=this._createPlaybackAudio(asset);
       track._gridshardState=outcome;
       track._gridshardAsset=asset;
@@ -2124,7 +2200,7 @@
       }
 
       this._stopAllMusic();
-      const asset=GRIDSHARD_MUSIC_ASSETS[outcome];
+      const asset=this._musicAssets[outcome];
       const resultGeneration=this._resultPlaybackGeneration;
       if (this._ensureAudioContext()) {
         this._resultBufferOutcome=outcome;
@@ -2211,7 +2287,7 @@
         return {
           ok:true,
           state,
-          asset:GRIDSHARD_MUSIC_ASSETS[state],
+          asset:this._musicAssets[state],
           criticalLayer:null,
           direction:GRIDSHARD_AUDIO_DIRECTION[state],
           mix:GRIDSHARD_AUDIO_MIX,
@@ -2234,14 +2310,14 @@
         ok:true,
         state,
         asset:
-          GRIDSHARD_MUSIC_ASSETS[
+          this._musicAssets[
             state
           ],
         criticalLayer:
           state
           === GRIDSHARD_AUDIO_STATES
             .CRITICAL_CORE
-            ? GRIDSHARD_CRITICAL_LAYER
+            ? this._criticalLayerAsset
             : null,
         direction:
           GRIDSHARD_AUDIO_DIRECTION[
@@ -2354,7 +2430,7 @@
       state=GRIDSHARD_AUDIO_STATES.MENU
     ) {
       if (
-        !GRIDSHARD_MUSIC_ASSETS[
+        !this._musicAssets[
           state
         ]
       ) {
@@ -2373,7 +2449,7 @@
         ok:true,
         state,
         asset:
-          GRIDSHARD_MUSIC_ASSETS[
+          this._musicAssets[
             state
           ],
       };

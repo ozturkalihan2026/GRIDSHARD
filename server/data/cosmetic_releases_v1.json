@@ -25,6 +25,21 @@
       "id": "workshop",
       "name_tr": "Atölye",
       "name_en": "Workshop"
+    },
+    {
+      "id": "magnetic_bridge",
+      "name_tr": "Manyetik Köprü",
+      "name_en": "Magnetic Bridge"
+    },
+    {
+      "id": "copper_weave",
+      "name_tr": "Bakır Örgü",
+      "name_en": "Copper Weave"
+    },
+    {
+      "id": "broken_ring",
+      "name_tr": "Kırık Halka",
+      "name_en": "Broken Ring"
     }
   ],
   "require_fresh_from": {},
@@ -315,6 +330,120 @@
         "asset": {
           "path": "assets/ui/cosmetics-shop-v1/workshop_bay.svg",
           "sha256": "44216057239ede7d8744f09090123deb19a0f5b37f085d382d1b450021d8064f"
+        }
+      }
+    },
+    {
+      "id": "magnetic_bridge_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Manyetik Köprü Çerçevesi",
+      "name_en": "Magnetic Bridge Frame",
+      "theme": "magnetic_bridge",
+      "design_id": "magnetic_bridge_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a3e2d2",
+        "accent": "#102c43",
+        "pattern": "magnetic_bridge_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/magnetic_bridge_frame.svg",
+          "sha256": "78953a45043c886672e2935a6ced2013d91ef7fd3f61a406cbf876b7442fa293"
+        }
+      }
+    },
+    {
+      "id": "magnetic_bridge_background",
+      "field": "profile_background_id",
+      "name_tr": "Manyetik Köprü Zemini",
+      "name_en": "Magnetic Bridge Background",
+      "theme": "magnetic_bridge",
+      "design_id": "magnetic_bridge_background_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a3e2d2",
+        "accent": "#102c43",
+        "pattern": "magnetic_bridge_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/magnetic_bridge_background.svg",
+          "sha256": "5759306ccc3e72bf739c16675561252f12543400d3349ffda4c7e8dcd68301be"
+        }
+      }
+    },
+    {
+      "id": "copper_weave_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Bakır Örgü Çerçevesi",
+      "name_en": "Copper Weave Frame",
+      "theme": "copper_weave",
+      "design_id": "copper_weave_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#e0b28a",
+        "accent": "#102c43",
+        "pattern": "copper_weave_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/copper_weave_frame.svg",
+          "sha256": "e03be6f703ebbea727597d42a5df4390bcbb3860dfca1b847db1d27a99bbf8b6"
+        }
+      }
+    },
+    {
+      "id": "copper_weave_background",
+      "field": "profile_background_id",
+      "name_tr": "Bakır Örgü Zemini",
+      "name_en": "Copper Weave Background",
+      "theme": "copper_weave",
+      "design_id": "copper_weave_background_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#e0b28a",
+        "accent": "#102c43",
+        "pattern": "copper_weave_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/copper_weave_background.svg",
+          "sha256": "83b6cb2bc2c8261734b0179a394b456b61c5515a27acf52454d0f74f6aa1685a"
+        }
+      }
+    },
+    {
+      "id": "broken_ring_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Kırık Halka Çerçevesi",
+      "name_en": "Broken Ring Frame",
+      "theme": "broken_ring",
+      "design_id": "broken_ring_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#e9c78e",
+        "accent": "#102c43",
+        "pattern": "broken_ring_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/broken_ring_frame.svg",
+          "sha256": "e0c7f53c929d5192684bcb88dc58d9fbf79d082436472c7d4d461a0af37124ee"
+        }
+      }
+    },
+    {
+      "id": "broken_ring_background",
+      "field": "profile_background_id",
+      "name_tr": "Kırık Halka Zemini",
+      "name_en": "Broken Ring Background",
+      "theme": "broken_ring",
+      "design_id": "broken_ring_background_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#e9c78e",
+        "accent": "#102c43",
+        "pattern": "broken_ring_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/broken_ring_background.svg",
+          "sha256": "3da695e49cb0f7a3665a8c12f68cbf444c6ecc75a78712914fe0d60932bb181d"
         }
       }
     }

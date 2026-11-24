@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "reviewed_on": "2026-11-20",
+  "intended_release": "2.5.0",
+  "artifact_kind": "isolated_debug_apk",
+  "app_id": "com.gridshard.review250",
+  "apk_sha256": "17e58123ecbec38f96783384753f3677d42c011210b217586281054b835220ed",
+  "source_manifest_sha256": "ddf4db5bd0d66143eb07117eebebfc729a009b2bb2d0cedafc13a18d2c41bf34",
+  "client_source_sha256": {
+    "client/src/app.js": "3b32ed5e3379a40be2af5f2903d5a6e53dbd2a7e80cf2224209f3914ba843023",
+    "client/src/gridshard-audio.js": "eaf1531e57b064c0a8da15637b67e6762b7eb448792cafd9e31c312fdbb95f33"
+  },
+  "version_code": 15,
+  "android_lifecycle_accepted": true,
+  "macos_webkit_accepted": false,
+  "release_accepted": false,
+  "native_ads_billing_audit_passed": true,
+  "menu": {
+    "before": {
+      "menu": "5",
+      "battle": "50",
+      "sfx": "100",
+      "boot": "Sürüm: 2.5.0",
+      "test_api": false
+    },
+    "audioBefore": {
+      "appActive": true,
+      "nativeActive": true,
+      "nativeRevision": 1,
+      "listenerRegistered": true,
+      "asset": "https://localhost/assets/audio/mobile/menu_v250_devrenin_ufku.ogg",
+      "playing": true,
+      "position": 4.840157,
+      "previousStopped": false,
+      "activeSfx": 0,
+      "contextState": "running",
+      "documentHidden": false
+    },
+    "background": {
+      "appActive": false,
+      "nativeActive": false,
+      "nativeRevision": 2,
+      "listenerRegistered": true,
+      "asset": null,
+      "playing": false,
+      "position": null,
+      "previousStopped": true,
+      "activeSfx": 0,
+      "contextState": "suspended",
+      "documentHidden": false
+    },
+    "resumed": {
+      "appActive": true,
+      "nativeActive": true,
+      "nativeRevision": 3,
+      "listenerRegistered": true,
+      "asset": "https://localhost/assets/audio/mobile/menu_v250_devrenin_ufku.ogg",
+      "playing": true,
+      "position": 5.62873,
+      "previousStopped": true,
+      "activeSfx": 0,
+      "contextState": "suspended",
+      "documentHidden": false
+    },
+    "background_resume_passed": true,
+    "status": "passed",
+    "after": {
+      "menu": "5",
+      "battle": "50",
+      "sfx": "100",
+      "boot": "Sürüm: 2.5.0",
+      "test_api": false
+    },
+    "restart_passed": true,
+    "identity_retained": true,
+    "preferences_retained": true
+  },
+  "battle": {
+    "before": {
+      "menu": "5",
+      "battle": "50",
+      "sfx": "100",
+      "boot": "Sürüm: 2.5.0",
+      "test_api": false
+    },
+    "audioBefore": {
+      "appActive": true,
+      "nativeActive": true,
+      "nativeRevision": 1,
+      "listenerRegistered": true,
+      "asset": "./assets/audio/battle_v250_01_sub.wav",
+      "playing": true,
+      "position": 3.2566666666666664,
+      "previousStopped": false,
+      "activeSfx": 0,
+      "contextState": "running",
+      "documentHidden": false,
+      "liveLayers": 7,
+      "previousLayersStopped": false
+    },
+    "background": {
+      "appActive": false,
+      "nativeActive": false,
+      "nativeRevision": 2,
+      "listenerRegistered": true,
+      "asset": null,
+      "playing": false,
+      "position": null,
+      "previousStopped": true,
+      "activeSfx": 0,
+      "contextState": "suspended",
+      "documentHidden": false,
+      "liveLayers": 0,
+      "previousLayersStopped": true
+    },
+    "resumed": {
+      "appActive": true,
+      "nativeActive": true,
+      "nativeRevision": 3,
+      "listenerRegistered": true,
+      "asset": "./assets/audio/battle_v250_01_sub.wav",
+      "playing": true,
+      "position": 0.0699999999999994,
+      "previousStopped": true,
+      "activeSfx": 0,
+      "contextState": "running",
+      "documentHidden": false,
+      "liveLayers": 7,
+      "previousLayersStopped": true
+    },
+    "background_resume_passed": true,
+    "status": "passed",
+    "laser_playback_after_resume": true
+  },
+  "prior_listening_review": "docs/planning/release250-native-review-20261119.json"
+}

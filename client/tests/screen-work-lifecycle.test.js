@@ -5,10 +5,12 @@ function extract(start,end){const i=app.indexOf(start),j=app.indexOf(end,i);asse
 
 test("battle presentation releases scheduled work outside play and resumes with one frame",()=>{
   const cancelled=[],frames=[];
-  const c=vm.createContext({document:{hidden:false,body:{dataset:{appScreen:"menu"}}},battleClockFrame:4,battleClockTimer:5,battleClockUpdating:false,
+  const c=vm.createContext({document:{hidden:false,body:{dataset:{appScreen:"menu"}}},battleClockFrame:4,battleClockTimer:5,battleClockWatchdog:6,battleClockUpdating:false,
+    performance:{now:()=>0},isBattlePresentationRunning:()=>false,
     updateClock(){},requestAnimationFrame(fn){frames.push(fn);return frames.length+10;},window:{cancelAnimationFrame(id){cancelled.push(id);},clearTimeout(id){cancelled.push(id);}}});
-  vm.runInContext(extract("  function syncBattleClockVisibility()","  function updateClock("),c);
-  c.syncBattleClockVisibility();assert.deepEqual(cancelled,[4,5]);assert.equal(c.battleClockFrame,null);assert.equal(c.battleClockTimer,null);
+  vm.runInContext(extract("  function stopBattleClockWatchdog()","  // Otomatik grafik kademesi:")
+    +extract("  function syncBattleClockVisibility()","  function updateClock("),c);
+  c.syncBattleClockVisibility();assert.deepEqual(cancelled,[4,5,6]);assert.equal(c.battleClockFrame,null);assert.equal(c.battleClockTimer,null);
   c.document.body.dataset.appScreen="play";c.syncBattleClockVisibility();c.syncBattleClockVisibility();assert.equal(frames.length,1);
   c.document.hidden=true;c.syncBattleClockVisibility();assert.equal(c.battleClockFrame,null);
   c.document.hidden=false;c.syncBattleClockVisibility();assert.equal(frames.length,2);

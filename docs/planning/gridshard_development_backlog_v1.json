@@ -545,7 +545,60 @@
         "client/tests/recoil-cannon-integration.test.js",
         "e2e/recoil-cannon-battle.spec.js",
         "tools/recoil_cannon_browser_fixture.py",
-        "tools/tests/client-build.test.js"
+        "tools/tests/client-build.test.js",
+        "docs/planning/recoil-cannon-balance-v2.md",
+        "docs/planning/recoil-cannon-balance-v2.json",
+        "docs/planning/recoil-cannon-rare-reference-v1.json",
+        "tools/balance_recoil_cannon.py",
+        "tools/balance_recoil_rare_reference.py",
+        "tools/check_recoil_balance.py",
+        "tools/tests/test_recoil_balance.py",
+        "tools/tests/test_recoil_balance_report.py",
+        "docs/planning/recoil-cannon-collection-acceptance.md",
+        "e2e/recoil-cannon-collection.spec.js",
+        "server/app/game/recoil_cannon_copy.py",
+        "client/tests/detail-cards-v10.test.js",
+        "docs/planning/recoil-cannon-density-acceptance.md",
+        "docs/planning/recoil-cannon-density-v1.json",
+        "e2e/recoil-density-audit.js",
+        "tools/report_recoil_density.py",
+        "tools/tests/test_recoil_density_report.py",
+        "tools/check_recoil_on_phone.cjs",
+        "tools/check_recoil_motion_on_phone.cjs",
+        "docs/planning/recoil-cannon-counterplay-review.md",
+        "docs/planning/recoil-cannon-counterplay-v1.json",
+        "tools/recoil_counterplay_review.py",
+        "tools/check_recoil_counterplay_review.py",
+        "tools/tests/test_recoil_counterplay_review.py",
+        "docs/planning/long-battle-investigation.md",
+        "docs/planning/long-battle-investigation-v1.json",
+        "docs/planning/long-battle-income-pilots-v1.json",
+        "tools/inspect_long_battles.py",
+        "tools/check_long_battle_investigation.py",
+        "tools/probe_long_battle_income.py",
+        "tools/check_long_battle_income.py",
+        "tools/tests/test_long_battle_investigation.py",
+        "docs/planning/current-bonus-rate-review.md",
+        "docs/planning/current-bonus-rate-late-v1.json",
+        "docs/planning/current-bonus-rate-fresh-v1.json",
+        "tools/current_bonus_rate_candidate.py",
+        "tools/probe_current_bonus_rate.py",
+        "tools/check_current_bonus_rate.py",
+        "tools/tests/test_current_bonus_rate_candidate.py",
+        "tools/tests/test_current_bonus_rate_report.py",
+        "docs/planning/current-bonus-rate-2500-review.md",
+        "docs/planning/current-bonus-rate-2500-late-v1.json",
+        "docs/planning/current-bonus-rate-2500-fresh-v1.json",
+        "tools/probe_current_bonus_2500.py",
+        "tools/check_current_bonus_2500.py",
+        "tools/tests/test_current_bonus_2500_report.py",
+        "e2e/recoil-cannon-pvp.spec.js",
+        "client/tests/module-identity-art.test.js",
+        "docs/planning/recoil-cannon-pvp-250-v1.json",
+        "docs/planning/release250-native-review-20261119.json",
+        "tools/report_recoil_pvp.py",
+        "tools/tests/test_recoil_pvp_report.py",
+        "docs/planning/qa250-webkit-motion-observation.json"
       ],
       "target_release": "2.5.0",
       "planned_releases": [
@@ -1082,7 +1135,7 @@
       "owner": "İstemci / sanat",
       "effort": "L",
       "priority": "P1",
-      "status": "in_progress",
+      "status": "branch_ready",
       "depends_on": [
         "UI-01",
         "REWARD-02"
@@ -1119,14 +1172,15 @@
         "client/assets/ui/engineer-case-v1/README.md",
         "e2e/engineer-case.spec.js",
         "e2e/casual-chest-opening.spec.js",
-        "client/tests/visible-ui-work.test.js"
+        "client/tests/visible-ui-work.test.js",
+        "docs/planning/screen-and-component-spec.md"
       ],
       "planned_releases": [
         "2.5.0"
       ],
       "local_delivery": {
         "engineer_case_ui": "branch_ready",
-        "shared_screen_spec": "pending_UI-01",
+        "shared_screen_spec": "branch_ready_UI-01",
         "physical_device": "pending_release_gate",
         "evidence": "docs/planning/engineer-case-ui-250-acceptance.md"
       }
@@ -1138,7 +1192,7 @@
       "owner": "İstemci / sanat",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "UI-01",
         "COS-01"
@@ -1168,7 +1222,13 @@
         5,
         7
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/collection-showcase-250-acceptance.md",
+        "client/src/collection-view.js",
+        "client/tests/collection-view.test.js",
+        "e2e/season-cosmetics.spec.js",
+        "e2e/liveops-cosmetics.spec.js"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -1249,7 +1309,7 @@
       "owner": "QA / istemci",
       "effort": "M",
       "priority": "P0",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "UI-01"
       ],
@@ -1276,7 +1336,21 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/ui-acceptance-matrix.md",
+        "e2e/collection-accessibility.spec.js",
+        "e2e/battle-render-budget.spec.js",
+        "docs/planning/collection-showcase-250-acceptance.md",
+        "docs/planning/qa250-webkit-frame-observation.json",
+        "docs/planning/release250-native-review-20261119.md",
+        "docs/planning/qa250-webkit-diagnosis.md",
+        "docs/planning/qa250-webkit-diagnostic-summary.json",
+        "client/tests/mobile-app-lifecycle.test.js",
+        "tools/report_recoil_pvp.py",
+        "tools/tests/test_recoil_pvp_report.py",
+        "docs/planning/qa250-webkit-motion-observation.json",
+        "docs/planning/release250-native-lifecycle-20261120.json"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -1335,7 +1409,7 @@
       "owner": "Analiz / backend / istemci",
       "effort": "M",
       "priority": "P0",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "BASE-02",
         "UI-01"
@@ -1364,7 +1438,18 @@
       "old_plan_sections": [
         8
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/liveops-analytics-schema.md",
+        "server/app/analytics_journey.py",
+        "server/app/analytics_operations.py",
+        "server/app/analytics_runner.py",
+        "server/tests/test_analytics_journey.py",
+        "server/tests/test_analytics_operations.py",
+        "server/tests/test_analytics_runner.py",
+        "server/tests/test_postgres_analytics_journey.py",
+        "tools/tests/test_product_analytics_report.py",
+        "e2e/product-analytics.spec.js"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -1413,7 +1498,7 @@
       "owner": "Backend / içerik araçları",
       "effort": "L",
       "priority": "P0",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "COS-04",
         "REWARD-01"
@@ -1444,7 +1529,19 @@
         5,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/liveops-release-and-rollback.md",
+        "server/app/liveops_calendar.py",
+        "server/app/liveops_control.py",
+        "server/app/release_compatibility.py",
+        "server/tests/test_liveops_calendar.py",
+        "server/tests/test_liveops_control.py",
+        "server/tests/test_release_compatibility.py",
+        "tools/release_rollback_guard.py",
+        "tools/liveops_admissions.py",
+        "tools/prepare_liveops_calendar.py",
+        "docs/planning/s2-liveops-calendar-draft-v1.json"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -1883,7 +1980,7 @@
       "owner": "Oyun tasarımı / QA",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "BASE-01",
         "CARD-01"
@@ -1909,7 +2006,15 @@
         7,
         8
       ],
-      "evidence": [],
+      "evidence": [
+        "tools/report_module_balance.py",
+        "tools/tests/test_module_balance_report.py",
+        "docs/planning/module-balance-250-v1.json",
+        "docs/planning/module-balance-250-acceptance.md",
+        "docs/planning/recoil-cannon-pvp-250-v1.json",
+        "tools/report_recoil_pvp.py",
+        "tools/tests/test_recoil_pvp_report.py"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -1954,7 +2059,17 @@
         8,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/new-products-store-review.md",
+        "docs/planning/mobile-250-without-monetization.md",
+        "tools/tests/mobile-distribution.test.js",
+        "tools/tests/test_android_r8_audit.py",
+        "tools/prepare_mobile_review.py",
+        "tools/audit_mobile_review.py",
+        "tools/tests/test_mobile_review_source.py",
+        "tools/tests/test_mobile_review_audit.py",
+        "docs/planning/release250-native-review-20261119.json"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -2010,7 +2125,7 @@
       "owner": "Backend / operasyon",
       "effort": "M",
       "priority": "P0",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "LIVE-01",
         "DATA-01"
@@ -2039,7 +2154,19 @@
       "old_plan_sections": [
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/liveops-release-and-rollback.md",
+        "server/app/liveops_calendar.py",
+        "server/app/liveops_control.py",
+        "server/app/release_compatibility.py",
+        "server/tests/test_liveops_calendar.py",
+        "server/tests/test_liveops_control.py",
+        "server/tests/test_release_compatibility.py",
+        "tools/release_rollback_guard.py",
+        "tools/liveops_admissions.py",
+        "tools/prepare_liveops_calendar.py",
+        "docs/planning/s2-liveops-calendar-draft-v1.json"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -2105,7 +2232,7 @@
       "owner": "Ürün / QA / operasyon",
       "effort": "L",
       "priority": "P0",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "RELEASE-01",
         "SHOP-03",
@@ -2148,7 +2275,15 @@
       "old_plan_sections": [
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/release-r2-evidence.md",
+        "docs/planning/release-250-execution.md",
+        "docs/planning/mobile-250-without-monetization.md",
+        "tools/release_candidate.py",
+        "tools/tests/test_release_candidate.py",
+        "docs/planning/release250-native-review-20261119.md",
+        "docs/planning/release250-native-lifecycle-20261120.json"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -2609,7 +2744,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "COS-01"
       ],
@@ -2639,7 +2774,16 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/art-2.5.0-acceptance.md",
+        "client/assets/ui/cosmetics-season-v1/README.md",
+        "tools/generate_season_cosmetics.py",
+        "server/tests/test_season_cosmetic_art.py",
+        "e2e/season-cosmetics.spec.js",
+        "tools/prepare_s2_reward_draft.py",
+        "tools/tests/test_s2_reward_draft.py",
+        "docs/planning/season-2-reward-draft-v1.json"
+      ],
       "planned_releases": [
         "2.5.0"
       ]
@@ -3278,7 +3422,7 @@
       "owner": "Geliştirme / ses tasarımı / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "AUDIO-01",
         "AUDIO-02"
@@ -3307,7 +3451,17 @@
         9
       ],
       "evidence": [
-        "docs/planning/prerelease-announcements-and-music.md"
+        "docs/planning/prerelease-announcements-and-music.md",
+        "docs/planning/release250-music-acceptance.md",
+        "docs/planning/collection-music-sets.md",
+        "tools/compose_release250_music.py",
+        "tools/audit_release250_music.py",
+        "client/assets/audio/release250-music-source.json",
+        "docs/planning/release250-music-audit.json",
+        "docs/planning/release250-native-review-20261119.json",
+        "docs/planning/release250-native-review-20261119.md",
+        "client/tests/mobile-app-lifecycle.test.js",
+        "docs/planning/release250-native-lifecycle-20261120.json"
       ],
       "planned_releases": [
         "2.5.0"
@@ -3337,7 +3491,8 @@
       "acceptance": [
         "En az bir menü ve iki özgün savaş bestesi: Derin Devre dinginlik/gizem; Bilinmeyen Hat keşif gerilimi; Son Bağlantı baskı/cesaret/çözülme. Yeniden renklendirilmiş aynı melodi yeni eser sayılmaz.",
         "Sefer/arena bağlamı, yoğunluk geçişi ve ardışık tekrar koruması mevcut çalıcıda; önceki repertuvar ve kullanıcı tercihleri korunur.",
-        "AUDIO-03 ile aynı loop/lisans/mastering/codec/performans ve fiziksel cihaz kabulü; önceki sürümden duygusal ayrım A/B oyun içi dinlemeyle kanıtlanır."
+        "AUDIO-03 ile aynı loop/lisans/mastering/codec/performans ve fiziksel cihaz kabulü; önceki sürümden duygusal ayrım A/B oyun içi dinlemeyle kanıtlanır.",
+        "Koleksiyon kimliğiyle rock/elektro için özgün A/B eskizleri; sonraki hip-hop/pop setleri ayrı kapasite kapısında. Ortak sanat yönü, mevcut çalar ve ücretsiz haklar korunur."
       ],
       "goals": [
         "presentation",
@@ -3348,7 +3503,8 @@
         9
       ],
       "evidence": [
-        "docs/planning/prerelease-announcements-and-music.md"
+        "docs/planning/prerelease-announcements-and-music.md",
+        "docs/planning/collection-music-sets.md"
       ],
       "planned_releases": [
         "2.7.0"
@@ -3540,9 +3696,9 @@
       "delivery_document": "docs/planning/releases/2.5.0.md",
       "development_policy": "15 Kasım 2026 güncel kararı: 2.4.0 yayımlandı; S1 otomatik takvimi 24 Kasım–22 Aralık 03.00 TR olarak canlıda hazır. 2.5.0 paketinin 21 Aralık yayın hedefi korunur. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK’lar, native mağaza köprüsü ve BILLING/reklam izinleri pakete alınmaz; bu iş için ayrı 2.4.1 üretilmez. Sabit takım yardım metinleri başlangıca göre gün numaralarına çevrilir. Son AAB, TR/EN cihaz kabulü ve Console beyanları yayın kapısıdır. S1’in yayımlanmış kataloğu ve kullanılmış stoğu korunur. Kapanıştan sonra düzenleme/dinlenme arası vardır; 28 Aralık S2 yalnız koşullu hedeftir ve ayrıca operatör onayı gerekir. Paket yayını S2’yi açmaz. Ayrıntı: docs/planning/mobile-250-without-monetization.md.",
       "server_transition_policy": {
-        "after_season_number": 1,
-        "not_before": "2026-12-22T00:00:00Z",
-        "requires_closeout_acceptance": true,
+        "preserve_season_number": 1,
+        "not_before": "2026-11-24T00:00:00Z",
+        "requires_stability_acceptance": true,
         "exact_window_status": "not_scheduled"
       }
     },
@@ -3569,7 +3725,7 @@
       "gate_tasks": [
         "RELEASE-04"
       ],
-      "scope": "Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret.",
+      "scope": "Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü.",
       "keep_closed": "Takım boss'u ve gerçek zamanlı 2v2.",
       "exit": "Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır.",
       "target_release_on": "2027-02-15",
@@ -3649,13 +3805,13 @@
     "season_start_mode": "manual",
     "season_date_confidence": "conditional",
     "server_transition_policy": {
-      "after_season_number": 1,
-      "not_before": "2026-12-22T00:00:00Z",
-      "requires_closeout_acceptance": true,
+      "preserve_season_number": 1,
+      "not_before": "2026-11-24T00:00:00Z",
+      "requires_stability_acceptance": true,
       "exact_window_status": "not_scheduled"
     }
   },
-  "planning_updated_on": "2026-11-16",
+  "planning_updated_on": "2026-11-19",
   "previous_deployment_status": {
     "server_release": "2.3.0",
     "android_code": 14,
