@@ -10,10 +10,10 @@
       "human_balance_accepted": false,
       "project": "desktop-chromium",
       "source_sha256": {
-        "client/src/app.js": "6d8417f3691032dd30884529d243ad4758e9caaa4baee694fe047497c866abf5",
+        "client/src/app.js": "9a5b0dd16f81de4abe1a560d07f33c3e2bc49c585420727c3f04a1a390340ed5",
         "client/src/module-device-art.js": "e0940108c05bf228a190d47c09e34ff7e92a7cd019502ef215c1163c1918ab9e",
         "client/src/gridshard-audio.js": "dbc2fae3700c6a9e1ebb76493f551b37144d22e6536ac9e106b19ad4b6f17d5c",
-        "server/app/main.py": "27a20f9fda7d9bb4252f347081ae4a5b7d020412d8efde55c5a47a1a18db4596",
+        "server/app/main.py": "4a12fa1d54a53eabf04efb07bc82424710c8ac5c9158bb4b31e6df7982d23e9f",
         "server/app/game/recoil_cannon.py": "f0f1b2b32628ea9e2a41455a58453df53af2f9cbc00c93b000537e63d1816e87",
         "e2e/recoil-cannon-pvp.spec.js": "dc2db6d036a49d01b16b32480b9fb45a4f94c10b9bee8db9b653e7c7e2d87204"
       },
@@ -23,10 +23,10 @@
           "events": [
             {
               "type": "module_recoil",
-              "at_ms": 500,
+              "at_ms": 400,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -38,10 +38,10 @@
             },
             {
               "type": "module_recoil",
-              "at_ms": 3500,
+              "at_ms": 3400,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -53,10 +53,10 @@
             },
             {
               "type": "module_recoil",
-              "at_ms": 6500,
+              "at_ms": 6400,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -68,13 +68,13 @@
             },
             {
               "type": "module_destroyed",
-              "at_ms": 9200,
+              "at_ms": 8900,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
-                "x": 0,
-                "y": 1,
-                "debris_until_ms": 12200
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
+                "x": 1,
+                "y": 2,
+                "debris_until_ms": 11900
               },
               "cursor": 88
             }
@@ -85,10 +85,10 @@
           "events": [
             {
               "type": "module_recoil",
-              "at_ms": 500,
+              "at_ms": 400,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -100,10 +100,10 @@
             },
             {
               "type": "module_recoil",
-              "at_ms": 3500,
+              "at_ms": 3400,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -115,10 +115,10 @@
             },
             {
               "type": "module_recoil",
-              "at_ms": 6500,
+              "at_ms": 6400,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -130,13 +130,13 @@
             },
             {
               "type": "module_destroyed",
-              "at_ms": 9200,
+              "at_ms": 8900,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492492461-c30c8a",
-                "module_id": "wt-recoil-pvp-a-1795492492461-c30c8a-recoil-cannon-1",
-                "x": 0,
-                "y": 1,
-                "debris_until_ms": 12200
+                "player_id": "wt-recoil-pvp-a-1795535705354-0ffcc1",
+                "module_id": "wt-recoil-pvp-a-1795535705354-0ffcc1-recoil-cannon-1",
+                "x": 1,
+                "y": 2,
+                "debris_until_ms": 11900
               },
               "cursor": 88
             }
@@ -145,13 +145,13 @@
       ],
       "finals": [
         {
-          "winner": "wt-recoil-pvp-b-1795492492461-c30c8a",
-          "loser": "wt-recoil-pvp-a-1795492492461-c30c8a",
+          "winner": "wt-recoil-pvp-b-1795535705354-0ffcc1",
+          "loser": "wt-recoil-pvp-a-1795535705354-0ffcc1",
           "reason": "player_forfeit"
         },
         {
-          "winner": "wt-recoil-pvp-b-1795492492461-c30c8a",
-          "loser": "wt-recoil-pvp-a-1795492492461-c30c8a",
+          "winner": "wt-recoil-pvp-b-1795535705354-0ffcc1",
+          "loser": "wt-recoil-pvp-a-1795535705354-0ffcc1",
           "reason": "player_forfeit"
         }
       ]
@@ -161,10 +161,10 @@
       "human_balance_accepted": false,
       "project": "android-chrome-emulated",
       "source_sha256": {
-        "client/src/app.js": "6d8417f3691032dd30884529d243ad4758e9caaa4baee694fe047497c866abf5",
+        "client/src/app.js": "9a5b0dd16f81de4abe1a560d07f33c3e2bc49c585420727c3f04a1a390340ed5",
         "client/src/module-device-art.js": "e0940108c05bf228a190d47c09e34ff7e92a7cd019502ef215c1163c1918ab9e",
         "client/src/gridshard-audio.js": "dbc2fae3700c6a9e1ebb76493f551b37144d22e6536ac9e106b19ad4b6f17d5c",
-        "server/app/main.py": "27a20f9fda7d9bb4252f347081ae4a5b7d020412d8efde55c5a47a1a18db4596",
+        "server/app/main.py": "4a12fa1d54a53eabf04efb07bc82424710c8ac5c9158bb4b31e6df7982d23e9f",
         "server/app/game/recoil_cannon.py": "f0f1b2b32628ea9e2a41455a58453df53af2f9cbc00c93b000537e63d1816e87",
         "e2e/recoil-cannon-pvp.spec.js": "dc2db6d036a49d01b16b32480b9fb45a4f94c10b9bee8db9b653e7c7e2d87204"
       },
@@ -174,10 +174,10 @@
           "events": [
             {
               "type": "module_recoil",
-              "at_ms": 900,
+              "at_ms": 1300,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -189,45 +189,60 @@
             },
             {
               "type": "module_recoil",
-              "at_ms": 3900,
+              "at_ms": 4300,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
-                "hp_before": 172,
-                "hp_after": 156,
+                "hp_before": 200,
+                "hp_after": 184,
                 "counts_as_enemy_damage": false
               },
-              "cursor": 35
+              "cursor": 27
             },
             {
               "type": "module_recoil",
-              "at_ms": 6900,
+              "at_ms": 7300,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
-                "hp_before": 78,
-                "hp_after": 62,
+                "hp_before": 112,
+                "hp_after": 96,
                 "counts_as_enemy_damage": false
               },
-              "cursor": 64
+              "cursor": 56
+            },
+            {
+              "type": "module_recoil",
+              "at_ms": 10300,
+              "data": {
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
+                "definition_id": "recoil_cannon",
+                "requested_hp": 16,
+                "hp_loss": 16,
+                "hp_before": 24,
+                "hp_after": 8,
+                "counts_as_enemy_damage": false
+              },
+              "cursor": 85
             },
             {
               "type": "module_destroyed",
-              "at_ms": 9700,
+              "at_ms": 10900,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "x": 0,
-                "y": 2,
-                "debris_until_ms": 12700
+                "y": 1,
+                "debris_until_ms": 13900
               },
-              "cursor": 86
+              "cursor": 91
             }
           ]
         },
@@ -236,10 +251,10 @@
           "events": [
             {
               "type": "module_recoil",
-              "at_ms": 900,
+              "at_ms": 1300,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
@@ -251,58 +266,73 @@
             },
             {
               "type": "module_recoil",
-              "at_ms": 3900,
+              "at_ms": 4300,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
-                "hp_before": 172,
-                "hp_after": 156,
+                "hp_before": 200,
+                "hp_after": 184,
                 "counts_as_enemy_damage": false
               },
-              "cursor": 35
+              "cursor": 27
             },
             {
               "type": "module_recoil",
-              "at_ms": 6900,
+              "at_ms": 7300,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "definition_id": "recoil_cannon",
                 "requested_hp": 16,
                 "hp_loss": 16,
-                "hp_before": 78,
-                "hp_after": 62,
+                "hp_before": 112,
+                "hp_after": 96,
                 "counts_as_enemy_damage": false
               },
-              "cursor": 64
+              "cursor": 56
+            },
+            {
+              "type": "module_recoil",
+              "at_ms": 10300,
+              "data": {
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
+                "definition_id": "recoil_cannon",
+                "requested_hp": 16,
+                "hp_loss": 16,
+                "hp_before": 24,
+                "hp_after": 8,
+                "counts_as_enemy_damage": false
+              },
+              "cursor": 85
             },
             {
               "type": "module_destroyed",
-              "at_ms": 9700,
+              "at_ms": 10900,
               "data": {
-                "player_id": "wt-recoil-pvp-a-1795492595020-4d2fb4",
-                "module_id": "wt-recoil-pvp-a-1795492595020-4d2fb4-recoil-cannon-1",
+                "player_id": "wt-recoil-pvp-a-1795535813434-e8140e",
+                "module_id": "wt-recoil-pvp-a-1795535813434-e8140e-recoil-cannon-1",
                 "x": 0,
-                "y": 2,
-                "debris_until_ms": 12700
+                "y": 1,
+                "debris_until_ms": 13900
               },
-              "cursor": 86
+              "cursor": 91
             }
           ]
         }
       ],
       "finals": [
         {
-          "winner": "wt-recoil-pvp-b-1795492595020-4d2fb4",
-          "loser": "wt-recoil-pvp-a-1795492595020-4d2fb4",
+          "winner": "wt-recoil-pvp-b-1795535813434-e8140e",
+          "loser": "wt-recoil-pvp-a-1795535813434-e8140e",
           "reason": "player_forfeit"
         },
         {
-          "winner": "wt-recoil-pvp-b-1795492595020-4d2fb4",
-          "loser": "wt-recoil-pvp-a-1795492595020-4d2fb4",
+          "winner": "wt-recoil-pvp-b-1795535813434-e8140e",
+          "loser": "wt-recoil-pvp-a-1795535813434-e8140e",
           "reason": "player_forfeit"
         }
       ]

@@ -1,3 +1,31 @@
+# 24 Kasım 2026 — S1 turnuva kaydı ve 2.5.0 üretim adayı
+
+Canlı 2.4.0, normal bir test hesabına Haftalık Devre Turnuvası'nı
+aktif ve Takımlar Arası Turnuva'yı kayıt aşamasında gösterdi. Derecesiz
+yönetici hesabında kayıt kapısı, takvim kapısıyla aynı hata mesajını
+kullanıyordu. 2.5.0'da iki kapı ayrıldı. Sunucu derecesiz hesap için açık
+bir 403 yanıtı döndürüyor ve Android/web iki kayıt düğmesini engelliyor.
+Normal oyuncu ve takım lideri kayıtları S1 sınırında 200 döndü.
+Haftalık ücret iki denemede bir kez kesildi. 17 sunucu testi ve dört
+tarayıcı testi geçti. Bir harici PostgreSQL testi yerel koşuda atlandı.
+
+Bu değişikliği içeren son dosyalar `deliverables/2.5.0-S1-20261124-registration`
+altında. İmzalı AAB 2.5.0/versionCode 16 ve SHA-256
+`f2034a13ffc9bb689a7c6c69643a7db9a77571296ccbb50a593a2de6dad89fda`.
+Kaynak ZIP SHA-256
+`ce8212fcacffb377227ac7d6f99bab710d10d857f661ce6f66cc5ba28529263f`.
+`gridshard:2.5.0-s1-registration` ile yerel üretim açılışı, yedek ve
+geri yükleme doğrulandı. AAB, Google Play üretim sürümü 16'ya yüklendi.
+
+Canlı sunucu 24 Kasım 19.07 TRT'de HTTPS'te 2.5.0 olarak doğrulandı.
+Önceki yedek ayrı PostgreSQL'e geri yüklendi. 015, eski tabloların
+içeriklerini değiştirmeden uygulandı ve geri dönüş imajı 015'i tanıdı.
+Son geçiş 24,76 sn sürdü. Doğrulanmış yedekte 66 profil var.
+Yedek: `/var/backups/gridshard-production/20261124-before-250-registration-r2`.
+Protokol 2 ve 2.2.1–2.5.0 istemci uyumluluğu korunuyor. Hafta
+`2026-W48` ve takım dönemi `2026-11-24` kayıt pencereleri açık.
+S2 kapalı. Canlıda test kaydı oluşturulmadı.
+
 # 24 Kasım 2026 — İş bilgisayarına devir
 
 `codex/develop-2.5.0` dalından devam et. Kaynak, testler ve kabul

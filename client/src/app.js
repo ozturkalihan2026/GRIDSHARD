@@ -6610,8 +6610,10 @@
     const register = document.getElementById("weekly-tournament-register");
     const viewer = state?.viewer || {};
     if (register) {
-      register.disabled = tournament.registration_open === false || Boolean(viewer.weekly_registered);
-      register.textContent = tournament.registration_open === false ? "BAŞLANGIÇ BEKLENİYOR" : viewer.weekly_registered
+      const eligible = viewer.competition_eligible !== false;
+      register.disabled = !eligible || tournament.registration_open !== true || Boolean(viewer.weekly_registered);
+      register.textContent = !eligible ? localizedUiText("DERECESİZ HESAP") :
+        tournament.registration_open !== true ? "BAŞLANGIÇ BEKLENİYOR" : viewer.weekly_registered
         ? "TURNUVAYA KATILDIN"
         : `${Number(tournament.entry_fee || 0)} DK · TURNUVAYA KATIL`;
     }
@@ -6687,9 +6689,10 @@
     const register = document.getElementById("team-tournament-register");
     if (register) {
       const open = Boolean(tournament.registration_open);
+      const eligible = viewer.competition_eligible !== false;
       register.hidden = !viewer.team_id;
-      register.disabled = !(open && viewer.team_owner);
-      register.textContent = viewer.team_registered
+      register.disabled = !(eligible && open && viewer.team_owner);
+      register.textContent = !eligible ? localizedUiText("DERECESİZ HESAP") : viewer.team_registered
         ? (open && viewer.team_owner ? "KADROYU GÜNCELLE" : "TAKIM KAYITLI")
         : !open
           ? "KAYIT SÜRESİ DOLDU"
@@ -7037,7 +7040,7 @@
       loadMetaProgression();
       return { ok:true };
     } catch (error) {
-      if (status) status.textContent = error instanceof Error ? error.message : String(error);
+      if (status) status.textContent = localizedUiText(error instanceof Error ? error.message : String(error));
       return { ok:false, error };
     }
   }

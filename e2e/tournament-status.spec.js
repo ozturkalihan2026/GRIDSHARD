@@ -1,6 +1,27 @@
 const {test, expect} = require('@playwright/test');
 const {waitForParticipantReady} = require('./ui-helpers');
 
+test('unranked accounts see both open tournaments without a registration action', async ({page}) => {
+  await page.route('**/events?*', async route => {
+    const period = {starts_at:'2026-11-24T00:00:00Z', ends_at:'2026-12-01T00:00:00Z'};
+    await route.fulfill({json:{
+      weekly_tournament:{status:'active', registration_open:true, period, standings:[]},
+      team_tournament:{status:'registration', phase:'registration', registration_open:true, period, standings:[]},
+      viewer:{competition_eligible:false, team_id:'qa-team', team_owner:true},
+    }});
+  });
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page);
+  await page.locator('[data-shell-screen="events"]').click();
+  for (const [kind, buttonId] of [['weekly', 'weekly-tournament-register'], ['team', 'team-tournament-register']]) {
+    await page.locator(`#events-screen [data-open-screen="${kind}-event"]`).click();
+    const register = page.locator(`#${buttonId}`);
+    await expect(register).toHaveText('DERECESİZ HESAP');
+    await expect(register).toBeDisabled();
+    await page.locator(`#${kind}-event-screen .navigation-back`).click();
+  }
+});
+
 test('tournament cards distinguish scheduled opening, weekly dates and the four-week period', async ({page}) => {
   let started = false;
   await page.route('**/events?*', async route => {

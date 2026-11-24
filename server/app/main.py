@@ -6301,6 +6301,7 @@ def get_events(player_id: str | None = Query(None)) -> dict:
     profile = _team_member_profile(player_id)
     week_id = str(view["weekly_tournament"]["period"]["id"])
     tournament = view["team_tournament"]
+    eligible = competition_eligible(player_id)
     team = team_service.team_for_player(player_id)
     viewer_team_id = str(team.get("team_id") or "") if team else ""
     registered_team_ids = set(tournament.get("registered_team_ids") or [])
@@ -6313,6 +6314,7 @@ def get_events(player_id: str | None = Query(None)) -> dict:
     open_leg = team_tournament_open_leg(tournament, player_id)
     view["viewer"] = {
         "player_id": player_id,
+        "competition_eligible": eligible,
         "weekly_registered": profile.weekly_tournament_registered_period == week_id,
         "weekly_entry_fee": int(view["weekly_tournament"].get("entry_fee", 0)),
         "weekly_trophies_earned": (
@@ -6324,7 +6326,7 @@ def get_events(player_id: str | None = Query(None)) -> dict:
         "team_owner": bool(team and team.get("owner_id") == player_id),
         "team_registered": viewer_team_id in registered_team_ids,
         "team_roster_member": roster_member,
-        "team_registration_open": bool(tournament.get("registration_open")),
+        "team_registration_open": eligible and bool(tournament.get("registration_open")),
         "team_next_leg": (
             {
                 "fixture_id": open_leg["fixture"]["fixture_id"],
@@ -6341,13 +6343,16 @@ def get_events(player_id: str | None = Query(None)) -> dict:
 @app.post("/events/weekly/register")
 @persistent_operation
 def register_weekly_tournament(request: EventRegistrationOperation) -> dict:
-    if not launch_status()["active"] or not competition_eligible(request.player_id):
+    if not competition_eligible(request.player_id):
+        raise HTTPException(status_code=403, detail="Derecesiz hesaplar turnuvalara kaydolamaz.")
+    now = datetime.now(timezone.utc)
+    if not launch_status(now)["active"]:
         raise HTTPException(status_code=422, detail="Turnuva başlangıcı bekleniyor.")
     profile = _team_member_profile(request.player_id)
     # Registration resets weekly counters, so materialize an unopened reward
     # from the just-closed week before advancing the period.
     _settle_competition_rewards(request.player_id)
-    view = _events_view()
+    view = _events_view(now)
     period_id = str(view["weekly_tournament"]["period"]["id"])
     entry_fee = int(view["weekly_tournament"].get("entry_fee", 100))
     if profile.weekly_tournament_registered_period != period_id:
@@ -6368,7 +6373,10 @@ def register_weekly_tournament(request: EventRegistrationOperation) -> dict:
 @app.post("/events/team/register")
 @persistent_operation
 def register_team_tournament(request: EventRegistrationOperation) -> dict:
-    if not launch_status(team=True)["active"] or not competition_eligible(request.player_id):
+    if not competition_eligible(request.player_id):
+        raise HTTPException(status_code=403, detail="Derecesiz hesaplar turnuvalara kaydolamaz.")
+    now = datetime.now(timezone.utc)
+    if not launch_status(now, team=True)["active"]:
         raise HTTPException(status_code=422, detail="Takım turnuvası başlangıcı bekleniyor.")
     profile = _team_member_profile(request.player_id)
     _settle_competition_rewards(request.player_id)
@@ -6377,7 +6385,6 @@ def register_team_tournament(request: EventRegistrationOperation) -> dict:
         raise HTTPException(status_code=422, detail="Takım turnuvası için bir takıma katılmalısın.")
     if team.get("owner_id") != request.player_id:
         raise HTTPException(status_code=422, detail="Takım turnuvasına yalnız takım lideri kayıt yapabilir.")
-    now = datetime.now(timezone.utc)
     period_id = team_tournament_period_id(now)
     if new_content_paused('competitions') and str(team.get('team_id')) not in team_service.tournament_state(period_id).get('registrations',{}):
         raise HTTPException(status_code=422,detail='Yeni turnuva kayıtları geçici olarak durduruldu; kazanılmış hakların korunuyor.')

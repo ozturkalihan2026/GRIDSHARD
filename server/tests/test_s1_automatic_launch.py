@@ -3,6 +3,7 @@ from copy import deepcopy
 from datetime import datetime, timedelta, timezone
 
 import pytest
+from fastapi.testclient import TestClient
 
 from app import main, first_season_profile as first, cosmetic_releases, player_profile
 from app.competition_control import launch_status, first_season_bots
@@ -85,6 +86,50 @@ def test_24_november_opening_four_full_weeks_and_manual_intermission(automatic_s
     view = build_events_view([], end)
     assert not view['weekly_tournament']['registration_open']
     assert view['weekly_tournament']['standings'] == []
+
+
+def test_s1_registration_distinguishes_account_eligibility_from_calendar(automatic_s1, monkeypatch):
+    clock, profiles, _, teams = automatic_s1
+    start = clock[0]
+    monkeypatch.setenv('GRIDSHARD_OWNER_PLAYER_ID', 's1-admin')
+    monkeypatch.setenv('GRIDSHARD_AUTH_REQUIRED', '0')
+    teams.create_team('s1-admin', 'Yoneticiler', 's1-admin-team')
+    teams.create_team('s1-entrant', 'Devre Birligi', 's1-player-team')
+    profile = profiles.get_or_create('s1-entrant')
+    starting_credits = profile.circuit_credits
+    client = TestClient(main.app)
+
+    def register(kind, player_id, request_id):
+        return client.post(f'/events/{kind}/register', json={'player_id':player_id, 'request_id':request_id})
+
+    clock[0] = start - timedelta(seconds=1)
+    for kind in ('weekly', 'team'):
+        waiting = register(kind, profile.player_id, 'before-opening-' + kind)
+        assert waiting.status_code == 422
+        assert 'başlangıcı bekleniyor' in waiting.json()['detail']
+    assert profile.circuit_credits == starting_credits
+
+    clock[0] = start
+    admin = client.get('/events', params={'player_id':'s1-admin'}).json()
+    assert admin['weekly_tournament']['registration_open']
+    assert admin['team_tournament']['registration_open']
+    assert admin['viewer']['team_owner'] and not admin['viewer']['competition_eligible']
+    assert not admin['viewer']['team_registration_open']
+    for kind in ('weekly', 'team'):
+        blocked = register(kind, 's1-admin', 'unranked-' + kind)
+        assert blocked.status_code == 403
+        assert 'Derecesiz hesaplar' in blocked.json()['detail']
+
+    view = client.get('/events', params={'player_id':profile.player_id}).json()
+    assert view['viewer']['competition_eligible'] and view['viewer']['team_registration_open']
+    fee = view['weekly_tournament']['entry_fee']
+    weekly = register('weekly', profile.player_id, 'week-opening')
+    assert weekly.status_code == 200 and weekly.json()['viewer']['weekly_registered']
+    assert register('weekly', profile.player_id, 'week-retry').status_code == 200
+    assert profiles.get_or_create(profile.player_id).circuit_credits == starting_credits - fee
+    team = register('team', profile.player_id, 'team-opening')
+    assert team.status_code == 200 and team.json()['viewer']['team_registered']
+    assert profiles.get_or_create(profile.player_id).circuit_credits == starting_credits - fee
 
 
 def test_offline_player_earns_exactly_once_and_unclaimed_road_survives_closing_and_reload(automatic_s1):
