@@ -87,6 +87,98 @@ test('current deck paintings, public team navigation, visible back buttons and p
   expect(errors).toEqual([]);
 });
 
+test('season module paintings stay visible in both profiles, requests, results and card details', async ({page}, info) => {
+  test.setTimeout(120_000);
+  const definition = {id:'ember_launcher',name_tr:'Kor Fırlatıcı',name_en:'Ember Launcher',category:'saldırı',
+    rarity:'rare',max_hp:135,base_damage:16,cooldown_ms:3600,current_cost:4,unlock_trophies:1300,
+    source_release:'gridshard_2027_01_25'};
+  const ids = [definition.id, ...deck.slice(0,5)];
+  const item = {definition_id:definition.id,name_tr:definition.name_tr,rarity:'rare',category:'saldırı',unlocked:true,
+    level:0,shards:0,stats:{max_hp:135,base_damage:16,cooldown_ms:3600},next_upgrade_cost:{shards:6,circuit_credits:400}};
+  const request = {request_id:'art-request',requester_id:'painted-visit',requester_name:'Ziyaret',
+    module_id:item.definition_id,module_name_tr:'Eski istek kaydı',rarity:'rare',requested_amount:3};
+  await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1','complete'));
+  await page.route('**/teams/player/*', route => route.fulfill({json:{joined:true,team_id:'art-fixture',name:'Test',
+    module_request_available:true,module_requests:[request]}}));
+  await page.route('**/profile/*/meta-progression', async route => {
+    const response = await route.fetch();
+    const body = await response.json();
+    body.statistics.most_used_decks = [{module_ids:ids,matches:4}];
+    body.module_collection = [...body.module_collection, item];
+    await route.fulfill({response,json:body});
+  });
+  await page.route('**/src/canon-data.js', async route => {
+    const response = await route.fetch();
+    await route.fulfill({response,body:(await response.text())+
+      `\nglobalThis.GRIDSHARD_CANON_MODULES=Object.freeze([...globalThis.GRIDSHARD_CANON_MODULES,${JSON.stringify(definition)}]);`});
+  });
+  await page.route('**/src/app.js', async route => {
+    const response = await route.fetch();
+    const source = await response.text();
+    const end = source.lastIndexOf('\n})();');
+    expect(end).toBeGreaterThan(0);
+    const fixture = `globalThis.__moduleSurfaceAudit={
+      collection(item, ids){metaProgressionState={...metaProgressionState,module_collection:[item],
+        statistics:{most_used_decks:[{module_ids:ids,matches:4}]}}; renderProfileHighlights();},
+      visit(ids){renderPublicProfile({player_id:'painted-visit',display_name:'Ziyaret',featured_deck:{module_ids:ids,matches:4}});
+        document.querySelector('#public-profile-dialog').showModal();},
+      pendingTeam(){metaProgressionState={...metaProgressionState,module_collection:[]}; renderTeamRequestList();},
+      detail(id){selectedCollectionModuleId=id; openModuleDetail();},
+      result(id){openAppScreen('play'); document.body.dataset.onlineStatus='battle';
+        document.body.dataset.onlineFinished='true'; showPostMatchStage('damage');
+        document.querySelector('.post-match-panel').hidden=false;
+        renderPostMatchScoreboard({winner_player_id:'art-fixture',players:{'art-fixture':{display_name:'Test'}},
+          result_summary:{'art-fixture':{damage_by_module:[{definition_id:id,name_tr:'Eski sonuç kaydı',damage:34}]}}});}
+    };`;
+    await route.fulfill({response,body:source.slice(0,end)+fixture+source.slice(end)});
+  });
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page,60_000);
+  const expectArt = async (selector, width = 12) => {
+    const icon = page.locator(`${selector} img.module-device-icon[src$="ember_launcher-y02.webp"]`);
+    await expect.poll(() => icon.evaluateAll((images, minimum) => images.length === 1 && images.every(img => {
+      const size = img.getBoundingClientRect();
+      return img.complete && img.naturalWidth > 0 && size.width >= minimum && size.height > 0;
+    }), width)).toBe(true);
+  };
+
+  await page.setViewportSize({width:320,height:568});
+  await page.locator('#lobby-profile-button').click();
+  await page.evaluate(({item,ids}) => __moduleSurfaceAudit.collection(item,ids), {item,ids});
+  await loadedArt(page.locator('#profile-most-used-deck img.module-device-icon'));
+  await expectArt('#profile-most-used-deck');
+  await page.locator('#profile-most-used-deck').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('ember-own-profile.png')});
+  await page.evaluate(ids => __moduleSurfaceAudit.visit(ids), ids);
+  await loadedArt(page.locator('#public-profile-content .profile-deck-module img'));
+  await expectArt('#public-profile-content');
+  await page.locator('#public-profile-content .profile-featured-modules').scrollIntoViewIfNeeded();
+  await page.screenshot({path:info.outputPath('ember-visited-profile.png')});
+  await page.locator('#public-profile-close').click();
+
+  await page.setViewportSize({width:393,height:852});
+  await page.locator('[data-shell-screen="team"]').click();
+  await page.locator('[data-team-tab="requests"]').click();
+  await expectArt('#team-module-request-grid');
+  await page.locator('#team-module-request-grid [data-module-definition-id="ember_launcher"]').click({timeout:10_000});
+  await expectArt('#team-module-request-selected');
+  await page.evaluate(() => __moduleSurfaceAudit.pendingTeam());
+  await expectArt('#team-request-list');
+  await page.screenshot({path:info.outputPath('ember-team-request.png')});
+  await page.evaluate(({item,ids}) => {
+    __moduleSurfaceAudit.collection(item,ids);
+    __moduleSurfaceAudit.detail(item.definition_id);
+  }, {item,ids});
+  await expectArt('#module-detail-art',70);
+  await page.screenshot({path:info.outputPath('ember-large-card.png')});
+  await page.evaluate(id => {
+    document.querySelector('#module-detail-dialog').close();
+    __moduleSurfaceAudit.result(id);
+  },definition.id);
+  await expectArt('#post-match-scoreboard .post-match-damage-icon');
+  await page.screenshot({path:info.outputPath('ember-match-result.png')});
+});
+
 test('current and legacy update notes stay ordered and read after reload', async ({page}, info) => {
   await page.goto('/?e2e=1');
   await waitForParticipantReady(page,60000);

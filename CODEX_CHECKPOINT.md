@@ -1,3 +1,56 @@
+# 27 Kasım 2026 — 2.6.0 imzalı aday ve S3 provası
+
+Yedi Günlük Devre Deneyi, Keşif Günlüğü, ödülsüz Dengeli AI ve Etkinlikler
+vitrini yerelde hazır. Yedi ayrı makbuz ve sekizinci gün kapanışı doğrulandı.
+Kor Fırlatıcı adayı 16 yön görseli ve özgün mobil sesleriyle 2.6.0 paketinde.
+Kor Fırlatıcı görseli maç sonucu, iki profil destesi, takım istekleri ve
+büyük kartta doğrulandı. 30 modüllü beş dakikalık Chromium oturumunda
+görseller, bağlantı ve atış/isabet sesleri sürdü.
+Altı S3 kozmetiği 320/393 px önizleme, kuşanma ve profil ziyaretinden geçti.
+S3 stok taslağı yedi kaynak içerir. S2 kapanışı gerçekleşmeden S3 kapalı
+kalır. Kapının iki tarafı izole ve mühürlü sunucu provasında doğrulandı.
+
+İmzalı aday `deliverables/2.6.0-S3-20261127/GRIDSHARD-2.6.0-19-candidate.aab`.
+İmza ve AAB manifesti doğrulandı. Aynı derlemenin APK'sı PC'deki ağ
+erişimi kapalı Android emülatöründe 2.6.0 (19) olarak açıldı.
+Android hedefi 18 Ocak 2027, S3 hedefi 25 Ocak 03.00 TRT. Açık kabul
+maddeleri son cihaz ve uzun maç sesi, gerçek S2 kapanış kayıtları, pilot
+verisi ve planlanan dağıtım. Ayrıntı `docs/planning/release-r3-evidence.md`.
+
+# 26 Kasım 2026 — 2.6.0 iş sırası ve ilk deney oturumu
+
+2.6.0 uygulama sırası sürüm planına işlendi. İlk Devre Deneyi, sunucuda
+hesaba özel çalışır. UTC gününü ve kuralı başlangıçta sabitler. Kalkan
+probleminin ilk başarısı 20 kredi ve 2 Akı verir. Makbuz ve cüzdan aynı
+profil işleminde kaydedilir. Deney günlüğü saklanır ve tekrar en iyi süreyi
+günceller. Üretim erişimi kapalı. LIVE-02’de kalan altı senaryonun motor
+doğrulaması ve ortak içerik takvimi sırada.
+
+# 26 Kasım 2026 — 2.6.0 geliştirmesine başlangıç
+
+Kullanıcı 2.5.2 Android taslağını incelemeye göndereceğini bildirdi ve
+sonraki işe geçmemizi istedi. REWARD-04 bütçesi ve uygunluk tasarımı hazır.
+`tools/prototype_daily_challenge.py` ilk Günlük Devre Deneyi için gerçek
+motoru çalıştırır. Kalkan Kırıcı geçici kalkanı kaldırıp CAN hasarı verir.
+Lazer ve boşta bekleme görevi tamamlayamaz. LIVE-02 sürüyor. Sıradaki
+adım gün sınırı, oturum ve tekil ödül makbuzunu bağlamak. 2.6.0 için
+18 Ocak paket hedefi ve 25 Ocak S3 hedefi geçerli.
+
+# 26 Kasım 2026 — 2.5.2 sunucu geçişi ve S2 hazırlığı
+
+Canlı sunucu 2.5.2’ye geçti. Geçiş öncesi yedek alındı. Son kontrolde S1 ve
+takım turnuvası aktif, oyuncu kataloğu 24 modül. İmzalı 2.5.2 (18) AAB,
+Türkçe ve İngilizce notlarla Play Console Üretim kanalına yüklendi ve taslak
+olarak kaydedildi. Android yayın hedefi 21 Aralık 2026. Play incelemesi ve
+oyuncu dağıtımı bekliyor.
+
+S1 kapanışı ve ödül teslimi 22 Aralık saat 03.00 TRT. S2 ve iki turnuva,
+kapanışın kalıcı kaydı doğrulandıktan sonra 28 Aralık saat 03.00 TRT’de
+otomatik açılır. S2, 25 Ocak 2027 saat 03.00 TRT’de biter. Geri Tepme Topu
+600 kupa eşiğinde ücretsiz ve kalıcıdır. Yedi S2 ödül kaynağı hazır.
+Kapanış, ara dönem ve açılış sınırları aynı imajda test edildi. Takvim
+günü geldiğinde gerçek ödül teslimi ve açılış kaydı kontrol edilecek.
+
 # 25 Kasım 2026 — 2.5.0 geliştirme kapanışı
 
 Kullanıcı insanlı denge testini kapsamdan çıkardı, POLICY-01'i kapattı ve

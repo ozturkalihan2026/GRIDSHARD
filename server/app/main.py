@@ -23,7 +23,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Res
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .production_config import environment_secret, production_endpoints
-from . import reward_choices, shop_offers, shop_transactions
+from . import daily_challenge, reward_choices, shop_offers, shop_transactions
 from .postgres_reward_entitlements import PostgresRewardEntitlements
 from .reward_entitlements import RewardEntitlementError
 from .reward_definitions import RewardDefinitionError
@@ -112,7 +112,7 @@ from .game.tutorial import (
 from .safe_chat import team_description_text, visible_message
 from .match_accounting import TUTORIAL_TRAINING_MATCH_TYPE
 from .version import VERSION, LEGACY_HEALTH_VERSION, LEGACY_RELEASE_VERSION
-from .release_updates import INBOX_UPDATE_NOTICES
+from .release_updates import active_update_notices
 from .release_announcements import active_announcements, pending_announcement, can_acknowledge
 from .cosmetic_releases import period_reward
 from .player_profile import (
@@ -331,6 +331,7 @@ async def _runtime_maintenance_loop() -> None:
         if time.monotonic() - last_competition_settlement >= 60:
             try:
                 await asyncio.to_thread(_scheduled_first_season_pass)
+                await asyncio.to_thread(_scheduled_followup_pass)
                 last_competition_settlement = time.monotonic()
             except Exception:
                 logging.getLogger(__name__).warning("Scheduled competition closing will retry")
@@ -1417,6 +1418,7 @@ class LocalAiBattleStartRequest(BaseModel):
     battle_pool_ids: list[str]
     initial_modules: list[InitialModuleRequest] | None = None
     ai_archetype: str = "balanced"
+    deck_lab: bool = False
 
 
 class LocalAiBattleCommandRequest(BaseModel):
@@ -1452,6 +1454,11 @@ class RewardChoiceClaimRequest(BaseModel):
     model_config = {"extra": "forbid"}
     request_id: str = Field(min_length=1,max_length=160)
     option_id: str = Field(pattern=r'^(attack|defense|tactical)$')
+
+
+class DailyChallengeOpeningRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    definition_id: str = Field(min_length=1, max_length=64)
 
 
 class ShopOfferPurchaseRequest(BaseModel):
@@ -3698,6 +3705,38 @@ def _scheduled_first_season_pass():
         confirm_s1_closeout()
 
 
+def _close_competition_snapshot(by_player, source, period, rows, base, enough=True):
+    # Immutable content is resolved against the original period, once.
+    previous = team_service.competition_reward_state()['closures'].get(f'{source}:{period}')
+    if previous is None:
+        prizes = [period_reward(source, period, item['position'], item) for item in base]
+        previous = team_service.close_competition_period(source, period, rows, prizes, minimum_met=enough)
+    prizes = {int(prize['position']): prize for prize in previous['prizes']}
+    for row in previous['standings']:
+        position = int(row['position'])
+        if source == 'team_tournament':
+            recipients = [] if row['is_ai'] else [member['player_id'] for member in row['members']
+                if member['contribution_points'] >= TEAM_TOURNAMENT_MINIMUM_POINTS]
+        else:
+            recipients = [] if row['is_bot'] else [row['player_id']]
+        for recipient in recipients:
+            winner = by_player.get(recipient)
+            if winner is None:
+                continue
+            changed = False
+            if source == 'weekly_tournament':
+                witness = dict(revision=2, standings_hash=previous['content_hash'],
+                    position=position, participant_count=len(previous['standings']), minimum_met=previous['minimum_met'])
+                changed = winner.weekly_reward_closures.get(period) != witness
+                winner.weekly_reward_closures[period] = witness
+            if (previous['minimum_met'] and position in prizes
+                    and (source != 'weekly_tournament' or row['matches'] > 0)):
+                changed |= _queue_competition_reward(winner, source=source, period_id=period, position=position,
+                    prize=prizes[position], team_id=row.get('team_id'), frozen=True)
+            if changed:
+                persist_player_data(recipient)
+
+
 def _settle_first_season_rewards(profiles, moment):
     """Close S1 with AI in their actual positions, even with no human entrants."""
     from .first_season_profile import PROFILE
@@ -3708,36 +3747,6 @@ def _settle_first_season_rewards(profiles, moment):
     by_player = {profile.player_id: profile for profile in profiles}
     players = _leaderboard_profile_rows()
 
-    def close(source, period, rows, base, enough=True):
-        # Immutable content is resolved against the original period, once.
-        previous = team_service.competition_reward_state()['closures'].get(f'{source}:{period}')
-        if previous is None:
-            prizes = [period_reward(source, period, item['position'], item) for item in base]
-            previous = team_service.close_competition_period(source, period, rows, prizes, minimum_met=enough)
-        prizes = {int(prize['position']): prize for prize in previous['prizes']}
-        for row in previous['standings']:
-            position = int(row['position'])
-            if source == 'team_tournament':
-                recipients = [] if row['is_ai'] else [member['player_id'] for member in row['members']
-                    if member['contribution_points'] >= TEAM_TOURNAMENT_MINIMUM_POINTS]
-            else:
-                recipients = [] if row['is_bot'] else [row['player_id']]
-            for recipient in recipients:
-                winner = by_player.get(recipient)
-                if winner is None:
-                    continue
-                changed = False
-                if source == 'weekly_tournament':
-                    witness = dict(revision=2, standings_hash=previous['content_hash'],
-                        position=position, participant_count=len(previous['standings']), minimum_met=previous['minimum_met'])
-                    changed = winner.weekly_reward_closures.get(period) != witness
-                    winner.weekly_reward_closures[period] = witness
-                if (previous['minimum_met'] and position in prizes
-                        and (source != 'weekly_tournament' or row['matches'] > 0)):
-                    changed |= _queue_competition_reward(winner, source=source, period_id=period, position=position,
-                        prize=prizes[position], team_id=row.get('team_id'), frozen=True)
-                if changed:
-                    persist_player_data(recipient)
 
     for index in range(4):
         week_start = start + timedelta(days=index * 7)
@@ -3747,7 +3756,7 @@ def _settle_first_season_rewards(profiles, moment):
         final = end - timedelta(microseconds=1)
         year, week, _ = week_start.isocalendar()
         rows = weekly_standings(players, final)
-        close('weekly_tournament', f'{year}-W{week:02d}', rows, WEEKLY_PRIZES,
+        _close_competition_snapshot(by_player, 'weekly_tournament', f'{year}-W{week:02d}', rows, WEEKLY_PRIZES,
               enough=len(rows) >= minimum_participants())
 
     if moment >= start + timedelta(days=28):
@@ -3760,15 +3769,75 @@ def _settle_first_season_rewards(profiles, moment):
                 rows.append(dict(player_id=profile.player_id, rating=int(archive.get('final_rating', 0)), is_bot=False))
         rows.sort(key=lambda row: (-row['rating'], row['player_id']))
         rows = [dict(row, position=index) for index, row in enumerate(rows, 1)]
-        close('season_leaderboard', PROFILE['season_id'], rows, LEADERBOARD_PRIZES)
+        _close_competition_snapshot(by_player, 'season_leaderboard', PROFILE['season_id'], rows, LEADERBOARD_PRIZES)
 
     team_start = configured_start(team=True)
     if team_start and first_season_bots(team_start, team=True):
         period = team_tournament_period_id(team_start)
         if moment >= team_tournament_calendar(period)['ends_at']:
             rows = _team_tournament_final_standings(period)
-            close('team_tournament', period, rows, TEAM_PRIZES,
+            _close_competition_snapshot(by_player, 'team_tournament', period, rows, TEAM_PRIZES,
                   enough=len(rows) >= minimum_participants(team=True))
+
+
+def _scheduled_followup_pass(moment=None):
+    """Close reviewed S2+ periods even when no player signs in at rollover."""
+    from datetime import timedelta
+    from .competition_control import confirm_followup_closeout, released_season_content
+    from .liveops_calendar import expected_sources, load_calendar, utc
+
+    now = moment or datetime.now(timezone.utc)
+    for period in sorted(load_calendar().periods.values(), key=lambda item: item['season_number']):
+        start, end = utc(period['starts_at']), utc(period['ends_at'])
+        if now < start + timedelta(days=7) or not released_season_content(period['id'], now):
+            continue
+        sources = expected_sources(start)
+        # The road is frozen when each profile crosses the season boundary.
+        due = [(source, identity, start + timedelta(days=index * 7))
+               for index, (source, identity) in enumerate(sources[3:], 1)
+               if now >= start + timedelta(days=index * 7)]
+        if now >= end:
+            due.extend((source, identity, end) for source, identity in sources[1:3])
+        with PERSISTENT_STATE.lock, _pending_results_barrier(), _persistent_operation(), REWARD_INBOX_LOCK:
+            closed = team_service.competition_reward_state()['closures']
+            pending = [item for item in due if f'{item[0]}:{item[1]}' not in closed]
+            if pending:
+                profiles = _real_competition_profiles()
+                by_player = {profile.player_id: profile for profile in profiles}
+                players = _leaderboard_profile_rows()
+                for source, identity, cutoff in pending:
+                    if source == 'weekly_tournament':
+                        # The existing lazy closer may already have delivered
+                        # a week's prizes before this worker was installed.
+                        witnesses = [(p.player_id, p.weekly_reward_closures[identity]) for p in profiles
+                                     if identity in p.weekly_reward_closures]
+                        if witnesses:
+                            rows = [dict(player_id=owner, position=row['position'], is_bot=False)
+                                    for owner, row in sorted(witnesses, key=lambda item: item[1]['position'])]
+                            prizes = [period_reward(source, identity, row['position'], row) for row in WEEKLY_PRIZES]
+                            team_service.close_competition_period(source, identity, rows, prizes,
+                                                                  minimum_met=witnesses[0][1]['minimum_met'])
+                            continue
+                        rows = weekly_standings(players, cutoff - timedelta(microseconds=1))
+                        _close_competition_snapshot(by_player, source, identity, rows, WEEKLY_PRIZES,
+                                                    enough=len(rows) >= minimum_participants())
+                    elif source == 'team_tournament':
+                        rows = _team_tournament_final_standings(identity)
+                        _close_competition_snapshot(by_player, source, identity, rows, TEAM_PRIZES,
+                                                    enough=len(rows) >= minimum_participants(team=True))
+                    else:
+                        rows = [dict(player_id=p.player_id, rating=int(archive.get('final_rating', 0)), is_bot=False)
+                                for p in profiles for archive in p.season_archives
+                                if str(archive.get('season_id') or archive.get('id')) == identity]
+                        rows.sort(key=lambda row: (-row['rating'], row['player_id']))
+                        rows = [dict(row, position=index) for index, row in enumerate(rows, 1)]
+                        _close_competition_snapshot(by_player, source, identity, rows, LEADERBOARD_PRIZES)
+                for profile in profiles:
+                    persist_player_data(profile.player_id)
+            all_closed = now >= end and all(f'{source}:{identity}' in team_service.competition_reward_state()['closures']
+                                            for source, identity, _ in due)
+        if all_closed:
+            confirm_followup_closeout(period['id'])
 
 
 def _settle_competition_rewards(player_id: str) -> None:
@@ -3940,8 +4009,9 @@ def _inbox_invitations(profile) -> list[dict]:
 
 def _inbox_notices(profile, *, include_dismissed: bool = False) -> list[dict]:
     seen = set(profile.seen_inbox_notice_ids)
-    notices = [dict(item) for item in INBOX_UPDATE_NOTICES]
-    notices.extend(active_announcements(VERSION, player_profile_service.now()))
+    moment = player_profile_service.now()
+    notices = active_update_notices(moment)
+    notices.extend(active_announcements(VERSION, moment))
     try:
         events = _events_view()
     except Exception:  # Bildirim üretimi mesaj kutusunu hiçbir zaman düşürmez.
@@ -5474,6 +5544,74 @@ def purchase_player_shop_offer(player_id: str, offer_id: str, request: ShopOffer
         persist=lambda:persist_player_data(player_id))
     defer_measurement(player_id,'reward_delivered',{'source':'shop'},identity=f"offer:{receipt['purchase_id']}")
     return dict(profile=profile.to_view(),meta_progression=meta_progression_service.view(profile),shop_purchase_receipt=receipt)
+
+
+def _daily_challenge_profile(player_id):
+    if not _s3_activity_enabled():
+        raise HTTPException(status_code=404, detail='Günlük Devre Deneyi henüz açık değil.')
+    return _team_member_profile(player_id)
+
+
+def _s3_activity_enabled():
+    if not RUNTIME_STRICT:
+        return os.environ.get('GRIDSHARD_DAILY_CHALLENGE_LOCAL') == '1'
+    from .competition_control import released_season_content
+    return released_season_content('gridshard_2027_01_25', player_profile_service.now())
+
+
+@app.get('/profile/{player_id}/daily-challenge')
+@persistent_operation
+def get_daily_challenge(player_id: str) -> dict:
+    return daily_challenge.view(_daily_challenge_profile(player_id), now=player_profile_service.now())
+
+
+@app.post('/profile/{player_id}/daily-challenge/start')
+@persistent_operation
+def start_daily_challenge(player_id: str) -> dict:
+    profile = _daily_challenge_profile(player_id)
+    try:
+        run = daily_challenge.start(profile, now=player_profile_service.now(),
+                                    persist=lambda: persist_player_data(player_id))
+        _measure_challenge(player_id, run, 'started')
+        return run
+    except daily_challenge.ChallengeError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+
+@app.post('/profile/{player_id}/daily-challenge/{run_id}/resolve')
+@persistent_operation
+def resolve_daily_challenge(player_id: str, run_id: str, request: DailyChallengeOpeningRequest) -> dict:
+    profile = _daily_challenge_profile(player_id)
+    try:
+        run = daily_challenge.resolve(profile, run_id, request.definition_id, now=player_profile_service.now(),
+                                      persist=lambda: persist_player_data(player_id))
+        if not run.get('replayed'):
+            stage = ('first_success' if run.get('first_success') else 'replay') if run['status'] == 'solved' else 'failed'
+            _measure_challenge(player_id, run, stage)
+        return run
+    except daily_challenge.ChallengeError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+
+@app.post('/profile/{player_id}/daily-challenge/{run_id}/cancel')
+@persistent_operation
+def cancel_daily_challenge(player_id: str, run_id: str) -> dict:
+    profile = _daily_challenge_profile(player_id)
+    try:
+        run = daily_challenge.cancel(profile, run_id, now=player_profile_service.now(),
+                                     persist=lambda: persist_player_data(player_id))
+        if run['status'] == 'cancelled':
+            _measure_challenge(player_id, run, 'cancelled')
+        return run
+    except daily_challenge.ChallengeError as exc:
+        raise HTTPException(status_code=exc.status, detail=str(exc)) from exc
+
+
+def _measure_challenge(player_id, run, stage):
+    elapsed = run.get('result', {}).get('at_ms')
+    duration = 'none' if elapsed is None else '0_3s' if elapsed < 3000 else '3_8s' if elapsed < 8000 else '8s_plus'
+    defer_measurement(player_id, 'daily_challenge', {'problem':run['problem_id'], 'stage':stage, 'duration':duration},
+                      identity=f"challenge:{run['id']}:{stage}")
 
 
 @app.get('/profile/{player_id}/reward-choices')
@@ -7408,10 +7546,18 @@ def _create_matchmaking_ai_session(
 async def create_local_ai_session(
     request: LocalAiBattleStartRequest,
 ) -> dict:
+    if request.deck_lab:
+        if not _s3_activity_enabled():
+            raise HTTPException(status_code=404, detail='Deste denemesi henüz açık değil.')
+        profile = _team_member_profile(request.player_id)
+        from .arena_canon import unlocked_module_ids
+        unlocked = unlocked_module_ids(max(profile.rating, profile.highest_rating), profile.legacy_module_unlocks)
+        if not set(request.battle_pool_ids) <= set(unlocked):
+            raise HTTPException(status_code=422, detail='Deste denemesinde yalnız açık modüller kullanılabilir.')
     session_id = f"local-ai-{uuid4()}"
     ai_player_id = f"{session_id}-opponent"
     try:
-        ai_archetype_id = normalize_ai_archetype_id(request.ai_archetype)
+        ai_archetype_id = 'balanced' if request.deck_lab else normalize_ai_archetype_id(request.ai_archetype)
         pvp_service.create_session(
             session_id,
             setup_required=True,
@@ -7430,13 +7576,15 @@ async def create_local_ai_session(
             session_id,
             ai_player_id,
         )
-        attach_player_progression_to_session(session_id, request.player_id)
+        if not request.deck_lab:
+            attach_player_progression_to_session(session_id, request.player_id)
         session = pvp_service.get_session(session_id)
         # Yerel AI slotu UUID içerdiği için doğrudan kullanılırsa her maçta
         # farklı meta üretir. Arşetip günlük rakip kimliği olarak davranır.
-        session.engine.state.player_daily_meta_ids[ai_player_id] = daily_meta_for_seed(
-            f"local-ai-archetype:{ai_archetype_id}"
-        ).get("id", "")
+        if not request.deck_lab:
+            session.engine.state.player_daily_meta_ids[ai_player_id] = daily_meta_for_seed(
+                f"local-ai-archetype:{ai_archetype_id}"
+            ).get("id", "")
         pvp_service.submit_setup(
             session_id,
             request.player_id,
@@ -7454,7 +7602,7 @@ async def create_local_ai_session(
                         )
                         for item in request.initial_modules
                     )
-                    if request.initial_modules
+                    if request.initial_modules and not request.deck_lab
                     else _local_player_initial_modules(request.battle_pool_ids)
                 ),
             ),

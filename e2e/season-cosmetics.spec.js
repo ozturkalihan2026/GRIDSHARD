@@ -1,6 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
-const pairs=Object.fromEntries(['magnetic_bridge','copper_weave','broken_ring'].map(key=>[key,[key+'_frame',key+'_background']]));
+const pairs=Object.fromEntries(['magnetic_bridge','copper_weave','broken_ring','reactor_shutter','prism_cradle','turbine_gear'].map(key=>[key,[key+'_frame',key+'_background']]));
 test.beforeEach(async({page})=>{
   test.skip(process.env.GRIDSHARD_E2E_SEASON_COSMETICS!=='1','Isolated owned season art fixture only');
   await page.addInitScript(()=>localStorage.setItem('gridshard.tutorial.v1','complete'));
@@ -25,20 +25,20 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`season cosm
   const errors=[],mutations=[];page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(['POST','PUT'].includes(r.method())&&/\/cosmetics$/.test(r.url()))mutations.push(r.url());});
   await prepare(page);await page.evaluate(l=>GridshardI18n.apply(l),language);await navigate(page,'avatar');
   if(width===320&&language==='tr'){
-    const apertures=await page.evaluate(async()=>{
+    const apertures=await page.evaluate(async(names)=>{
       const result=[];
-      for(const name of ['magnetic_bridge_frame','copper_weave_frame','broken_ring_frame']){
+      for(const name of names){
         const image=new Image();image.src=`/assets/ui/cosmetics-season-v1/${name}.svg`;await image.decode();
         const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0,128,128);
         result.push(ctx.getImageData(64,64,1,1).data[3]);
       }
       return result;
-    });expect(apertures).toEqual([0,0,0]);
+    },Object.values(pairs).map(row=>row[0]));expect(apertures).toEqual(Array(Object.keys(pairs).length).fill(0));
     // A wide identity bar and a narrow swatch must both be covered all the way
     // to their edges. Merely checking CSS background-size misses SVG letterboxing.
-    const coverage=await page.evaluate(async()=>{
+    const coverage=await page.evaluate(async(names)=>{
       const result=[];
-      for(const name of ['magnetic_bridge','copper_weave','broken_ring']){
+      for(const name of names){
         const raw=await(await fetch(`/assets/ui/cosmetics-season-v1/${name}_background.svg`)).text();
         for(const [width,height] of [[393,64],[256,128]]){
           const svg=new DOMParser().parseFromString(raw,'image/svg+xml').documentElement;
@@ -50,8 +50,8 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`season cosm
         }
       }
       return result;
-    });
-    expect(coverage).toEqual(Array.from({length:6},()=>[255,255,255,255]));
+    },Object.keys(pairs));
+    expect(coverage).toEqual(Array.from({length:Object.keys(pairs).length*2},()=>[255,255,255,255]));
   }
   await page.locator('[data-cosmetic-tab="frame"]').click();
   // Locale application can replace the list while WebKit/Chromium waits for
@@ -74,6 +74,32 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`season cosm
   await page.locator('[data-collection-theme="aurora"]').click();await expect(page.locator('#cosmetic-collection-team')).toBeVisible();await expect(page.locator('#cosmetic-collection-items li')).toHaveCount(5);
   await page.keyboard.press('Escape');await expect(page.locator('#profile-hero-avatar')).toHaveAttribute('data-frame','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(mutations).toEqual([]);expect(errors).toEqual([]);
+});
+test('daily challenge and owned deck lab work at 320 and 393 pixels', async ({page}) => {
+  test.skip(process.env.GRIDSHARD_E2E_DAILY_CHALLENGE !== '1', 'Owned S3 clock fixture only');
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page,60000);
+  await navigate(page,'events');
+  const card = page.locator('#daily-challenge-card');
+  await expect(card).toBeVisible();
+  for (const [width, lang] of [[320,'tr'],[393,'en']]) {
+    await page.setViewportSize({width,height:852});
+    await page.evaluate(language=>GridshardI18n.apply(language), lang);
+    await navigate(page,'modules');
+    await navigate(page,'events');
+    await expect(card.locator('[data-challenge="heading"]')).toHaveText(lang==='tr'?'Günlük Devre Deneyi':'Daily Circuit Challenge');
+    expect(await card.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
+  }
+  await card.getByRole('button',{name:'Start challenge'}).click();
+  await expect(card.locator('[data-challenge="status"]')).toContainText('left');
+  await card.getByRole('button',{name:'Shield Breaker'}).click();
+  await expect(card.locator('[data-challenge="status"]')).toHaveText('First success reward added to your wallet.');
+  await expect(card.locator('[data-challenge="journal"] li')).toHaveCount(1);
+  const started = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions') && response.request().method()==='POST');
+  await card.getByRole('button',{name:'Practice deck without rewards'}).click();
+  const battle = await started;
+  expect(battle.ok()).toBe(true);
+  expect(battle.request().postDataJSON().deck_lab).toBe(true);
 });
 for(const theme of Object.keys(pairs))test(`season cosmetic owned selection and real public visit ${theme}`,async({page},info)=>{
   test.setTimeout(120000);const [frame,background]=pairs[theme];const seeded=await prepare(page,true,theme);await navigate(page,'avatar');

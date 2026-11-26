@@ -21,7 +21,9 @@ def registry():
 def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_fallback():
     r = registry()
     assert len([i for i in r.items.values() if i['theme'] in {'aurora','solar','abyss'}]) == 15
-    assert len([i for i in r.items.values() if i.get('inventory_pool','competition')=='competition']) == 21
+    assert len([i for i in r.items.values() if i.get('inventory_pool','competition')=='competition']) == 27
+    for theme in releases.S3_ART_THEMES:
+        assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.PLAYER_FIELDS
     assert len([i for i in r.items.values() if i.get('inventory_pool')=='shop']) == 4
     assert not r.used and not r.releases
     service = PlayerProfileService()

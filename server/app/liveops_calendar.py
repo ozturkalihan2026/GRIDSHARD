@@ -121,9 +121,10 @@ def content_ready(moment,start):
     from .cosmetic_releases import REGISTRY
     from .module_roster import MODULE_SPECS
     from .season_module_releases import MANIFEST
-    from .free_economy_rewards import POLICY,enabled
+    from .free_economy_rewards import POLICY,cutover
     from .version import VERSION
-    if not enabled(moment):return False
+    effective = cutover()
+    if effective is None or moment < effective:return False
     offset=(moment-start).days//28
     current=start+timedelta(days=28*offset)
     identity='gridshard_'+current.strftime('%Y_%m_%d')

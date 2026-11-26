@@ -79,6 +79,7 @@ function compressedAudioReplacements(source, scripts, environment) {
   vm.runInContext(readText(sourceFile(source, "./src/gridshard-audio-formats.js")), context);
   if(scripts.includes('./src/canon-data.js'))vm.runInContext(readText(sourceFile(source,'./src/canon-data.js')),context,{timeout:1000});
   const recoilEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recoil_cannon'));
+  const emberEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='ember_launcher'));
   const runtime = context.GRIDSHARD_AUDIO_ENCODINGS;
   if (runtime?.version !== manifest.version
       || JSON.stringify(Object.keys(runtime.formats || {}).sort()) !== JSON.stringify([...formats].sort())) {
@@ -89,6 +90,7 @@ function compressedAudioReplacements(source, scripts, environment) {
     const entry = manifest.sources[name];
     if (!/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+$/.test(name) || !entry) throw new Error(`Manifestte olmayan ses türevi: ${name}`);
     if(name.startsWith('candidates-v1/recoil_cannon-')&&!recoilEnabled)continue;
+    if(name.startsWith('candidates-v1/ember_launcher-')&&!emberEnabled)continue;
     const wav = path.join(audioRoot, `${name}.wav`);
     if (!fs.existsSync(wav)) throw new Error(`Türevi listelenen sesin kanonik WAV dosyası yok: ${name}.wav`);
     if (digest(fs.readFileSync(wav)) !== entry.sha256) {
@@ -115,6 +117,7 @@ function runtimeAssets(source, html, scripts, omittedWav) {
   const moduleContext=vm.createContext({});
   if(scripts.includes('./src/canon-data.js'))vm.runInContext(readText(sourceFile(source,'./src/canon-data.js')),moduleContext,{timeout:1000});
   const recoilEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recoil_cannon'));
+  const emberEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='ember_launcher'));
   const add = (raw) => {
     const relative = String(raw).split(/[?#]/, 1)[0].replace(/^\.\//, "");
     if (!/^assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+$/.test(relative)
@@ -128,6 +131,7 @@ function runtimeAssets(source, html, scripts, omittedWav) {
     // Validate even inactive paths above. Only admitted compiled content is
     // copied; a declaration cannot smuggle assets into the 24-card package.
     if(!recoilEnabled && /^assets\/(?:ui\/module-candidates-v1\/recoil_cannon|audio\/(?:mobile\/)?candidates-v1\/recoil_cannon)/.test(relative))return;
+    if(!emberEnabled && /^assets\/(?:ui\/module-candidates-v1\/ember_launcher|audio\/(?:mobile\/)?candidates-v1\/ember_launcher)/.test(relative))return;
     let component = source;
     for (const part of relative.split("/")) {
       component = path.join(component, part);
@@ -163,6 +167,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
     vm.runInContext(readText(sourceFile(source,"./src/module-layer-data.js")),context,{timeout:1000});
     if(scripts.includes('./src/battle/recoil-cannon-art-data.js'))
       vm.runInContext(readText(sourceFile(source,'./src/battle/recoil-cannon-art-data.js')),context,{timeout:1000});
+    if(scripts.includes('./src/battle/ember-launcher-art-data.js'))
+      vm.runInContext(readText(sourceFile(source,'./src/battle/ember-launcher-art-data.js')),context,{timeout:1000});
     const pending=[context.GridshardModuleLayerData];
     while(pending.length){const item=pending.pop();if(!item||typeof item!=="object")continue;
       for(const [key,value]of Object.entries(item)){

@@ -72,10 +72,12 @@ def validate(document):
         season = release['season']
         starts, ends = date.fromisoformat(season['starts_on']), date.fromisoformat(season['ends_on'])
         non_monday = season.get('operator_anchored_weeks') is True
-        manual = season.get('start_mode') == 'manual'
+        intermission_allowed = season.get('start_mode') == 'manual' or (
+            season.get('start_mode') == 'automatic' and season.get('requires_previous_season_closeout') is True
+        )
         if (target >= starts or ends - starts != timedelta(days=28) or (starts.weekday() != 0 and not non_monday)
                 or season['starts_at_utc'] != '00:00' or season['number'] != number
-                or (last_season_end and (starts < last_season_end or (starts != last_season_end and not manual)))):
+                or (last_season_end and (starts < last_season_end or (starts != last_season_end and not intermission_allowed)))):
             raise ValueError('Invalid season or rollout buffer: ' + version)
         last_date, last_season_end = target, ends
     return releases
@@ -98,6 +100,8 @@ def season_timing_note(season):
     if season.get('depends_on_season'):
         return f"S{season['depends_on_season']} onayına bağlı tahmin"
     if season.get('start_mode') == 'automatic':
+        if season.get('requires_previous_season_closeout'):
+            return 'önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış'
         return 'otomatik açılış'
     return ''
 

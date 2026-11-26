@@ -1,5 +1,14 @@
 # RELEASE-02 · 2.5.0 yayın hazırlığı
 
+## 26 Kasım · 2.5.2 ve otomatik S2 geçişi
+
+- [x] Canlı sunucu 2.5.2’ye geçti. PostgreSQL ve çalışma verisi yedeklendi. S1 ile takım turnuvası aktif ve canlı modül kataloğu 24 kart.
+- [x] 2.5.2 (18) imzalı AAB Play Console Üretim taslağında, Türkçe ve İngilizce sürüm notları kayıtlı. Paket portre yönünde ve reklam/ödeme bileşenleri paketten çıkarılmış. Play, yerel hata ayıklama sembolleri için engelleyici olmayan bir öneri gösterdi.
+- [x] Yayın imajıyla S1 kapanış koşulu, S2 açılış/bitiş saniyeleri, dört turnuva haftası, 600 kupa eşiği ve yedi ödül kaynağı doğrulandı. İki derlemenin mağaza görselleri ve kaynak hash’leri eşleşti.
+- [ ] 21 Aralık hedefi doğrultusunda Play incelemesi ve kullanıcı dağıtımı.
+- [ ] 22 Aralık 03.00 TRT’de canlı S1 kapanışını, oyuncu ödül makbuzlarını ve bot ödülü ertelemelerini kontrol et.
+- [ ] 28 Aralık 03.00 TRT’de canlı S2 ve iki turnuvanın açılışını, ilk oyuncu koleksiyonunu ve ödül önizlemesini kontrol et.
+
 ## 25 Kasım · Yayın ve sezon denetimleri
 
 2.5.0 geliştirme listesi kapandı. Kullanıcı mevcut imzalı 2.5.1 (17)

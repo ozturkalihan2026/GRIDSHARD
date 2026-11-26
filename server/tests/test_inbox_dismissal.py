@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app import main as gateway
-UPDATE_NOTICE_ID = gateway.INBOX_UPDATE_NOTICES[-1]["notice_id"]
+from app.release_updates import INBOX_UPDATE_NOTICES
+UPDATE_NOTICE_ID = INBOX_UPDATE_NOTICES[-1]["notice_id"]
 from app.auth import JsonIdentityRepository, ParticipantAuthService
 from app.player_data_store import InMemoryPlayerDataRepository
 from app.player_profile import PlayerProfileService

@@ -4,12 +4,18 @@ import os
 
 
 _s1_closeout_verified = False
+_followup_closeouts = set()
 
 
 def confirm_s1_closeout():
     """Called by the production worker after the closure transaction commits."""
     global _s1_closeout_verified
     _s1_closeout_verified = True
+
+
+def confirm_followup_closeout(season_id):
+    """Remember a reviewed season only after its closure transaction commits."""
+    _followup_closeouts.add(season_id)
 
 
 def utc(moment=None):
@@ -47,9 +53,16 @@ def launch_status(moment=None, *, team=False):
     active = bool(start and current >= start and (not team or (season and current >= season)))
     followup = reviewed_followup(current)
     if followup:
-        from .liveops_calendar import content_ready
+        from .liveops_calendar import content_ready, load_calendar
         starts_at = followup['team_starts_at' if team else 'starts_at']
-        settled = _s1_closeout_verified or os.environ.get('GRIDSHARD_RUNTIME_MODE') != 'production'
+        settled = _s1_closeout_verified
+        if followup['season_number'] > 2:
+            previous = next((p for p in load_calendar().periods.values() if p['status'] == 'published'
+                             and p['season_number'] == followup['season_number'] - 1), None)
+            settled = (settled and previous is not None and previous['id'] in _followup_closeouts
+                       and datetime.fromisoformat(previous['ends_at']) <= datetime.fromisoformat(followup['starts_at']))
+        if os.environ.get('GRIDSHARD_RUNTIME_MODE') != 'production':
+            settled = True
         ready = settled and content_ready(current, datetime.fromisoformat(followup['starts_at']))
         return {'active': ready, 'status': 'active' if ready else 'waiting_for_content',
                 'starts_at': starts_at, 'season_number': followup['season_number']}
@@ -96,6 +109,20 @@ def followup_season_active(moment=None):
     first_start = datetime.fromisoformat(PROFILE["starts_at"].replace("Z", "+00:00"))
     launch = launch_status(moment)
     return bool(launch['active'] and (launch.get('season_number', 1) > 1 or (start and start > first_start)))
+
+
+def released_season_content(season_id, moment=None):
+    """Content earned during a reviewed launch stays available after it ends."""
+    from .liveops_calendar import load_calendar
+
+    period = load_calendar().periods.get(season_id)
+    if not period or period['status'] != 'published':
+        return False
+    starts_at = datetime.fromisoformat(period['starts_at'])
+    if utc(moment) < starts_at:
+        return False
+    launch = launch_status(starts_at)
+    return launch['active'] and launch.get('season_number') == period['season_number']
 
 
 def competition_eligible(player_id, *, is_bot=False):

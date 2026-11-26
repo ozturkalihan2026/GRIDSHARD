@@ -33,6 +33,14 @@ PRIMARY={
 # Keep import/API/paid-choice IDs stable while the authoritative definitions
 # move to V7. These are runtime data, never imported from the design documents.
 SPECIALIZATIONS={key:tuple(deepcopy(value['specializations'])) for key,value in V7['modules'].items()}
+if 'ember_launcher' in MODULE_SPECS:
+    SPECIALIZATIONS['ember_launcher'] = (
+        option('Yoğun Kor', 'Dense Embers', 'Yanma tik hasarı 8 olur ve atış aralığı %10 uzar.',
+               'Burn ticks deal 8 damage and the firing interval increases by 10%.',
+               set={'ember_tick_damage':8}, multiply={'period_ms':1.10}),
+        option('Seramik Gövde', 'Ceramic Housing', 'Azami CAN %18 artar.', 'Maximum HP increases by 18%.',
+               multiply={'hp':1.18}),
+    )
 
 
 def primary_copy(module_id,percent):

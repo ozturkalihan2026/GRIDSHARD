@@ -154,11 +154,12 @@ test('hidden profile details never read profile data or build deck/honor cards',
   const f = fixture('menu'); let reads=0, mounted=0, honors=0;
   Object.assign(f.context, {
     profileState:{viewModel:() => {reads++; return {battlePoolIds:['laser'],cosmetics:{}};}},
-    metaProgressionState:null, moduleDefinitions:[{definitionId:'laser',nameTr:'Lazer'}],
+    metaProgressionState:null,
+    metaModuleDefinition:({definition_id}) => definition_id === 'laser' ? {definitionId:'laser',nameTr:'Lazer'} : null,
     mountModuleEmblem:() => {mounted++;}, mountCoreEmblem() {}, applyCoreVisualIdentity() {},
     localizedUiText:s => s, fillHonorCollection:() => {honors++;}, PROFILE_RANK_TROPHIES:[], PROFILE_BADGES:[],
   });
-  vm.runInContext(extract('  function renderProfileHighlights() {', '  const renderedAvatarArt =')
+  vm.runInContext(extract('  function appendModuleDeckTiles(', '  const renderedAvatarArt =')
     + extract('  function renderProfileHonorShowcase() {', '  // Devre Koleksiyonu')
     + ';this.details=()=>{renderProfileHighlights();renderProfileHonorShowcase();};', f.context);
   for(const screen of ['menu','shop','modules','statistics','play']) {

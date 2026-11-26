@@ -612,7 +612,7 @@
       "owner": "Oyun motoru / sanat / denge",
       "effort": "XL",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "CARD-01"
       ],
@@ -637,7 +637,13 @@
         4,
         7
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/ember-launcher-release.md",
+        "server/app/game/ember_launcher.py",
+        "server/tests/game/test_ember_launcher.py",
+        "client/assets/ui/module-candidates-v1/ember_launcher-directions.json",
+        "tools/rehearse_s3_server_profile.py"
+      ],
       "target_release": "2.6.0",
       "planned_releases": [
         "2.6.0"
@@ -824,7 +830,7 @@
       "owner": "Oyun tasarımı / backend",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "ECON-01"
       ],
@@ -848,7 +854,9 @@
         5,
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/participation-reward-budget.md"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -1461,7 +1469,7 @@
       "owner": "Ürün / analiz",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "ANALYT-01",
         "RELEASE-01"
@@ -1485,7 +1493,10 @@
         8,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/liveops-experiment-decisions.md",
+        "server/app/analytics_journey.py"
+      ],
       "planned_releases": [
         "2.6.0",
         "2.9.0"
@@ -1553,7 +1564,7 @@
       "owner": "Oyun motoru / backend",
       "effort": "L",
       "priority": "P0",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "LIVE-01",
         "REWARD-04",
@@ -1581,7 +1592,12 @@
         5,
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "tools/prototype_daily_challenge.py",
+        "server/app/challenge_rules.py",
+        "server/app/daily_challenge.py",
+        "server/tests/test_daily_challenge.py"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -1593,7 +1609,7 @@
       "owner": "İstemci / içerik",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "LIVE-02",
         "UI-04"
@@ -1619,7 +1635,10 @@
         5,
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "client/src/liveops/event-view.js",
+        "e2e/season-cosmetics.spec.js"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -1910,7 +1929,7 @@
       "owner": "Oyun tasarımı / backend",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "LIVE-02"
       ],
@@ -1933,7 +1952,10 @@
         5,
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/weekly-rule-template.md",
+        "server/tests/test_daily_challenge.py"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -1945,7 +1967,7 @@
       "owner": "Oyun motoru / istemci",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "BASE-03"
       ],
@@ -1968,7 +1990,11 @@
       "old_plan_sections": [
         7
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/deck-lab-flow.md",
+        "server/tests/test_local_ai_lifecycle.py",
+        "e2e/season-cosmetics.spec.js"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -2299,7 +2325,7 @@
       "owner": "Ürün / QA / operasyon",
       "effort": "L",
       "priority": "P0",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "RELEASE-02",
         "LIVE-03",
@@ -2332,7 +2358,12 @@
       "old_plan_sections": [
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/release-r3-evidence.md",
+        "tools/rehearse_s3_server_profile.py",
+        "tools/prepare_s3_mobile_candidate.py",
+        "server/tests/test_followup_season_closeout.py"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -2799,7 +2830,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "COS-01"
       ],
@@ -2828,7 +2859,11 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/art-2.6.0-acceptance.md",
+        "docs/planning/s3-reward-draft-v1.json",
+        "e2e/season-cosmetics.spec.js"
+      ],
       "planned_releases": [
         "2.6.0"
       ]
@@ -3784,38 +3819,31 @@
     ]
   },
   "deployment_status": {
-    "server_release": "2.4.0",
-    "android_code": 15,
+    "server_release": "2.5.2",
+    "android_code": 18,
     "aab_delivered": true,
     "play_uploaded": true,
     "device_update_verified": false,
-    "evidence": "config/release-candidates/2.4.0.json",
-    "play_rollout_confirmed_by_user": true,
-    "confirmation_source": "user_report",
-    "confirmation_evidence": "docs/planning/mobile-250-without-monetization.md",
+    "evidence": "docs/planning/release-r2-evidence.md",
+    "play_rollout_confirmed_by_user": false,
+    "confirmation_source": "play_console_draft",
+    "confirmation_evidence": "CODEX_CHECKPOINT.md",
     "season_content_manifest": "config/season-releases/S1-20261124/manifest.json",
-    "note": "2.4.0 kullanıcı yayın teyidi ve canlı S1 operasyon kaydı kaynak alındı; bu plan turunda canlı sorgu veya yeni dağıtım yapılmadı."
+    "note": "2.5.2 sunucu geçişi ve Play Üretim taslağı 26 Kasım'da doğrulandı. Kullanıcı paketi incelemeye gönderecek."
   },
   "active_development": {
-    "target_version": "2.5.0",
+    "target_version": "2.6.0",
     "branch": "codex/develop-2.5.0",
-    "plan": "docs/planning/releases/2.5.0.md",
-    "milestone": "engineer_choice_ui_ready_closeout_and_shop_next",
+    "plan": "docs/planning/releases/2.6.0.md",
+    "milestone": "s3_candidate_ready_pending_live_and_device_acceptance",
     "status": "in_progress",
     "scope_decision": "user_approved",
-    "target_release_on": "2026-12-21",
-    "season_starts_on": "2026-12-28",
+    "target_release_on": "2027-01-18",
+    "season_starts_on": "2027-01-25",
     "calendar": "docs/planning/release_calendar_v1.json",
-    "season_start_mode": "manual",
-    "season_date_confidence": "conditional",
-    "server_transition_policy": {
-      "preserve_season_number": 1,
-      "not_before": "2026-11-24T00:00:00Z",
-      "requires_stability_acceptance": true,
-      "exact_window_status": "not_scheduled"
-    }
+    "season_date_confidence": "conditional"
   },
-  "planning_updated_on": "2026-11-19",
+  "planning_updated_on": "2026-11-27",
   "previous_deployment_status": {
     "server_release": "2.3.0",
     "android_code": 14,

@@ -14,6 +14,16 @@ FREE_ACQUISITION = {
 }
 
 
+def module_available(module_id, moment=None):
+    """Motor assets may be deployed before the reviewed season starts."""
+    from .competition_control import released_season_content
+
+    for release in MANIFEST['roadmap']:
+        if release.get('status') == 'published' and any(item['id'] == module_id for item in release['modules']):
+            return released_season_content(release['season_id'], moment)
+    return True  # Base roster and isolated test fixtures have no scheduled release.
+
+
 def validate_free_acquisition(module):
     """The base card is earned by peak arena, never a purchase or timed loan."""
     rule = module.get('acquisition')

@@ -22,9 +22,9 @@ Kaynak haftalarının toplamı: 7140 kredi, 525 akı, 234 sıradan modül parça
 
 | Stok profili | Gereken kozmetik | Takvime ayrılmış | Serbest onaylı stok | Üretilip incelenecek |
 | --- | ---: | ---: | ---: | ---: |
-| İlk sezon (kaynak haftaları dahil) | 9 | 9 | 12 | 0 |
-| Eski tam kozmetik / iki çevrim | 30 | 0 | 21 | 12 |
-| S1 sonrası iki çevrim / tam kozmetik | 30 | 0 | 12 | 18 |
+| İlk sezon (kaynak haftaları dahil) | 9 | 9 | 18 | 0 |
+| Eski tam kozmetik / iki çevrim | 30 | 0 | 27 | 6 |
+| S1 sonrası iki çevrim / tam kozmetik | 30 | 0 | 18 | 12 |
 
 Serbest stok yalnız kendi havuzunda ve aynı kozmetik alanında sayılır; fazla takım çerçevesi oyuncu çerçevesi açığını kapatmaz. Mağaza ve günlük deney adaptörleri planlı/kapalıdır; onların stoğu sezon stoğu gibi kullanılamaz. Gelecek çevrim raporu bir yayın izni değildir; gelecek sürümün onaylı kaynak/kozmetik profili ve yeni içerikleri hazırlanırken yeniden çalıştırılır.
 

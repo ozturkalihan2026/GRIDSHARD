@@ -1,6 +1,6 @@
 from copy import deepcopy
 import pytest
-from app.liveops_control import paused,paused_sources,write_control,read_control
+from app.liveops_control import SOURCES,paused,paused_sources,write_control,read_control
 from app import reward_choices as choices,shop_offers
 from test_reward_choices import profile,earn,battle
 from test_shop_transactions import funded,quote,buy
@@ -24,7 +24,7 @@ def test_hot_control_needs_no_restart_and_corruption_only_closes_new_admissions(
     assert not choices.view(p,moment=clock[0])['earning_enabled']
     assert choices.view(p,moment=clock[0])['pending'][0]['entitlement_id']==identity
     (tmp_path/'liveops_admission_pauses.json').write_text('{damaged')
-    assert paused_sources()=={'shop_offers','engineer_case','competitions'}
+    assert paused_sources()==SOURCES
     receipt=choices.claim(p,identity,'attack',request_id='after-control-damage',moment=clock[0])
     assert receipt['rewards']['module_shards']>0
     with pytest.raises(ValueError):write_control(tmp_path,resume=['engineer_case'])

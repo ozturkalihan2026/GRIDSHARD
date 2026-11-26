@@ -1,6 +1,7 @@
 from .catalog import PLAYER_SELECTABLE_MODULE_IDS, get_module_definition
 from ..arena_canon import STARTER_IDS
 from .models import BattlePool
+from ..season_module_releases import module_available
 
 
 BATTLE_POOL_SIZE = 6
@@ -31,7 +32,7 @@ def validate_battle_pool(module_definition_ids: list[str] | tuple[str, ...]) -> 
         )
 
     selectable = set(PLAYER_SELECTABLE_MODULE_IDS) - DECK_EXCLUDED_MODULE_IDS
-    invalid = [module_id for module_id in module_ids if module_id not in selectable]
+    invalid = [module_id for module_id in module_ids if module_id not in selectable or not module_available(module_id)]
     if invalid:
         raise BattlePoolValidationError(
             "Savaş Havuzu yalnızca oyuncu-seçilebilir modüllerden oluşabilir: "
@@ -59,7 +60,7 @@ def migrate_battle_pool(
     selected: list[str] = []
     for module_id in module_definition_ids or ():
         clean = str(module_id)
-        if clean in selectable and clean not in selected:
+        if clean in selectable and clean not in selected and module_available(clean):
             selected.append(clean)
         if len(selected) == BATTLE_POOL_SIZE:
             break

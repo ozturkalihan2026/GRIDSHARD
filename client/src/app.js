@@ -30,6 +30,7 @@
     category: item.category === "sistem" ? "enerji" : item.category,
     strategicRole: item.name_tr, rarity: item.rarity,
     unlockTrophies: Math.max(0, Number(item.unlock_trophies ?? 0)),
+    sourceRelease: item.source_release,
     status: item.id === "core" ? "active" : "reserve",
     position: item.id === "core" ? {x: 2, y: 1} : null,
     isDeckTemplate: item.id !== "core",
@@ -77,6 +78,11 @@
   );
   const moduleCatalogById =
     new Map();
+  function availablePoolModules() {
+    const activeIds = new Set((metaProgressionState?.module_collection || []).map(item => item.definition_id));
+    return selectablePoolModules.filter(module => !module.sourceRelease
+      || activeIds.has(module.definitionId) || moduleCatalogById.has(module.definitionId));
+  }
   const POOL_CATEGORY_ORDER = ["saldırı", "savunma", "taktik"];
   const STARTER_BATTLE_POOL_PRESET = Object.freeze({
     name: "Başlangıç Devresi",
@@ -1192,7 +1198,7 @@
       flux_shards: profileState.viewModel()?.engagement?.fluxShards || 0,
       circuit_credits: Number(profileState.profile?.meta_progression?.circuit_credits || 0),
       core_shards: 0,
-      module_collection: selectablePoolModules.map((module) => ({
+      module_collection: availablePoolModules().map((module) => ({
         definition_id: module.definitionId,
         name_tr: module.nameTr,
         category: module.category,
@@ -1877,6 +1883,7 @@
     healing_received_multiplier:["hp", "green"],
 "windup_ms":["cycle", "blue"],"kept_reduction":["damage", "red"],"every_hits":["target", "gold"],"charged_damage":["damage", "red"],"shots":["damage", "red"],"spacing_ms":["cycle", "blue"],"block_ratio":["guard", "blue"],"reduction":["guard", "blue"],"reflect_ratio":["guard", "cyan"],"guard_ratio":["guard", "blue"],"phase_ms":["cycle", "violet"],"shield_hp":["guard", "blue"],"core_shield_hp":["core", "gold"],"duration_ms":["cycle", "blue"],"heal":["hp", "green"],"shot_bonus":["damage", "green"],"interval_penalty":["cycle", "violet"],"next_interval_reduction":["cycle", "green"],"secondary_1":["damage", "red"],"secondary_2":["damage", "red"],"recovery_ms":["guard", "blue"],
 "followup_ratio":["damage","red"],"followup_delay_ms":["cycle","red"],"dot_per_tick_ratio":["damage","violet"],"dot_ticks":["cycle","violet"],"dot_step_ms":["cycle","violet"],"echo_per_target_ratio":["damage","violet"],"echo_total_ratio":["damage","violet"],"shield_strip_ratio":["guard","red"],"absorb_ratio":["guard","blue"],"heal_conversion_ratio":["hp","green"],"ally_shield_total":["guard","blue"],"ally_shield_duration_ms":["cycle","blue"],"healing_received_penalty":["hp","violet"],"cleanse_control_guard_ms":["guard","green"],"cleanse_control_duration_reduction":["cycle","green"],
+    ember_tick_damage:["damage","red"], ember_ticks:["cycle","red"], ember_step_ms:["cycle","red"],
     hp:["hp", "green"], damage:["damage", "red"], cycle:["cycle", "blue"], dps:["dps", "red"],
     energy:["energy", "cyan"], current:["current", "gold"],
     block:["shield", "blue"], reduction:["reduction", "steel"], reflect:["reflect", "violet"],
@@ -2028,10 +2035,8 @@
       || rewards.module_id
       || ""
     );
-    const module = moduleDefinitions.find(
-      (candidate) => candidate.definitionId === definitionId
-    );
-    if (!module) return resourceSymbolMarkup("module_shards");
+    if (!definitionId) return resourceSymbolMarkup("module_shards");
+    const module = metaModuleDefinition({ definition_id: definitionId }) || { definitionId };
     return createModulePuzzlePiece({
       category:module.category || "",
       glyph:moduleEmblemMarkup(module),
@@ -2055,7 +2060,7 @@
       id: definitionId,
       nameTr: collectionItem?.name_tr || definition?.nameTr || "Modül",
       category: collectionItem?.category || definition?.category || "",
-      glyph: moduleEmblemMarkup(definition || { nameTr: collectionItem?.name_tr || "Modül" }),
+      glyph: moduleEmblemMarkup(collectionItem || definition || { definitionId }),
     };
   }
 
@@ -2842,7 +2847,7 @@
             card.dataset.category = item.category || "";
             card.title = localizedUiText(item.name_tr);
             card.setAttribute("aria-label", localizedUiText(item.name_tr));
-            mountModuleEmblem(card, { nameTr: item.name_tr });
+            mountModuleEmblem(card, item);
             card.addEventListener("click", () => {
               selectedCollectionModuleId = item.definition_id;
               openModuleDetail();
@@ -2934,7 +2939,7 @@
             card.dataset.category = item.category || "";
             card.title = localizedUiText(item.name_tr);
             card.setAttribute("aria-label", localizedUiText(item.name_tr));
-            mountModuleEmblem(card, { nameTr: item.name_tr });
+            mountModuleEmblem(card, item);
             card.addEventListener("click", () => {
               selectedCollectionModuleId = item.definition_id;
               openModuleDetail();
@@ -6999,6 +7004,17 @@
     if (teamLinkPeriod) teamLinkPeriod.textContent = String(team.status || "").startsWith("waiting_for_") ? competitionStatusLabel(team) : `${Number(team.week || 1)}. hafta · ${competitionStatusLabel(team)}`;
   }
 
+  const challengeHost = document.getElementById("daily-challenge-card");
+  const challengeView = challengeHost && globalThis.createDailyChallengeView?.(challengeHost, {
+    playerId: () => participantPlayerId,
+    request: (path, options) => requestJsonWithDeadline(path, {cache:"no-store", ...options}, 8000),
+    onLab: () => {
+      const deck = definitionIdsToInstanceIds(profileState.viewModel()?.battlePoolIds || []);
+      if (!battlePoolSelection.setSelection(deck).ok) return;
+      openAppScreen("play");
+      startLocalPlayableMatch({deckLab:true});
+    },
+  });
   const eventViewReads = createViewReadOwner(() => eventsState);
   async function loadEventsView() {
     const ticket = eventViewReads.begin();
@@ -7011,6 +7027,7 @@
       if (!eventViewReads.commit(ticket, () => { eventsState = payload; })) return {ok:false, stale:true};
       for (const status of statuses) status.textContent = "";
       renderEventsHub();
+      if (document.body.dataset.appScreen === "events") void challengeView?.refresh();
       loadDailyMetaState({ present:false });
       return { ok:true, state:eventsState };
     } catch (error) {
@@ -7625,11 +7642,11 @@
   function teamRequestModuleArt(item) {
     const art = document.createElement("span");
     art.className = "unified-module-tile team-request-art";
-    art.dataset.category = item?.category || "";
+    art.dataset.category = item?.category || metaModuleDefinition(item)?.category || "";
     art.setAttribute("aria-hidden", "true");
     const glyph = document.createElement("span");
     glyph.className = "unified-module-art";
-    mountModuleEmblem(glyph, { nameTr: item?.name_tr });
+    mountModuleEmblem(glyph, item);
     art.appendChild(glyph);
     return art;
   }
@@ -7821,7 +7838,10 @@
           else renderTeamHub();
         });
       }
-      card.append(teamRequestModuleArt(module || { name_tr:request.module_name_tr }), copy, action);
+      card.append(teamRequestModuleArt(module || {
+        definition_id: request.module_id,
+        name_tr: request.module_name_tr,
+      }), copy, action);
       requestList.appendChild(card);
     }
   }
@@ -9208,7 +9228,7 @@
         row.className = "post-match-damage-row";
         const icon = document.createElement("span");
         icon.className = "post-match-damage-icon";
-        mountModuleEmblem(icon, { nameTr: item.name_tr });
+        mountModuleEmblem(icon, item);
         const copy = document.createElement("div");
         const rowName = document.createElement("strong");
         rowName.textContent = item.name_tr || item.definition_id;
@@ -9757,6 +9777,9 @@
   const WEAPON_PRESENTATION = Object.freeze({
     ...(globalThis.GridshardModulePresentation?.recoil_cannon?{recoil_cannon:{
       cue:'module_recoil_cannon',impactCue:'recoil_cannon_hit',fx:'pulse',travelMs:360,
+    }}:{}),
+    ...(globalThis.GridshardModulePresentation?.ember_launcher?{ember_launcher:{
+      cue:'module_ember_launcher',impactCue:'ember_launcher_hit',fx:'pulse',travelMs:360,
     }}:{}),
     laser:{
       cue:"laser_fire",
@@ -12866,7 +12889,7 @@
     }
   }
 
-  async function connectLocalServerBattle() {
+  async function connectLocalServerBattle({deckLab=false} = {}) {
     stopLocalServerPolling();
     const generation = localServerRequests.generation;
     try {
@@ -12885,6 +12908,7 @@
               selectedBattlePoolDefinitionIds(),
             ai_archetype:
               selectedAiArchetype,
+            deck_lab:deckLab,
             initial_modules:
               buildInitialOnlineSetup().map((module) => ({
                 instance_id:module.instanceId,
@@ -13387,14 +13411,14 @@
     };
   }
 
-  async function startLocalPlayableMatch() {
+  async function startLocalPlayableMatch({deckLab=false} = {}) {
     setActivePlayMode(
       "local"
     );
     resetLocalBattleState();
     renderPlayModeUi();
     const connected =
-      await connectLocalServerBattle();
+      await connectLocalServerBattle({deckLab});
     if (!connected) {
       // Savaş yalnız sunucu BattleEngine'inde çalışır; bağlantı yoksa maç açılmaz.
       prepareLocalMatch();
@@ -16193,7 +16217,7 @@
       of POOL_CATEGORY_ORDER
     ) {
       const modules =
-        selectablePoolModules
+        availablePoolModules()
           .filter(
             (module) =>
               module.category
@@ -17039,6 +17063,7 @@
 
   const SIGNATURE_BADGE_KINDS = Object.freeze({
     plasma_dot:{label:b => `◉${b.value}`,title:"Plazma İzi: kalan süreli hasar darbeleri; Arındırıcı silebilir"},
+    ember_burn:{label:b => `♨${Math.ceil(b.remainingMs / 1000)}s`,title:"Kor Yanması: Arındırıcı silebilir"},
     fuse:{label:() => "⌛",title:"Takip füze yükü: aynı hedefte patlar; Arındırıcı silebilir"},
     control_guard:{label:() => "◇",title:"Arındırma koruması: sonraki kesinti veya yavaşlatma daha kısa"},
     execution:{label:b => `✕${b.value}s`,title:"İmha İşareti: Arındırıcı silebilir; faz engeller"},
@@ -17066,6 +17091,7 @@
         kind:badge.kind,
         value:Math.max(0, Math.round(Number(badge.value || 0))),
         max:Math.max(0, Math.round(Number(badge.max || 0))),
+        remainingMs:Math.max(0, Number(badge.remaining_ms || 0)),
         phase:badge.phase === "debt" ? "debt" : (badge.phase ? "boost" : null),
       }));
   }
@@ -18107,6 +18133,18 @@
   }
 
 
+  function appendModuleDeckTiles(host, ids, className) {
+    for (const definitionId of ids) {
+      const module = metaModuleDefinition({ definition_id: definitionId });
+      const tile = document.createElement("span");
+      tile.className = className;
+      tile.dataset.category = module?.category || "";
+      mountModuleEmblem(tile, module || { definitionId });
+      tile.title = localizedUiText(module?.nameTr || definitionId);
+      host.appendChild(tile);
+    }
+  }
+
   function renderProfileHighlights() {
     if (document.hidden || document.body.dataset.appScreen !== "profile") return;
     const view = profileState.viewModel();
@@ -18117,15 +18155,7 @@
     if (deckHost) {
       deckHost.replaceChildren();
       const ids = deck?.module_ids?.length ? deck.module_ids : view?.battlePoolIds || [];
-      for (const definitionId of ids.slice(0, 6)) {
-        const module = moduleDefinitions.find((candidate) => candidate.definitionId === definitionId);
-        const tile = document.createElement("span");
-        tile.className = "profile-deck-module";
-        tile.dataset.category = module?.category || "";
-        mountModuleEmblem(tile, module || null);
-        tile.title = localizedUiText(module?.nameTr || definitionId);
-        deckHost.appendChild(tile);
-      }
+      appendModuleDeckTiles(deckHost, ids.slice(0, 6), "profile-deck-module");
       const matchCount = document.createElement("small");
       matchCount.textContent = deck ? `${deck.matches} maçta kullanıldı` : "Aktif savaş destesi";
       deckHost.appendChild(matchCount);
@@ -18566,15 +18596,7 @@
     core.append(coreGlyph, coreCopy);
     const modules = document.createElement("div");
     modules.className = "profile-featured-modules";
-    for (const definitionId of (payload.featured_deck?.module_ids || []).slice(0, 6)) {
-      const definition = moduleDefinitions.find((item) => item.definitionId === definitionId);
-      const tile = document.createElement("span");
-      tile.className = "profile-deck-module";
-      tile.dataset.category = definition?.category || "";
-      mountModuleEmblem(tile, definition || null);
-      tile.title = localizedUiText(definition?.nameTr || definitionId);
-      modules.appendChild(tile);
-    }
+    appendModuleDeckTiles(modules, (payload.featured_deck?.module_ids || []).slice(0, 6), "profile-deck-module");
     const deckUse = document.createElement("small");
     const matches = Number(payload.featured_deck?.matches || 0);
     deckUse.textContent = matches > 0 ? `${matches} maçta kullanıldı` : "Aktif savaş destesi";
@@ -20227,15 +20249,7 @@
       heading.innerHTML = `<strong>${index + 1}. DESTE</strong><small>${number(deck.matches)} maç</small>`;
       const strip = document.createElement("div");
       strip.className = "statistics-deck-strip";
-      for (const definitionId of deck.module_ids || []) {
-        const module = moduleDefinitions.find((candidate) => candidate.definitionId === definitionId);
-        const tile = document.createElement("span");
-        tile.className = "statistics-deck-module";
-        tile.dataset.category = module?.category || "";
-        mountModuleEmblem(tile, module || null);
-        tile.title = localizedUiText(module?.nameTr || definitionId);
-        strip.appendChild(tile);
-      }
+      appendModuleDeckTiles(strip, deck.module_ids || [], "statistics-deck-module");
       card.append(heading, strip);
       deckList.appendChild(card);
     }
@@ -21888,7 +21902,7 @@
       card.dataset.moduleDefinitionId = item.definition_id;
       const art = document.createElement("i");
       art.setAttribute("aria-hidden", "true");
-      mountModuleEmblem(art, { nameTr: item.name_tr });
+      mountModuleEmblem(art, item);
       const name = document.createElement("strong");
       name.textContent = localizedUiText(item.name_tr);
       const kind = document.createElement("span");

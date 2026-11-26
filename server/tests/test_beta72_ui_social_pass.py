@@ -1,7 +1,8 @@
 import pytest
 
 from app import main as gateway
-UPDATE_NOTICE_ID = gateway.INBOX_UPDATE_NOTICES[-1]["notice_id"]
+from app.release_updates import INBOX_UPDATE_NOTICES
+UPDATE_NOTICE_ID = INBOX_UPDATE_NOTICES[-1]["notice_id"]
 from app.meta_progression import archive_and_soft_reset_season
 from app.platform_services import PlatformService
 from app.player_data_store import InMemoryPlayerDataRepository

@@ -53,7 +53,9 @@ from threading import RLock
 
 
 MODULE_RARITY = {key: item["rarity"] for key, item in MODULES.items()}
-MODULE_CATALOG_VIEW = {item["id"]: item for item in build_module_catalog_view()["modules"]}
+from .season_module_releases import module_available
+
+MODULE_CATALOG_VIEW = {item["id"]: item for item in build_module_catalog_view(include_scheduled=True)["modules"]}
 MODULE_EFFECT_LINES = {
     module_id: tuple(item.get("effect_lines", ()))
     for module_id, item in MODULE_CATALOG_VIEW.items()
@@ -669,7 +671,7 @@ class MetaProgressionService:
             "universal_module_shards": profile.universal_module_shards,
             "module_collection": [
                 self._module_view(profile, module_id, current_rank)
-                for module_id in MODULES
+                for module_id in MODULES if module_available(module_id, now)
             ],
             "chests": {
                 "slots": [public_chest(item) for item in profile.chest_slots if chest_available(profile, item)],
@@ -855,7 +857,7 @@ class MetaProgressionService:
             "unlock_stage_name_en": unlock_stage.get("league_name_en") or "",
             "unlocked": (
                 max(profile.highest_rating, profile.rating) >= MODULES[module_id]["unlock_trophies"]
-                or module_id in profile.legacy_module_unlocks
+                or (module_id in profile.legacy_module_unlocks and 'source_release' not in MODULES[module_id])
             ),
             "level": level,
             "shards": int(profile.module_shards.get(module_id, 0)),
@@ -995,7 +997,7 @@ class MetaProgressionService:
             from .catalog_migration import migrate_profile_roster
             migrate_profile_roster(profile)
             clean_request_id = request_id.strip()
-            if not clean_request_id or module_id not in MODULES:
+            if not clean_request_id or module_id not in MODULES or not module_available(module_id, self._now_func()):
                 raise MetaProgressionError("Geçersiz yetenek sıfırlama isteği.")
             previous = profile.module_upgrade_receipts.get(clean_request_id)
             if previous:
@@ -1045,7 +1047,7 @@ class MetaProgressionService:
             if receipt.get("module_definition_id") != module_id or "level_after" not in receipt:
                 raise MetaProgressionError("Talep kimliği farklı bir işleme ait.")
             return dict(receipt)
-        if module_id not in MODULES:
+        if module_id not in MODULES or not module_available(module_id, self._now_func()):
             raise MetaProgressionError("Yükseltilebilir modül bulunamadı.")
         module_view = next(
             item for item in self.view(profile)["module_collection"]

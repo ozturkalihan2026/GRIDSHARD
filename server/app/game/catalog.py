@@ -2,10 +2,14 @@
 from ..module_roster import MODULE_SPECS
 from .models import ModuleDefinition
 from .core_stats import CORE_BASE_HP
+from .recoil_cannon import IDENTITY as RECOIL_CANNON_ID, definition as recoil_cannon_definition
 
 BASIC_MODULE_DEFINITIONS={'core':ModuleDefinition(id='core',name_tr='Çekirdek',category='çekirdek',
     combat_class='çekirdek',max_hp=CORE_BASE_HP,strategic_role='Devrenin merkezi',description_tr='Koruman gereken devre merkezi.')}
 for key,m in MODULE_SPECS.items():
+    if key == RECOIL_CANNON_ID:
+        BASIC_MODULE_DEFINITIONS[key] = recoil_cannon_definition()
+        continue
     BASIC_MODULE_DEFINITIONS[key]=ModuleDefinition(
         id=key,name_tr=m['name_tr'],category=m['legacy_target_category'],combat_class=m['category'],
         max_hp=m['max_hp'],rarity=m['rarity'],current_cost=m['current_cost'],

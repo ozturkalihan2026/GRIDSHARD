@@ -84,3 +84,27 @@ def test_ranked_match_cannot_be_deleted_through_local_endpoint(isolated_local_ai
         asyncio.run(main.abandon_local_ai_session(session.session_id, "owner"))
     assert error.value.status_code == 403
     assert session.session_id in service._sessions
+
+
+def test_deck_lab_checks_ownership_and_runs_normalized_without_progression(isolated_local_ai, monkeypatch):
+    service, runner = isolated_local_ai
+    monkeypatch.setenv('GRIDSHARD_DAILY_CHALLENGE_LOCAL','1')
+    profile = SimpleNamespace(display_name='Lab player', rating=0, highest_rating=0, legacy_module_unlocks=())
+    monkeypatch.setattr(main, '_team_member_profile', lambda _: profile)
+    monkeypatch.setattr(main, '_local_ai_snapshot_envelope', lambda session_id, _: {'session_id':session_id})
+    def reject_progression(*_):
+        raise AssertionError('Deck lab must start at equal levels')
+    monkeypatch.setattr(main, 'attach_player_progression_to_session', reject_progression)
+    deck = list(default_battle_pool().module_definition_ids)
+    request = main.LocalAiBattleStartRequest(player_id='owner', battle_pool_ids=deck, deck_lab=True)
+    response = asyncio.run(main.create_local_ai_session(request))
+    session = service.get_session(response['session_id'])
+    state = session.engine.state
+    assert state.match_type == 'local_test' and state.normalized and not state.ranked_eligible
+    assert state.player_upgrade_levels == state.player_daily_meta_ids == {}
+    assert all(player.core_level == 1 for player in state.players.values())
+    asyncio.run(runner.discard_session(session.session_id))
+    invalid = request.model_copy(update={'battle_pool_ids':['railgun', *deck[1:]]})
+    with pytest.raises(HTTPException) as error:
+        asyncio.run(main.create_local_ai_session(invalid))
+    assert error.value.status_code == 422 and not service._sessions

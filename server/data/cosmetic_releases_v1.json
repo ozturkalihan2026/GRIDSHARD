@@ -40,6 +40,21 @@
       "id": "broken_ring",
       "name_tr": "Kırık Halka",
       "name_en": "Broken Ring"
+    },
+    {
+      "id": "reactor_shutter",
+      "name_tr": "Reaktör Kepengi",
+      "name_en": "Reactor Shutter"
+    },
+    {
+      "id": "prism_cradle",
+      "name_tr": "Prizma Yuvası",
+      "name_en": "Prism Cradle"
+    },
+    {
+      "id": "turbine_gear",
+      "name_tr": "Türbin Dişlisi",
+      "name_en": "Turbine Gear"
     }
   ],
   "require_fresh_from": {},
@@ -446,6 +461,120 @@
           "sha256": "3da695e49cb0f7a3665a8c12f68cbf444c6ecc75a78712914fe0d60932bb181d"
         }
       }
+    },
+    {
+      "id": "reactor_shutter_frame",
+      "field": "avatar_frame_id",
+      "theme": "reactor_shutter",
+      "name_tr": "Reaktör Kepengi Çerçevesi",
+      "name_en": "Reactor Shutter Frame",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#deb78d",
+        "accent": "#102c43",
+        "pattern": "reactor_shutter_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/reactor_shutter_frame.svg",
+          "sha256": "cfb96bd52d3693d4b2d39afe91a98d9e0c7191644b197e6464c2e29928af43f1"
+        }
+      },
+      "design_id": "reactor_shutter_frame_s3_v1"
+    },
+    {
+      "id": "reactor_shutter_background",
+      "field": "profile_background_id",
+      "theme": "reactor_shutter",
+      "name_tr": "Reaktör Kepengi Zemini",
+      "name_en": "Reactor Shutter Background",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#deb78d",
+        "accent": "#102c43",
+        "pattern": "reactor_shutter_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/reactor_shutter_background.svg",
+          "sha256": "0fa7692fc036acb839051ebb7dd5012c6893350f004e9a53c0a9772c449cf670"
+        }
+      },
+      "design_id": "reactor_shutter_background_s3_v1"
+    },
+    {
+      "id": "prism_cradle_frame",
+      "field": "avatar_frame_id",
+      "theme": "prism_cradle",
+      "name_tr": "Prizma Yuvası Çerçevesi",
+      "name_en": "Prism Cradle Frame",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#ade4dc",
+        "accent": "#102c43",
+        "pattern": "prism_cradle_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/prism_cradle_frame.svg",
+          "sha256": "a5817d94d3d8ad95a1b37e5a335755dc81419861a375fd21d197390ee66fe301"
+        }
+      },
+      "design_id": "prism_cradle_frame_s3_v1"
+    },
+    {
+      "id": "prism_cradle_background",
+      "field": "profile_background_id",
+      "theme": "prism_cradle",
+      "name_tr": "Prizma Yuvası Zemini",
+      "name_en": "Prism Cradle Background",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#ade4dc",
+        "accent": "#102c43",
+        "pattern": "prism_cradle_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/prism_cradle_background.svg",
+          "sha256": "84141edcc080bedae589b7fab5bda2c269fcf328698f8b50de079539aeae9864"
+        }
+      },
+      "design_id": "prism_cradle_background_s3_v1"
+    },
+    {
+      "id": "turbine_gear_frame",
+      "field": "avatar_frame_id",
+      "theme": "turbine_gear",
+      "name_tr": "Türbin Dişlisi Çerçevesi",
+      "name_en": "Turbine Gear Frame",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#dfc481",
+        "accent": "#102c43",
+        "pattern": "turbine_gear_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/turbine_gear_frame.svg",
+          "sha256": "dcf893f49eb8c07445c2e94091ef67a2d01033dbfc9cbe1cf608849ee45ac76f"
+        }
+      },
+      "design_id": "turbine_gear_frame_s3_v1"
+    },
+    {
+      "id": "turbine_gear_background",
+      "field": "profile_background_id",
+      "theme": "turbine_gear",
+      "name_tr": "Türbin Dişlisi Zemini",
+      "name_en": "Turbine Gear Background",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#dfc481",
+        "accent": "#102c43",
+        "pattern": "turbine_gear_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/turbine_gear_background.svg",
+          "sha256": "033c4c71b255b8f96801c3aced1101357e3369b619fa1097fb63bf750d6d863e"
+        }
+      },
+      "design_id": "turbine_gear_background_s3_v1"
     }
   ],
   "releases": []

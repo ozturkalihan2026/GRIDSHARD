@@ -21,10 +21,10 @@ def reviewed():
     return p,context
 
 def test_reviewed_finite_profile_accepts_all_real_source_adapters():
-    p,ctx=reviewed();calendar=LiveopsCalendar({'schema_version':1,'periods':[p]})
-    assert calendar.ready(p['id'],**ctx)
+    p,ctx=reviewed();reviewed_calendar=LiveopsCalendar({'schema_version':1,'periods':[p]})
+    assert reviewed_calendar.ready(p['id'],**ctx)
     assert p['resource_budget']=={'circuit_credits':7140,'flux_shards':525,'module_shards':234}
-    assert not calendar.ready('gridshard_2027_01_25',**ctx)
+    assert not reviewed_calendar.ready('gridshard_2027_01_25',**ctx)
     assert ctx['registry'].reward('season_road',p['id'],40,{})['avatar_frame_id'] == 'magnetic_bridge_frame'
     assert ctx['registry'].reward('team_tournament','2026-12-28',1,{})['team_emblem_id'] == 'solar_sigil'
     assert ctx['registry'].reward('weekly_tournament','2026-W53',1,{})['module_definition_id'] == 'armor'

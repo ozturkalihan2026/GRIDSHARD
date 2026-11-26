@@ -329,7 +329,9 @@
         "ends_on": "2027-01-25",
         "starts_at_utc": "00:00",
         "module": "Geri Tepme Topu",
-        "start_mode": "manual"
+        "start_mode": "automatic",
+        "requires_previous_season_closeout": true,
+        "delivery_version": "2.5.2"
       },
       "delivery_document": "docs/planning/releases/2.5.0.md",
       "delivery_packages": [
@@ -470,7 +472,7 @@
           "steps": [
             "Teklif/seçim kapatma ile kazanılmış hakların korunmasını, boş hedefe restore ve önceki desteklenen istemci uyumunu doğrula.",
             "Kabul edilen 2.5.1 (17) imzalı paketin Play yayını, mağaza bilgileri ve günlük ödül akışını doğrula. S1 son haftası ve Derin Akım teslimini izle.",
-            "S1’in 22 Aralık 03.00 TR otomatik kapanışını ve ödül teslimini doğrula; ardından düzenleme/dinlenme arası bırak. S2 için yeni modül/özgün stok kabulü ve ayrıca operatör onayı gerekir. 28 Aralık yalnız koşullu hedeftir; paket yayını sezonu açmaz."
+            "S1’in 22 Aralık 03.00 TR otomatik kapanışını ve ödül teslimini doğrula. Altı günlük aradan sonra, kapanış kayda geçtiyse ve Geri Tepme Topu ile yedi ödül kaynağı doğrulanırsa S2 ve iki turnuva 28 Aralık 03.00 TR’de otomatik açılır."
           ],
           "acceptance": [
             "S1 kapanışı kazanılmış hakları koruyor; S2 gerçek hazır modül denetiminden geçiyor.",
@@ -535,11 +537,11 @@
           "output": "Yayın sonrası regresyon ve S1 kapanışı öncesi operasyon kontrolü."
         }
       ],
-      "development_policy": "25 Kasım 2026 durumu. S1, 2.5.0 ile canlıda ve 22 Aralık saat 03.00 TRT’de kapanır. Geliştirme listesi kapandı. Kullanıcı imzalı 2.5.1 (17) AAB’yi 2.5 serisinin son Android paketi olarak kabul etti. S2, 28 Aralık koşullu hedefiyle ayrıca onaylanır; paket hazırlığı sezon açmaz. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK, native mağaza köprüsü ve BILLING/reklam izinleri 2.5.0 paketine alınmaz. İmzalı AAB denetimi ve Console beyanları tamamlandı. Play yayını ve mağaza bilgileri operasyon takibinde. Mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunda Akı/kredi miktarları birlikte dengelenir; ayrı günlük/haftalık para desteği eklenmez. Yeni modül destek değil, saldırı adayı Geri Tepme Topudur; aktif katalog kapıları tamamlanmadan açılmaz. ECON-01 ortak cüzdan/parça modeli ve ECON-02 beş kanallı sürümlü para teslimi yerel dalda hazır; yeni miktarlar sürüm/yürürlük/onaylı dönem kapısındadır. REWARD-02 haftalık kazanım/sabit seçenek/tek teslim API katmanı ve UI-03 özgün petrol/fildişi/bakır Mühendis Kasası seçim/açılış ekranı yerel dalda hazır; Ödüller ve Mesaj Kutusu aynı kazanılmış hakka gider. Genel kapanış/aktarım REWARD-03 ve UI-02 gerçek mağaza arayüzü dalda hazırdır; COS-03 dört ayrı mağaza kozmetiği kilitli önizlemede hazırdır. SHOP-03 bir garantili modül teklifi ve iki ayrı kozmetik setinin yalnız oyun içi Devre Kredisiyle edinimi/pilot fiyatı dalda hazırdır. Gerçek para, reklam veya ödeme köprüsü yoktur; üç teklif draft kalır. İnsanlı denge testi kapsamdan çıkarıldı. S1 ödül teslimi, S2 canlı kurulumu ve istemci uyumu yayın takibinde.",
+      "development_policy": "26 Kasım 2026 kararı. S2, mevcut tasarım ve 21 Aralık Android yayın hedefi korunarak 2.5.2 paketiyle gelir. S1, 22 Aralık saat 03.00 TRT’de kapanır ve ödüller kalıcı olarak kayda geçer. S2 ve iki turnuva 28 Aralık saat 03.00 TRT’de bu kayıt ve gözden geçirilmiş S2 kataloğuyla otomatik açılır. Geri Tepme Topu 600 kupa eşiğinde bedelsiz ve kalıcı olarak açılır. Yedi ödül kaynağı, Mühendis Kasası, üç mağaza teklifi ve yeni menü ile savaş müzikleri S2 açılışını bekler. Mağaza yalnız oyun içi para kullanır. İmzalı Android paketinde reklam ve ödeme bileşenleri bulunmaz. İnsanlı denge testi kapsamdan çıkarıldı. S1 kapanış ve teslim tutanakları ile S2 canlı açılışı yayın takibinde.",
       "planned_release_notes": [
         "Takım turnuvasının eski Pazartesi–Çarşamba / Perşembe / Cuma–Pazar yardım metinleri, operatör başlangıcına göre ilk üç gün kayıt, 4. gün eşleşme ve 5–7. gün maç olarak TR/EN güncellenecek. Kurallar, kayıt uyarıları ve boş durum mesajları yeni S1 takvimiyle aynı olacak.",
         "Reklam ve satın alma kaynakları depoda korunacak; 2.5.0 paketine AdMob/Native Purchases SDK’ları, native mağaza köprüsü ve BILLING/reklam izinleri alınmayacak.",
-        "S1’in canlıda yayımlanmış katalogları, kullanılmış kozmetik stoğu ve kazanılmış hakları sonraki sunucu geçişinde korunacak; paket yayını S2’yi otomatik başlatmayacak.",
+        "S1’in yayımlanmış katalogları, kozmetik stoğu ve kazanılmış hakları korunur. S2 açılışı 28 Aralık 03.00 TRT ve tamamlanmış S1 ödül dağıtımına bağlıdır.",
         "Günlük/sezonluk Devre Emirleri, giriş, ücretsiz sezon yolu ve maç sonucu Akı/Devre Kredisi miktarları ücretsiz/reklamsız oyun için birlikte artırılacak; kesin tutarlar ekonomik denge kabulüyle belirlenecek. Sezonluk değişiklikler yeni onaylı dönemde geçerli olacak.",
         "S2 yeni modülünün saldırı adayı Geri Tepme Topu: kendi güçlü atışı karşılığında kendi CAN bedeli. Destek tasarımı Yankı Rölesi ana paketten çıkarıldı; yeni modül henüz aktif değildir."
       ],
@@ -552,6 +554,7 @@
     },
     {
       "version": "2.6.0",
+      "development_policy": "İş sırası. 1. LIVE-01 ve REWARD-04 hazır. LIVE-02’de önce hesap oturumu, UTC gün sınırı ve kalıcı ilk ödül makbuzu, ardından yedi özgün problemin motor doğrulaması. 2. CARD-02, COS-06 ve PLAY-01. Kor Fırlatıcı prototipi ve karşı oyunu, ortak sanat yönünde altı özgün S3 kozmetiği, ödülsüz deste denemesi. 3. LIVE-03, LIVE-12 ve ANALYT-02. Etkinlik vitrini, Keşif Günlüğü, Haftanın Kuralı ve pilot ölçümü. 4. RELEASE-03. S3 ödül stoğu, cihaz testi ve yayın kararı. REWARD-05 ana kapsam kapandıktan sonra kapasite varsa ele alınır. Android yayın hedefi 18 Ocak, S3 hedefi 25 Ocak 2027.",
       "confidence": "tahmin",
       "work_starts_on": "2026-12-22",
       "scope_freezes_on": "2027-01-11",
@@ -670,7 +673,7 @@
             "REWARD-04",
             "LIVE-02"
           ],
-          "output": "Yedi problem sözleşmesi, günlük hak ve S2 geçiş gözlemi payı."
+          "output": "Önce hesap oturumu, UTC sınırı ve ilk başarı makbuzu. Ardından yedi problem sözleşmesi ve S2 geçiş gözlemi."
         },
         {
           "starts_on": "2026-12-29",
@@ -1142,5 +1145,5 @@
       ]
     }
   ],
-  "season_intermission_policy": "2.4.0 yayımlandı. S1 24 Kasım 03.00 TR otomatik başlar, 22 Aralık 03.00 TR kapanır; ardından düzenleme/dinlenme arası vardır. S2 kendiliğinden açılmaz: 28 Aralık yalnız koşullu hedef, kesin tarih ayrıca onaylanacak. S3–S6 tarihleri S2 onayına bağlı tahmindir; S2 değişirse bağlı sezonlar yeniden planlanır. 2.5.0 kararlılık yayını S1 sırasında yapılabilir. Sonraki içerikler kendi onaylı sezonunda açılır."
+  "season_intermission_policy": "S1 24 Kasım saat 03.00 TR’de açıldı ve 22 Aralık saat 03.00 TR’de kapanır. Altı günlük sezon arasından sonra, S1 ödül dağıtımının kalıcı kaydı doğrulanırsa S2 ve iki turnuva 28 Aralık saat 03.00 TR’de otomatik açılır. S3–S6 tarihleri ilgili sezonun içerik ve yayın kabulüne bağlıdır."
 }

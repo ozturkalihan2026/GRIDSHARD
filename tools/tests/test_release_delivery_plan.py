@@ -28,10 +28,13 @@ class ReleaseDeliveryPlanTests(unittest.TestCase):
 
     def test_generated_status_uses_current_deployment_and_active_release(self):
         from tools.development_checklist import render,validate
-        output=render(self.backlog,validate(self.backlog))
-        self.assertIn('Kayıtlı sunucu 2.4.0',output)
-        self.assertIn('Aktif geliştirme 2.5.0',output)
-        self.assertNotIn('Aktif geliştirme 2.4.0',output)
+        self.backlog['deployment_status'].update(server_release='9.1.4', android_code=81)
+        self.backlog['active_development'].update(target_version='9.2.0', target_release_on='2027-03-15')
+        output = render(self.backlog, validate(self.backlog))
+        self.assertIn('Kayıtlı sunucu 9.1.4, Android code81', output)
+        self.assertIn('Aktif geliştirme 9.2.0', output)
+        self.assertIn('2027-03-15', output)
+        self.assertNotIn('Aktif geliştirme 9.1.4', output)
 
     def test_same_day_final_acceptance_requires_an_explicit_expedited_decision(self):
         release = self.calendar['releases'][0]

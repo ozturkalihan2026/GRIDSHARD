@@ -33,7 +33,12 @@ def cutover():
 
 def enabled(moment):
     start = cutover()
-    return start is not None and moment.astimezone(timezone.utc) >= start
+    if start is None or moment.astimezone(timezone.utc) < start:
+        return False
+    if os.environ.get('GRIDSHARD_RUNTIME_MODE') != 'production':
+        return True
+    from .competition_control import released_season_content
+    return any(released_season_content(identity, moment) for identity in POLICY['approved_seasons'])
 
 
 def approved_season(season_id):

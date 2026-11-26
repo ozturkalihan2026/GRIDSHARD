@@ -1,9 +1,10 @@
 """Bounded V7 effects. Derived damage never recursively creates a signature."""
 from math import floor
 from .models import TimedModuleEffect,ModuleStatus
+from .ember_launcher import BURN, IDENTITY as EMBER_LAUNCHER
 
 RULESET='modules_v7'
-CLEANSE_ORDER=('core_execution','plasma_dot','missile_followup','emp_disabled','virus')
+CLEANSE_ORDER=('core_execution','plasma_dot',BURN,'missile_followup','emp_disabled','virus')
 
 def budget(source,key,amount):
     fractions=source.mechanic_state.setdefault('v7_fractions',{})
@@ -24,8 +25,9 @@ def damaged_allies(player,excluded=()):
 def delayed(e,side,source,enemy,target,kind,total,ticks,step_ms):
     if target.hp<=0 or total<=0:return
     old=target.debuffs.get(kind)
-    if old and not old.is_expired(e.state.elapsed_ms) and old.data.get('remaining',0)>=total:return
-    target.debuffs[kind]=TimedModuleEffect(kind,'Plazma İzi' if kind=='plasma_dot' else 'Takip Yükü',
+    if kind != BURN and old and not old.is_expired(e.state.elapsed_ms) and old.data.get('remaining',0)>=total:return
+    label = {'plasma_dot': 'Plazma İzi', 'missile_followup': 'Takip Yükü', BURN: 'Kor Yanması'}[kind]
+    target.debuffs[kind]=TimedModuleEffect(kind,label,
         e.state.elapsed_ms+ticks*step_ms+1,{'source_player_id':side,'source_module_id':source.instance_id,
         'remaining':total,'ticks':ticks,'step_ms':step_ms,'next_ms':e.state.elapsed_ms+step_ms})
     e._emit('module_delayed_applied',{'player_id':side,'source_module_id':source.instance_id,
@@ -35,17 +37,23 @@ def tick_delayed(e):
     from .battle_actions_v2 import hit
     for side,p in e.state.players.items():
         for target in tuple(p.modules.values()):
-            if target.hp<=0:continue
-            for key in ('plasma_dot','missile_followup'):
+            if target.hp<=0:
+                target.debuffs.pop(BURN, None)
+                continue
+            for key in ('plasma_dot','missile_followup',BURN):
                 effect=target.debuffs.get(key)
                 if not effect:continue
                 d=effect.data
-                if e.state.elapsed_ms<d['next_ms']:continue
+                if key != BURN and e.state.elapsed_ms<d['next_ms']:continue
                 owner=e.state.players.get(d['source_player_id']);source=owner.modules.get(d['source_module_id']) if owner else None
                 if not source:target.debuffs.pop(key,None);continue
+                if key == BURN and (source.hp <= 0 or source.status != ModuleStatus.ACTIVE):
+                    target.debuffs.pop(key, None)
+                    continue
+                if e.state.elapsed_ms<d['next_ms']:continue
                 amount=d['remaining']//d['ticks'];d['remaining']-=amount;d['ticks']-=1;d['next_ms']+=d['step_ms']
                 if d['ticks']<=0:target.debuffs.pop(key,None)
-                if amount:hit(e,d['source_player_id'],source,side,target,amount,secondary=True,reflect=False,damage_kind='dot' if key=='plasma_dot' else 'followup')
+                if amount:hit(e,d['source_player_id'],source,side,target,amount,secondary=True,reflect=False,damage_kind='followup' if key=='missile_followup' else 'dot')
 
 def after_direct_hit(e,side,gun,enemy,target,actual,fourth=False):
     from .battle_actions_v2 import params,hit
@@ -55,6 +63,9 @@ def after_direct_hit(e,side,gun,enemy,target,actual,fourth=False):
         delayed(e,side,gun,enemy,target,'plasma_dot',budget(gun,'plasma_dot',actual*p['dot_per_tick_ratio']*p['dot_ticks']),p['dot_ticks'],p['dot_step_ms'])
     elif gun.definition.id=='missile_launcher':
         delayed(e,side,gun,enemy,target,'missile_followup',budget(gun,'missile_followup',actual*p['followup_ratio']),1,p['followup_delay_ms'])
+    elif gun.definition.id == EMBER_LAUNCHER and gun.hp > 0:
+        damage = round(p['ember_tick_damage'] * gun.definition.effect_multiplier)
+        delayed(e, side, gun, enemy, target, BURN, damage * p['ember_ticks'], p['ember_ticks'], p['ember_step_ms'])
     elif gun.definition.id=='quantum_repeater' and fourth:
         from .combat import selectable_targets
         targets=[u for u in selectable_targets(e.state.players[enemy]) if u is not target and u.definition.id!='core']

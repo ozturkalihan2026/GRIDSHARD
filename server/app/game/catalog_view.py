@@ -2,6 +2,7 @@
 from .catalog import BASIC_MODULE_DEFINITIONS
 from .module_sheet import module_specials
 from ..module_roster import MODULE_SPECS
+from ..season_module_releases import module_available
 from .recoil_cannon_copy import DESCRIPTION_EN, ROLE_EN, catalog_copy as recoil_catalog_copy
 
 CATEGORY_ORDER=('saldırı','savunma','taktik')
@@ -33,12 +34,15 @@ MODULE_COPY_EN={
  'cleanser':('Cleanse','Removes one negative effect from one ally.'),
  'speed_relay':('Reload charge','Shortens the cooldown after one allied weapon next shot.'),
  'recoil_cannon':(ROLE_EN,DESCRIPTION_EN),
+ 'ember_launcher':('Direct fire and short burn','An HP hit applies a three-second burn. The next hit refreshes it.'),
 }
 
 
-def build_module_catalog_view():
+def build_module_catalog_view(*, include_scheduled=False):
     modules=[]
     for key,m in MODULE_SPECS.items():
+        if not include_scheduled and not module_available(key):
+            continue
         d=BASIC_MODULE_DEFINITIONS[key];en=MODULE_COPY_EN[key]
         modules.append({'id':key,'name_tr':d.name_tr,'category':d.combat_class,
             'category_label':CATEGORY_LABELS[d.combat_class],'category_label_en':CATEGORY_LABELS_EN[d.combat_class],

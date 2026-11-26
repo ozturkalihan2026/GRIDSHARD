@@ -12,6 +12,7 @@
   // Registration is measured from the art by tools/prepare-module-layers.cjs.
   const LAYERS = global.GridshardModuleLayerData || (typeof module !== "undefined" && module.exports ? require("./module-layer-data.js") : null);
   if (LAYERS?.recoil_cannon) IDS.add('recoil_cannon');
+  if (LAYERS?.ember_launcher) IDS.add('ember_launcher');
   // Older reward/collection callers sometimes have a name only. Resolve
   // those through the admitted canon as well as historical spelling aliases;
   // registering new artwork must not leave those views on the generic chip.

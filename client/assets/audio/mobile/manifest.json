@@ -221,6 +221,22 @@
       "m4a_bytes": 476979,
       "m4a_sha256": "f869b092a3f1f0e3d0f2fa5da6b24d0e3afa7f0dd7b00bd74616eb5c9515a83e"
     },
+    "candidates-v1/ember_launcher-hit": {
+      "sha256": "12aad71b6985e87d611283590ba26ca9e2542051a547515c2f6f9e0a4869ff1f",
+      "wav_bytes": 8424,
+      "ogg_bytes": 4405,
+      "ogg_sha256": "22b8fa3b7e5daa236a4e2a1686569f46141f72d96b050dbb7fa066dab439d1a7",
+      "m4a_bytes": 2359,
+      "m4a_sha256": "e792c84222a53f0f188d8fb698908859e1718da90e6b993ed0586df6de63975b"
+    },
+    "candidates-v1/ember_launcher-shot": {
+      "sha256": "2bd9a3ba534c7108e12bd3ca5135834fca7db326269e0e15d426762aafc3d566",
+      "wav_bytes": 16802,
+      "ogg_bytes": 5171,
+      "ogg_sha256": "274fc0c51c101822dabe9a56afbbf7ad88ffa7e168e3acb094dc4573361c4961",
+      "m4a_bytes": 3546,
+      "m4a_sha256": "d62e7bd6b8f8dd433c79adf8d9b51d2e57925adfc1cb8a260c24e77f3a6c4827"
+    },
     "candidates-v1/recoil_cannon-hit": {
       "sha256": "f8fe3b0851a636584cce222d04de77695645c30efccfcc037d05222593bc3db1",
       "wav_bytes": 8424,

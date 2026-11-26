@@ -174,7 +174,7 @@ def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=Fals
         **({'target_position':target_position} if target_position else {}),
         'core_attack':gun.definition.id=='core','power_id':e.state.players[side].core_type if gun.definition.id=='core' else '',
         'defense_type':kind,'secondary':secondary,'damage_kind':damage_kind,'simultaneous_tick':True,'rarity':gun.definition.rarity,
-        'signature':('quantum_echo' if damage_kind=='echo' else 'plasma_dot' if damage_kind=='dot' else 'missile_followup' if damage_kind=='followup' else
+        'signature':('quantum_echo' if damage_kind=='echo' else ('ember_burn' if gun.definition.id=='ember_launcher' else 'plasma_dot') if damage_kind=='dot' else 'missile_followup' if damage_kind=='followup' else
                      'quantum_fourth' if gun.definition.id=='quantum_repeater' and direct and ((gun.mechanic_state.get('v2_same_hits',0)+1) if gun.mechanic_state.get('v2_last_target')==target.instance_id else 1)%4==0 else
                      'block_bypass' if gun.definition.id=='shield_breaker' else 'chain' if secondary and gun.definition.id=='arc_cannon' else
                      'area' if secondary and gun.definition.id=='plasma_mortar' else '')})

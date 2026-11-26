@@ -26,6 +26,8 @@
     "Otomatik":"Automatic",
     "Seri Top":"Burst Cannon",
     "Kalkan Kırıcı":"Shield Breaker",
+    "Kor Fırlatıcı":"Ember Launcher",
+    "Kor Yanması: Arındırıcı silebilir":"Ember burn: Cleanser can remove it",
     "Tampon":"Buffer Shield",
     "Son Siper":"Last Bastion",
     "Arındırıcı":"Cleanser",

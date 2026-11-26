@@ -2187,6 +2187,20 @@ body[data-app-screen="rewards"] .season-reward-card > .season-reward-prize {
   .daily-meta-wheel.is-spinning .daily-meta-wheel-labels span > b { transition:none; }
 }
 .event-directory { margin-top:10px;display:grid;gap:9px; }
+.daily-challenge-card {
+  margin-top: 10px;
+  padding: 14px;
+  border: 1px solid rgba(79,196,202,.34);
+  border-radius: 14px;
+  background: linear-gradient(135deg,#153c58,#091b31);
+  color: #f4f9ff;
+}
+.daily-challenge-card h2 { margin: 0 0 5px; font-size: .83rem; color: #ffe079; }
+.daily-challenge-card p { margin: 6px 0; overflow-wrap: anywhere; }
+.daily-challenge-card details { margin: 9px 0; }
+.daily-challenge-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 6px; }
+.daily-challenge-card .event-register-button { padding: 5px 8px; }
+.daily-challenge-card [data-challenge="lab"] { background: linear-gradient(135deg,#a1e7d7,#64bfb9); border-color: #8cd9cf; }
 .event-directory button { position:relative;min-height:88px;padding:13px 42px 13px 14px;display:grid;align-content:center;gap:5px;border:1px solid rgba(79,196,202,.34);border-radius:14px;color:#f4f9ff;background:linear-gradient(135deg,#153c58,#091b31);text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.04); }
 .event-directory button:hover,.event-directory button:focus-visible { border-color:#69e6d4;background:linear-gradient(135deg,#194760,#0c253b); }
 .event-directory button > span { color:#62ead8;font:800 .46rem var(--gs-font-display);letter-spacing:.1em; }

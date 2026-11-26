@@ -90,8 +90,8 @@ def test_stock_audit_preserves_future_shortfall_and_closed_sources_without_mutat
     assert len(report['allocations']) == 7
     assert report['resource_totals'] == dict(circuit_credits=7140, flux_shards=525, module_shards=234)
     assert not report['next_two_cycles_after_s1']['stock_ready']
-    assert sum(t['create_and_review'] for t in report['full_cosmetic_two_cycle_baseline']['content_tasks']) == 12
-    assert sum(t['create_and_review'] for t in report['next_two_cycles_after_s1']['content_tasks']) == 18
+    assert sum(t['create_and_review'] for t in report['full_cosmetic_two_cycle_baseline']['content_tasks']) == 6
+    assert sum(t['create_and_review'] for t in report['next_two_cycles_after_s1']['content_tasks']) == 12
     assert {r['id'] for r in report['source_contracts'] if r['state'] == 'planned'} == {'daily_trial'}
     assert next(r for r in report['source_contracts'] if r['id'] == 'shop_collection')['state'] == 'supported'
     assert tool.REGISTRY.document == before

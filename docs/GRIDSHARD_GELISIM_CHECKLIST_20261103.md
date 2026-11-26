@@ -2,9 +2,9 @@
 
 **Tarih: 3 Kasım 2026 · Proje: mağaza, ödül, içerik ve yaşayan oyun**
 
-Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **78 iş** vardır: **26 yapılacak**, **34 dalda hazır; canlıda yok**, **2 çalışılıyor**, **9 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
+Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **78 iş** vardır: **17 yapılacak**, **40 dalda hazır; canlıda yok**, **5 çalışılıyor**, **9 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
 
-**Son plan güncellemesi: 2026-11-19.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.4.0, Android code15. Mağaza yayını kullanıcı tarafından teyit edilmiş. Aktif geliştirme 2.5.0; paket hazırlık hedefi 2026-12-21. Canlı sunucu geçişi S1 kapanışı/ödül kabulünden sonra; kesin bakım penceresi belirlenmedi. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
+**Son plan güncellemesi: 2026-11-27.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. Aktif geliştirme 2.6.0; yayın hedefi 2027-01-18. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
 
 ## 1. Proje dosyaları ve kullanım
 
@@ -48,12 +48,12 @@ Bütün sürümlerde mevcut onaylı sanat yönü korunur. Yön değişecekse ön
 
 | Durum | İçerik |
 | --- | --- |
-| Kayıtlı sunucu 2.4.0 | Mevcut oyun, oyuncu verisi ve kazanılmış haklar korunur; son yayın kanıtı deployment_status ve checkpoint içindedir. |
+| Kayıtlı sunucu 2.5.2 | Mevcut oyun, oyuncu verisi ve kazanılmış haklar korunur; son yayın kanıtı deployment_status ve checkpoint içindedir. |
 | S1 içeriği | Yayımlanmış config/season-releases kataloğu ve kullanılmış stok korunur; kaynak taslakları tekrar dağıtılmaz. |
 | Bu turda hazırlanan | Kaynaklı araştırma, teknik tasarım, 78 görev, sürümlü yayın kademeleri ve yerel plan doğrulama aracı. |
 | Uygulanacak | Yeni teklifler, seçim hakları, kapanış kurtarması, genel takvim kapısı, yeni ekranlar ve modlar. |
 
-Kayıtlı sunucu 2.4.0, Android code15. Mağaza yayını kullanıcı tarafından teyit edilmiş. Aktif geliştirme 2.5.0; paket hazırlık hedefi 2026-12-21. Canlı sunucu geçişi S1 kapanışı/ödül kabulünden sonra; kesin bakım penceresi belirlenmedi. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
+Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. Aktif geliştirme 2.6.0; yayın hedefi 2027-01-18. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
 
 ## 4. Teslim dilimleri ve çıkış kapıları
 
@@ -67,7 +67,7 @@ Kayıtlı sunucu 2.4.0, Android code15. Mağaza yayını kullanıcı tarafından
 
 R1/R2/R3 bir takvim günü veya kesin sürüm sözü değildir. Tek geliştirici için aynı anda bir büyük backend/motor işi ve bir küçük görsel paket önerilir. S≈1–2, M≈3–5, L≈6–10 geliştirici günü taslak efor bandıdır; sanat, cihaz QA ve beklemeler ayrıca tahmin edilir. XL işe başlamadan daha küçük alt işler ayrılır. Efor bantlarının toplamı teslim tarihi olarak kullanılmaz.
 
-**Sıradaki çalışma 2.5.0:** aktif sürüm briefi ve görev önkoşulları izlenir. Tamamlanan yayın ile açık cihaz/ses/operasyon kabulü ayrı kaydedilir; eski görevin durumu yeni iş veya sürüm numarasıyla otomatik tamamlanmış sayılmaz.
+**Sıradaki çalışma 2.6.0:** aktif sürüm briefi ve görev önkoşulları izlenir. Tamamlanan yayın ile açık cihaz/ses/operasyon kabulü ayrı kaydedilir; eski görevin durumu yeni iş veya sürüm numarasıyla otomatik tamamlanmış sayılmaz.
 
 ### 4.1. Sürümlere göre açık yayın planı
 
@@ -699,24 +699,26 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 <a id="card-02"></a>
 
 - [ ] **CARD-02 — Kor Fırlatıcı ile ikinci dönem kart stoğunu hazırla**
-  - Durum: Yapılacak. Öncelik: P1; rol: Oyun motoru / sanat / denge; efor: XL.
+  - Durum: Çalışılıyor. Öncelik: P1; rol: Oyun motoru / sanat / denge; efor: XL.
   - Önkoşullar: CARD-01.
   - Mevcut bağlar: `server/data/season_module_releases_v2.json`, `server/app/season_module_releases.py`, `server/app/game/engine.py`, `docs/planning/ember-launcher-release.md`.
   - Yeni teslim önerisi: `docs/planning/ember-launcher-release.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Planlı ember_launcher için yanma, arındırma/karşı oyun ve okunabilir süre/hasar göstergesi hazırlanır.
   - Kabul 2: S2 Geri Tepme Topu, S3 Kor Fırlatıcı ile en az birer yeni hazır modül alır; yalnız S1 mevcut 24 modülle başlar. Planlı kart hazır sayılmaz.
+  - Geçmiş hazırlık kanıtı: `docs/planning/ember-launcher-release.md`, `server/app/game/ember_launcher.py`, `server/tests/game/test_ember_launcher.py`, `client/assets/ui/module-candidates-v1/ember_launcher-directions.json`, `tools/rehearse_s3_server_profile.py`.
 
 <a id="reward-04"></a>
 
-- [ ] **REWARD-04 — Katkı ve ustalık ödül bütçelerini tanımla**
-  - Durum: Yapılacak. Öncelik: P1; rol: Oyun tasarımı / backend; efor: M.
+- [x] **REWARD-04 — Katkı ve ustalık ödül bütçelerini tanımla**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Oyun tasarımı / backend; efor: M.
   - Önkoşullar: ECON-01.
   - Mevcut bağlar: `server/app/season_competition.py`, `server/app/team_tournament.py`, `server/app/player_progression.py`.
   - Yeni teslim önerisi: `docs/planning/participation-reward-budget.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Sıralama prestiji ile sınırlı katkı kaynak ödülü ayrılır; yalnız ilk üç dışında erişilebilir hedef tanımlanır.
   - Kabul 2: AI, eğitim, teslim olma ve tekrar maç istismarı için uygunluk/tavan açıkça yazılır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/participation-reward-budget.md`.
 
 <a id="ui-05"></a>
 
@@ -742,35 +744,38 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 <a id="analyt-02"></a>
 
 - [ ] **ANALYT-02 — Baz rapor ve deney karar dosyasını hazırla**
-  - Durum: Yapılacak. Öncelik: P1; rol: Ürün / analiz; efor: M.
+  - Durum: Çalışılıyor. Öncelik: P1; rol: Ürün / analiz; efor: M.
   - Önkoşullar: ANALYT-01, RELEASE-01.
   - Mevcut bağlar: `tools/product_analytics_report.py`, `server/app/product_analytics.py`.
   - Yeni teslim önerisi: `docs/planning/liveops-experiment-decisions.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md), [2.9.0](planning/releases/2.9.0.md).
   - Kabul 1: İlk iki haftalık baz çizgi, kohort uygunluğu, onaylı örneklem yanlılığı ve ana/koruyucu metrikler yazılır.
   - Kabul 2: Beş kişilik rapor eşiği yeterli deney örneklemi sayılmaz; sonuçta devam/düzelt/durdur kararı kayıt altına alınır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/liveops-experiment-decisions.md`, `server/app/analytics_journey.py`.
 
 <a id="live-02"></a>
 
-- [ ] **LIVE-02 — Günlük Devre Deneyi sunucu prototipini geliştir**
-  - Durum: Yapılacak. Öncelik: P0; rol: Oyun motoru / backend; efor: L.
+- [x] **LIVE-02 — Günlük Devre Deneyi sunucu prototipini geliştir**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P0; rol: Oyun motoru / backend; efor: L.
   - Önkoşullar: LIVE-01, REWARD-04, DATA-01.
   - Mevcut bağlar: `server/app/game/engine.py`, `server/app/game/pvp_runner.py`, `server/app/reward_delivery.py`.
   - Yeni teslim önerisi: `server/app/challenge_rules.py`, `server/tests/test_daily_challenge.py`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Gün/tohum/altılı deste/kural/başarı sunucuya aittir; tekrar oynanabilir tek kısa görev hazırlanır.
   - Kabul 2: İlk başarı ödülü kalıcı tekildir; tarih değişimi, iptal, AI sonuç doğrulaması ve tekrar istismarı test edilir.
+  - Geçmiş hazırlık kanıtı: `tools/prototype_daily_challenge.py`, `server/app/challenge_rules.py`, `server/app/daily_challenge.py`, `server/tests/test_daily_challenge.py`.
 
 <a id="live-03"></a>
 
-- [ ] **LIVE-03 — Etkinlik girişini ve Bugünün Deneyi akışını bağla**
-  - Durum: Yapılacak. Öncelik: P1; rol: İstemci / içerik; efor: M.
+- [x] **LIVE-03 — Etkinlik girişini ve Bugünün Deneyi akışını bağla**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: İstemci / içerik; efor: M.
   - Önkoşullar: LIVE-02, UI-04.
   - Mevcut bağlar: `client/index.html`, `client/src/app.js`, `client/assets/ui/events-v2`.
   - Yeni teslim önerisi: `client/src/liveops/event-view.js`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Başlamadan hedef, kural, süre ve ödül; tamamlandıktan sonra sonuç ve tekrar seçeneği görünür.
   - Kabul 2: Günlük meta ile deney ayrılır; aynı anda tek özel vitrin ve alternatif ana savaş erişimi korunur.
+  - Geçmiş hazırlık kanıtı: `client/src/liveops/event-view.js`, `e2e/season-cosmetics.spec.js`.
 
 <a id="live-07"></a>
 
@@ -785,30 +790,32 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="live-12"></a>
 
-- [ ] **LIVE-12 — Haftanın Kuralı için sınırlı etkinlik şablonu hazırla**
-  - Durum: Yapılacak. Öncelik: P1; rol: Oyun tasarımı / backend; efor: M.
+- [x] **LIVE-12 — Haftanın Kuralı için sınırlı etkinlik şablonu hazırla**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Oyun tasarımı / backend; efor: M.
   - Önkoşullar: LIVE-02.
   - Mevcut bağlar: `server/app/module_roster.py`, `server/app/game/engine.py`.
   - Yeni teslim önerisi: `docs/planning/weekly-rule-template.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Tek anlaşılır kural farkı ve farklı deste problemi için en az dört içerik briefi hazırlanır.
   - Kabul 2: Normal arena etkilenmez; farklı tohum tek başına yeni içerik sayılmaz, ödül kaynağı için ek stok hesaplanır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/weekly-rule-template.md`, `server/tests/test_daily_challenge.py`.
 
 <a id="play-01"></a>
 
-- [ ] **PLAY-01 — Ödülsüz deste deneme alanını geliştir**
-  - Durum: Yapılacak. Öncelik: P1; rol: Oyun motoru / istemci; efor: L.
+- [x] **PLAY-01 — Ödülsüz deste deneme alanını geliştir**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Oyun motoru / istemci; efor: L.
   - Önkoşullar: BASE-03.
   - Mevcut bağlar: `server/app/game/engine.py`, `server/app/player_profile.py`, `client/src/app.js`.
   - Yeni teslim önerisi: `docs/planning/deck-lab-flow.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Dengeli AI ile hızlı tekrar, deste kaydetme ve sınırlı etkinlik kartı denemesi tasarlanır.
   - Kabul 2: Sahip olunmayan kart gerçek koleksiyona eklenmez; normal savaş/mağaza ödülü üretmez.
+  - Geçmiş hazırlık kanıtı: `docs/planning/deck-lab-flow.md`, `server/tests/test_local_ai_lifecycle.py`, `e2e/season-cosmetics.spec.js`.
 
 <a id="release-03"></a>
 
 - [ ] **RELEASE-03 — 2.6.0 günlük deney pilotunu değerlendirmeye aç**
-  - Durum: Yapılacak. Öncelik: P0; rol: Ürün / QA / operasyon; efor: L.
+  - Durum: Çalışılıyor. Öncelik: P0; rol: Ürün / QA / operasyon; efor: L.
   - Önkoşullar: RELEASE-02, LIVE-03, ANALYT-02, REWARD-04, CARD-02, COS-06, LIVE-01, BASE-03, PLAY-01, LIVE-12.
   - Mevcut bağlar: `.github/workflows/quality.yml`, `e2e/battle-render-budget.spec.js`.
   - Yeni teslim önerisi: `docs/planning/release-r3-evidence.md`.
@@ -816,6 +823,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: Devre Deneyi, ilk başarı/tekrar, gün değişimi ve gerçek ödül makbuzu uçtan uca doğrulanır.
   - Kabul 2: Tek etkinlik vitrini, yeterli yeni ödül stoğu, koruyucu kalite ölçüleri ve devam/düzelt/durdur kararı tanımlanır.
   - Kabul 3: S3 için COS-02 ikinci altı öğelik kilometre taşı ve Kor Fırlatıcı hazırdır; lisans ikincil, Devre Deneyi ana kapsamdır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/release-r3-evidence.md`, `tools/rehearse_s3_server_profile.py`, `tools/prepare_s3_mobile_candidate.py`, `server/tests/test_followup_season_closeout.py`.
 
 <a id="ret-01"></a>
 
@@ -840,14 +848,15 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="cos-06"></a>
 
-- [ ] **COS-06 — 2.6.0 için altı özgün oyuncu kozmetiğini teslim et**
-  - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
+- [x] **COS-06 — 2.6.0 için altı özgün oyuncu kozmetiğini teslim et**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
   - Önkoşullar: COS-01.
   - Mevcut bağlar: `docs/planning/two-cycle-art-manifest.md`, `server/data/cosmetic_releases_v1.json`, `client/src/liveops-cosmetic-catalog.js`, `client/src/liveops-cosmetics-v1.css`, `e2e/liveops-cosmetics.spec.js`, `docs/planning/two-cycle-production-calendar.md`.
   - Yeni teslim önerisi: `docs/planning/art-2.6.0-acceptance.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
   - Kabul 1: Reaktör Kepengi, Prizma Yuvası, Türbin Dişlisi: üç çerçeve ve üç zemin; her biri ayrı tasarım kimliği, özgün geometri, TR/EN, kilit/sahiplik/kuşanma ve 320/393 px kabulü alır.
   - Kabul 2: Sezon yolu/sıralama/son hafta için üç çift tekil tahsis edilir; diğer haftaların kaynak profili ayrıca hesaplanır. Bu altı öğe mağaza veya takım stoğu sayılmaz; COS-02 üst işi yalnız bütün üç grup bitince kapanır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/art-2.6.0-acceptance.md`, `docs/planning/s3-reward-draft-v1.json`, `e2e/season-cosmetics.spec.js`.
 
 <a id="audio-04"></a>
 

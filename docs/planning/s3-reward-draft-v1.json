@@ -1,0 +1,236 @@
+{
+  "status": "draft",
+  "runtime_activation": false,
+  "player_items": [
+    "reactor_shutter_frame",
+    "reactor_shutter_background",
+    "prism_cradle_frame",
+    "prism_cradle_background",
+    "turbine_gear_frame",
+    "turbine_gear_background"
+  ],
+  "team_items": [
+    "abyss_sigil",
+    "abyss_team_frame",
+    "abyss_team_name"
+  ],
+  "budget": {
+    "circuit_credits": 7140,
+    "flux_shards": 525,
+    "module_shards": 215
+  },
+  "calendar": {
+    "id": "gridshard_2027_01_25",
+    "season_number": 3,
+    "status": "draft",
+    "starts_at": "2027-01-25T00:00:00Z",
+    "ends_at": "2027-02-22T00:00:00Z",
+    "team_starts_at": "2027-01-25T00:00:00Z",
+    "minimum_server_version": "2.6.0",
+    "new_module_ids": [
+      "ember_launcher"
+    ],
+    "free_economy_revision": 1,
+    "source_hashes": {
+      "season_road:gridshard_2027_01_25": "4338759364572e9223db797affedaa875df523e995c7a27b5e817d68155374a6",
+      "season_leaderboard:gridshard_2027_01_25": "3745bb061f4c6fbc6119ca0e297a794c5316a00f057edcd82b1ae1ec792912a7",
+      "team_tournament:2027-01-25": "3e70d9d3e83848c995c4e53342dc1cce4338b4dc814ce229700737443055741d",
+      "weekly_tournament:2027-W04": "bb824eedfc61642265e7ac3cf585fbc5acad9f58e9208c4acc10c64dace7df09",
+      "weekly_tournament:2027-W05": "d75fe2ade45d47483be3649fa23419615c4d79679d8c1a87a603ab929abaf001",
+      "weekly_tournament:2027-W06": "a0a546cac1ae3dc7bc17fe2751f3accfe4c89ef325b2b13cfb3ec32202966d09",
+      "weekly_tournament:2027-W07": "41921a15d557a63235bb450ac4dd555f4f9d9a01a8457a9995910f303fbd044a"
+    },
+    "resource_budget": {
+      "circuit_credits": 7140,
+      "flux_shards": 525,
+      "module_shards": 215
+    },
+    "budget_sources": {
+      "server/data/reward_definitions_v1.json": "c85cee1677a22a43d961479519bb8f6429d5975dc2a3f63d5105a7578dd4166e",
+      "server/data/free_economy_rewards_v1.json": "f7a1a38252accd446d1ec51885ab28fe2d409aa7a5d7ca969e85c1c461f1c102",
+      "server/app/season_competition.py": "de50a0e209cb7f3af87bb53f18c1eb3b6cca41571fd3c338899d451097aeed8c",
+      "server/app/player_profile.py": "dfb25aaf1aa164ffd3eca65b159354a041d0419bf8a6d7a961ae88af78b49e52"
+    },
+    "content_hash": "6de5f5f6ab9ea35fb3e06d5e20f0f4f402ed8f1f9416930b0239437f90c62fde"
+  },
+  "releases": [
+    {
+      "id": "s3-reactor_shutter",
+      "source": "season_road",
+      "period_id": "gridshard_2027_01_25",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 40,
+          "cosmetics": {
+            "avatar_frame_id": "reactor_shutter_frame",
+            "profile_background_id": "reactor_shutter_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3-prism_cradle",
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2027_01_25",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "prism_cradle_frame",
+            "profile_background_id": "prism_cradle_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3-team-derin-akim",
+      "source": "team_tournament",
+      "period_id": "2027-01-25",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "team_emblem_id": "abyss_sigil",
+            "team_frame_id": "abyss_team_frame",
+            "team_name_color_id": "abyss_team_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3-resources-1",
+      "source": "weekly_tournament",
+      "period_id": "2027-W04",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1200,
+            "flux_shards": 90,
+            "module_definition_id": "burst_cannon",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 760,
+            "flux_shards": 55,
+            "module_definition_id": "burst_cannon",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 420,
+            "flux_shards": 30,
+            "module_definition_id": "burst_cannon",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3-resources-2",
+      "source": "weekly_tournament",
+      "period_id": "2027-W05",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1200,
+            "flux_shards": 90,
+            "module_definition_id": "barrier",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 760,
+            "flux_shards": 55,
+            "module_definition_id": "barrier",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 420,
+            "flux_shards": 30,
+            "module_definition_id": "barrier",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3-resources-3",
+      "source": "weekly_tournament",
+      "period_id": "2027-W06",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1200,
+            "flux_shards": 90,
+            "module_definition_id": "railgun",
+            "module_shards": 27
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 760,
+            "flux_shards": 55,
+            "module_definition_id": "railgun",
+            "module_shards": 18
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 420,
+            "flux_shards": 30,
+            "module_definition_id": "railgun",
+            "module_shards": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "s3-turbine_gear",
+      "source": "weekly_tournament",
+      "period_id": "2027-W07",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "turbine_gear_frame",
+            "profile_background_id": "turbine_gear_background"
+          }
+        }
+      ]
+    }
+  ]
+}

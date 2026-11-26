@@ -48,7 +48,7 @@ def module_signature_badges(player,module,elapsed_ms):
     state=module.mechanic_state;badges=[]
     mark=module.debuffs.get('core_execution')
     if mark:badges.append({'kind':'execution','value':max(0,ceil((mark.data['execute_at_ms']-elapsed_ms)/1000))})
-    for key,kind in (('plasma_dot','plasma_dot'),('missile_followup','fuse')):
+    for key,kind in (('plasma_dot','plasma_dot'),('ember_burn','ember_burn'),('missile_followup','fuse')):
         effect=module.debuffs.get(key)
         if effect and not effect.is_expired(elapsed_ms):badges.append({'kind':kind,'value':effect.data.get('ticks',1),'remaining_ms':max(0,effect.expires_at_ms-elapsed_ms)})
     ward=module.persistent_effects.get('v7_cleanse_guard')

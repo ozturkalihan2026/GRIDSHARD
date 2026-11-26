@@ -29,7 +29,7 @@ function fixture(spec) {
   const request = (url, response = false) => new Promise((resolve, reject) => pending.push({url, reject,
     resolve:payload => resolve(response ? {ok:true, json:async () => payload} : payload)}));
   const context = vm.createContext({
-    document:{hidden:false,getElementById:get}, participantPlayerId:'own',
+    document:{hidden:false,getElementById:get,body:{dataset:{appScreen:spec[0]}}}, participantPlayerId:'own',
     teamState:null, socialState:null, eventsState:null, dailyMetaState:null, leaderboardPayload:null,
     requestJsonWithDeadline:url => request(url),
     fetchWithDeadline:async (url, _options, _timeout, consume) => {
@@ -38,6 +38,7 @@ function fixture(spec) {
     renderTeamSections() {}, setTeamActionStatus() {}, setFriendsStatus() {},
     renderTeamHub:() => paints.push('team'), renderFriendsScreen:() => paints.push('social'),
     renderEventsHub:() => paints.push('events'), renderDailyMetaCard:() => paints.push('daily-card'),
+    challengeView:{refresh:() => paints.push('challenge')},
     renderDailyMetaDialog:() => paints.push('daily'), renderLeaderboard:() => paints.push('leaderboard'),
     loadDailyMetaState:() => paints.push('daily-load'), afterStartup:fn => startup.push(fn),
   });

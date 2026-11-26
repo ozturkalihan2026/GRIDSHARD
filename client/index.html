@@ -848,6 +848,19 @@
         <p id="daily-meta-description">Meta çarkını çevirerek bugünkü oyun planını belirle.</p>
         <span id="daily-meta-effect" class="daily-meta-effect" hidden></span>
       </header>
+      <article id="daily-challenge-card" class="tournament-panel event-overview-card daily-challenge-card" hidden>
+        <h2 data-challenge="heading">Günlük Devre Deneyi</h2>
+        <strong data-challenge="title"></strong>
+        <p data-challenge="objective"></p>
+        <p data-challenge="reward"></p>
+        <p data-challenge="status" class="mobile-action-status" role="status"></p>
+        <div data-challenge="actions" class="daily-challenge-actions"></div>
+        <details>
+          <summary data-challenge="journal-title">Keşif Günlüğü</summary>
+          <ul data-challenge="journal"></ul>
+        </details>
+        <button type="button" data-challenge="lab" class="event-register-button">Ödülsüz deste dene</button>
+      </article>
       <h2 id="event-directory-heading" class="event-directory-heading">Turnuvalar</h2>
       <nav class="event-directory" aria-labelledby="event-directory-heading">
         <button type="button" data-open-screen="weekly-event">
@@ -2074,6 +2087,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/canon-data.js"></script>
   <script src="./src/module-layer-data.js"></script>
   <script src="./src/battle/recoil-cannon-art-data.js"></script>
+  <script src="./src/battle/ember-launcher-art-data.js"></script>
+  <script src="./src/liveops/event-view.js"></script>
   <script src="./src/module-device-art.js"></script>
   <script src="./src/battle/module-motion.js"></script>
   <script src="./src/battle/recoil-cannon-presentation.js"></script>

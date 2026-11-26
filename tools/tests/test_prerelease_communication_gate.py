@@ -46,7 +46,10 @@ def test_historical_calendar_is_preserved_and_s1_change_has_a_distinct_revision(
               ('2027-03-22','2027-04-19'),('2027-04-19','2027-05-17')]
     actual = [(r['season']['starts_on'],r['season']['ends_on']) for r in calendar['releases']]
     assert actual == [('2026-11-24','2026-12-22'), *expected[1:]]
-    assert calendar['releases'][1]['season']['start_mode'] == 'manual'
+    season2 = calendar['releases'][1]['season']
+    assert season2['start_mode'] == 'automatic'
+    assert season2['requires_previous_season_closeout'] is True
+    assert season2['delivery_version'] == '2.5.2'
     assert CATALOG['announcements'][0]['superseded_by'] == 'preview-s1-automatic-opening-20261124'
     months_tr={1:'Ocak',2:'Şubat',3:'Mart',4:'Nisan',5:'Mayıs',11:'Kasım',12:'Aralık'}
     months_en={1:'January',2:'February',3:'March',4:'April',5:'May',11:'November',12:'December'}

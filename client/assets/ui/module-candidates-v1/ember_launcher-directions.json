@@ -1,0 +1,198 @@
+{
+  "module_id": "ember_launcher",
+  "candidate": true,
+  "frames": [
+    {
+      "id": "y00",
+      "angle_deg": 0,
+      "file": "ember_launcher-y00.webp",
+      "sha256": "88a09d25957fd050966c4da8c5aaf007f63ee3ef03ecf1581329cea8944309d9",
+      "bounds": [
+        49,
+        13,
+        322,
+        353
+      ]
+    },
+    {
+      "id": "y14",
+      "angle_deg": 315,
+      "file": "ember_launcher-y14.webp",
+      "sha256": "72030aaffed554680c54a0e821d88ef46d0912cf20a265feedc507cfa841f0ca",
+      "bounds": [
+        47,
+        17,
+        332,
+        353
+      ]
+    },
+    {
+      "id": "y12",
+      "angle_deg": 270,
+      "file": "ember_launcher-y12.webp",
+      "sha256": "ce97aa88f4f4288be43546fa0b77fb55a7fcfca91f63f37e3b6d875983b084ad",
+      "bounds": [
+        61,
+        11,
+        305,
+        352
+      ]
+    },
+    {
+      "id": "y10",
+      "angle_deg": 225,
+      "file": "ember_launcher-y10.webp",
+      "sha256": "31a44f5d2fcefbb5a4dedeb7c065712b77be65e4b25ddee8008caafe6822c23d",
+      "bounds": [
+        43,
+        15,
+        318,
+        354
+      ]
+    },
+    {
+      "id": "y08",
+      "angle_deg": 180,
+      "file": "ember_launcher-y08.webp",
+      "sha256": "d3082053d9d2e36b56e242106c74b0fc06d3771a773f7111461b1f15456710d0",
+      "bounds": [
+        50,
+        19,
+        331,
+        354
+      ]
+    },
+    {
+      "id": "y06",
+      "angle_deg": 135,
+      "file": "ember_launcher-y06.webp",
+      "sha256": "862918c852ee0ac210889d9e10e9d7bda680a7dc6e58c99679d6aa215c486f80",
+      "bounds": [
+        54,
+        18,
+        327,
+        354
+      ]
+    },
+    {
+      "id": "y04",
+      "angle_deg": 90,
+      "file": "ember_launcher-y04.webp",
+      "sha256": "47e0eaa05e25cc20c6b0a1d93b82de407ed306c99194f275fcc2438e3635f317",
+      "bounds": [
+        56,
+        17,
+        306,
+        358
+      ]
+    },
+    {
+      "id": "y02",
+      "angle_deg": 45,
+      "file": "ember_launcher-y02.webp",
+      "sha256": "f7af3a46e94749de8e358623e8ee72af4d06fbbeb01501080e0254002052a960",
+      "bounds": [
+        43,
+        18,
+        321,
+        357
+      ]
+    },
+    {
+      "id": "y15",
+      "angle_deg": 337.5,
+      "file": "ember_launcher-y15.webp",
+      "sha256": "a77fbd88ecd458789cf5901e8473a575131a4b8dd42af691de7dbf265d7aa563",
+      "bounds": [
+        62,
+        24,
+        308,
+        338
+      ]
+    },
+    {
+      "id": "y01",
+      "angle_deg": 22.5,
+      "file": "ember_launcher-y01.webp",
+      "sha256": "403df26a5120408e3b107c59f232c096d0f3aec3e7ae54ad26afd97444352087",
+      "bounds": [
+        68,
+        25,
+        301,
+        338
+      ]
+    },
+    {
+      "id": "y03",
+      "angle_deg": 67.5,
+      "file": "ember_launcher-y03.webp",
+      "sha256": "dfe8e996b78c548f9248a6d8277e3e044bd92ec05340e6eac2dcfd49c43e978e",
+      "bounds": [
+        65,
+        24,
+        297,
+        335
+      ]
+    },
+    {
+      "id": "y05",
+      "angle_deg": 112.5,
+      "file": "ember_launcher-y05.webp",
+      "sha256": "7f3fff4acca50f0e24c833094cd35b5c8228d3f4490c91505be57965b6336f18",
+      "bounds": [
+        62,
+        23,
+        299,
+        334
+      ]
+    },
+    {
+      "id": "y07",
+      "angle_deg": 157.5,
+      "file": "ember_launcher-y07.webp",
+      "sha256": "affb4440466cead9c77a76f6c995306143deb2fd5a0274f03110d69d040cec5f",
+      "bounds": [
+        59,
+        23,
+        309,
+        335
+      ]
+    },
+    {
+      "id": "y09",
+      "angle_deg": 202.5,
+      "file": "ember_launcher-y09.webp",
+      "sha256": "806e76b16efa391704b4e3222356b0b739cb3eba883b48a21eed6c5b8072486c",
+      "bounds": [
+        66,
+        19,
+        300,
+        339
+      ]
+    },
+    {
+      "id": "y11",
+      "angle_deg": 247.5,
+      "file": "ember_launcher-y11.webp",
+      "sha256": "868c7b8c3de70b0fd393103b580213eaadfe32b16d453c6d2d7541b4b6b06b66",
+      "bounds": [
+        78,
+        29,
+        320,
+        354
+      ]
+    },
+    {
+      "id": "y13",
+      "angle_deg": 292.5,
+      "file": "ember_launcher-y13.webp",
+      "sha256": "94f5f9e2b9b45e74fed8f23be96b919422acff6afd595dd070716ac2b6de1313",
+      "bounds": [
+        64,
+        29,
+        305,
+        354
+      ]
+    }
+  ]
+}

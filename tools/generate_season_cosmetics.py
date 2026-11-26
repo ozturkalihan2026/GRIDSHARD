@@ -1,4 +1,4 @@
-"""Six authored season SVGs. No catalog publication, ownership or S1 mutation."""
+"""Authored season SVGs in GRIDSHARD's beveled metal and enamel style."""
 from pathlib import Path
 import argparse
 import hashlib
@@ -116,8 +116,60 @@ def broken_ring_background():
     return svg(body+rivet(61,48,6)+rivet(40,219,6)+rivet(609,111,6), True)
 
 
+def reactor_shutter_frame():
+    return svg(path('M9 43 25 17 48 13 42 29 28 38 23 55H9Z M119 43 103 17 80 13 86 29 100 38 105 55H119Z','url(#iron)')
+        +path('M9 76H23L29 93 47 102 48 119 23 114 9 92Z M119 76H105L99 93 81 102 80 119 105 114 119 92Z','url(#copper)')
+        +path('M45 8H83L75 24H53Z M45 120H83L75 104H53Z','url(#gold)')
+        +path('M13 57H25V73H13Z M103 57H115V73H103Z','url(#enamel)',width=2)
+        +rivet(22,34)+rivet(106,34)+rivet(22,96)+rivet(106,96))
+
+
+def reactor_shutter_background():
+    return svg('<rect width="640" height="240" rx="20" fill="url(#ground)"/>'
+        +path('M0 195 127 166 177 188 158 240H0Z M640 195 513 166 463 188 482 240H640Z','url(#iron)',width=5)
+        +path('M164 240 200 197 278 189 320 209 362 189 440 197 476 240Z','url(#slate)',width=5)
+        +path('M192 224 269 203 320 218 371 203 448 224 463 240H177Z','url(#gold)',width=2)
+        +path('M0 0H97L139 29 111 51 53 27H0Z M640 0H543L501 29 529 51 587 27H640Z','url(#copper)',width=4)
+        +rivet(124,192,6)+rivet(516,192,6), True)
+
+
+def prism_cradle_frame():
+    return svg(path('M8 42 35 9H93L120 42V86L93 119H35L8 86Z M23 47V81L42 102H86L105 81V47L85 26H43Z','url(#slate)')
+        +path('M14 43 37 14H52L41 25 26 46V79L15 85Z M114 43 91 14H76L87 25 102 46V79L113 85Z','url(#iron)')
+        +path('M47 99 54 88H74L84 103 64 123 45 104Z','url(#enamel)')
+        +path('M64 94 54 103 64 116 75 103Z','#b7efec',width=1)+rivet(40,18)+rivet(88,18))
+
+
+def prism_cradle_background():
+    return svg('<rect width="640" height="240" rx="20" fill="url(#ground)"/>'
+        +path('M78 0H0V240H137L172 198 136 149 146 58Z','url(#slate)',width=5)
+        +path('M77 20 141 78 113 189 37 154 20 81Z','url(#enamel)',width=4)
+        +path('M77 20 96 91 37 154 20 81Z','#8cd4d2',width=2)
+        +path('M96 91 141 78 113 189 37 154Z','#266871',width=2)
+        +path('M640 203H516L467 240H640Z M0 204H126L170 240H0Z','url(#iron)',width=5)
+        +rivet(568,217,6), True)
+
+
+def turbine_gear_frame():
+    body = path('M46 13 48 5H80L82 13 97 22 106 20 119 42 111 48V80L119 86 106 108 97 106 82 115 80 123H48L46 115 31 106 22 108 9 86 17 80V48L9 42 22 20 31 22Z M32 43V85L45 99H83L96 85V43L83 29H45Z','url(#iron)')
+    body += path('M46 13 48 5H80L82 13 76 20H50Z M46 115 48 123H80L82 115 76 108H50Z','url(#gold)',width=2)
+    return svg(body+path('M22 43 31 47V80L22 85Z M106 43 97 47V80L106 85Z','url(#slate)',width=2)
+        +rivet(31,32)+rivet(97,32)+rivet(31,96)+rivet(97,96))
+
+
+def turbine_gear_background():
+    return svg('<rect width="640" height="240" rx="20" fill="url(#ground)"/>'
+        +path('M640 0H545L522 23 490 27 483 47 458 62 471 83 450 111 467 138 459 167 489 181 491 211 524 222 540 240H640Z','url(#iron)',width=5)
+        +path('M640 30 562 30 518 61 491 109 500 163 545 207H640Z','url(#slate)',width=5)
+        +path('M640 53 593 53 566 105 529 84 511 113 568 144 543 174 579 189 616 139H640Z','url(#gold)',width=4)
+        +path('M640 93H603L579 117 606 147H640Z','url(#enamel)',width=4)
+        +path('M0 208H115L160 240H0Z','url(#copper)',width=5)+rivet(515,150,6), True)
+
+
 ART = {f.__name__: f for f in (magnetic_bridge_frame, magnetic_bridge_background,
-    copper_weave_frame, copper_weave_background, broken_ring_frame, broken_ring_background)}
+    copper_weave_frame, copper_weave_background, broken_ring_frame, broken_ring_background,
+    reactor_shutter_frame, reactor_shutter_background, prism_cradle_frame, prism_cradle_background,
+    turbine_gear_frame, turbine_gear_background)}
 
 
 def main():

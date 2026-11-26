@@ -100,7 +100,7 @@ MODULES = {
 # Follow-up cards need both an accepted cumulative release and a real runtime
 # roster entry. Planned concepts do not create ownership or reward eligibility.
 from .module_roster import MODULE_SPECS
-from .season_module_releases import published_module_progression
+from .season_module_releases import module_available, published_module_progression
 MODULES.update(published_module_progression(MODULES, MODULE_SPECS, ARENA_MINIMUM_RATING_BY_INDEX))
 # 12 Ekim 2026 öncesinin kupa ölçeği (değişmez kayıt): 12 arena 300'er kupa;
 # 3600'den sonra 200'er kupalık beş lig, Şampiyonlar I-V ve 5600'den itibaren
@@ -439,12 +439,13 @@ def trophy_delta(player_rating: int, opponent_rating: int, score: float) -> int:
     correction = max(-8, min(8, int((opponent_rating - player_rating) / 100) * 2))
     return (25 if score >= 1 else -20) + correction
 
-def unlocked_module_ids(rating: int, legacy_ids=()) -> tuple[str, ...]:
+def unlocked_module_ids(rating: int, legacy_ids=(), *, moment=None) -> tuple[str, ...]:
     """Kupayla açılan modüller ve hesabın eski dağıtımdan kalan açılışları."""
     legacy = set(legacy_ids or ())
     return tuple(
         key for key, item in MODULES.items()
-        if rating >= item["unlock_trophies"] or key in legacy
+        if (rating >= item["unlock_trophies"] or (key in legacy and 'source_release' not in item))
+        and module_available(key, moment)
     )
 
 

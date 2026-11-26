@@ -298,6 +298,9 @@
     ...(global.GridshardModulePresentation?.recoil_cannon?{
       recoil_cannon_hit:{asset:"./assets/audio/candidates-v1/recoil_cannon-hit.wav",gain:.32,identity:'Geri Tepme Topu · metal isabeti'}
     }:{}),
+    ...(global.GridshardModulePresentation?.ember_launcher?{
+      ember_launcher_hit:{asset:"./assets/audio/candidates-v1/ember_launcher-hit.wav",gain:.28,identity:'Kor Fırlatıcı · kor isabeti'}
+    }:{}),
     core_resonance_activate:{asset:"./assets/audio/core_resonance_activate.wav",gain:0.78,identity:"core v6 resonance activate"},
     core_resonance_shot:{asset:"./assets/audio/core_resonance_shot.wav",gain:0.58,identity:"core v6 resonance shot"},
     core_guardian_activate:{asset:"./assets/audio/core_guardian_activate.wav",gain:0.78,identity:"core v6 guardian activate"},

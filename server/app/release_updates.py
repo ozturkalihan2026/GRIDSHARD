@@ -1,4 +1,5 @@
 """Version-keyed system mail; persisted read/dismiss IDs survive each release."""
+from datetime import datetime
 import json
 from pathlib import Path
 import re
@@ -33,6 +34,7 @@ def update_notices(releases: list[dict], current_version: str) -> tuple[dict, ..
             "body_tr": release["body_tr"],
             "body_en": release["body_en"],
             **({"release_date": release["release_date"]} if release.get("release_date") else {}),
+            **({"publish_at": release["publish_at"]} if release.get("publish_at") else {}),
         })
     if current_version not in seen:
         raise ValueError(f"Add system update notes for release {current_version}")
@@ -43,3 +45,11 @@ INBOX_UPDATE_NOTICES = update_notices(
     json.loads((Path(__file__).resolve().parents[1] / "data/game_updates.json").read_text(encoding="utf-8")),
     VERSION,
 )
+
+
+def active_update_notices(moment):
+    return [
+        {key: value for key, value in item.items() if key != 'publish_at'}
+        for item in INBOX_UPDATE_NOTICES
+        if not item.get('publish_at') or moment >= datetime.fromisoformat(item['publish_at'])
+    ]

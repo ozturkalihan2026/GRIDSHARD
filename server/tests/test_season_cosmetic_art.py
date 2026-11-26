@@ -18,13 +18,13 @@ def season_rows(data):
     return [r for r in data['items'] if r['look']['pattern'] in art.AUTHORED_SEASON_PATTERNS]
 
 
-def test_six_authored_sources_are_approved_competition_art_without_grants():
+def test_twelve_authored_sources_are_approved_competition_art_without_grants():
     registry = art.CosmeticReleaseRegistry(document()); rows = season_rows(registry.document)
-    assert len(rows) == 6
-    assert len({r['design_id'] for r in rows}) == len({r['look']['asset']['sha256'] for r in rows}) == 6
+    assert len(rows) == 12
+    assert len({r['design_id'] for r in rows}) == len({r['look']['asset']['sha256'] for r in rows}) == 12
     assert all(r['status'] == 'approved' and r['inventory_pool'] == 'competition' for r in rows)
     assert not registry.used and not registry.releases
-    assert sum(r['field'] == 'avatar_frame_id' for r in rows) == 3
+    assert sum(r['field'] == 'avatar_frame_id' for r in rows) == 6
     assert all((ROOT/'client'/r['look']['asset']['path']).stat().st_size < 32768 for r in rows)
     profiles = PlayerProfileService(); p = profiles.get_or_create('s2-art-locked')
     for row in rows:

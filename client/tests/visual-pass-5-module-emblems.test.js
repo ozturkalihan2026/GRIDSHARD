@@ -55,8 +55,8 @@ test("bilinmeyen modül genel yongayla çizilir; sınıf yalnız bilinen beş de
 test("oyun modülü her yerde resimle çizer; eski tek harfli simge yolu yoktur", () => {
   assert.doesNotMatch(app,/moduleIconFor|GridshardModuleCardView\.iconFor/);
   assert.ok(app.includes("element.innerHTML = moduleEmblemMarkup(module);"));
-  // The retired counter-grid builder no longer adds an unused mounting site.
-  assert.equal((app.match(/mountModuleEmblem\(/g) || []).length, 17);
+  assert.equal((app.match(/appendModuleDeckTiles\(/g) || []).length, 4,
+    "own profile, visited profile and statistics share one deck tile renderer");
   assert.ok(app.includes('else mountModuleEmblem(icon, model.module);'), "both battle boards share the persistent artwork path");
   assert.ok(app.includes('element.innerHTML = moduleEmblemMarkup(module);'));
   assert.ok(app.includes('element.classList.add("has-module-emblem");'));

@@ -6,6 +6,7 @@
   // Events, never local guesses, supply their targets. The board owns camera.
   const MOVING = new Set(["laser", "pulse_cannon", "missile_launcher", "repair",  "emp", "shield",  "amplifier", "armor","barrier","arc_cannon","drone_bay","railgun","reflector","virus","plasma_mortar","guardian_dome","quantum_repeater","phase_armor",]);
   MOVING.add('recoil_cannon');
+  MOVING.add('ember_launcher');
   const keyFor = (player, instance) => JSON.stringify([player, instance]);
   const alive = module => module && module.status === "active" && Number(module.hp) > 0
     && module.x != null && module.y != null;

@@ -3,6 +3,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 import hashlib
 from uuid import uuid4
+from .challenge_rules import BY_ID as DAILY_CHALLENGE_PROBLEMS
 
 DAY=86_400_000
 HEARTBEAT=90*60*1000
@@ -19,9 +20,12 @@ V2_DIMENSIONS={
     'cosmetic_previewed':{'scope':frozenset({'player','team'})},
     'cosmetic_equipped':{'scope':frozenset({'player','team'})},
     'reward_delivered':{'source':frozenset({'shop','mission','season','weekly_event','team_event','choice'})},
+    'daily_challenge':{'problem':frozenset(DAILY_CHALLENGE_PROBLEMS),
+        'stage':frozenset({'started','first_success','replay','failed','cancelled'}),
+        'duration':frozenset({'none','0_3s','3_8s','8s_plus'})},
     'measurement_health':{'state':frozenset({'heartbeat','capacity_loss','write_failure'})},
 }
-SERVER_ONLY=frozenset({'cohort_started','journey_transition','cosmetic_equipped','reward_delivered','measurement_health'})
+SERVER_ONLY=frozenset({'cohort_started','journey_transition','cosmetic_equipped','reward_delivered','daily_challenge','measurement_health'})
 
 def health_event(now_ms,state='heartbeat'):
     return {'id':uuid4().hex,'subject':INTERNAL_SUBJECT,'type':'measurement_health',
@@ -152,6 +156,16 @@ def aggregate_journeys(events,*,now_ms):
     for name,key in (('offer_viewed','surface'),('choice_interaction','stage'),('cosmetic_previewed','scope'),('cosmetic_equipped','scope'),('reward_delivered','source')):
         interactions[name]={value:disclose({e['subject'] for e in events if e['type']==name and e['dimensions'][key]==value})
             for value in sorted(V2_DIMENSIONS[name][key])}
+    challenges={}
+    for event in events:
+        if event['type'] != 'daily_challenge':continue
+        data=event['dimensions']
+        groups=challenges.setdefault(data['problem'],defaultdict(set))
+        groups[data['stage']].add(event['subject'])
+        if data['stage'] in {'first_success','replay'}:
+            groups[data['duration']].add(event['subject'])
+    challenge_report={problem:{key:disclose(subjects) for key,subjects in groups.items()}
+                      for problem,groups in challenges.items()}
     contexts={}
     for flow in sorted(FLOWS):
         contexts[flow]={f'{opponent}:{completion}':disclose({e['subject'] for e in events
@@ -161,6 +175,7 @@ def aggregate_journeys(events,*,now_ms):
     return {'schema_version':2,'source':'retained_consented_measurements','retention_days':30,
         'minimum_group':5,'utc_exact_day_return':True,'retention':retention,'ordered_24h_funnels':funnels,
         'interaction_unique_players':interactions,'battle_context_unique_players':contexts,
+        'daily_challenge_unique_players':challenge_report,
         'coverage':{'status':'degraded' if loss or gaps else 'observed_only' if health else 'unverified',
                     'capacity_or_write_loss':loss,'heartbeat_gap_detected':gaps,
                     'counts_scope':'observed_retained_events_not_complete_population_totals'},

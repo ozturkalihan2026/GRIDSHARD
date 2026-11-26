@@ -24,9 +24,10 @@ AUTHORED_SHOP_PATTERNS = {
     'dockyard_latch': 'avatar_frame_id', 'workshop_shelf': 'avatar_frame_id',
     'dockyard_deck': 'profile_background_id', 'workshop_bay': 'profile_background_id',
 }
+S3_ART_THEMES = ('reactor_shutter', 'prism_cradle', 'turbine_gear')
 AUTHORED_SEASON_PATTERNS = {
     f'{theme}_{kind}': field
-    for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring')
+    for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring', *S3_ART_THEMES)
     for kind, field in (('frame', 'avatar_frame_id'), ('background', 'profile_background_id'))
 }
 AUTHORED_PATTERNS = {**AUTHORED_SHOP_PATTERNS, **AUTHORED_SEASON_PATTERNS}
