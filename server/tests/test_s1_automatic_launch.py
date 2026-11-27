@@ -159,6 +159,7 @@ def test_offline_player_earns_exactly_once_and_unclaimed_road_survives_closing_a
     main._scheduled_first_season_pass()
     final = deepcopy(teams.competition_reward_state())
     assert len(final['closures']) == 6  # Four weekly, one season, one team.
+    assert final['season_settlements'] == {first.PROFILE['season_id']: clock[0].isoformat()}
     assert len(final['deferred']) == 4  # Three all-bot weeks and the all-bot team period.
     winner = profiles.get(human.player_id)
     assert winner.active_meta_season_id == 'gridshard_waiting'
@@ -182,11 +183,13 @@ def test_collected_and_pruned_competition_mail_cannot_be_recreated(automatic_s1)
     assert not human.reward_inbox
 
 
-def test_pg_scheduled_closure_rolls_back_then_recovers_and_reloads_once(social_db, s1, monkeypatch):
+@pytest.mark.parametrize('days_elapsed', [7, 28])
+def test_pg_scheduled_closure_rolls_back_then_recovers_and_reloads_once(social_db, s1, monkeypatch, days_elapsed):
     from app.postgres_team import PostgresTeamRepository
     pool, players, _, ids = social_db
     clock = s1[0]
-    clock[0] += timedelta(days=7)
+    monkeypatch.setenv('GRIDSHARD_TEAM_TOURNAMENT_STARTS_AT', first.PROFILE['starts_at'])
+    clock[0] += timedelta(days=days_elapsed)
     class Clock(datetime):
         @classmethod
         def now(cls, tz=None):
@@ -198,21 +201,30 @@ def test_pg_scheduled_closure_rolls_back_then_recovers_and_reloads_once(social_d
     monkeypatch.setattr(main, 'team_service', TeamService(repository))
     before = deepcopy(main.team_service.competition_reward_state())
     snapshots = {p:deepcopy(players.load(p).profile) for p in ids}
-    settle = main._settle_first_season_rewards
+    if days_elapsed == 28:
+        target, method = main.team_service, 'record_competition_season_settlement'
+    else:
+        target, method = main, '_settle_first_season_rewards'
+    settle = getattr(target, method)
     def interrupted(*args):
         settle(*args)
         raise RuntimeError('scheduled transaction interruption')
-    monkeypatch.setattr(main, '_settle_first_season_rewards', interrupted)
+    monkeypatch.setattr(target, method, interrupted)
     try:
         with pytest.raises(RuntimeError, match='transaction interruption'):
             main._scheduled_first_season_pass()
         assert main.team_service.competition_reward_state() == before
         assert {p:players.load(p).profile for p in ids} == snapshots
-        monkeypatch.setattr(main, '_settle_first_season_rewards', settle)
+        monkeypatch.setattr(target, method, settle)
         main._scheduled_first_season_pass()
         completed = deepcopy(main.team_service.competition_reward_state())
-        assert len(completed['closures']) == len(before['closures']) + 1
-        assert len(completed['deferred']) == len(before['deferred']) + 1
+        if days_elapsed == 28:
+            assert len(completed['closures']) == len(before['closures']) + 6
+            assert completed['season_settlements'] == {first.PROFILE['season_id']: clock[0].isoformat()}
+        else:
+            assert len(completed['closures']) == len(before['closures']) + 1
+            assert len(completed['deferred']) == len(before['deferred']) + 1
+            assert completed['season_settlements'] == {}
         monkeypatch.setattr(main, 'team_service', TeamService(PostgresTeamRepository(pool)))
         main.player_profile_service._profiles.clear()
         main._scheduled_first_season_pass()

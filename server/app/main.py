@@ -114,6 +114,7 @@ from .match_accounting import TUTORIAL_TRAINING_MATCH_TYPE
 from .version import VERSION, LEGACY_HEALTH_VERSION, LEGACY_RELEASE_VERSION
 from .release_updates import active_update_notices
 from .release_announcements import active_announcements, pending_announcement, can_acknowledge
+from .season_transition_notices import active_season_transition_notices
 from .cosmetic_releases import period_reward
 from .player_profile import (
     PlayerProfileError,
@@ -3693,14 +3694,19 @@ def _scheduled_first_season_pass():
             due.append('season_leaderboard:' + PROFILE['season_id'])
             if configured_start(team=True):
                 due.append('team_tournament:' + configured_start(team=True).date().isoformat())
-        closed = team_service.competition_reward_state()['closures']
-        if any(key not in closed for key in due):
+        state = team_service.competition_reward_state()
+        pending = any(key not in state['closures'] for key in due)
+        needs_receipt = season_ended and configured_start(team=True) and PROFILE['season_id'] not in state['season_settlements']
+        if pending or needs_receipt:
             profiles = _real_competition_profiles()
-            _settle_first_season_rewards(profiles, current)
+            if pending:
+                _settle_first_season_rewards(profiles, current)
             for profile in profiles:
                 persist_player_data(profile.player_id)
-            closed = team_service.competition_reward_state()['closures']
-        verified = season_ended and all(key in closed for key in due)
+            state = team_service.competition_reward_state()
+        verified = season_ended and all(key in state['closures'] for key in due)
+        if verified and needs_receipt:
+            team_service.record_competition_season_settlement(PROFILE['season_id'], current)
     if RUNTIME_STRICT and verified:
         confirm_s1_closeout()
 
@@ -3799,10 +3805,12 @@ def _scheduled_followup_pass(moment=None):
         if now >= end:
             due.extend((source, identity, end) for source, identity in sources[1:3])
         with PERSISTENT_STATE.lock, _pending_results_barrier(), _persistent_operation(), REWARD_INBOX_LOCK:
-            closed = team_service.competition_reward_state()['closures']
-            pending = [item for item in due if f'{item[0]}:{item[1]}' not in closed]
-            if pending:
+            state = team_service.competition_reward_state()
+            pending = [item for item in due if f'{item[0]}:{item[1]}' not in state['closures']]
+            needs_receipt = now >= end and period['id'] not in state['season_settlements']
+            if pending or needs_receipt:
                 profiles = _real_competition_profiles()
+            if pending:
                 by_player = {profile.player_id: profile for profile in profiles}
                 players = _leaderboard_profile_rows()
                 for source, identity, cutoff in pending:
@@ -3832,10 +3840,14 @@ def _scheduled_followup_pass(moment=None):
                         rows.sort(key=lambda row: (-row['rating'], row['player_id']))
                         rows = [dict(row, position=index) for index, row in enumerate(rows, 1)]
                         _close_competition_snapshot(by_player, source, identity, rows, LEADERBOARD_PRIZES)
+                state = team_service.competition_reward_state()
+            if pending or needs_receipt:
                 for profile in profiles:
                     persist_player_data(profile.player_id)
-            all_closed = now >= end and all(f'{source}:{identity}' in team_service.competition_reward_state()['closures']
+            all_closed = now >= end and all(f'{source}:{identity}' in state['closures']
                                             for source, identity, _ in due)
+            if all_closed and needs_receipt:
+                team_service.record_competition_season_settlement(period['id'], now)
         if all_closed:
             confirm_followup_closeout(period['id'])
 
@@ -4043,6 +4055,7 @@ def _inbox_notices(profile, *, include_dismissed: bool = False) -> list[dict]:
             "created_at": fixture.get("created_at") or fixture.get("pairing_at"),
             "fixture_id": fixture.get("fixture_id"),
         })
+    notices.extend(active_season_transition_notices(moment, team_service.competition_season_settlements))
     # Güncelleme notları eskiden yeniye sıralıdır; sınır aşılırsa en eskiler düşer.
     if not include_dismissed:
         dismissed = set(profile.dismissed_inbox_notice_ids)

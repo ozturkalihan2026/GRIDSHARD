@@ -41,6 +41,7 @@ def test_first_success_survives_reload_and_repeat_only_improves_best(challenge):
     client, clock, profiles, store = challenge
     run = client.post(ROOT + '/start').json()
     assert run['problem_id'] == challenge_rules.PROBLEM_ID
+    assert run['shield_scene'] == {'shield_hp': 24, 'target_hp': 360}
     assert tuple(run['deck']) == challenge_rules.PLAYER_DECK and run['seed'] == challenge_rules.PLACEMENT_SEED
     assert client.post(ROOT + '/start').json()['id'] == run['id']
     profile = profiles.get(OWNER)
@@ -51,6 +52,8 @@ def test_first_success_survives_reload_and_repeat_only_improves_best(challenge):
     first = response.json()
     receipt = first['receipt']
     assert first['status'] == 'solved' and first['first_success']
+    assert first['result']['shot'] == {'shield_before': 24, 'shield_after': 0, 'hp_before': 360, 'hp_after': 354,
+                                       'shield_stripped': 10, 'shield_absorbed': 14, 'damage_blocked': 0}
     assert receipt['contents'] == {'circuit_credits': 20, 'flux_shards': 2}
     assert first['result']['at_ms'] == 2000
 
@@ -90,8 +93,11 @@ def test_failed_cancelled_expired_and_forged_inputs_do_not_grant(challenge):
     forged = client.post(f"{ROOT}/{failed['id']}/resolve", json={'definition_id': 'laser', 'solved': True})
     assert forged.status_code == 422
     assert opening(client, failed, 'railgun').status_code == 422
-    assert 'receipt' not in opening(client, failed, 'laser').json()
-    assert opening(client, failed, 'laser').json()['status'] == 'failed'
+    attempt = opening(client, failed, 'laser').json()
+    assert 'receipt' not in attempt and attempt['status'] == 'failed'
+    assert attempt['result']['shot'] == {'shield_before': 24, 'shield_after': 19, 'hp_before': 360, 'hp_after': 360,
+                                         'shield_stripped': 0, 'shield_absorbed': 5, 'damage_blocked': 7}
+    assert opening(client, failed, 'laser').json()['replayed']
     assert opening(client, failed).status_code == 409
     cancelled = client.post(ROOT + '/start').json()
     assert client.post(f"{ROOT}/{cancelled['id']}/cancel").json()['status'] == 'cancelled'

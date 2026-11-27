@@ -17,6 +17,12 @@ Bu belge önceki araştırmanın yerine güncel ürün ilkelerini ve üretilen t
 - Yeni para birimi, ücretli yeniden çekiliş, ticaret ve kalıcı ek PvP kuyruğu ilk kapsam değildir.
 - Ortak sanat yönünü koru; yeni özellikler hak koruyan kapatma ve eski istemci kabulü alır.
 
+### Her sürümde Sistem mesajları
+
+- Her sürüm hazırlanırken güncelleme notu ve varsa sezon geçiş duyurusu, sabit kimlik, Türkçe ve İngilizce metin, sunucu yayın durumu ve UTC gönderim saatiyle planlanır. Oyuncuya takvim saati Türkiye saatiyle de yazılır. Uygulamanın kurulması gönderimi tetiklemez.
+- Sürüm notu sunucuda o yayın için belirlenen tarihte açılır. Sezon duyurusu, takvim saati geldiğinde ve kapanış ödülleri kalıcı olarak Mesaj Kutusu’na kaydedildiğinde Sistem bölümünde açılır. Önceki sezonun bitişini, sıradaki sezonun başlangıcını ve doğrulanmış ödülleri açıklar. Ödül teslimi gecikirse duyuru bekler.
+- Yayın kabulünde önceki desteklenen istemciyle ve yeni adayla erken görünmeme, geciken ödül, başarılı teslimden sonra tekil görünme ve sunucu yeniden başlatıldığında okunma durumunun korunması sınanır. Sezon duyuruları `server/data/season_transition_notices_v1.json` üzerinden yönetilir. [Sürüm hazırlık adımları](GRIDSHARD_SURUM_UYGULAMA_REHBERI_20261104.md#her-sürümde-duyuru-kabulü)
+
 ## Bağlı belgeler
 
 - [Ayrıntılı uygulama planları](GRIDSHARD_SURUM_UYGULAMA_REHBERI_20261104.md).

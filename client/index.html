@@ -852,6 +852,32 @@
         <h2 data-challenge="heading">Günlük Devre Deneyi</h2>
         <strong data-challenge="title"></strong>
         <p data-challenge="objective"></p>
+        <figure data-challenge="shield-scene" class="challenge-shield-scene" hidden>
+          <div class="challenge-shield-arena">
+            <div class="challenge-shield-unit">
+              <img data-challenge="attacker-art" alt="" width="64" height="64">
+              <span data-challenge="attacker-name"></span>
+            </div>
+            <i class="challenge-shield-shot" aria-hidden="true"></i>
+            <div class="challenge-shield-unit challenge-shield-target">
+              <div class="challenge-shield-model">
+                <img src="./assets/ui/modules-physical-v1/shield.webp" alt="" width="64" height="64">
+              </div>
+              <span data-challenge="target-name"></span>
+            </div>
+          </div>
+          <div class="challenge-shield-stats">
+            <div class="challenge-shield-meter" data-stat="shield">
+              <span data-challenge="shield-label"></span><strong data-challenge="shield-value"></strong>
+              <div class="challenge-shield-track" aria-hidden="true"><i data-challenge="shield-fill"></i></div>
+            </div>
+            <div class="challenge-shield-meter" data-stat="hp">
+              <span data-challenge="hp-label"></span><strong data-challenge="hp-value"></strong>
+              <div class="challenge-shield-track" aria-hidden="true"><i data-challenge="hp-fill"></i></div>
+            </div>
+          </div>
+          <figcaption data-challenge="shot-detail" hidden></figcaption>
+        </figure>
         <p data-challenge="reward"></p>
         <p data-challenge="status" class="mobile-action-status" role="status"></p>
         <div data-challenge="actions" class="daily-challenge-actions"></div>

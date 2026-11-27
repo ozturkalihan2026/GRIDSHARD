@@ -28,6 +28,7 @@ COPY server/data/liveops_content_sources_v1.json /app/server/data/
 COPY server/data/liveops_calendar_v1.json /app/server/data/
 COPY server/data/first_season_launch_v1.json /app/server/data/
 COPY server/data/release_announcements_v1.json /app/server/data/
+COPY server/data/season_transition_notices_v1.json /app/server/data/
 COPY server/data/reward_definitions_v1.json /app/server/data/
 COPY server/data/free_economy_rewards_v1.json /app/server/data/
 COPY server/data/shop_offers_v1.json /app/server/data/

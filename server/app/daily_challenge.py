@@ -51,7 +51,8 @@ def view(profile, *, now):
 def _public_problem(problem):
     return {'problem_id': problem.id, 'title_tr': problem.title_tr, 'title_en': problem.title_en,
             'objective_tr': problem.objective_tr, 'objective_en': problem.objective_en,
-            'duration_ms': rule.TIME_LIMIT_MS, 'reward': dict(rule.FIRST_REWARD)}
+            'duration_ms': rule.TIME_LIMIT_MS, 'reward': dict(rule.FIRST_REWARD),
+            **({'shield_scene': rule.shield_window_scene()} if problem.id == rule.PROBLEM_ID else {})}
 
 
 def start(profile, *, now, persist):

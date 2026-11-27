@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date, timedelta
 
 from .game.battle_actions_v2 import shield
+from .game.catalog import get_module_definition
 from .game.economy import CircuitCreditConfig
 from .game.engine import BattleEngine
 from .game.module_effects_v7 import delayed
@@ -14,6 +15,8 @@ RULE_REVISION = 1
 PLACEMENT_SEED = 'shield-window-v1'
 TIME_LIMIT_MS = 12_000
 TARGET_ID = 'opponent-shield'
+SHIELD_WINDOW_STRENGTH = 24
+SHIELD_WINDOW_EFFECT = 'v2_shield_guard'
 PLAYER_DECK = ('shield_breaker', 'laser', 'shield', 'armor', 'repair', 'amplifier')
 FIRST_REWARD = {'circuit_credits': 20, 'flux_shards': 2}
 
@@ -58,6 +61,10 @@ WEEK = {PILOT_DAY + timedelta(days=index): problem for index, problem in enumera
 BY_ID = {problem.id: problem for problem in PROBLEMS}
 
 
+def shield_window_scene():
+    return {'shield_hp': SHIELD_WINDOW_STRENGTH, 'target_hp': get_module_definition('shield').max_hp}
+
+
 def _place(engine, side, name, definition, x=2, y=0):
     unit = engine.grant_module(side, name, definition)
     engine.set_initial_active_module(side, name, x, y)
@@ -75,9 +82,10 @@ def play(problem, opening_card, *, deploy_at_ms=0):
         core = engine.grant_module(side, f'{side}-core', 'core')
         engine.set_initial_active_module(side, core.instance_id, core_position.x, core_position.y)
     engine.set_battle_pool('player', problem.deck)
+    shield_target = None
     if problem.id == PROBLEM_ID:
-        target = _place(engine, 'opponent', TARGET_ID, 'shield')
-        shield(engine, 'opponent', target, target, amount=24, duration=TIME_LIMIT_MS)
+        shield_target = _place(engine, 'opponent', TARGET_ID, 'shield')
+        shield(engine, 'opponent', shield_target, shield_target, amount=SHIELD_WINDOW_STRENGTH, duration=TIME_LIMIT_MS)
     elif problem.id == 'repair-window':
         _place(engine, 'player', 'wounded-armor', 'armor')
     elif problem.id == 'cleanse-window':
@@ -103,17 +111,19 @@ def play(problem, opening_card, *, deploy_at_ms=0):
             engine.apply_damage('player', 'wounded-armor', 35)
         if opening_card and engine.state.elapsed_ms == deploy_at_ms:
             engine.enqueue_command(BattleCommand('player', 'deploy_module', {'definition_id': opening_card}))
+        if shield_target is not None:
+            shield_before = shield_target.persistent_effects[SHIELD_WINDOW_EFFECT].data['shield_hp']
         engine.step()
         events = engine.state.events[before:]
         before += len(events)
-        stripped_by = set()
+        stripped_by = {}
         arc_targets = set()
         for event in events:
             data = event.data
             if (problem.id == PROBLEM_ID and event.type == 'module_contribution'
                     and data['player_id'] == 'player' and data['target_module_id'] == TARGET_ID):
                 if data['contribution_kind'] == 'shield_removed' and data['value'] > 0:
-                    stripped_by.add(data['source_module_id'])
+                    stripped_by[data['source_module_id']] = int(data['value'])
             if problem.id == 'repair-window' and event.type == 'module_repaired' and data['module_id'] == 'wounded-armor':
                 repaired += data['repair']
                 if repaired >= 6 and event.at_ms <= 5000:
@@ -125,11 +135,23 @@ def play(problem, opening_card, *, deploy_at_ms=0):
                     and data['attacker_player_id'] == 'player' and data['target_module_id'] == 'phase-target'
                     and data['effect_id'] == 'emp_disabled'):
                 emp_until = event.at_ms + data['duration_ms']
-            if event.type != 'attack_performed' or data['damage'] <= 0:
+            if event.type != 'attack_performed':
                 continue
             source = engine.state.players[data['attacker_player_id']].modules[data['attacker_module_id']]
-            if problem.id == PROBLEM_ID and source.instance_id in stripped_by and data['target_module_id'] == TARGET_ID:
-                return {'solved': True, 'at_ms': event.at_ms, 'hp_damage': data['damage']}
+            if (shield_target is not None and data['attacker_player_id'] == 'player'
+                    and source.definition.id == opening_card and data['target_module_id'] == TARGET_ID):
+                effect = shield_target.persistent_effects.get(SHIELD_WINDOW_EFFECT)
+                shield_after = effect.data['shield_hp'] if effect is not None else 0
+                stripped = stripped_by.get(source.instance_id, 0)
+                return {'solved': shield_before > 0 and shield_after == 0 and data['damage'] > 0,
+                        'at_ms': event.at_ms, 'hp_damage': data['damage'],
+                        'shot': {'shield_before': shield_before, 'shield_after': shield_after,
+                                 'hp_before': shield_target.hp + data['damage'], 'hp_after': shield_target.hp,
+                                 'shield_stripped': stripped,
+                                 'shield_absorbed': max(0, shield_before - shield_after - stripped),
+                                 'damage_blocked': data['reduced_damage']}}
+            if data['damage'] <= 0:
+                continue
             if problem.id == 'current-window' and source.definition.id == 'laser' and event.at_ms >= 2 * config.current_regen_interval_ms:
                 return {'solved': True, 'at_ms': event.at_ms}
             if problem.id == 'target-priority' and source.instance_id == 'enemy-laser':

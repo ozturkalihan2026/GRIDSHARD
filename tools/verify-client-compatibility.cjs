@@ -31,7 +31,18 @@ assert.equal(base.protocol,'http:');assert.equal(base.hostname,'127.0.0.1');
   };
   const boot=new context.RelayServerBootGate({healthState:new context.RelayServerHealthState(),expectedVersion:spec.client_version,
    compatibleServerVersions:spec.current_client?['2.2.1','2.3.0']:spec.client_version==='2.3.0'?['2.2.1']:[],requestJson});
-  const readiness=await boot.check();assert.equal(readiness.ok,true,spec.client_version+' boot failed: '+readiness.reason);
+  const readiness=await boot.check();
+  if(spec.expect_unsupported_client){
+   assert.equal(readiness.ok,false);
+   assert.equal(readiness.compatibilityError,'unsupported_client');
+   assert.equal(readiness.health.runtime_release_version,spec.api_version);
+   assert.equal(readiness.health.status,'ok');
+   assert.equal(readiness.protocolMatches,true);
+   assert.deepEqual(calls.map(call=>call.path),['/health']);
+   results.push({transport:native?'native-origin-emulation':'web',boot_ready:false,expected_block:'unsupported_client'});
+   continue;
+  }
+  assert.equal(readiness.ok,true,spec.client_version+' boot failed: '+readiness.reason);
   const profile=new context.RelayProfileClientState(),stats=new context.RelayStatisticsClientState(),settings=new context.RelaySettingsClientState();
   const bootstrap=new context.RelayParticipantBootstrap({playerId,profileState:profile,statisticsState:stats,settingsState:settings,requestJson});
   const loaded=await bootstrap.load();assert.equal(loaded.ok,true,loaded.reason);assert.equal(profile.profile.player_id,playerId);

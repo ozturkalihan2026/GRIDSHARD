@@ -91,15 +91,45 @@ test('daily challenge and owned deck lab work at 320 and 393 pixels', async ({pa
     expect(await card.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
   }
   await card.getByRole('button',{name:'Start challenge'}).click();
+  await expect(card.locator('[data-challenge="status"]')).toContainText('Choose an opening module');
   await expect(card.locator('[data-challenge="status"]')).toContainText('left');
+  await expect(card.locator('[data-challenge="shield-value"]')).toHaveText('24');
+  await card.getByRole('button',{name:'Laser',exact:true}).click();
+  await expect(card.locator('[data-challenge="shield-value"]')).toHaveText('24 → 19');
+  await expect(card.locator('[data-challenge="hp-value"]')).toHaveText('360 → 360');
+  await expect(card.locator('[data-challenge="shot-detail"]')).toContainText('periodic block stopped 7 damage');
+  await card.getByRole('button',{name:'Try again'}).click();
   await card.getByRole('button',{name:'Shield Breaker'}).click();
-  await expect(card.locator('[data-challenge="status"]')).toHaveText('First success reward added to your wallet.');
+  await expect(card.locator('[data-challenge="shield-value"]')).toHaveText('24 → 0');
+  await expect(card.locator('[data-challenge="hp-value"]')).toHaveText('360 → 354');
+  await expect(card.locator('[data-challenge="status"]')).toContainText('HP damage dealt.');
+  await expect(card.locator('[data-challenge="status"]')).toContainText('First success reward added to your wallet.');
   await expect(card.locator('[data-challenge="journal"] li')).toHaveCount(1);
   const started = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions') && response.request().method()==='POST');
   await card.getByRole('button',{name:'Practice deck without rewards'}).click();
   const battle = await started;
   expect(battle.ok()).toBe(true);
-  expect(battle.request().postDataJSON().deck_lab).toBe(true);
+  const setup = battle.request().postDataJSON();
+  expect(setup.deck_lab).toBe(true);
+  const {session_id: sessionId, snapshot} = await battle.json();
+  const active = Object.values(snapshot.players).flatMap(player => player.modules).filter(unit => unit.status === 'active');
+  expect(active.map(unit => unit.definition_id)).toEqual(['core','core']);
+  const attackingCard = setup.battle_pool_ids.includes('ember_launcher') ? 'ember_launcher' : 'laser';
+  await expect.poll(() => page.evaluate(async ({sessionId, playerId, definitionId}) => {
+    const response = await fetch(`/local-ai/sessions/${sessionId}/commands`, {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        player_id:playerId, kind:'deploy_module', payload:{definition_id:definitionId},
+      }),
+    });
+    return response.status;
+  }, {sessionId, playerId:setup.player_id, definitionId:attackingCard}), {timeout:10_000}).toBe(200);
+  await expect.poll(() => page.evaluate(async ({sessionId, playerId}) => {
+    const response = await fetch(`/local-ai/sessions/${sessionId}/snapshot?player_id=${encodeURIComponent(playerId)}`);
+    if (!response.ok) return false;
+    const {snapshot} = await response.json();
+    return Object.values(snapshot.players).flatMap(player => player.modules)
+      .some(unit => unit.status === 'active' && unit.hp < unit.max_hp);
+  }, {sessionId, playerId:setup.player_id}), {timeout:15_000}).toBe(true);
 });
 for(const theme of Object.keys(pairs))test(`season cosmetic owned selection and real public visit ${theme}`,async({page},info)=>{
   test.setTimeout(120000);const [frame,background]=pairs[theme];const seeded=await prepare(page,true,theme);await navigate(page,'avatar');

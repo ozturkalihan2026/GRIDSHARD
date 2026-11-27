@@ -3426,7 +3426,8 @@
         "Tamam onayı hesapta kalıcı ve idempotenttir; ağ hatası outbox, yeniden giriş/başka hesap ve mesaj kutusu bağımsızlığı; 320/393 px, modal/savaş sırası ve veri koruma kanıtlanır.",
         "2.3.0 sonrası her sürümün incelenmiş ön duyurusu release_guard tarafından aranır; gerçek sürüm notları ayrı tutulur.",
         "5 Kasım kararı: 2.3.0’da yalnız Sistem mesajıyla 23 Kasım 22.00 bakım ön haberi; 2.4.0 sunucu/AAB sonrasında ayrı kimlikle turnuva penceresi. İlki ikincinin hesap onayını tüketmez; min_server_version kapısı ve takvimdeki iki saatlik pencere doğrulanır.",
-        "13 Kasım kararı: zorunlu yama için 13 Kasım 22.00–14 Kasım 00.00 TR erken bakım; yeni preview-2-4-0-early-patch-20261113 kimliği eski okunma/onayı devralmaz. S1–S6 takvimi aynı; evde canlı katalog güncellemesi ve 2.4.0 geçişi ayrı adımlardır."
+        "13 Kasım kararı: zorunlu yama için 13 Kasım 22.00–14 Kasım 00.00 TR erken bakım; yeni preview-2-4-0-early-patch-20261113 kimliği eski okunma/onayı devralmaz. S1–S6 takvimi aynı; evde canlı katalog güncellemesi ve 2.4.0 geçişi ayrı adımlardır.",
+        "Her sürümde Sistem mesajı için sabit kimlik, TR/EN metin ve sunucuda UTC yayın saati hazırlanır. Sezon geçişi, kapanış ödüllerinin kalıcı teslimini ve gönderim saatini bekler. Mesaj kapanışı, sıradaki sezon tarihini ve onaylı ödülleri açıklar. Önceki desteklenen istemci ve yeni adayda erken görünmeme, gecikme, tekillik ve yeniden başlatma sınanır."
       ],
       "goals": [
         "presentation",

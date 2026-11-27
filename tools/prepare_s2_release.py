@@ -13,14 +13,11 @@ from prepare_s2_reward_draft import FROZEN
 
 from app.game.recoil_cannon import definition
 from app.liveops_calendar import LiveopsCalendar, seal, utc
+from app.release_announcements import REPLACED_SEASON_PREVIEWS, validate
 
 VERSION = '2.5.2'
 VERSION_CODE = 18
 S2 = 'gridshard_2026_12_28'
-
-BODY_TR = 'Geri Tepme Topu, yeni sezon görevleri ve özgün ödüller Sezon 2 ile açılır. Sezon 2 ve iki turnuva 28 Aralık 2026 saat 03.00’te (Türkiye saati) başlar. Geri Tepme Topu, Devre Yolu’nda 600 kupa eşiğinde ücretsiz ve kalıcı olarak açılır.'
-BODY_EN = 'Recoil Cannon, new season orders and original rewards unlock with Season 2. Season 2 and both tournaments begin on December 28, 2026 at 00:00 UTC. Recoil Cannon unlocks permanently for free at 600 peak trophies on Circuit Road.'
-
 
 def read_json(path):
     return json.loads(path.read_text(encoding='utf-8'))
@@ -92,20 +89,14 @@ def stage_notice(destination):
              body_tr='Günlük ödülleri alırken yaşanan bekleme süresi kısaltıldı.',
              body_en='Reduced the wait when claiming daily rewards.'),
         dict(version=VERSION, release_date='2026-12-21', publish_at='2026-12-21T00:00:00Z',
-             body_tr=BODY_TR, body_en=BODY_EN),
+             body_tr='Sezon geçişlerinde sıralama ve ödül teslimi altyapısı güncellendi.',
+             body_en='Updated rankings and reward delivery for season transitions.'),
     ])
     write_document(path, updates)
     path = destination / 'server/data/release_announcements_v1.json'
     document = read_json(path)
-    notice_id = 'preview-2-5-2-season-two'
-    document['announcements'] = [item for item in document['announcements'] if item['notice_id'] != notice_id]
-    title_tr, title_en = 'GRIDSHARD Sezon 2', 'GRIDSHARD Season 2'
-    document['announcements'].append(dict(notice_id=notice_id, target_version=VERSION, min_server_version=VERSION,
-        status='published', delivery='popup_and_system', target_release_on='2026-12-21', season_starts_on='2026-12-28',
-        publish_at='2026-12-21T00:00:00Z', expires_at='2027-01-04T00:00:00Z',
-        title_tr=title_tr, title_en=title_en, body_tr=BODY_TR, body_en=BODY_EN,
-        released_title_tr=title_tr, released_title_en=title_en, released_body_tr=BODY_TR, released_body_en=BODY_EN))
-    from app.release_announcements import validate
+    document['announcements'] = [item for item in document['announcements']
+                                 if item['notice_id'] not in REPLACED_SEASON_PREVIEWS]
     write_document(path, validate(document))
 
 

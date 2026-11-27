@@ -15,6 +15,9 @@ assert.ok(css.includes("grid-template-rows:auto auto auto minmax(0,1fr) auto"));
 
 assert.ok(css.includes("--wheel-label-radius:82px"));
 assert.ok(css.includes(".daily-meta-wheel.has-result ~ .daily-meta-wheel-focus"));
+assert.match(css, /\.daily-meta-wheel-shell\s*\{[^}]*--daily-meta-slice:calc\(1turn \/ 5\);/);
+assert.match(css, /\.daily-meta-wheel\s*\{[^}]*conic-gradient\(from var\(--daily-meta-slice-start\),[^}]*0 var\(--daily-meta-slice\)/);
+assert.match(css, /\.daily-meta-wheel-focus\s*\{[^}]*conic-gradient\(from var\(--daily-meta-slice-start\),[^}]*0 var\(--daily-meta-slice\)/);
 assert.ok(css.includes("translateY(-50%)"));
 
 // 8A circuit contract; executable routing/lifecycle checks live separately.

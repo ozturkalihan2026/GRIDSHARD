@@ -1,3 +1,54 @@
+# 28 Kasım 2026 — Görsel Kalkan Açığı ve normal deste denemesi
+
+Her sürüm için takvimli Sistem mesajı `COMM-01`, canlı operasyon planı ve
+sürüm hazırlama rehberi üzerinden ortak kabul adımı oldu. GRIDSHARD 2.6
+TEST telefonda güncellendi. Kalkan Açığı hedefin kalkan ve CAN çubuklarını,
+seçilen modülü ve sunucunun tek atış hesabını Etkinlikler kartında gösterir.
+Fiziksel telefonda Lazer için kalkan 24 → 19 ve CAN 360 → 360, Kalkan Kırıcı
+için kalkan 24 → 0 ve CAN 360 → 354 doğrulandı. Ödülsüz deste denemesi
+8986’da normal can ve hasarla çalışıyor. Telefonda Kor Fırlatıcı, rakip
+Darbe Topu’nu 198 → 182 CAN’a düşürdü. `--dense` yalnız uzun maç provasında
+kullanılır. Görsel deney değişiklikleri Android test APK’sında doğrulandı.
+Üretim adayı AAB bu değişikliklerden önceki derlemedir.
+
+# 28 Kasım 2026 — Sunucu kontrollü sezon duyuruları
+
+Sezon geçişleri Mesaj Kutusu → Sistem üzerinden Türkçe ve İngilizce
+duyurulur. 22 Aralık 2026 03.00 TRT’den ve S1 kapanış ödüllerinin tesliminden
+sonra S2, 25 Ocak 2027 03.00 TRT’den ve S2 kapanış ödüllerinin tesliminden
+sonra S3 duyurulur. Mesajlar sıradaki sezonun tarihini ve ödül özetini içerir.
+Android uygulaması mevcut Sistem kutusu biçimini kullanır. Sunucu ayarı
+`server/data/season_transition_notices_v1.json` içindedir. Eski S2 ve S3
+sezon önizlemeleri paketleme akışından çıkarıldı. Yerel sunucu adayları
+`qa_reports/season-transition-252` ve `qa_reports/season-transition-260`.
+S1 kapanmadan önce güncellenen 2.5.2 sunucu kodu canlıya alınmalı.
+
+# 28 Kasım 2026 — Fiziksel test ve günlük meta çarkı
+
+GRIDSHARD 2.6 TEST telefonda USB üzerinden açıldı. Çarkın vurgusu renkli
+dilimin tamamına hizalandı. Beş renk 320 ve 393 px genişlikte sınandı.
+Düzeltilen Çekirdek dilimi fiziksel telefonda doğrulandı. Kor Fırlatıcı’nın
+uzun maç ve ses kabulü açık. Ayrıntı `docs/planning/release-r3-evidence.md`.
+
+# 27 Kasım 2026 — 2.6.0 fiziksel test paketi
+
+`deliverables/2.6.0-S3-20261127/GRIDSHARD-2.6.0-19-TEST.apk` hazır.
+GRIDSHARD 2.6 TEST ayrı Android kimliğini kullanır. USB’de 8986 portu
+yerel test sunucusuna yönlenir. Kor Fırlatıcı hazır destede açılır.
+Etkinliklerdeki ödülsüz deste denemesi `--dense` ile 30 modüllü başlar.
+Fiziksel ses ve uzun maç kabulü telefon oturumunda yapılacak. Kalan
+yayın ve pilot işleri `docs/planning/release-r3-evidence.md` içinde.
+
+# 27 Kasım 2026 — 2.6.0 uyumluluk ve geri yükleme provası
+
+Ev bilgisayarında izole PostgreSQL 16 ile 63 sunucu kontrolü ve Devre
+Deneyi makbuzu için 17 kalıcılık testi geçti. 2.5.2 istemcisi 2.6.0
+sunucusunda açıldı. Mevcut 2.5.2 sunucusunda 2.6.0 istemcisi için sürüm
+engeli doğrulandı. Android dağıtımı sunucu geçişinden sonra yapılır.
+S3 öncesi geri dönüş için 2.6.0’ı kabul eden yerel 2.5.2 test kopyası
+14 HTTP senaryosundan geçti. Cihaz testi, pilot ve canlı yayın kabulü açık.
+Ayrıntı `docs/planning/release-r3-evidence.md`.
+
 # 27 Kasım 2026 — 2.6.0 imzalı aday ve S3 provası
 
 Yedi Günlük Devre Deneyi, Keşif Günlüğü, ödülsüz Dengeli AI ve Etkinlikler

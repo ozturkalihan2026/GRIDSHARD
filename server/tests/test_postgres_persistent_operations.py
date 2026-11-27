@@ -80,6 +80,38 @@ def test_inbox_collect_and_open_rolls_back_then_replays_original_core_receipt(so
     assert gateway.player_profile_service.get_or_create(player).core_shards_by_type['core_resonance'] == core_before + 3
 
 
+def test_daily_challenge_wallet_and_receipt_commit_together_on_postgres(social_db, monkeypatch):
+    _, players, _, (player, _, _) = social_db
+    monkeypatch.setattr(gateway, '_s3_activity_enabled', lambda: True)
+    monkeypatch.delenv('GRIDSHARD_PAUSE_NEW_CONTENT', raising=False)
+    monkeypatch.setattr(gateway.player_profile_service, '_now_func',
+                        lambda: datetime(2027, 1, 25, 12, tzinfo=timezone.utc))
+    run = gateway.start_daily_challenge(player)
+    before = deepcopy(players.load(player).profile)
+    request = gateway.DailyChallengeOpeningRequest(definition_id='shield_breaker')
+    save = gateway.persist_player_data
+
+    def fail_after_save(player_id):
+        save(player_id)
+        raise RuntimeError('injected daily challenge write failure')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(gateway, 'persist_player_data', fail_after_save)
+        with pytest.raises(RuntimeError, match='daily challenge write failure'):
+            gateway.resolve_daily_challenge(player, run['id'], request)
+    assert players.load(player).profile == before
+
+    first = gateway.resolve_daily_challenge(player, run['id'], request)
+    assert first['first_success']
+    saved = players.load(player).profile
+    assert saved['meta_progression_state']['circuit_credits'] == before['meta_progression_state']['circuit_credits'] + 20
+    assert saved['engagement']['flux_shards'] == before['engagement']['flux_shards'] + 2
+    gateway.player_profile_service._profiles.pop(player, None)
+    replay = gateway.resolve_daily_challenge(player, run['id'], request)
+    assert replay['replayed'] and replay['receipt'] == first['receipt']
+    assert players.load(player).profile == saved
+
+
 def test_season_mission_claim_rolls_back_then_replays_after_reload(social_db, monkeypatch):
     _, players, _, (player, _, _) = social_db
     with gateway._store_economy_transaction(player):

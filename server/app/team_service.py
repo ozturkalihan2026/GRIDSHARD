@@ -666,10 +666,27 @@ class TeamService:
             state = (payload.get('tournaments') or {}).get('_competition_rewards_v1') or {}
             return self._checked_reward_state(state)
 
+    def competition_season_settlements(self) -> dict[str, str]:
+        with self._lock:
+            tournaments = self.repository.load().get('tournaments') or {}
+            state = tournaments.get('_competition_rewards_v1') or {}
+            return dict(state.get('season_settlements', {}))
+
+    def record_competition_season_settlement(self, season_id: str, settled_at: datetime) -> None:
+        """Record the first successful rollover in the same transaction as its rewards."""
+        with self._lock:
+            payload = self.repository.load()
+            state = payload['tournaments']['_competition_rewards_v1']
+            settlements = state.setdefault('season_settlements', {})
+            if season_id not in settlements:
+                settlements[season_id] = settled_at.isoformat()
+                self.repository.save(payload)
+
     @staticmethod
     def _checked_reward_state(state):
         from .season_entitlements import fingerprint
-        result = json.loads(json.dumps(dict(closures=state.get('closures', {}), deferred=state.get('deferred', []))))
+        result = json.loads(json.dumps(dict(closures=state.get('closures', {}), deferred=state.get('deferred', []),
+                                           season_settlements=state.get('season_settlements', {}))))
         for key, item in result['closures'].items():
             content = {k:item[k] for k in ('source','period_id','standings','prizes','minimum_met')}
             if key != f"{item['source']}:{item['period_id']}" or item.get('content_hash') != fingerprint(content):

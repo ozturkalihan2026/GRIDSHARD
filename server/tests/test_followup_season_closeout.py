@@ -36,6 +36,7 @@ def test_followup_worker_records_six_closures_and_rewards_without_logins(monkeyp
     gateway._scheduled_followup_pass(at_end)
     closures = teams.competition_reward_state()['closures']
     assert len(closures) == 6 and confirmed == {S2['id']}
+    assert teams.competition_season_settlements() == {S2['id']: at_end.isoformat()}
     reward, = player.reward_inbox
     assert reward['period_id'] == S2['id'] and reward['source'] == 'season_leaderboard' and reward['position'] == 1
     gateway._scheduled_followup_pass(at_end)

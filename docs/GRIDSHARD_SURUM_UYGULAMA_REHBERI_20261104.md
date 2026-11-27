@@ -24,6 +24,12 @@ python tools/release_calendar.py --check
 python tools/release_delivery_plan.py --check
 ```
 
+## Her sürümde duyuru kabulü
+
+1. Sürüm notuna sürüm numarası, Türkçe ve İngilizce metin ve sunucunun UTC yayın zamanı atanır. Bakım veya ön duyuru gerekiyorsa kendi kimliği ve yayın penceresiyle hazırlanır.
+2. Sürümün açtığı bir sonraki sezon için sunucuda ayrı geçiş kaydı hazırlanır. Gönderim, takvim saatini ve kapanan sezonun ödüllerinin kalıcı teslimini bekler. Metin sezon bitişini, sıradaki açılış tarihini ve onaylı ödül özetini verir. Android dağıtım günü bu gönderim saatinden bağımsızdır.
+3. Güncel ve önceki desteklenen istemcide aynı Sistem mesajı ve tarih görülür. Tarih öncesi, gecikmiş teslim, ilk teslim, yeniden başlatma ve okunma durumunun korunması kontrol edilir. Sezon mesajı açılış penceresi oluşturmaz.
+
 ## Sürüm özeti ve ayrıntılı içerik bağlantıları
 
 | Sürüm / brief | Somut içerik | Çalışma başlangıcı | Kapsam kapanışı | Kabul testleri | Yayın hedefi | Sezon |

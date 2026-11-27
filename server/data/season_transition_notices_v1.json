@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "notices": [
+    {
+      "notice_id": "season-transition-1-2",
+      "status": "published",
+      "publish_at": "2026-12-22T00:00:00Z",
+      "finished_season_id": "gridshard_2026_11_24",
+      "next_season_id": "gridshard_2026_12_28",
+      "rewards_tr": "Sezon Yolu’nun 40. kademesinde Manyetik Köprü, sezon lider panosu birinciliğinde Bakır Örgü, son haftanın Haftalık Devre Turnuvası birinciliğinde Kırık Halka çerçevesi ve profil zemini kazanılabilir. Takımlar Arası Turnuva’nın kazanan takımı Güneş Ocağı takım arması, çerçevesi ve ad rengini kazanır. İlk üç haftanın ödülleri Devre Kredisi, Akı ve modül parçaları içerir. Geri Tepme Topu, Devre Yolu’nda 600 kupada kalıcı olarak açılır.",
+      "rewards_en": "Earn the Magnetic Bridge frame and profile background at Season Road tier 40, Copper Weave for first place on the season leaderboard, and Broken Ring for first place in the final Weekly Circuit Tournament. The winning team in the Team Tournament earns the Solar Forge emblem, frame and name color. The first three weekly prize pools include Circuit Credits, Flux and module shards. Recoil Cannon unlocks permanently at 600 trophies on Circuit Road."
+    },
+    {
+      "notice_id": "season-transition-2-3",
+      "status": "published",
+      "publish_at": "2027-01-25T00:00:00Z",
+      "finished_season_id": "gridshard_2026_12_28",
+      "next_season_id": "gridshard_2027_01_25",
+      "rewards_tr": "Sezon Yolu’nun 40. kademesinde Reaktör Kepengi, sezon lider panosu birinciliğinde Prizma Yuvası, son haftanın Haftalık Devre Turnuvası birinciliğinde Türbin Dişlisi çerçevesi ve profil zemini kazanılabilir. Takımlar Arası Turnuva’nın kazanan takımı Derin Akım takım arması, çerçevesi ve ad rengini kazanır. İlk üç haftanın ödülleri Devre Kredisi, Akı ve Seri Top, Bariyer veya Ray Topu parçaları içerir. Kor Fırlatıcı, Devre Yolu’nda 1.300 kupada kalıcı olarak açılır.",
+      "rewards_en": "Earn the Reactor Shutter frame and profile background at Season Road tier 40, Prism Cradle for first place on the season leaderboard, and Turbine Gear for first place in the final Weekly Circuit Tournament. The winning team in the Team Tournament earns the Deep Current emblem, frame and name color. The first three weekly prize pools include Circuit Credits, Flux and shards for Burst Cannon, Barrier or Railgun. Ember Launcher unlocks permanently at 1,300 trophies on Circuit Road."
+    }
+  ]
+}

@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 
 PATH = Path(__file__).resolve().parents[1] / 'data/release_announcements_v1.json'
+REPLACED_SEASON_PREVIEWS = {'preview-2-5-2-season-two', 'preview-2-6-0-season-three'}
 
 
 def version_key(value):
@@ -100,6 +101,8 @@ def active_announcements(current_version, now, document=None):
     replacements = {i['notice_id'] for i in document['announcements']
                     if i['status'] == 'published' and instant(i['publish_at']) <= moment}
     for raw in sorted(document['announcements'], key=lambda i: (instant(i['publish_at']), i['notice_id'])):
+        if raw['notice_id'] in REPLACED_SEASON_PREVIEWS:
+            continue
         if raw.get('superseded_by') in replacements:
             continue
         if raw['status'] != 'published' or not instant(raw['publish_at']) <= moment < instant(raw['expires_at']):
