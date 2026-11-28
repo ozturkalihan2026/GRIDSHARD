@@ -88,7 +88,7 @@ def test_ranked_match_cannot_be_deleted_through_local_endpoint(isolated_local_ai
 
 def test_deck_lab_checks_ownership_and_runs_normalized_without_progression(isolated_local_ai, monkeypatch):
     service, runner = isolated_local_ai
-    monkeypatch.setenv('GRIDSHARD_DAILY_CHALLENGE_LOCAL','1')
+    monkeypatch.setenv('GRIDSHARD_S3_ACTIVITY_LOCAL','1')
     profile = SimpleNamespace(display_name='Lab player', rating=0, highest_rating=0, legacy_module_unlocks=())
     monkeypatch.setattr(main, '_team_member_profile', lambda _: profile)
     monkeypatch.setattr(main, '_local_ai_snapshot_envelope', lambda session_id, _: {'session_id':session_id})

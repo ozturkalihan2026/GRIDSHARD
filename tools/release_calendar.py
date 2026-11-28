@@ -23,6 +23,7 @@ def validate(document):
     if len({r['version'] for r in releases}) != len(releases):
         raise ValueError('Duplicate release')
     last_date = last_season_end = None
+    event_ids = set()
     for number, release in enumerate(releases, 1):
         version = release['version']
         if (version not in plans or any(plans[version].get(key) != release[key]
@@ -79,6 +80,17 @@ def validate(document):
                 or season['starts_at_utc'] != '00:00' or season['number'] != number
                 or (last_season_end and (starts < last_season_end or (starts != last_season_end and not intermission_allowed)))):
             raise ValueError('Invalid season or rollout buffer: ' + version)
+        if tuple(map(int, version.split('.'))) >= (2, 6, 0):
+            event = release.get('new_event')
+            if (not isinstance(event, dict)
+                    or any(not isinstance(event.get(key), str) or not event[key].strip()
+                           for key in ('id', 'title', 'package_id', 'starts_on', 'ends_on', 'reward'))
+                    or event['id'] in event_ids):
+                raise ValueError('A distinct new event is required: ' + version)
+            event_start, event_end = (date.fromisoformat(event[key]) for key in ('starts_on', 'ends_on'))
+            if not starts <= event_start < event_end <= ends:
+                raise ValueError('Event window must fit its season: ' + version)
+            event_ids.add(event['id'])
         last_date, last_season_end = target, ends
     return releases
 
@@ -142,6 +154,15 @@ def render(document, releases):
         note = season_timing_note(s)
         note = f' ({note})' if note else ''
         rows.append(f"| S{s['number']} | {display(s['starts_on'])}–{display(s['ends_on'])}, 03.00 TR{note} | {s['module']} |")
+    event_releases = [release for release in releases if release.get('new_event')]
+    if event_releases:
+        rows += ['', '### Paket başına yeni etkinlik', '',
+                 'Her içerik sürümü sunucu takvimiyle açılan bir yeni etkinlik planlar. '
+                 'Aşağıdaki tarihler pilot hedefidir. Açılış ve kapanış saatleri 03.00 Türkiye saati. Kapanışta yeni giriş sona erer.', '',
+                 '| Sürüm | Yeni etkinlik | Planlanan pilot penceresi | Ödül hedefi |', '| --- | --- | --- | --- |']
+        for release in event_releases:
+            event = release['new_event']
+            rows.append(f"| {release['version']} | {event['title']} | {display(event['starts_on'])}–{display(event['ends_on'])} | {event['reward']} |")
     for r in releases:
         if r.get('server_transition'):rows+=['',maintenance_summary(r)]
         if r.get('server_transition_policy'):rows+=['',transition_policy_summary(r)]

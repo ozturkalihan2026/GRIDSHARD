@@ -80,35 +80,38 @@ def test_inbox_collect_and_open_rolls_back_then_replays_original_core_receipt(so
     assert gateway.player_profile_service.get_or_create(player).core_shards_by_type['core_resonance'] == core_before + 3
 
 
-def test_daily_challenge_wallet_and_receipt_commit_together_on_postgres(social_db, monkeypatch):
-    _, players, _, (player, _, _) = social_db
-    monkeypatch.setattr(gateway, '_s3_activity_enabled', lambda: True)
-    monkeypatch.delenv('GRIDSHARD_PAUSE_NEW_CONTENT', raising=False)
-    monkeypatch.setattr(gateway.player_profile_service, '_now_func',
-                        lambda: datetime(2027, 1, 25, 12, tzinfo=timezone.utc))
-    run = gateway.start_daily_challenge(player)
+def test_random_deck_win_reward_recovers_from_a_pending_postgres_result(social_db, monkeypatch):
+    from app.game.models import BattleState, BattleStatus, PlayerBattleState
+    from app.postgres_battle_results import PostgresBattleResults
+    from app.random_deck_event import MATCH_TYPE, SESSION_PREFIX
+
+    pool, players, _, (player, _, _) = social_db
+    battle_id = SESSION_PREFIX + '2027-01-25_' + uuid4().hex
+    battle = BattleState(battle_id=battle_id, match_type=MATCH_TYPE, account_player_ids=(player,),
+                         ranked_eligible=False, status=BattleStatus.FINISHED, winner_player_id=player,
+                         loser_player_id='bot', finish_reason='core_destroyed',
+                         players={owner: PlayerBattleState(player_id=owner) for owner in (player, 'bot')})
     before = deepcopy(players.load(player).profile)
-    request = gateway.DailyChallengeOpeningRequest(definition_id='shield_breaker')
     save = gateway.persist_player_data
 
     def fail_after_save(player_id):
         save(player_id)
-        raise RuntimeError('injected daily challenge write failure')
+        raise RuntimeError('injected random deck write failure')
 
     with monkeypatch.context() as patch:
         patch.setattr(gateway, 'persist_player_data', fail_after_save)
-        with pytest.raises(RuntimeError, match='daily challenge write failure'):
-            gateway.resolve_daily_challenge(player, run['id'], request)
+        with pytest.raises(RuntimeError, match='random deck write failure'):
+            gateway._process_durable_battle_result(battle)
     assert players.load(player).profile == before
+    assert any(item.battle_id == battle_id for item in PostgresBattleResults(pool).pending())
 
-    first = gateway.resolve_daily_challenge(player, run['id'], request)
-    assert first['first_success']
+    gateway.player_profile_service._profiles.pop(player, None)
+    gateway._drain_pending_battle_results()
     saved = players.load(player).profile
     assert saved['meta_progression_state']['circuit_credits'] == before['meta_progression_state']['circuit_credits'] + 20
     assert saved['engagement']['flux_shards'] == before['engagement']['flux_shards'] + 2
-    gateway.player_profile_service._profiles.pop(player, None)
-    replay = gateway.resolve_daily_challenge(player, run['id'], request)
-    assert replay['replayed'] and replay['receipt'] == first['receipt']
+    assert saved['meta_progression_state']['daily_challenge_state']['random_deck_rewards']['2027-01-25']['battle_id'] == battle_id
+    gateway._process_durable_battle_result(battle)
     assert players.load(player).profile == saved
 
 

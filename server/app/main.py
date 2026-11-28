@@ -23,7 +23,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Res
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .production_config import environment_secret, production_endpoints
-from . import daily_challenge, reward_choices, shop_offers, shop_transactions
+from . import daily_challenge, random_deck_event, reward_choices, shop_offers, shop_transactions
 from .postgres_reward_entitlements import PostgresRewardEntitlements
 from .reward_entitlements import RewardEntitlementError
 from .reward_definitions import RewardDefinitionError
@@ -824,6 +824,10 @@ def process_completed_pvp_battle(state) -> None:
             state
         )
         return
+    if state.match_type == random_deck_event.MATCH_TYPE:
+        with REWARD_INBOX_LOCK:
+            _settle_random_deck_battle(state, state.account_player_ids[0])
+        return
 
     # The first tournament match of a new four-week period replaces the
     # previous contribution counters. Queue the closed-period reward before
@@ -917,7 +921,7 @@ def process_completed_pvp_battle(state) -> None:
 
 async def _finish_battle_off_thread(state):
     await asyncio.to_thread(process_completed_pvp_battle, state)
-    if state.players:
+    if state.players and state.match_type != random_deck_event.MATCH_TYPE:
         await _matchmaking_clear_match(next(iter(state.players)))
 
 
@@ -1240,6 +1244,11 @@ def _record_engineer_choices(state,moment):
             secret=participant_auth_service.signing_key,repository=_choice_repository())
 
 
+def _settle_random_deck_battle(state, player_id):
+    profile = _team_member_profile(player_id)
+    return random_deck_event.settle(profile, state, lambda: persist_player_data(player_id))
+
+
 def _process_durable_battle_result(state, *, replaying=False) -> None:
     if state.match_type == "local_test":
         telemetry_service.ingest_finished_battle(state)
@@ -1261,6 +1270,10 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
                     if any(player_data_repository.load(owner) is None for owner in account_ids):
                         ledger.abort(state.battle_id, "participant_missing")
                         return  # Never resurrect a deleted account from a battle.
+                    if state.match_type == random_deck_event.MATCH_TYPE:
+                        receipt = _settle_random_deck_battle(state, account_ids[0])
+                        ledger.apply(state.battle_id, {account_ids[0]: {"event_reward": receipt}})
+                        return
                     # Memory deduplication is not the authority. Clear this
                     # battle only; the durable locked ledger decides replay.
                     _forget_pending_battle_projection(state.battle_id)
@@ -1283,6 +1296,8 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
         except BaseException:
             _forget_pending_battle_projection(state.battle_id)
             raise
+        if state.match_type == random_deck_event.MATCH_TYPE:
+            return
         # Optional observability is separate from authoritative economic state.
         # Repository event IDs are stable and permit later retry without grants.
         try:
@@ -1420,6 +1435,7 @@ class LocalAiBattleStartRequest(BaseModel):
     initial_modules: list[InitialModuleRequest] | None = None
     ai_archetype: str = "balanced"
     deck_lab: bool = False
+    random_deck: bool = False
 
 
 class LocalAiBattleCommandRequest(BaseModel):
@@ -5560,16 +5576,26 @@ def purchase_player_shop_offer(player_id: str, offer_id: str, request: ShopOffer
 
 
 def _daily_challenge_profile(player_id):
-    if not _s3_activity_enabled():
+    if RUNTIME_STRICT or os.environ.get('GRIDSHARD_DAILY_CHALLENGE_LOCAL') != '1':
         raise HTTPException(status_code=404, detail='Günlük Devre Deneyi henüz açık değil.')
     return _team_member_profile(player_id)
 
 
 def _s3_activity_enabled():
     if not RUNTIME_STRICT:
-        return os.environ.get('GRIDSHARD_DAILY_CHALLENGE_LOCAL') == '1'
+        return os.environ.get('GRIDSHARD_S3_ACTIVITY_LOCAL') == '1'
     from .competition_control import released_season_content
     return released_season_content('gridshard_2027_01_25', player_profile_service.now())
+
+
+@app.get('/profile/{player_id}/s3-activities')
+@persistent_operation
+def get_s3_activities(player_id: str) -> dict:
+    if not _s3_activity_enabled():
+        raise HTTPException(status_code=404, detail='Sezon 3 etkinlikleri henüz açık değil.')
+    moment = player_profile_service.now().astimezone(timezone.utc)
+    event = random_deck_event.status(_team_member_profile(player_id), moment) if random_deck_event.available(moment) else None
+    return {'random_deck': event}
 
 
 @app.get('/profile/{player_id}/daily-challenge')
@@ -7392,6 +7418,9 @@ def _local_ai_snapshot_envelope(
         cursor,
     )
     session = pvp_service.get_session(session_id)
+    if (snapshot['match_type'] == random_deck_event.MATCH_TYPE and snapshot['status'] == 'finished'
+            and not snapshot['result_delivery_pending'] and snapshot['winner_player_id'] == player_id):
+        snapshot['event_reward'] = random_deck_event.receipt_for(player_profile_service.get_or_create(player_id), session_id)
     ai_player_id = next(iter(sorted(session.ai_player_ids)), None)
     archetype = get_ai_archetype(
         session.ai_archetypes.get(ai_player_id, "balanced")
@@ -7559,6 +7588,12 @@ def _create_matchmaking_ai_session(
 async def create_local_ai_session(
     request: LocalAiBattleStartRequest,
 ) -> dict:
+    if request.random_deck and request.deck_lab:
+        raise HTTPException(status_code=422, detail='Bir etkinlik türü seçin.')
+    event = request.random_deck
+    moment = player_profile_service.now().astimezone(timezone.utc) if event else None
+    if event and (not _s3_activity_enabled() or not random_deck_event.available(moment)):
+        raise HTTPException(status_code=404, detail='Rastgele Deste etkinliği kapalı.')
     if request.deck_lab:
         if not _s3_activity_enabled():
             raise HTTPException(status_code=404, detail='Deste denemesi henüz açık değil.')
@@ -7567,15 +7602,17 @@ async def create_local_ai_session(
         unlocked = unlocked_module_ids(max(profile.rating, profile.highest_rating), profile.legacy_module_unlocks)
         if not set(request.battle_pool_ids) <= set(unlocked):
             raise HTTPException(status_code=422, detail='Deste denemesinde yalnız açık modüller kullanılabilir.')
-    session_id = f"local-ai-{uuid4()}"
+    session_id = f"{random_deck_event.SESSION_PREFIX}{moment.date()}_{uuid4()}" if event else f"local-ai-{uuid4()}"
     ai_player_id = f"{session_id}-opponent"
+    practice = request.deck_lab or event
     try:
-        ai_archetype_id = 'balanced' if request.deck_lab else normalize_ai_archetype_id(request.ai_archetype)
+        ai_archetype_id = 'balanced' if practice else normalize_ai_archetype_id(request.ai_archetype)
+        deck = random_deck_event.draw_deck(moment) if event else request.battle_pool_ids
         pvp_service.create_session(
             session_id,
             setup_required=True,
             auto_start_when_ready=False,
-            match_type="local_test",
+            match_type=random_deck_event.MATCH_TYPE if event else "local_test",
             season_id=season_descriptor()["id"],
             ranked_eligible=False,
             normalized=True,
@@ -7589,12 +7626,12 @@ async def create_local_ai_session(
             session_id,
             ai_player_id,
         )
-        if not request.deck_lab:
+        if not practice:
             attach_player_progression_to_session(session_id, request.player_id)
         session = pvp_service.get_session(session_id)
         # Yerel AI slotu UUID içerdiği için doğrudan kullanılırsa her maçta
         # farklı meta üretir. Arşetip günlük rakip kimliği olarak davranır.
-        if not request.deck_lab:
+        if not practice:
             session.engine.state.player_daily_meta_ids[ai_player_id] = daily_meta_for_seed(
                 f"local-ai-archetype:{ai_archetype_id}"
             ).get("id", "")
@@ -7603,7 +7640,7 @@ async def create_local_ai_session(
             request.player_id,
             PvPSetupPayload(
                 battle_pool_ids=tuple(
-                    request.battle_pool_ids
+                    deck
                 ),
                 initial_modules=(
                     tuple(
@@ -7615,12 +7652,12 @@ async def create_local_ai_session(
                         )
                         for item in request.initial_modules
                     )
-                    if request.initial_modules and not request.deck_lab
-                    else _local_player_initial_modules(request.battle_pool_ids)
+                    if request.initial_modules and not practice
+                    else _local_player_initial_modules(deck)
                 ),
             ),
         )
-        ai_pool = _local_ai_battle_pool(ai_archetype_id)
+        ai_pool = random_deck_event.draw_deck(moment) if event else _local_ai_battle_pool(ai_archetype_id)
         pvp_service.submit_setup(
             session_id,
             ai_player_id,
@@ -7675,7 +7712,7 @@ async def abandon_local_ai_session(
     except PvPSessionError:
         return {"session_id": session_id, "closed": True}
     if (not session_id.startswith("local-ai-")
-        or session.engine.state.match_type != "local_test"
+        or session.engine.state.match_type not in {"local_test", random_deck_event.MATCH_TYPE}
         or player_id not in session.slots
         or player_id in session.ai_player_ids):
         raise HTTPException(status_code=403, detail="Bu yerel oturumu kapatamazsınız.")

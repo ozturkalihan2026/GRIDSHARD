@@ -723,6 +723,7 @@ class PvPSessionService:
                 "unranked_ai": "Derecesiz AI",
                 "tutorial_training": "Eğitim Savaşı",
                 "local_test": "Yerel Test",
+                "random_deck_event": "Rastgele Deste",
             }.get(state.match_type, state.match_type),
             "season_id": state.season_id,
             "ranked_eligible": state.ranked_eligible,

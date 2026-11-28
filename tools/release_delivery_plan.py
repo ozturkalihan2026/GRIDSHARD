@@ -36,6 +36,9 @@ def validate(calendar, backlog):
         packages = release['delivery_packages']
         if not packages or len({p['id'] for p in packages}) != len(packages):
             raise ValueError('Empty/duplicate delivery packages: ' + version)
+        event = release.get('new_event')
+        if event and not any(p['id'] == event['package_id'] and p['kind'] == 'required' for p in packages):
+            raise ValueError('The new event must have a required delivery package: ' + version)
         expected_path = f'docs/planning/releases/{version}.md'
         if release['delivery_document'] != expected_path or plans[version].get('delivery_document') != expected_path:
             raise ValueError('Release brief paths differ: ' + version)
@@ -98,8 +101,13 @@ def render_brief(release, backlog):
              '## Oyuncuya teslim ve sınır', '', release['content'], '',
              '**Yayın kabulü:** ' + release['required'], '',
              '**İkincil kapsam:** ' + release['optional'], '',
-             '**Kapsam dışında:** ' + release['excluded'], '',
-             '## Hangi zamanda ne yapılacak?', '',
+             '**Kapsam dışında:** ' + release['excluded'], '']
+    if event := release.get('new_event'):
+        lines += ['## Yeni etkinlik', '',
+                  f"**{event['title']}** için planlanan pencere {event['starts_on']}–{event['ends_on']}, saat 03.00 TRT. "
+                  f"{event['reward']}. Teslim paketi `{event['package_id']}`.", '',
+                  link('docs/planning/event-formats-and-pilot.md', output, 'Etkinlik tasarımları ve ortak yayın kabulü'), '']
+    lines += ['## Hangi zamanda ne yapılacak?', '',
              '| Tarih aralığı | İşler | Somut teslim / karar |', '| --- | --- | --- |']
     for phase in release['work_schedule']:
         lines.append(f"| {phase['starts_on']}–{phase['ends_on']} | {', '.join(phase['tasks'])} | {phase['output']} |")

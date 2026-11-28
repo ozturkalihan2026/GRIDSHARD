@@ -2194,7 +2194,7 @@ body[data-app-screen="rewards"] .season-reward-card > .season-reward-prize {
   .daily-meta-wheel.is-spinning .daily-meta-wheel-labels span > b { transition:none; }
 }
 .event-directory { margin-top:10px;display:grid;gap:9px; }
-.daily-challenge-card {
+.s3-activity-card {
   margin-top: 10px;
   padding: 14px;
   border: 1px solid rgba(79,196,202,.34);
@@ -2202,65 +2202,11 @@ body[data-app-screen="rewards"] .season-reward-card > .season-reward-prize {
   background: linear-gradient(135deg,#153c58,#091b31);
   color: #f4f9ff;
 }
-.daily-challenge-card h2 { margin: 0 0 5px; font-size: .83rem; color: #ffe079; }
-.daily-challenge-card p { margin: 6px 0; overflow-wrap: anywhere; }
-.daily-challenge-card details { margin: 9px 0; }
-.daily-challenge-actions { display: grid; grid-template-columns: repeat(auto-fit,minmax(100px,1fr)); gap: 6px; }
-.daily-challenge-card .event-register-button { padding: 5px 8px; }
-.daily-challenge-card [data-challenge="lab"] { background: linear-gradient(135deg,#a1e7d7,#64bfb9); border-color: #8cd9cf; }
-.challenge-shield-scene {
-  margin: 8px 0;
-  padding: 8px;
-  border: 1px solid #426681;
-  border-radius: 10px;
-  background: #091d30;
-}
-.challenge-shield-arena {
-  display: grid;
-  grid-template-columns: 1fr minmax(24px, .6fr) 1fr;
-  align-items: center;
-  border-radius: 7px;
-  background: repeating-linear-gradient(90deg, #73bfd317 0 1px, transparent 1px 20px),
-              repeating-linear-gradient(#73bfd317 0 1px, transparent 1px 20px),
-              linear-gradient(110deg, #102f4c, #14263e 48%, #382737);
-  padding: 5px;
-}
-.challenge-shield-unit { display: grid; justify-items: center; gap: 3px; min-width: 0; text-align: center; }
-.challenge-shield-unit img { display: block; width: min(100%, 56px); height: 56px; object-fit: contain; }
-.challenge-shield-unit img:not([src]) { border: 1px dashed #6a8da9; border-radius: 9px; }
-.challenge-shield-unit span { font-size: .72rem; color: #e7f5ff; overflow-wrap: anywhere; }
-.challenge-shield-model {
-  width: min(100%, 56px);
-  border: 1px solid #65d9ef;
-  border-radius: 50%;
-  background: radial-gradient(circle, #6ce5ff40 35%, #6ce5ff11 70%);
-  box-shadow: 0 0 10px #49cded75;
-}
-.challenge-shield-scene[data-broken="true"] .challenge-shield-model {
-  border-color: #eb9e6290;
-  background: #f48c5c14;
-  box-shadow: none;
-}
-.challenge-shield-shot { height: 2px; background: #9cdff04d; }
-.challenge-shield-scene[data-phase="hit"] .challenge-shield-shot {
-  background: linear-gradient(90deg, #8af8ff00, #a4f8ff, #ffdd8d);
-  box-shadow: 0 0 8px #8df0ff;
-  animation: challenge-shield-impact .38s ease-out both;
-  transform-origin: left;
-}
-@keyframes challenge-shield-impact { from { transform: scaleX(.08); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
-.challenge-shield-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 9px; }
-.challenge-shield-meter { display: grid; grid-template-columns: 1fr auto; gap: 3px; align-items: baseline; font-size: .72rem; color: #e7f5ff; }
-.challenge-shield-meter strong { color: #a2edff; }
-.challenge-shield-meter[data-stat="hp"] strong { color: #b9f6a5; }
-.challenge-shield-track { grid-column: 1 / -1; height: 5px; border-radius: 5px; background: #203b54; overflow: hidden; }
-.challenge-shield-track i { display: block; height: 100%; border-radius: inherit; background: #65d9ef; transition: width .3s ease-out; }
-.challenge-shield-meter[data-stat="hp"] .challenge-shield-track i { background: #8cde7a; }
-.challenge-shield-scene figcaption { margin-top: 8px; color: #c6dce9; line-height: 1.35; font-size: .73rem; }
-@media (prefers-reduced-motion: reduce) {
-  .challenge-shield-scene[data-phase="hit"] .challenge-shield-shot { animation: none; }
-  .challenge-shield-track i { transition: none; }
-}
+.s3-activity-card h2 { margin: 0 0 5px; font-size: .83rem; color: #ffe079; }
+.s3-activity-card p { margin: 6px 0; overflow-wrap: anywhere; }
+.s3-activity-card .event-register-button { padding: 5px 8px; }
+.s3-activity-card [data-activity="event"] + [data-activity="lab"] { margin-top: 8px; }
+.s3-activity-card [data-activity="event"][hidden] + [data-activity="lab"] { margin-top: 0; }
 .event-directory button { position:relative;min-height:88px;padding:13px 42px 13px 14px;display:grid;align-content:center;gap:5px;border:1px solid rgba(79,196,202,.34);border-radius:14px;color:#f4f9ff;background:linear-gradient(135deg,#153c58,#091b31);text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.04); }
 .event-directory button:hover,.event-directory button:focus-visible { border-color:#69e6d4;background:linear-gradient(135deg,#194760,#0c253b); }
 .event-directory button > span { color:#62ead8;font:800 .46rem var(--gs-font-display);letter-spacing:.1em; }

@@ -57,7 +57,7 @@ def run(source, dense):
     os.environ.update(GRIDSHARD_RUNTIME_MODE='development', GRIDSHARD_RUNTIME_DATA_DIR=str(runtime),
                       GRIDSHARD_AUTH_REQUIRED='1', GRIDSHARD_RATE_LIMIT_REQUIRED='0',
                       GRIDSHARD_CORS_ORIGINS='https://localhost', GRIDSHARD_MATCHMAKING_AI_ONLY='1',
-                      GRIDSHARD_DAILY_CHALLENGE_LOCAL='1', GRIDSHARD_PUSH_ENABLED='0',
+                      GRIDSHARD_S3_ACTIVITY_LOCAL='1', GRIDSHARD_PUSH_ENABLED='0',
                       GRIDSHARD_SEASON_STARTS_AT='2026-11-24T00:00:00Z',
                       GRIDSHARD_TEAM_TOURNAMENT_STARTS_AT='2026-11-24T00:00:00Z', GRIDSHARD_SEASON_AUTO_CYCLES='1',
                       GRIDSHARD_FREE_ECONOMY_FROM='2026-12-28T00:00:00Z')
@@ -100,8 +100,9 @@ def run(source, dense):
 
         def start_dense_session(session_id, *args, **kwargs):
             result = start(session_id, *args, **kwargs)
-            if session_id.startswith('local-ai-'):
-                seed_dense(gateway.pvp_service.get_session(session_id))
+            session = gateway.pvp_service.get_session(session_id)
+            if session_id.startswith('local-ai-') and session.engine.state.match_type == 'local_test':
+                seed_dense(session)
             return result
 
         gateway.pvp_service.start = start_dense_session

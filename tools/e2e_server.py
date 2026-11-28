@@ -115,13 +115,13 @@ def main() -> None:
     if os.environ.get('GRIDSHARD_E2E_SEASON_COSMETICS') == '1':
         from shop_cosmetics_browser_fixture import install
         install(pool='competition')
-    if os.environ.get('GRIDSHARD_E2E_DAILY_CHALLENGE') == '1':
+    if os.environ.get('GRIDSHARD_E2E_RANDOM_DECK') == '1':
         from datetime import datetime, timedelta, timezone
         from app import main as challenge_gateway
-        from app.challenge_rules import PILOT_DAY
-        os.environ['GRIDSHARD_DAILY_CHALLENGE_LOCAL'] = '1'
+        from app.random_deck_event import PILOT_START
+        os.environ['GRIDSHARD_S3_ACTIVITY_LOCAL'] = '1'
         started = time.monotonic()
-        virtual = datetime.combine(PILOT_DAY, datetime.min.time(), tzinfo=timezone.utc)
+        virtual = datetime.combine(PILOT_START, datetime.min.time(), tzinfo=timezone.utc)
         challenge_gateway.player_profile_service._now_func = lambda: virtual + timedelta(seconds=time.monotonic()-started)
     if os.environ.get('GRIDSHARD_E2E_RECOIL_CANNON') == '1':
         from recoil_cannon_browser_fixture import install

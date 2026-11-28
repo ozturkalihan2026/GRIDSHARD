@@ -1,3 +1,22 @@
+# 28 Kasım 2026 — Her içerik paketinde bir yeni etkinlik
+
+2.6.0 Rastgele Deste, 2.7.0 Devre Seferi, 2.8.0 Akım Fırtınası ve 2.9.0
+Ayna Devre. Pilotlar ilgili sezonun ilk haftasına planlandı. Draft için
+ayrı katılım ve bağlantı kabulü var. Kırılma Noktası sonraki içerik paketine
+ayrıldı. Sürüm takvimi her yeni paketin etkinlik kimliğini, pilot penceresini,
+ödül hedefini ve zorunlu kabulünü doğrular.
+
+# 28 Kasım 2026 — 2.6.0 Rastgele Deste pilotu
+
+Kalkan Açığı ve tek hamlelik deney vitrini 2.6.0 üretiminden çıkarıldı.
+Rastgele Deste, S3 ilk haftasında Dengeli AI karşısında gerçek savaş açar.
+Her iki taraf iki saldırı, iki savunma ve iki taktik modülüyle eşit
+seviyede başlar. Günün ilk galibiyeti 20 kredi ve 2 Akı verir. Ayrı
+ödülsüz deste denemesi kullanılabilir. Yerel mobil tarayıcı akışı ve
+PostgreSQL ödül kurtarma provası geçti. Yeni 2.6.0 (19) AAB’nin paket
+içeriği ve imzası doğrulandı. Telefon APK’sı önceki fiziksel prova sürümüdür.
+Yeni etkinlik briefleri `docs/planning/event-formats-and-pilot.md` içinde.
+
 # 28 Kasım 2026 — Görsel Kalkan Açığı ve normal deste denemesi
 
 Her sürüm için takvimli Sistem mesajı `COMM-01`, canlı operasyon planı ve

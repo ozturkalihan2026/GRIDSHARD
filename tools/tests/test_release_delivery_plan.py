@@ -18,6 +18,20 @@ class ReleaseDeliveryPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'scope differs'):
             plan.validate(self.calendar, self.backlog)
 
+    def test_new_event_requires_a_separate_identity_window_and_release_gate(self):
+        mutations = [
+            (lambda r, first: r.pop('new_event'), 'distinct new event'),
+            (lambda r, first: r['new_event'].update(id=first['new_event']['id']), 'distinct new event'),
+            (lambda r, first: r['new_event'].update(ends_on='2028-01-01'), 'window must fit'),
+            (lambda r, first: r['new_event'].update(package_id='S5-KUPON'), 'required delivery package'),
+        ]
+        for change, error in mutations:
+            with self.subTest(error=error):
+                releases = deepcopy(self.calendar)
+                change(releases['releases'][4], releases['releases'][2])
+                with self.assertRaisesRegex(ValueError, error):
+                    plan.validate(releases, self.backlog)
+
     def test_free_economy_support_is_in_the_release_gate_and_production_schedule(self):
         release=next(r for r in self.calendar['releases'] if r['version']=='2.5.0')
         gate=next(t for t in self.backlog['tasks'] if t['id']=='RELEASE-02')

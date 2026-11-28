@@ -7004,15 +7004,17 @@
     if (teamLinkPeriod) teamLinkPeriod.textContent = String(team.status || "").startsWith("waiting_for_") ? competitionStatusLabel(team) : `${Number(team.week || 1)}. hafta · ${competitionStatusLabel(team)}`;
   }
 
-  const challengeHost = document.getElementById("daily-challenge-card");
-  const challengeView = challengeHost && globalThis.createDailyChallengeView?.(challengeHost, {
+  const activityHost = document.getElementById("s3-activity-card");
+  const activityView = activityHost && globalThis.createS3ActivityView?.(activityHost, {
     playerId: () => participantPlayerId,
     request: (path, options) => requestJsonWithDeadline(path, {cache:"no-store", ...options}, 8000),
-    onLab: () => {
-      const deck = definitionIdsToInstanceIds(profileState.viewModel()?.battlePoolIds || []);
-      if (!battlePoolSelection.setSelection(deck).ok) return;
+    onMatch: randomDeck => {
+      if (!randomDeck) {
+        const deck = definitionIdsToInstanceIds(profileState.viewModel()?.battlePoolIds || []);
+        if (!battlePoolSelection.setSelection(deck).ok) return;
+      }
       openAppScreen("play");
-      startLocalPlayableMatch({deckLab:true});
+      startLocalPlayableMatch({deckLab:!randomDeck, randomDeck});
     },
   });
   const eventViewReads = createViewReadOwner(() => eventsState);
@@ -7027,7 +7029,7 @@
       if (!eventViewReads.commit(ticket, () => { eventsState = payload; })) return {ok:false, stale:true};
       for (const status of statuses) status.textContent = "";
       renderEventsHub();
-      if (document.body.dataset.appScreen === "events") void challengeView?.refresh();
+      if (document.body.dataset.appScreen === "events") void activityView?.refresh();
       loadDailyMetaState({ present:false });
       return { ok:true, state:eventsState };
     } catch (error) {
@@ -9923,6 +9925,10 @@
   // Ayarlar'dan yeniden başlatıldığında) oyuncunun destesi değil, sunucunun
   // bildirdiği ve kurulumda gönderilen eğitim destesidir.
   function battleDeckInstanceIds() {
+    const local = activePlayMode === "local" ? localServerState.snapshot : null;
+    if (local?.match_type === "random_deck_event") {
+      return definitionIdsToInstanceIds(local.players?.[participantPlayerId]?.battle_pool_ids);
+    }
     const tutorialDeck = activePlayMode === "online" ? onlinePlay.tutorialDeckIds : null;
     const instanceIds = tutorialDeck ? definitionIdsToInstanceIds(tutorialDeck) : [];
     return instanceIds.length === 6 ? instanceIds : battlePoolSelection.selectedIds();
@@ -12817,6 +12823,9 @@
       const battleMatchLabel=document.getElementById("battle-match-label");
       if (battleMatchLabel) battleMatchLabel.textContent=`${label} AI`;
     }
+    if (snapshot.match_type === "random_deck_event" && activeMatchModeEl) {
+      activeMatchModeEl.textContent = document.documentElement.lang.startsWith("en") ? "Random Deck" : "Rastgele Deste";
+    }
 
     localServerAuthoritative=true;
     document.body.dataset.battleAuthority=
@@ -12845,6 +12854,7 @@
       snapshot.status
       === "finished"
       && !localBattleFinished
+      && !(snapshot.match_type === "random_deck_event" && snapshot.result_delivery_pending)
     ) {
       localServerFinalResult = {
         ...snapshot,
@@ -12889,7 +12899,7 @@
     }
   }
 
-  async function connectLocalServerBattle({deckLab=false} = {}) {
+  async function connectLocalServerBattle({deckLab=false, randomDeck=false} = {}) {
     stopLocalServerPolling();
     const generation = localServerRequests.generation;
     try {
@@ -12909,6 +12919,7 @@
             ai_archetype:
               selectedAiArchetype,
             deck_lab:deckLab,
+            random_deck:randomDeck,
             initial_modules:
               buildInitialOnlineSetup().map((module) => ({
                 instance_id:module.instanceId,
@@ -13411,14 +13422,14 @@
     };
   }
 
-  async function startLocalPlayableMatch({deckLab=false} = {}) {
+  async function startLocalPlayableMatch({deckLab=false, randomDeck=false} = {}) {
     setActivePlayMode(
       "local"
     );
     resetLocalBattleState();
     renderPlayModeUi();
     const connected =
-      await connectLocalServerBattle({deckLab});
+      await connectLocalServerBattle({deckLab, randomDeck});
     if (!connected) {
       // Savaş yalnız sunucu BattleEngine'inde çalışır; bağlantı yoksa maç açılmaz.
       prepareLocalMatch();
@@ -13663,6 +13674,12 @@
       battleResultSummaryEl.textContent = localizedUiText(
         resultCopy.summary
       );
+      const reward = localServerFinalResult?.event_reward?.contents;
+      if (reward) {
+        battleResultSummaryEl.textContent += document.documentElement.lang.startsWith("en")
+          ? ` First win reward: +${reward.circuit_credits} Circuit Credits and +${reward.flux_shards} Flux.`
+          : ` İlk galibiyet ödülü olarak ${reward.circuit_credits} Devre Kredisi ve ${reward.flux_shards} Akı kazandın.`;
+      }
     }
 
     if (battleStateLabelEl) {

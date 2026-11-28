@@ -75,61 +75,62 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`season cosm
   await page.keyboard.press('Escape');await expect(page.locator('#profile-hero-avatar')).toHaveAttribute('data-frame','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(mutations).toEqual([]);expect(errors).toEqual([]);
 });
-test('daily challenge and owned deck lab work at 320 and 393 pixels', async ({page}) => {
-  test.skip(process.env.GRIDSHARD_E2E_DAILY_CHALLENGE !== '1', 'Owned S3 clock fixture only');
+test('random deck event starts real combat and keeps owned deck practice', async ({page}) => {
+  test.skip(process.env.GRIDSHARD_E2E_RANDOM_DECK !== '1', 'Isolated S3 clock fixture only');
   await page.goto('/?e2e=1');
   await waitForParticipantReady(page,60000);
   await navigate(page,'events');
-  const card = page.locator('#daily-challenge-card');
+  const card = page.locator('#s3-activity-card');
   await expect(card).toBeVisible();
   for (const [width, lang] of [[320,'tr'],[393,'en']]) {
     await page.setViewportSize({width,height:852});
     await page.evaluate(language=>GridshardI18n.apply(language), lang);
     await navigate(page,'modules');
     await navigate(page,'events');
-    await expect(card.locator('[data-challenge="heading"]')).toHaveText(lang==='tr'?'Günlük Devre Deneyi':'Daily Circuit Challenge');
+    await expect(card.locator('[data-activity="title"]')).toHaveText(lang==='tr'?'Rastgele Deste':'Random Deck');
     expect(await card.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
   }
-  await card.getByRole('button',{name:'Start challenge'}).click();
-  await expect(card.locator('[data-challenge="status"]')).toContainText('Choose an opening module');
-  await expect(card.locator('[data-challenge="status"]')).toContainText('left');
-  await expect(card.locator('[data-challenge="shield-value"]')).toHaveText('24');
-  await card.getByRole('button',{name:'Laser',exact:true}).click();
-  await expect(card.locator('[data-challenge="shield-value"]')).toHaveText('24 → 19');
-  await expect(card.locator('[data-challenge="hp-value"]')).toHaveText('360 → 360');
-  await expect(card.locator('[data-challenge="shot-detail"]')).toContainText('periodic block stopped 7 damage');
-  await card.getByRole('button',{name:'Try again'}).click();
-  await card.getByRole('button',{name:'Shield Breaker'}).click();
-  await expect(card.locator('[data-challenge="shield-value"]')).toHaveText('24 → 0');
-  await expect(card.locator('[data-challenge="hp-value"]')).toHaveText('360 → 354');
-  await expect(card.locator('[data-challenge="status"]')).toContainText('HP damage dealt.');
-  await expect(card.locator('[data-challenge="status"]')).toContainText('First success reward added to your wallet.');
-  await expect(card.locator('[data-challenge="journal"] li')).toHaveCount(1);
+  await expect(card).not.toContainText('Shield Window');
+  await expect(card.locator('[data-activity="reward"]')).toContainText('20 Circuit Credits and 2 Flux');
   const started = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions') && response.request().method()==='POST');
-  await card.getByRole('button',{name:'Practice deck without rewards'}).click();
+  await card.getByRole('button',{name:'Battle with a random deck'}).click();
   const battle = await started;
   expect(battle.ok()).toBe(true);
   const setup = battle.request().postDataJSON();
-  expect(setup.deck_lab).toBe(true);
+  expect(setup.random_deck).toBe(true);
   const {session_id: sessionId, snapshot} = await battle.json();
-  const active = Object.values(snapshot.players).flatMap(player => player.modules).filter(unit => unit.status === 'active');
-  expect(active.map(unit => unit.definition_id)).toEqual(['core','core']);
-  const attackingCard = setup.battle_pool_ids.includes('ember_launcher') ? 'ember_launcher' : 'laser';
+  expect(snapshot.match_type).toBe('random_deck_event');
+  expect(snapshot.ranked_eligible).toBe(false);
+  const deck = snapshot.players[setup.player_id].battle_pool_ids;
+  expect(new Set(deck).size).toBe(6);
+  const shelf = page.locator('.deck-module-card');
+  await expect(shelf).toHaveCount(6);
+  const attackId = await page.evaluate(deck => deck.find(id => GRIDSHARD_CANON_MODULES.find(card => card.id === id)?.category === 'saldırı'), deck);
+  expect(attackId).toBeTruthy();
   await expect.poll(() => page.evaluate(async ({sessionId, playerId, definitionId}) => {
-    const response = await fetch(`/local-ai/sessions/${sessionId}/commands`, {
+    const response = await fetch('/local-ai/sessions/'+sessionId+'/commands', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
         player_id:playerId, kind:'deploy_module', payload:{definition_id:definitionId},
       }),
     });
     return response.status;
-  }, {sessionId, playerId:setup.player_id, definitionId:attackingCard}), {timeout:10_000}).toBe(200);
+  }, {sessionId, playerId:setup.player_id, definitionId:attackId}), {timeout:10_000}).toBe(200);
   await expect.poll(() => page.evaluate(async ({sessionId, playerId}) => {
-    const response = await fetch(`/local-ai/sessions/${sessionId}/snapshot?player_id=${encodeURIComponent(playerId)}`);
+    const response = await fetch('/local-ai/sessions/'+sessionId+'/snapshot?player_id='+encodeURIComponent(playerId));
     if (!response.ok) return false;
     const {snapshot} = await response.json();
     return Object.values(snapshot.players).flatMap(player => player.modules)
       .some(unit => unit.status === 'active' && unit.hp < unit.max_hp);
   }, {sessionId, playerId:setup.player_id}), {timeout:15_000}).toBe(true);
+
+  await navigate(page,'events');
+  await expect(card).toBeVisible();
+  const lab = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions') && response.request().method()==='POST');
+  await card.getByRole('button',{name:'Practice deck without rewards'}).click();
+  const practice = await lab;
+  expect(practice.ok()).toBe(true);
+  expect(practice.request().postDataJSON().deck_lab).toBe(true);
+  expect((await practice.json()).snapshot.match_type).toBe('local_test');
 });
 for(const theme of Object.keys(pairs))test(`season cosmetic owned selection and real public visit ${theme}`,async({page},info)=>{
   test.setTimeout(120000);const [frame,background]=pairs[theme];const seeded=await prepare(page,true,theme);await navigate(page,'avatar');

@@ -180,8 +180,8 @@ def render(document, order):
              '| R0 | Ekonomi baz çizgisi, ekran prototipi, ilk deneyim ve ölçüm tanımı | BASE-01/02/03, ECON-01, UI-01 |',
              '| R1 | Önce 2.3.0 kilitli kozmetik; sonra 2.4.0 dönem ödülü/içerik açılışı | RELEASE-00 → RELEASE-01; 2.3.0 için yeni sezon/kart stoğu beklenmez |',
              '| R2 — sonraki minor | Bir garantili parça teklifi, ayrı dört mağaza kozmetiği, seçim kasası ve kapanış hakları | RELEASE-02; mevcut ürün/ödeme hakları korunur |',
-             '| R3 | Günlük Devre Deneyi ve tek etkinlik vitrini; öğrenme/ustalık işleri ayrı tamamlanır | RELEASE-03; ölçüm ve koruyucu kalite kararı |',
-             '| R4 | PvE Seferi ve takım ortak hedefi; daha sonra draft/asenkron/BO3/boss/2v2 araştırmaları | Her mod ayrı kapsam/ölçüm/yayın kapısı alır |', '',
+             '| R3 | Rastgele Deste pilotu, ilk galibiyet ödülü ve ödülsüz deste denemesi | RELEASE-03 ve pilot ölçümü |',
+             '| R4 | 2.7.0 Devre Seferi, 2.8.0 Akım Fırtınası ve 2.9.0 Ayna Devre | Her etkinlik zamanlı açılış, ayrı ödül ve mobil kabul alır |', '',
              'R1/R2/R3 bir takvim günü veya kesin sürüm sözü değildir. Tek geliştirici için '
              'aynı anda bir büyük backend/motor işi ve bir küçük görsel paket önerilir. '
              'S≈1–2, M≈3–5, L≈6–10 geliştirici günü taslak efor bandıdır; sanat, cihaz QA ve '

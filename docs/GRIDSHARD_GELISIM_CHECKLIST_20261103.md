@@ -2,9 +2,9 @@
 
 **Tarih: 3 Kasım 2026 · Proje: mağaza, ödül, içerik ve yaşayan oyun**
 
-Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **78 iş** vardır: **17 yapılacak**, **40 dalda hazır; canlıda yok**, **5 çalışılıyor**, **9 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
+Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **80 iş** vardır: **19 yapılacak**, **40 dalda hazır; canlıda yok**, **5 çalışılıyor**, **9 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
 
-**Son plan güncellemesi: 2026-11-27.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. Aktif geliştirme 2.6.0; yayın hedefi 2027-01-18. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
+**Son plan güncellemesi: 2026-11-28.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. Aktif geliştirme 2.6.0; yayın hedefi 2027-01-18. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
 
 ## 1. Proje dosyaları ve kullanım
 
@@ -50,7 +50,7 @@ Bütün sürümlerde mevcut onaylı sanat yönü korunur. Yön değişecekse ön
 | --- | --- |
 | Kayıtlı sunucu 2.5.2 | Mevcut oyun, oyuncu verisi ve kazanılmış haklar korunur; son yayın kanıtı deployment_status ve checkpoint içindedir. |
 | S1 içeriği | Yayımlanmış config/season-releases kataloğu ve kullanılmış stok korunur; kaynak taslakları tekrar dağıtılmaz. |
-| Bu turda hazırlanan | Kaynaklı araştırma, teknik tasarım, 78 görev, sürümlü yayın kademeleri ve yerel plan doğrulama aracı. |
+| Bu turda hazırlanan | Kaynaklı araştırma, teknik tasarım, 80 görev, sürümlü yayın kademeleri ve yerel plan doğrulama aracı. |
 | Uygulanacak | Yeni teklifler, seçim hakları, kapanış kurtarması, genel takvim kapısı, yeni ekranlar ve modlar. |
 
 Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. Aktif geliştirme 2.6.0; yayın hedefi 2027-01-18. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
@@ -62,8 +62,8 @@ Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. 
 | R0 | Ekonomi baz çizgisi, ekran prototipi, ilk deneyim ve ölçüm tanımı | BASE-01/02/03, ECON-01, UI-01 |
 | R1 | Önce 2.3.0 kilitli kozmetik; sonra 2.4.0 dönem ödülü/içerik açılışı | RELEASE-00 → RELEASE-01; 2.3.0 için yeni sezon/kart stoğu beklenmez |
 | R2 — sonraki minor | Bir garantili parça teklifi, ayrı dört mağaza kozmetiği, seçim kasası ve kapanış hakları | RELEASE-02; mevcut ürün/ödeme hakları korunur |
-| R3 | Günlük Devre Deneyi ve tek etkinlik vitrini; öğrenme/ustalık işleri ayrı tamamlanır | RELEASE-03; ölçüm ve koruyucu kalite kararı |
-| R4 | PvE Seferi ve takım ortak hedefi; daha sonra draft/asenkron/BO3/boss/2v2 araştırmaları | Her mod ayrı kapsam/ölçüm/yayın kapısı alır |
+| R3 | Rastgele Deste pilotu, ilk galibiyet ödülü ve ödülsüz deste denemesi | RELEASE-03 ve pilot ölçümü |
+| R4 | 2.7.0 Devre Seferi, 2.8.0 Akım Fırtınası ve 2.9.0 Ayna Devre | Her etkinlik zamanlı açılış, ayrı ödül ve mobil kabul alır |
 
 R1/R2/R3 bir takvim günü veya kesin sürüm sözü değildir. Tek geliştirici için aynı anda bir büyük backend/motor işi ve bir küçük görsel paket önerilir. S≈1–2, M≈3–5, L≈6–10 geliştirici günü taslak efor bandıdır; sanat, cihaz QA ve beklemeler ayrıca tahmin edilir. XL işe başlamadan daha küçük alt işler ayrılır. Efor bantlarının toplamı teslim tarihi olarak kullanılmaz.
 
@@ -76,10 +76,10 @@ R1/R2/R3 bir takvim günü veya kesin sürüm sözü değildir. Tek geliştirici
 | **2.3.0 — Kilitli kozmetik ve önizleme** | Yayımlandı | Kutup Işığı, Güneş Ocağı ve Derin Akım: 15 kilitli oyuncu/takım öğesi, adlar, önizleme ve açık kilit açıklaması. | Sezon/turnuva başlangıcı, yeni ödül tahsisi, yeni mağaza ürünü ve yeni modlar. | RELEASE-00: Kilit/kuşanma, eski sahiplik, TR/EN ve iki mobil boyut; sürüm mesajı, yeşil CI, veri koruyan sunucu ve yeni imzalı AAB. |
 | **[2.4.0](planning/releases/2.4.0.md) — Mevcut içerikle ilk sezon** | 2026-11-13 | Mevcut 24 modülle ilk sezon; mevcut kozmetiklerin tekil tahsisi, kaynak ödüllü haftalar, güvenli kapanış ve sürüm geçişi. Bütün geri/ileri gezinme düğmelerinde ortak son sarı tasarım; saldırı VFX ve çekirdek seslerinde eksik bağlantı/cızırtı düzeltmesi. Sabit ödül kasalarında çekirdek teslimi ve Topla açılış animasyonu; mevcut XP eşiğini koruyan günlük/sezonluk Devre Emirleri. AAB değiştirmeden 2.3.0 Sistem mesajında 13 Kasım 22.00–14 Kasım 00.00 TR bakım ön duyurusu; 2.4.0 sunucu/AAB sonrasında ayrı kimlikli turnuva penceresi. S1 ve ilk haftalık turnuva 24 Kasım 03.00 TR. Arkadaşlar sayfasındaki Gelen/Giden İstek yazılarının üstüne taşan çizgi düzeltilir. İlk sezonda 240 bot, 12 takım, gerçek sıra ve kalıcı ödül ertelemesi; turnuvalarda ÖDÜLLER sekmesi; bütün arkadaş sekmelerinde çizgisiz tasarım. Zorunlu yama için erken geçiş duyurusu ayrı kimlikle yeniden gönderilir. Gerçek para satın alma girişleri ve savaş sonu reklamı kod silinmeden istemcide gizlenir; mevcut haklar ve oyun içi para sandıkları korunur. | Yeni modül, 18 yeni kozmetik, seçim kasası, yeni mağaza ve yeni oyun modu. | RELEASE-01, UI-09, SEASON-02, UI-10: İlk sezona özel başlangıç kuralı, açık resource-only ödül türü, sabit/tek teslim, kapanışta hak koruma, 2.3/2.2.1 istemci uyumu ve yeşil CI/Play cihaz testi. Sarı gezinme kontrolü envanteri, tam saldırı/çekirdek ses matrisi ve gerçek Android dinleme kabulü zorunludur. REWARD-06, UI-08 ve SEASON-01; tekil makbuz, güvenli açılış ve 1.800 sezonluk XP tavanı kabulü. COMM-01 kabulü ve ön duyuru standardı sürüm kapısındadır. |
 | **[2.5.0](planning/releases/2.5.0.md) — Seçim kasası, mağaza ve ilk yeni modül** | 2026-12-21 planlanan hazırlık; erken geçiş kararlılık kabulüne bağlı | Mühendis seçim kasası ve tek garantili parça teklifi; Geri Tepme Topu; ikinci sezon için 6 yeni oyuncu kozmetiği ve mağazaya ayrı 4 öğe. En az bir yeni menü ve bir özgün savaş bestesi; merak/umut ve kontrollü rekabet. Tamamen ücretsiz/reklamsız ilerleme için Akı ve Devre Kredisi kaynak-harcama dengesi; mevcut günlük/sezonluk emir, giriş, ücretsiz sezon yolu ve maç sonucunun para dengesi ve sezon arası erişim. | Yeni gerçek para ürünü, yeni para birimi, ücretli yeniden çekiliş ve PvP deneme gücü artışı. | RELEASE-02: Seçim hakkı/sabit seçenek/tek teslim, atomik limit/harcama, ücretsiz yeni modül edinimi, denge/karşı oyun ve kanal stok ayrımı. AUDIO-03 kabulü ve ön duyuru standardı sürüm kapısındadır. Reklam/ödeme SDK’ları ve BILLING izni son AAB’de bulunmaz; geçmiş haklar korunur. Takım turnuvasının bütün sabit hafta günü açıklamaları TR/EN olarak başlangıca göre gün numaralarıyla eşleşir. ECON-01 ücretsiz kaynak-harcama kararı ve ECON-02 beş ödül kanalının tek teslim/yeni sezon/sezon arası kabulü zorunludur; temel ilerleme reklam, yeni premium veya sıralama kazanımı varsaymaz. |
-| **[2.6.0](planning/releases/2.6.0.md) — Günlük deney ve ikinci yeni modül** | 2027-01-18 | Günlük Devre Deneyi: önce 7 özgün problem, ilk başarı ödülü ve keşif günlüğü; Kor Fırlatıcı; üçüncü sezon için 6 yeni oyuncu kozmetiği. | Dereceli maçta kiralık güç, PvE seferi ve ayrı kalıcı PvP kuyruğu. | RELEASE-03: Sunucu doğrulaması, ilk/tekrar ödülü ayrımı, gün değişimi, kaynak bütçesi, yeni problem stoğu ve modül karşı oyunu. |
-| **[2.7.0](planning/releases/2.7.0.md) — PvE Seferi** | 2027-02-15 | Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü. | Takım boss'u ve gerçek zamanlı 2v2. | RELEASE-04: Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır. |
-| **[2.8.0](planning/releases/2.8.0.md) — Takım ortak hedefi ve ustalık** | 2027-03-15 | Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi. | Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı. | RELEASE-05: Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. |
-| **[2.9.0](planning/releases/2.9.0.md) — Eşit seviyeli Draft Arenası — koşullu pilot** | 2027-04-12 | Yeterli gerçek rakip varsa eşit seviyeli Draft Arenası için sınırlı pilot; altıncı sezon ödül/modül hazırlığı. | Kalıcı draft kuyruğu, BO3 ve 2v2. | RELEASE-06: Aktif rakip ve bekleme verisi, adalet/bağlantı testi, altıncı sezon için yeni modül ve yeni stok. Modül brief'i 1 Mart kontrolüne kadar kesinleşir. |
+| **[2.6.0](planning/releases/2.6.0.md) — Günlük deney ve ikinci yeni modül** | 2027-01-18 | Rastgele Deste pilotu ve günlük ilk galibiyet ödülü, ödülsüz deste denemesi, Kor Fırlatıcı ve üçüncü sezon için 6 yeni oyuncu kozmetiği. | Dereceli maçta kiralık güç, PvE seferi ve ayrı kalıcı PvP kuyruğu. | RELEASE-03: Gerçek maç, ilk ve tekrar galibiyet, UTC gün değişimi, tekil ödül makbuzu, kaynak bütçesi ve modül karşı oyunu. |
+| **[2.7.0](planning/releases/2.7.0.md) — PvE Seferi** | 2027-02-15 | Üç duraklı Devre Seferi PvE etkinliği, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü. | Takım boss'u ve gerçek zamanlı 2v2. | RELEASE-04: Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır. |
+| **[2.8.0](planning/releases/2.8.0.md) — Takım ortak hedefi ve ustalık** | 2027-03-15 | Akım Fırtınası etkinliği. Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi. | Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı. | RELEASE-05: Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. Akım Fırtınası için eşzamanlı kural, uyarı okunurluğu ve tekil etkinlik ödülü. |
+| **[2.9.0](planning/releases/2.9.0.md) — Ayna Devre ve S6 içerikleri** | 2027-04-12 | Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı. | Kalıcı draft kuyruğu, BO3 ve 2v2. | RELEASE-06: Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir. |
 
 Tarihlerin hedef/tahmin/koşullu ayrımı ödül portföyü ve sürüm takviminde tanımlıdır. Tarih gelmesi kendiliğinden yayın kararı değildir. Her pakette ortak tamamlanma kapısı uygulanır. Hazır olmayan özellik kapalı kalır; eski ödülü tekrar vererek takvim doldurulmaz.
 
@@ -756,26 +756,26 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="live-02"></a>
 
-- [x] **LIVE-02 — Günlük Devre Deneyi sunucu prototipini geliştir**
+- [x] **LIVE-02 — Rastgele Deste savaşını ve günlük ilk galibiyet ödülünü geliştir**
   - Durum: Dalda hazır; canlıda yok. Öncelik: P0; rol: Oyun motoru / backend; efor: L.
   - Önkoşullar: LIVE-01, REWARD-04, DATA-01.
   - Mevcut bağlar: `server/app/game/engine.py`, `server/app/game/pvp_runner.py`, `server/app/reward_delivery.py`.
-  - Yeni teslim önerisi: `server/app/challenge_rules.py`, `server/tests/test_daily_challenge.py`.
+  - Yeni teslim önerisi: `server/app/random_deck_event.py`, `server/tests/test_random_deck_event.py`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
-  - Kabul 1: Gün/tohum/altılı deste/kural/başarı sunucuya aittir; tekrar oynanabilir tek kısa görev hazırlanır.
-  - Kabul 2: İlk başarı ödülü kalıcı tekildir; tarih değişimi, iptal, AI sonuç doğrulaması ve tekrar istismarı test edilir.
-  - Geçmiş hazırlık kanıtı: `tools/prototype_daily_challenge.py`, `server/app/challenge_rules.py`, `server/app/daily_challenge.py`, `server/tests/test_daily_challenge.py`.
+  - Kabul 1: Oyuncu ve AI, sunucudan dengeli altışar modül alır. Maç gerçek savaş motorunda oynanır ve bitişi sunucu doğrular.
+  - Kabul 2: İlk galibiyet ödülü hesap ve UTC gününde tekildir. Yenilgi, tekrar, kalıcı kayıt, gün sınırı ve yayın anahtarı denetlenir.
+  - Geçmiş hazırlık kanıtı: `server/app/random_deck_event.py`, `server/tests/test_random_deck_event.py`, `docs/planning/event-formats-and-pilot.md`.
 
 <a id="live-03"></a>
 
-- [x] **LIVE-03 — Etkinlik girişini ve Bugünün Deneyi akışını bağla**
+- [x] **LIVE-03 — Rastgele Deste etkinlik kartını ve sonuç ödülünü bağla**
   - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: İstemci / içerik; efor: M.
   - Önkoşullar: LIVE-02, UI-04.
   - Mevcut bağlar: `client/index.html`, `client/src/app.js`, `client/assets/ui/events-v2`.
   - Yeni teslim önerisi: `client/src/liveops/event-view.js`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
-  - Kabul 1: Başlamadan hedef, kural, süre ve ödül; tamamlandıktan sonra sonuç ve tekrar seçeneği görünür.
-  - Kabul 2: Günlük meta ile deney ayrılır; aynı anda tek özel vitrin ve alternatif ana savaş erişimi korunur.
+  - Kabul 1: Oyuncu başlamadan hedefi ve ödülü görür. Tek dokunuşla gerçek savaş açılır. İlk galibiyet ödülü sonuç ekranında görünür.
+  - Kabul 2: Ödülsüz deste denemesi kayıtlı desteyle ayrı girişte kalır. Kalkan Açığı vitrini 2.6.0 üretim arayüzünden çıkarılır.
   - Geçmiş hazırlık kanıtı: `client/src/liveops/event-view.js`, `e2e/season-cosmetics.spec.js`.
 
 <a id="live-07"></a>
@@ -821,9 +821,9 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Mevcut bağlar: `.github/workflows/quality.yml`, `e2e/battle-render-budget.spec.js`.
   - Yeni teslim önerisi: `docs/planning/release-r3-evidence.md`.
   - Sürüm briefleri: [2.6.0](planning/releases/2.6.0.md).
-  - Kabul 1: Devre Deneyi, ilk başarı/tekrar, gün değişimi ve gerçek ödül makbuzu uçtan uca doğrulanır.
+  - Kabul 1: Rastgele Deste, gerçek CAN kaybı, ilk/tekrar galibiyet, gün değişimi ve kalıcı ödül makbuzu uçtan uca doğrulanır.
   - Kabul 2: Tek etkinlik vitrini, yeterli yeni ödül stoğu, koruyucu kalite ölçüleri ve devam/düzelt/durdur kararı tanımlanır.
-  - Kabul 3: S3 için COS-02 ikinci altı öğelik kilometre taşı ve Kor Fırlatıcı hazırdır; lisans ikincil, Devre Deneyi ana kapsamdır.
+  - Kabul 3: S3 için COS-02 ikinci altı öğelik kilometre taşı, Kor Fırlatıcı ve Rastgele Deste ana kapsamdır.
   - Geçmiş hazırlık kanıtı: `docs/planning/release-r3-evidence.md`, `tools/rehearse_s3_server_profile.py`, `tools/prepare_s3_mobile_candidate.py`, `server/tests/test_followup_season_closeout.py`.
 
 <a id="ret-01"></a>
@@ -968,6 +968,30 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: Bir boss için aşama/telegraph/karşı oyun ve sürümlü kural paketi tasarlanır.
   - Kabul 2: Ödül bütçesi ve düşük cihaz okunabilirliğiyle dene; normal arenanın ortak kuralları değişmez.
 
+<a id="live-13"></a>
+
+- [ ] **LIVE-13 — Akım Fırtınası etkinliğini geliştir**
+  - Durum: Yapılacak. Öncelik: P1; rol: Oyun tasarımı / savaş motoru / QA; efor: M.
+  - Önkoşullar: LIVE-12.
+  - Mevcut bağlar: `server/app/game/engine.py`, `client/src/liveops/event-view.js`.
+  - Yeni teslim önerisi: `docs/planning/event-formats-and-pilot.md`.
+  - Sürüm briefleri: [2.8.0](planning/releases/2.8.0.md).
+  - Kabul 1: Her iki tarafa aynı anda aynı Akım kuralı uygulanır. Uyarı 320 ve 393 px ekranlarda okunur.
+  - Kabul 2: Normal arenanın Akım kuralı korunur. İlk galibiyet seçimi tekrar bağlanma ve gün sınırında tek teslim edilir.
+  - Kabul 3: Maç süresi ve yüksek maliyetli modüllerin galibiyet verisi 2.6.0 pilotuyla karşılaştırılır.
+
+<a id="live-14"></a>
+
+- [ ] **LIVE-14 — Ayna Devre etkinliğini geliştir**
+  - Durum: Yapılacak. Öncelik: P1; rol: Oyun tasarımı / savaş motoru / QA; efor: M.
+  - Önkoşullar: LIVE-12.
+  - Mevcut bağlar: `server/app/game/engine.py`, `client/src/liveops/event-view.js`.
+  - Yeni teslim önerisi: `docs/planning/event-formats-and-pilot.md`.
+  - Sürüm briefleri: [2.9.0](planning/releases/2.9.0.md).
+  - Kabul 1: Oyuncu ve Dengeli AI aynı modül kimliklerine ve seviyelere sahiptir. Karşı tarafta farklı açılışlar test edilir.
+  - Kabul 2: Etkinlik gerçek mobil maç açar. İlk galibiyetin rol parçası ödülü sonuç ekranında tek makbuzla doğrulanır.
+  - Kabul 3: Ayna Devre sezon başında AI ile açılabilir. Gerçek rakipli pilot için ayrı katılım ve bağlantı ölçümü gerekir.
+
 <a id="cos-07"></a>
 
 - [ ] **COS-07 — 2.7.0 için altı özgün oyuncu kozmetiğini teslim et**
@@ -1039,23 +1063,25 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 - [ ] **RELEASE-05 — 2.8.0 paket ve sezon kapısını doğrula**
   - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
-  - Önkoşullar: RELEASE-04, LIVE-05, LIVE-07, CARD-05, COS-08.
+  - Önkoşullar: RELEASE-04, LIVE-05, LIVE-07, CARD-05, COS-08, LIVE-13.
   - Mevcut bağlar: `.github/workflows/quality.yml`, `tools/release_guard.py`, `tools/package_release.py`, `server/data/game_updates.json`, `docs/MOBILE_RELEASE_RUNBOOK.md`.
   - Yeni teslim önerisi: `docs/planning/release-2.8.0-evidence.md`.
   - Sürüm briefleri: [2.8.0](planning/releases/2.8.0.md).
   - Kabul 1: Sürüme bağlı bütün zorunlu alt paketler, modül, özgün oyuncu/takım stoğu ve ekonomi kararı ayrı kanıt alır; opsiyonel özellik zorunlu kapı sayılmaz.
-  - Kabul 2: CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır; bir hafta gözlem sonrası sezon ayrı açılır. Koşullu draft kararı başarısızsa sürüm kapsamı/tarihi yeniden karara bağlanır.
+  - Kabul 2: CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır. Bir hafta gözlem sonrası sezon ayrı açılır.
+  - Kabul 3: Akım Fırtınası ayrı etkinlik olarak mobil kabulü ve ödül denetiminden geçer.
 
 <a id="release-06"></a>
 
 - [ ] **RELEASE-06 — 2.9.0 paket ve sezon kapısını doğrula**
   - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
-  - Önkoşullar: RELEASE-05, LIVE-06, ANALYT-02, CARD-06, COS-09.
+  - Önkoşullar: RELEASE-05, LIVE-14, ANALYT-02, CARD-06, COS-09.
   - Mevcut bağlar: `.github/workflows/quality.yml`, `tools/release_guard.py`, `tools/package_release.py`, `server/data/game_updates.json`, `docs/MOBILE_RELEASE_RUNBOOK.md`.
   - Yeni teslim önerisi: `docs/planning/release-2.9.0-evidence.md`.
   - Sürüm briefleri: [2.9.0](planning/releases/2.9.0.md).
   - Kabul 1: Sürüme bağlı bütün zorunlu alt paketler, modül, özgün oyuncu/takım stoğu ve ekonomi kararı ayrı kanıt alır; opsiyonel özellik zorunlu kapı sayılmaz.
-  - Kabul 2: CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır; bir hafta gözlem sonrası sezon ayrı açılır. Koşullu draft kararı başarısızsa sürüm kapsamı/tarihi yeniden karara bağlanır.
+  - Kabul 2: CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır. Bir hafta gözlem sonrası sezon ayrı açılır.
+  - Kabul 3: Ayna Devre pilotu AI ile açılabilir. Draft kararı ayrı ölçümle alınır.
 
 <a id="cos-09"></a>
 
@@ -1084,4 +1110,4 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 Bu sıra tek olası plan değildir; önkoşulları önceleyen doğrulanmış bir sıralamadır. `later` işlerin burada bulunması başlayacakları anlamına gelmez.
 
-BASE-01 → BASE-02 → BASE-03 → ECON-01 → REWARD-01 → DATA-01 → ECON-02 → COS-01 → COS-05 → COS-06 → COS-07 → COS-02 → COS-03 → COS-04 → CARD-01 → CARD-02 → CARD-03 → REWARD-02 → REWARD-03 → REWARD-04 → SHOP-01 → SHOP-02 → SHOP-03 → SEASON-00 → RELEASE-00 → COMPAT-01 → UI-07 → AUDIO-01 → AUDIO-02 → REWARD-06 → UI-08 → SEASON-01 → COMM-01 → UI-09 → SEASON-02 → UI-10 → RELEASE-01 → UI-01 → UI-02 → UI-03 → POLICY-01 → BALANCE-01 → LIVE-01 → OPS-02 → QA-01 → ANALYT-01 → UI-04 → AUDIO-03 → RELEASE-02 → SHOP-04 → UI-05 → UI-06 → ANALYT-02 → LIVE-02 → LIVE-03 → PLAY-01 → LIVE-12 → RELEASE-03 → LIVE-04 → LIVE-05 → LIVE-06 → LIVE-07 → LIVE-08 → LIVE-09 → LIVE-10 → LIVE-11 → OPS-01 → RET-01 → REWARD-05 → COS-08 → CARD-04 → CARD-05 → CARD-06 → AUDIO-04 → RELEASE-04 → RELEASE-05 → COS-09 → RELEASE-06
+BASE-01 → BASE-02 → BASE-03 → ECON-01 → REWARD-01 → DATA-01 → ECON-02 → COS-01 → COS-05 → COS-06 → COS-07 → COS-02 → COS-03 → COS-04 → CARD-01 → CARD-02 → CARD-03 → REWARD-02 → REWARD-03 → REWARD-04 → SHOP-01 → SHOP-02 → SHOP-03 → SEASON-00 → RELEASE-00 → COMPAT-01 → UI-07 → AUDIO-01 → AUDIO-02 → REWARD-06 → UI-08 → SEASON-01 → COMM-01 → UI-09 → SEASON-02 → UI-10 → RELEASE-01 → UI-01 → UI-02 → UI-03 → POLICY-01 → BALANCE-01 → LIVE-01 → OPS-02 → QA-01 → ANALYT-01 → UI-04 → AUDIO-03 → RELEASE-02 → SHOP-04 → UI-05 → UI-06 → ANALYT-02 → LIVE-02 → LIVE-03 → PLAY-01 → LIVE-12 → RELEASE-03 → LIVE-04 → LIVE-05 → LIVE-06 → LIVE-07 → LIVE-08 → LIVE-09 → LIVE-10 → LIVE-11 → LIVE-13 → LIVE-14 → OPS-01 → RET-01 → REWARD-05 → COS-08 → CARD-04 → CARD-05 → CARD-06 → AUDIO-04 → RELEASE-04 → RELEASE-05 → COS-09 → RELEASE-06

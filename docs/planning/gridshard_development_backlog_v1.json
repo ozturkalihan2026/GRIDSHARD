@@ -1559,7 +1559,7 @@
     },
     {
       "id": "LIVE-02",
-      "title": "Günlük Devre Deneyi sunucu prototipini geliştir",
+      "title": "Rastgele Deste savaşını ve günlük ilk galibiyet ödülünü geliştir",
       "stage": "R3",
       "owner": "Oyun motoru / backend",
       "effort": "L",
@@ -1576,12 +1576,12 @@
         "server/app/reward_delivery.py"
       ],
       "proposed_paths": [
-        "server/app/challenge_rules.py",
-        "server/tests/test_daily_challenge.py"
+        "server/app/random_deck_event.py",
+        "server/tests/test_random_deck_event.py"
       ],
       "acceptance": [
-        "Gün/tohum/altılı deste/kural/başarı sunucuya aittir; tekrar oynanabilir tek kısa görev hazırlanır.",
-        "İlk başarı ödülü kalıcı tekildir; tarih değişimi, iptal, AI sonuç doğrulaması ve tekrar istismarı test edilir."
+        "Oyuncu ve AI, sunucudan dengeli altışar modül alır. Maç gerçek savaş motorunda oynanır ve bitişi sunucu doğrular.",
+        "İlk galibiyet ödülü hesap ve UTC gününde tekildir. Yenilgi, tekrar, kalıcı kayıt, gün sınırı ve yayın anahtarı denetlenir."
       ],
       "goals": [
         "modes",
@@ -1593,10 +1593,9 @@
         6
       ],
       "evidence": [
-        "tools/prototype_daily_challenge.py",
-        "server/app/challenge_rules.py",
-        "server/app/daily_challenge.py",
-        "server/tests/test_daily_challenge.py"
+        "server/app/random_deck_event.py",
+        "server/tests/test_random_deck_event.py",
+        "docs/planning/event-formats-and-pilot.md"
       ],
       "planned_releases": [
         "2.6.0"
@@ -1604,7 +1603,7 @@
     },
     {
       "id": "LIVE-03",
-      "title": "Etkinlik girişini ve Bugünün Deneyi akışını bağla",
+      "title": "Rastgele Deste etkinlik kartını ve sonuç ödülünü bağla",
       "stage": "R3",
       "owner": "İstemci / içerik",
       "effort": "M",
@@ -1623,8 +1622,8 @@
         "client/src/liveops/event-view.js"
       ],
       "acceptance": [
-        "Başlamadan hedef, kural, süre ve ödül; tamamlandıktan sonra sonuç ve tekrar seçeneği görünür.",
-        "Günlük meta ile deney ayrılır; aynı anda tek özel vitrin ve alternatif ana savaş erişimi korunur."
+        "Oyuncu başlamadan hedefi ve ödülü görür. Tek dokunuşla gerçek savaş açılır. İlk galibiyet ödülü sonuç ekranında görünür.",
+        "Ödülsüz deste denemesi kayıtlı desteyle ayrı girişte kalır. Kalkan Açığı vitrini 2.6.0 üretim arayüzünden çıkarılır."
       ],
       "goals": [
         "modes",
@@ -1958,6 +1957,80 @@
       ],
       "planned_releases": [
         "2.6.0"
+      ]
+    },
+    {
+      "id": "LIVE-13",
+      "title": "Akım Fırtınası etkinliğini geliştir",
+      "stage": "R4",
+      "owner": "Oyun tasarımı / savaş motoru / QA",
+      "effort": "M",
+      "priority": "P1",
+      "status": "todo",
+      "depends_on": [
+        "LIVE-12"
+      ],
+      "existing_paths": [
+        "server/app/game/engine.py",
+        "client/src/liveops/event-view.js"
+      ],
+      "proposed_paths": [
+        "docs/planning/event-formats-and-pilot.md"
+      ],
+      "acceptance": [
+        "Her iki tarafa aynı anda aynı Akım kuralı uygulanır. Uyarı 320 ve 393 px ekranlarda okunur.",
+        "Normal arenanın Akım kuralı korunur. İlk galibiyet seçimi tekrar bağlanma ve gün sınırında tek teslim edilir.",
+        "Maç süresi ve yüksek maliyetli modüllerin galibiyet verisi 2.6.0 pilotuyla karşılaştırılır."
+      ],
+      "goals": [
+        "modes",
+        "rewards",
+        "content"
+      ],
+      "old_plan_sections": [
+        5,
+        6
+      ],
+      "evidence": [],
+      "planned_releases": [
+        "2.8.0"
+      ]
+    },
+    {
+      "id": "LIVE-14",
+      "title": "Ayna Devre etkinliğini geliştir",
+      "stage": "R4",
+      "owner": "Oyun tasarımı / savaş motoru / QA",
+      "effort": "M",
+      "priority": "P1",
+      "status": "todo",
+      "depends_on": [
+        "LIVE-12"
+      ],
+      "existing_paths": [
+        "server/app/game/engine.py",
+        "client/src/liveops/event-view.js"
+      ],
+      "proposed_paths": [
+        "docs/planning/event-formats-and-pilot.md"
+      ],
+      "acceptance": [
+        "Oyuncu ve Dengeli AI aynı modül kimliklerine ve seviyelere sahiptir. Karşı tarafta farklı açılışlar test edilir.",
+        "Etkinlik gerçek mobil maç açar. İlk galibiyetin rol parçası ödülü sonuç ekranında tek makbuzla doğrulanır.",
+        "Ayna Devre sezon başında AI ile açılabilir. Gerçek rakipli pilot için ayrı katılım ve bağlantı ölçümü gerekir."
+      ],
+      "goals": [
+        "modes",
+        "rewards",
+        "content"
+      ],
+      "old_plan_sections": [
+        5,
+        6
+      ],
+      "evidence": [],
+      "planned_releases": [
+        "2.9.0"
       ]
     },
     {
@@ -2346,9 +2419,9 @@
         "docs/planning/release-r3-evidence.md"
       ],
       "acceptance": [
-        "Devre Deneyi, ilk başarı/tekrar, gün değişimi ve gerçek ödül makbuzu uçtan uca doğrulanır.",
+        "Rastgele Deste, gerçek CAN kaybı, ilk/tekrar galibiyet, gün değişimi ve kalıcı ödül makbuzu uçtan uca doğrulanır.",
         "Tek etkinlik vitrini, yeterli yeni ödül stoğu, koruyucu kalite ölçüleri ve devam/düzelt/durdur kararı tanımlanır.",
-        "S3 için COS-02 ikinci altı öğelik kilometre taşı ve Kor Fırlatıcı hazırdır; lisans ikincil, Devre Deneyi ana kapsamdır."
+        "S3 için COS-02 ikinci altı öğelik kilometre taşı, Kor Fırlatıcı ve Rastgele Deste ana kapsamdır."
       ],
       "goals": [
         "operations",
@@ -3129,7 +3202,8 @@
         "LIVE-05",
         "LIVE-07",
         "CARD-05",
-        "COS-08"
+        "COS-08",
+        "LIVE-13"
       ],
       "existing_paths": [
         ".github/workflows/quality.yml",
@@ -3143,7 +3217,8 @@
       ],
       "acceptance": [
         "Sürüme bağlı bütün zorunlu alt paketler, modül, özgün oyuncu/takım stoğu ve ekonomi kararı ayrı kanıt alır; opsiyonel özellik zorunlu kapı sayılmaz.",
-        "CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır; bir hafta gözlem sonrası sezon ayrı açılır. Koşullu draft kararı başarısızsa sürüm kapsamı/tarihi yeniden karara bağlanır."
+        "CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır. Bir hafta gözlem sonrası sezon ayrı açılır.",
+        "Akım Fırtınası ayrı etkinlik olarak mobil kabulü ve ödül denetiminden geçer."
       ],
       "goals": [
         "operations",
@@ -3170,7 +3245,7 @@
       "status": "todo",
       "depends_on": [
         "RELEASE-05",
-        "LIVE-06",
+        "LIVE-14",
         "ANALYT-02",
         "CARD-06",
         "COS-09"
@@ -3187,7 +3262,8 @@
       ],
       "acceptance": [
         "Sürüme bağlı bütün zorunlu alt paketler, modül, özgün oyuncu/takım stoğu ve ekonomi kararı ayrı kanıt alır; opsiyonel özellik zorunlu kapı sayılmaz.",
-        "CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır; bir hafta gözlem sonrası sezon ayrı açılır. Koşullu draft kararı başarısızsa sürüm kapsamı/tarihi yeniden karara bağlanır."
+        "CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır. Bir hafta gözlem sonrası sezon ayrı açılır.",
+        "Ayna Devre pilotu AI ile açılabilir. Draft kararı ayrı ölçümle alınır."
       ],
       "goals": [
         "operations",
@@ -3749,9 +3825,9 @@
       "gate_tasks": [
         "RELEASE-03"
       ],
-      "scope": "Günlük Devre Deneyi: önce 7 özgün problem, ilk başarı ödülü ve keşif günlüğü; Kor Fırlatıcı; üçüncü sezon için 6 yeni oyuncu kozmetiği.",
+      "scope": "Rastgele Deste pilotu ve günlük ilk galibiyet ödülü, ödülsüz deste denemesi, Kor Fırlatıcı ve üçüncü sezon için 6 yeni oyuncu kozmetiği.",
       "keep_closed": "Dereceli maçta kiralık güç, PvE seferi ve ayrı kalıcı PvP kuyruğu.",
-      "exit": "Sunucu doğrulaması, ilk/tekrar ödülü ayrımı, gün değişimi, kaynak bütçesi, yeni problem stoğu ve modül karşı oyunu.",
+      "exit": "Gerçek maç, ilk ve tekrar galibiyet, UTC gün değişimi, tekil ödül makbuzu, kaynak bütçesi ve modül karşı oyunu.",
       "target_release_on": "2027-01-18",
       "scope_freezes_on": "2027-01-11",
       "season_starts_on": "2027-01-25",
@@ -3765,7 +3841,7 @@
       "gate_tasks": [
         "RELEASE-04"
       ],
-      "scope": "Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü.",
+      "scope": "Üç duraklı Devre Seferi PvE etkinliği, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü.",
       "keep_closed": "Takım boss'u ve gerçek zamanlı 2v2.",
       "exit": "Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır.",
       "target_release_on": "2027-02-15",
@@ -3781,9 +3857,9 @@
       "gate_tasks": [
         "RELEASE-05"
       ],
-      "scope": "Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi.",
+      "scope": "Akım Fırtınası etkinliği. Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi.",
       "keep_closed": "Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı.",
-      "exit": "Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok.",
+      "exit": "Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. Akım Fırtınası için eşzamanlı kural, uyarı okunurluğu ve tekil etkinlik ödülü.",
       "target_release_on": "2027-03-15",
       "scope_freezes_on": "2027-03-08",
       "season_starts_on": "2027-03-22",
@@ -3792,14 +3868,14 @@
     },
     {
       "version": "2.9.0",
-      "name": "Eşit seviyeli Draft Arenası — koşullu pilot",
+      "name": "Ayna Devre ve S6 içerikleri",
       "stage": "R4",
       "gate_tasks": [
         "RELEASE-06"
       ],
-      "scope": "Yeterli gerçek rakip varsa eşit seviyeli Draft Arenası için sınırlı pilot; altıncı sezon ödül/modül hazırlığı.",
+      "scope": "Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı.",
       "keep_closed": "Kalıcı draft kuyruğu, BO3 ve 2v2.",
-      "exit": "Aktif rakip ve bekleme verisi, adalet/bağlantı testi, altıncı sezon için yeni modül ve yeni stok. Modül brief'i 1 Mart kontrolüne kadar kesinleşir.",
+      "exit": "Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir.",
       "target_release_on": "2027-04-12",
       "scope_freezes_on": "2027-04-05",
       "season_starts_on": "2027-04-19",
@@ -3844,7 +3920,7 @@
     "calendar": "docs/planning/release_calendar_v1.json",
     "season_date_confidence": "conditional"
   },
-  "planning_updated_on": "2026-11-27",
+  "planning_updated_on": "2026-11-28",
   "previous_deployment_status": {
     "server_release": "2.3.0",
     "android_code": 14,

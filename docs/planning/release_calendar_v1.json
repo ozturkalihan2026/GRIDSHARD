@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "planning_only": true,
-  "as_of": "2026-11-16",
+  "as_of": "2026-11-28",
   "timezone": "Europe/Istanbul",
   "capacity_assumption": "Tek ana geliştirme akışı; haftada 5 gün, günde 4–6 saat odaklı çalışma; kapasitenin yaklaşık yüzde 20'si hata/test/gözlem payı. Bu çalışma kapasitesi teyit edilmiş zaman çizelgesi değildir.",
   "scope_decision": "Kullanıcı 2.4.0'da mevcut 24 modülle ilk sezonun açılmasını önceliklendirdi. Yeni kart ve geniş kozmetik üretimi sonraki paketlere bölündü. 4 Kasım: aynı takvim korunarak sürüm içerikleri ayrıntılandırıldı; 2.4.0 sarı geri/ileri gezinme ve saldırı/çekirdek ses kalitesi zorunlu kapsamına alındı. 4 Kasım kullanıcı açıklaması: XP açığı bilinçli; eşik düşmez. Topla kasa açılışı ve çekirdek teslimi ile günlük/sezonluk XP emirleri 2.4 zorunlu kapsamıdır.",
@@ -554,14 +554,14 @@
     },
     {
       "version": "2.6.0",
-      "development_policy": "İş sırası. 1. LIVE-01 ve REWARD-04 hazır. LIVE-02’de önce hesap oturumu, UTC gün sınırı ve kalıcı ilk ödül makbuzu, ardından yedi özgün problemin motor doğrulaması. 2. CARD-02, COS-06 ve PLAY-01. Kor Fırlatıcı prototipi ve karşı oyunu, ortak sanat yönünde altı özgün S3 kozmetiği, ödülsüz deste denemesi. 3. LIVE-03, LIVE-12 ve ANALYT-02. Etkinlik vitrini, Keşif Günlüğü, Haftanın Kuralı ve pilot ölçümü. 4. RELEASE-03. S3 ödül stoğu, cihaz testi ve yayın kararı. REWARD-05 ana kapsam kapandıktan sonra kapasite varsa ele alınır. Android yayın hedefi 18 Ocak, S3 hedefi 25 Ocak 2027.",
+      "development_policy": "28 Kasım kararı. Kalkan Açığı ve tek hamlelik deney vitrini 2.6.0 kapsamından çıkarıldı. LIVE-02 ve LIVE-03, 25 Ocak–1 Şubat S3 ilk haftasında gerçek savaşla Rastgele Deste pilotunu ve günlük ilk galibiyet ödülünü hazırlar. LIVE-12 ve ANALYT-02 sonraki etkinlik brieflerini ve pilot ölçümünü izler. Kor Fırlatıcı, S3 kozmetikleri ve ödülsüz deste denemesi sürüm kapsamındadır. Android yayın hedefi 18 Ocak, S3 hedefi 25 Ocak 2027.",
       "confidence": "tahmin",
       "work_starts_on": "2026-12-22",
       "scope_freezes_on": "2027-01-11",
       "tests_start_on": "2027-01-14",
       "target_release_on": "2027-01-18",
-      "content": "Günlük Devre Deneyi: önce 7 özgün problem, ilk başarı ödülü ve keşif günlüğü; Kor Fırlatıcı; üçüncü sezon için 6 yeni oyuncu kozmetiği.",
-      "required": "Sunucu doğrulaması, ilk/tekrar ödülü ayrımı, gün değişimi, kaynak bütçesi, yeni problem stoğu ve modül karşı oyunu.",
+      "content": "Rastgele Deste pilotu ve günlük ilk galibiyet ödülü, ödülsüz deste denemesi, Kor Fırlatıcı ve üçüncü sezon için 6 yeni oyuncu kozmetiği.",
+      "required": "Gerçek maç, ilk ve tekrar galibiyet, UTC gün değişimi, tekil ödül makbuzu, kaynak bütçesi ve modül karşı oyunu.",
       "optional": "Laboratuvar lisansı: sahip olunmayan modülü eşit seviyeli AI denemesinde kullanma; yetişmezse pilotun önkoşulu değildir.",
       "excluded": "Dereceli maçta kiralık güç, PvE seferi ve ayrı kalıcı PvP kuyruğu.",
       "work_items": [
@@ -589,7 +589,7 @@
       "delivery_packages": [
         {
           "id": "S3-DENEY",
-          "title": "Yedi özgün Devre Deneyi ve Keşif Günlüğü",
+          "title": "Rastgele Deste pilotu",
           "tasks": [
             "LIVE-01",
             "REWARD-04",
@@ -598,14 +598,14 @@
             "LIVE-12"
           ],
           "steps": [
-            "Tek etkinlik vitrini için yedi problem yaz: kalkanı kırma, onarım zamanlaması, arındırma, enerji düzeni, hedef önceliği, zincir/alan etkileşimi, karma karşı oyun. Bunlar tasarım temalarıdır; gerçek katalog/motor uygunluğu tasarımda doğrulanır.",
-            "Her probleme sabit gün/tohum/deste/kural sürümü, başarı koşulu, mühendis notu ve bir ilk başarı paketi ata. Aynı problemin farklı seed veya adını yeni içerik sayma; yedi gün sonrası yeni problem stok kontrolü olmadan sessiz döngü açma.",
-            "Sonucu mevcut motor sunucuda doğrulasın; ilk başarı kaynak verir, tekrar öğrenme/skor verir. Başlamış maç gün değişiminde kendi sürümünü tamamlar; aynı problem/dönem hakkı bir kez verilir.",
-            "Keşif Günlüğünü sunucuda ilerleme + sürümlü küçük not/sonraki problem olarak bağla. Haftanın Kuralı bu yedi problemden desteklenen bir varyant şablonudur; ayrı kalıcı kuyruk değildir."
+            "Sunucu, oyuncuya ve Dengeli AI rakibine iki saldırı, iki savunma ve iki taktik modülü olan eşit seviyeli desteler verir.",
+            "Rakip çekirdeğini yıkan günün ilk galibi 20 Devre Kredisi ve 2 Akı alır. Makbuz ve cüzdan birlikte kaydedilir.",
+            "Pilot 25 Ocak–1 Şubat arası çalışır. Başlayan maç günlük hakkını korur. Başlama öncesi ödülü, maç sonucunda makbuzu göster.",
+            "Ayna Devre, Akım Fırtınası, Devre Seferi ve Kırılma Noktası için ayrı brief hazırla."
           ],
           "acceptance": [
-            "Yedi farklı çözüm hedefi, ilk/tekrar ayrımı, gün sınırı ve çevrimdışı dönüş gerçek servis testleriyle doğrulanmış.",
-            "Yeni problem stoku, açma/kapatma ve kaynak bütçesi yayın kapısına bağlı."
+            "Gerçek savaşa giriş, CAN kaybı, ilk galibiyet, tekrar, kapatma ve kaynak sınırı doğrulanır.",
+            "Günlük ödül tekillik testi ve 320/393 px mobil arayüz kontrolü geçer."
           ],
           "kind": "required"
         },
@@ -619,7 +619,7 @@
           "steps": [
             "Kor Fırlatıcı: doğrudan vuruş + kısa yanma; yanma süre/tik/yenileme/yığılma/ölüm kurallarını karar tablosuna yaz. Arındırıcı siler, Onarım kaybı telafi eder; aynı tik iki kez işlenmesin.",
             "Arena 5 ve ücretsiz edinim; ayrı tik göstergesi, kalan süre, 16 yön görsel/VFX/ses ve kalkan/ölüm/yeniden bağlanma denge testlerini tamamla.",
-            "Reaktör Kepengi, Prizma Yuvası ve Türbin Dişlisi çiftlerini üret; S3 üç ana oyuncu ödülüne ayır, ek günlük deney koleksiyon ödülü vaat edilirse ayrı stok iste."
+            "Reaktör Kepengi, Prizma Yuvası ve Türbin Dişlisi çiftlerini üret. S3 oyuncu ödüllerine ayır ve Rastgele Deste kaynak bütçesini ayrı doğrula."
           ],
           "acceptance": [
             "Arındırma/yeniden yanma ve kaynak ölümü davranışı deterministik; ses yoğun savaş bütçesine uyuyor.",
@@ -638,7 +638,7 @@
           "steps": [
             "Mevcut sahip olunan deste için ödülsüz AI deneme akışını hazırla; normal oyunun temel deneme imkanı lisansla kapatılmaz.",
             "Başlama/bitirme/ilk başarı/tekrar, problem bazlı başarısızlık ve süreyi yalnız onaylı örneklemde ölç; D1/D7 ve örneklem yanlılığını raporla. Yayın öncesi devam/düzelt/durdur karar ölçütlerini dosyaya yaz.",
-            "18 Ocak paket hedefi, bir hafta gözlem ve 25 Ocak S3 açılışını ayrı kapılardan geçir; başarısız günlük deney pilotu için yeni hak üretimini durdurma yolunu test et."
+            "18 Ocak paket hedefi, bir hafta gözlem ve 25 Ocak S3 açılışını ayrı kapılardan geçir. Rastgele Deste pilotunda yeni maç alımını durdurma yolunu test et."
           ],
           "acceptance": [
             "Ölçüm kaybı ödülü etkilemiyor; karar eşikleri gözlem sonrasında geriye dönük seçilmiyor.",
@@ -673,7 +673,7 @@
             "REWARD-04",
             "LIVE-02"
           ],
-          "output": "Önce hesap oturumu, UTC sınırı ve ilk başarı makbuzu. Ardından yedi problem sözleşmesi ve S2 geçiş gözlemi."
+          "output": "Sunucudan dengeli rastgele deste, gerçek savaş ve UTC ilk galibiyet makbuzu. S2 geçiş gözlemi."
         },
         {
           "starts_on": "2026-12-29",
@@ -695,7 +695,7 @@
             "ANALYT-02",
             "REWARD-05"
           ],
-          "output": "Günlük/günlük notları, ölçüm; lisans yalnız kapasite varsa; kapsam kapanışı."
+          "output": "Etkinlik kartı, pilot ölçümü ve sonraki etkinlik briefleri. Lisans yalnız kapasite varsa."
         },
         {
           "starts_on": "2027-01-12",
@@ -705,7 +705,15 @@
           ],
           "output": "Gün sınırı/regresyon; 14 Ocak cihaz kabulü, 18 Ocak yayın hedefi."
         }
-      ]
+      ],
+      "new_event": {
+        "id": "random-deck",
+        "title": "Rastgele Deste",
+        "package_id": "S3-DENEY",
+        "starts_on": "2027-01-25",
+        "ends_on": "2027-02-01",
+        "reward": "Günün ilk galibiyeti 20 Devre Kredisi ve 2 Akı kazandırır"
+      }
     },
     {
       "version": "2.7.0",
@@ -714,7 +722,7 @@
       "scope_freezes_on": "2027-02-08",
       "tests_start_on": "2027-02-11",
       "target_release_on": "2027-02-15",
-      "content": "Üç duraklı PvE Seferi, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü.",
+      "content": "Üç duraklı Devre Seferi PvE etkinliği, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü.",
       "required": "Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır.",
       "optional": "İkinci sefer rotası ilk pilotun kalite ve katılım verisi uygunsa.",
       "excluded": "Takım boss'u ve gerçek zamanlı 2v2.",
@@ -745,11 +753,13 @@
             "Bir sefer temasında üç ayrı rakip/koşul tasarla: açılışta savunmayı çözme, ortada kaynak/onarım baskısı, finalde karma karşı oyun. Her durak için sabit deste/kural/başarı/öğrenme notu üret.",
             "Koşu kimliği, içerik sürümü, durak sonucu ve ödül durumunu sunucuda kaydet; bir durak bitmeden sonraki açılmaz. Cihaz değişimi/çökme/yanıt kaybında son onaylı durağa dön.",
             "Ana bitirişten sonra tek bonus yan rota aç; farklı rakip ve koşul sun. İlk sefer/tekrar/yan rota ödüllerini ayrı node kimliğiyle bütçele; normal oyun bilet beklemesin.",
-            "Client tarafında rota, devam et, durak sonucu ve bonus keşfini event-view temeline bağla. Aynı koşu/durak isteğinin paralel tekrarı ödül veya ilerleme çoğaltmasın."
+            "Client tarafında rota, devam et, durak sonucu ve bonus keşfini event-view temeline bağla. Aynı koşu/durak isteğinin paralel tekrarı ödül veya ilerleme çoğaltmasın.",
+            "S4 ilk haftasında oyuncuya sun. İlk final zaferinde hedefli modül parçası seçimini göster ve ödülü tek makbuzla kaydet."
           ],
           "acceptance": [
             "Üç durak + bonus oynanabilir; yalnız metin veya farklı seed değil farklı çözüm gerektiriyor.",
-            "Restore/cihaz değişimi/koşu tekrarında ilerleme ve tek teslim korunuyor."
+            "Restore/cihaz değişimi/koşu tekrarında ilerleme ve tek teslim korunuyor.",
+            "Sunucu etkinlik penceresi bittiğinde yeni koşuları kapatır. Başlamış koşunun ödül hakkı ve ara kaydı korunur."
           ],
           "kind": "required"
         },
@@ -845,7 +855,15 @@
           ],
           "output": "Kurtarma/regresyon; 11 Şubat cihaz kabulü, 15 Şubat yayın hedefi."
         }
-      ]
+      ],
+      "new_event": {
+        "id": "circuit-expedition",
+        "title": "Devre Seferi",
+        "package_id": "S4-SEFER",
+        "starts_on": "2027-02-22",
+        "ends_on": "2027-03-01",
+        "reward": "İlk final zaferinden sonra hedefli modül parçası seçilir"
+      }
     },
     {
       "version": "2.8.0",
@@ -854,8 +872,8 @@
       "scope_freezes_on": "2027-03-08",
       "tests_start_on": "2027-03-11",
       "target_release_on": "2027-03-15",
-      "content": "Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi.",
-      "required": "Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok.",
+      "content": "Akım Fırtınası etkinliği. Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi.",
+      "required": "Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. Akım Fırtınası için eşzamanlı kural, uyarı okunurluğu ve tekil etkinlik ödülü.",
       "optional": "Yeniden kurulum kuponu: var olan ücretli yetenek sıfırlama işleminin bedelini tek kez kaldırma; geniş ustalık kataloğu sonraya kalır.",
       "excluded": "Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı.",
       "work_items": [
@@ -865,7 +883,8 @@
         "CARD-05",
         "COS-08",
         "RELEASE-05",
-        "REWARD-05"
+        "REWARD-05",
+        "LIVE-13"
       ],
       "season": {
         "number": 5,
@@ -891,6 +910,24 @@
           "acceptance": [
             "Küçük takım simülasyonu ve üyelik yarışları doğrulanmış; bireysel hak açık.",
             "İki cihaz/iki takım/eşzamanlı katkı kaynak veya ödül çoğaltmıyor."
+          ],
+          "kind": "required"
+        },
+        {
+          "id": "S5-FIRTINA",
+          "title": "Akım Fırtınası",
+          "tasks": [
+            "LIVE-13"
+          ],
+          "steps": [
+            "Savaş içindeki Akım pencerelerinin zamanını ve artışını bir prototipte dengele.",
+            "Uyarıyı Etkinlikler kartına ve iki tarafın savaş ekranına ekle. Oyuncu Akımı biriktirebilir veya pencereyi saldırıya çevirebilir.",
+            "İlk galibiyet için Devre Kredisi ve Akı seçeneklerini bütçele. Ücretsiz giriş, sunucu zamanlaması ve tek makbuz kontrolü hazırla."
+          ],
+          "acceptance": [
+            "Her iki tarafa aynı anda aynı Akım kuralı uygulanır. Uyarı 320 ve 393 px ekranlarda okunur.",
+            "Normal arenanın Akım kuralı korunur. İlk galibiyet seçimi tekrar bağlanma ve gün sınırında tek teslim edilir.",
+            "Maç süresi ve yüksek maliyetli modüllerin galibiyet verisi 2.6.0 pilotuyla karşılaştırılır."
           ],
           "kind": "required"
         },
@@ -932,17 +969,17 @@
         },
         {
           "id": "S5-YAYIN",
-          "title": "Takım/ustalık pilotunu ve S5 açılışını doğrula",
+          "title": "Akım Fırtınası ile S5 açılışını doğrula",
           "tasks": [
             "RELEASE-05"
           ],
           "steps": [
             "Takım katkı bütçesi, kişisel teslim ve tek ustalık hattını gerçek servis/cihaz üzerinde birlikte doğrula; toplu hak verme ve yoğun event performansını ölç.",
             "15 Mart paket hedefi öncesi onaylı ölçüm kararlarını ve küçük takım erişimini kontrol et. Hazır olmayan geniş ustalık kataloğunu bu pakete ekleme.",
-            "22 Mart S5 başlangıcında modül/oyuncu/takım stoğunu yeniden denetle; ortak hedef kapatılsa da hak sahiplerinin teslimi açık kalsın."
+            "22 Mart S5 başlangıcında modül, oyuncu ve takım stoğunu denetle. Akım Fırtınası’nın zamanlı açılışını, simetrik kuralını ve ilk galibiyet kaydını doğrula."
           ],
           "acceptance": [
-            "RELEASE-05 takım/ustalık/modül/stok kapılarını birlikte doğruluyor.",
+            "Akım Fırtınası, takım, ustalık, modül ve stok kabulü ayrı kanıtlarla doğrulanır.",
             "Yeni dönem sırf takvim günü geldi diye açılmıyor."
           ],
           "kind": "required"
@@ -971,9 +1008,10 @@
           "ends_on": "2027-02-22",
           "tasks": [
             "LIVE-05",
-            "LIVE-07"
+            "LIVE-07",
+            "LIVE-13"
           ],
-          "output": "Katkı/üyelik/üç ustalık hedefi sözleşmesi; S4 gözlem payı."
+          "output": "Katkı/üyelik/üç ustalık hedefi sözleşmesi; S4 gözlem payı. Akım penceresi prototipi."
         },
         {
           "starts_on": "2027-02-23",
@@ -981,9 +1019,10 @@
           "tasks": [
             "LIVE-05",
             "CARD-05",
-            "COS-08"
+            "COS-08",
+            "LIVE-13"
           ],
-          "output": "Takım hakları, Fener ve S5 sanat; 1 Mart Draft/S6 ön karar kontrolü."
+          "output": "Takım hakları, Fener ve S5 sanat; 1 Mart Draft/S6 ön karar kontrolü. Eşzamanlı kural ve görsel uyarı."
         },
         {
           "starts_on": "2027-03-02",
@@ -991,9 +1030,10 @@
           "tasks": [
             "LIVE-07",
             "UI-05",
-            "REWARD-05"
+            "REWARD-05",
+            "LIVE-13"
           ],
-          "output": "Tek ustalık hattı entegrasyonu; kupon yalnız kapasite varsa; kapsam kapanışı."
+          "output": "Tek ustalık hattı entegrasyonu; kupon yalnız kapasite varsa; kapsam kapanışı. Akım Fırtınası ödül seçimi ve mobil prova."
         },
         {
           "starts_on": "2027-03-09",
@@ -1003,7 +1043,15 @@
           ],
           "output": "Üyelik/katkı regresyonu; 11 Mart cihaz kabulü, 15 Mart yayın hedefi."
         }
-      ]
+      ],
+      "new_event": {
+        "id": "current-storm",
+        "title": "Akım Fırtınası",
+        "package_id": "S5-FIRTINA",
+        "starts_on": "2027-03-22",
+        "ends_on": "2027-03-29",
+        "reward": "İlk galibiyetten sonra Devre Kredisi veya Akı seçilir"
+      }
     },
     {
       "version": "2.9.0",
@@ -1012,16 +1060,17 @@
       "scope_freezes_on": "2027-04-05",
       "tests_start_on": "2027-04-08",
       "target_release_on": "2027-04-12",
-      "content": "Yeterli gerçek rakip varsa eşit seviyeli Draft Arenası için sınırlı pilot; altıncı sezon ödül/modül hazırlığı.",
-      "required": "Aktif rakip ve bekleme verisi, adalet/bağlantı testi, altıncı sezon için yeni modül ve yeni stok. Modül brief'i 1 Mart kontrolüne kadar kesinleşir.",
-      "optional": "Pilot uygun değilse kapsam tasarım kontrolünde yeniden planlanır; başka bir mod aynı tarihe kendiliğinden taşınmaz.",
+      "content": "Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı.",
+      "required": "Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir.",
+      "optional": "Draft pilotu için rakip sayısı, bekleme süresi ve bağlantı kabulü ayrı değerlendirilir.",
       "excluded": "Kalıcı draft kuyruğu, BO3 ve 2v2.",
       "work_items": [
         "ANALYT-02",
         "LIVE-06",
         "CARD-06",
         "COS-09",
-        "RELEASE-06"
+        "RELEASE-06",
+        "LIVE-14"
       ],
       "season": {
         "number": 6,
@@ -1042,7 +1091,7 @@
           "steps": [
             "1 Mart kontrolünde gerçek insan rakip sayısı, saatlik eşleşme kapasitesi, bekleme p50/p95, kopma ve arena dağılımını değerlendir; rızalı ürün analitiğiyle operasyon ölçümlerini karıştırma.",
             "Pilot pencere/katılım/minimum havuz/bekleme/kopma kabul eşiklerini tasarım kararına sayısal yaz. Yeterli veri yoksa pilot uygun diye işaretleme; örneklem sınırı açık kalsın.",
-            "Karar geçmezse LIVE-06 çalışmasını kapalı prototipte tut ve sürüm kapsamı/tarihi yeniden planla; başka modu aynı güne kendiliğinden taşıma."
+            "Katılım eşiğine ulaşılırsa Draft için ayrı pilot penceresini belirle. Ayna Devre’nin AI pilotu kendi kapsam ve kabul planıyla ilerler."
           ],
           "acceptance": [
             "Ön karar ve sayısal eşikler pilot öncesinde kaydedilmiş.",
@@ -1051,8 +1100,26 @@
           "kind": "required"
         },
         {
+          "id": "S6-AYNA",
+          "title": "Ayna Devre",
+          "tasks": [
+            "LIVE-14"
+          ],
+          "steps": [
+            "Rastgele Deste dağıtımını kullanarak oyuncuya ve rakibe aynı altı modülü ve eşit seviyeyi ver.",
+            "Etkinlik kartında deste eşitliğini göster. Farklı AI açılışlarıyla karşı hamleyi ve maç süresini sına.",
+            "İlk galibiyet için saldırı, savunma veya taktik rol ödülünü planla. Mobil sonuç ve tek teslim kontrolü hazırla."
+          ],
+          "acceptance": [
+            "Oyuncu ve Dengeli AI aynı modül kimliklerine ve seviyelere sahiptir. Karşı tarafta farklı açılışlar test edilir.",
+            "Etkinlik gerçek mobil maç açar. İlk galibiyetin rol parçası ödülü sonuç ekranında tek makbuzla doğrulanır.",
+            "Ayna Devre sezon başında AI ile açılabilir. Gerçek rakipli pilot için ayrı katılım ve bağlantı ölçümü gerekir."
+          ],
+          "kind": "required"
+        },
+        {
           "id": "S6-DRAFT",
-          "title": "Eşit seviyeli sınırlı Draft Arenası",
+          "title": "Eşit seviyeli Draft Arena hazırlığı ve katılım kararı",
           "tasks": [
             "LIVE-06"
           ],
@@ -1065,7 +1132,7 @@
             "Eşit seviye gerçek sunucu kuralı; istemci göstergesiyle sınırlı değil.",
             "Kopma/timeout ve havuz adaleti testleri ile ölçümden devam/düzelt/kapat kararı var."
           ],
-          "kind": "required"
+          "kind": "optional"
         },
         {
           "id": "S6-ICERIK",
@@ -1087,18 +1154,18 @@
         },
         {
           "id": "S6-YAYIN",
-          "title": "Koşullu pilot ve sezon için ayrı yayın kararı",
+          "title": "Ayna Devre pilotu ve S6 için ayrı yayın kararı",
           "tasks": [
             "RELEASE-06"
           ],
           "steps": [
-            "5 Nisan kapsam kapanışında Draft ön koşulları ve S6 içerik kapısını ayrı raporla; pilot uygun değilse kapsam revizyonunu yazılı karara bağla.",
+            "5 Nisan kapsam kapanışında Ayna Devre ve S6 içerik kabulünü raporla. Draft’ın katılım ve bağlantı ölçümünü ayrı kaydet.",
             "12 Nisan paket hedefini gerçek servis, eski istemci, CI/cihaz/AAB ve hak koruyan kapatmayla doğrula; 19 Nisan S6 açılışı için bir hafta gözlem yap.",
-            "Pilot sonrası karar dosyasına ölçülen katılım/bekleme/kopma ve ödül maliyetini yaz; kalıcı mod ya da sonraki major sürüm sözü verme."
+            "Pilot sonrası karar dosyasına Ayna Devre maç süresini, tekrar oynanmayı ve ödül maliyetini yaz. Draft ölçümleri yapılırsa bekleme ve kopma verisini de ayrı kaydet."
           ],
           "acceptance": [
-            "Koşullu kapsamın kabul/erteleme kararı görünür; takvim otomatik yayın değil.",
-            "Paket, draft penceresi ve sezon açılışı ayrı ayrı doğrulanmış."
+            "Ayna Devre’nin eşit deste, mobil savaş ve ödül kabulü üst sürüm kapısında doğrulanır.",
+            "Paket ve sezon açılışı ayrı ayrı doğrulanır. Draft için ayrıca ölçüm kararı alınır."
           ],
           "kind": "required"
         }
@@ -1109,9 +1176,10 @@
           "ends_on": "2027-03-22",
           "tasks": [
             "ANALYT-02",
-            "LIVE-06"
+            "LIVE-06",
+            "LIVE-14"
           ],
-          "output": "1 Mart kararını güncel veriyle doğrula; eşit seviye/timeout prototipi; S5 gözlemi."
+          "output": "1 Mart kararını güncel veriyle doğrula; eşit seviye/timeout prototipi; S5 gözlemi. Ayna Devre kuralları ve ödül kapsamı."
         },
         {
           "starts_on": "2027-03-23",
@@ -1119,9 +1187,10 @@
           "tasks": [
             "LIVE-06",
             "CARD-06",
-            "COS-09"
+            "COS-09",
+            "LIVE-14"
           ],
-          "output": "Pilot sunucusu, seçilen S6 modülü ve yeni sanat üretimi."
+          "output": "Pilot sunucusu, seçilen S6 modülü ve yeni sanat üretimi. Eşit deste ile Dengeli AI savaşı."
         },
         {
           "starts_on": "2027-03-30",
@@ -1130,9 +1199,10 @@
             "LIVE-06",
             "CARD-06",
             "COS-09",
-            "ANALYT-02"
+            "ANALYT-02",
+            "LIVE-14"
           ],
-          "output": "Entegrasyon ve katılım/adillik kararı; 5 Nisan kapsam kapanışı."
+          "output": "Entegrasyon ve katılım/adillik kararı; 5 Nisan kapsam kapanışı. Ayna Devre ilk galibiyet ödülü ve mobil prova."
         },
         {
           "starts_on": "2027-04-06",
@@ -1142,7 +1212,15 @@
           ],
           "output": "Kopma/hak regresyonu; 8 Nisan cihaz kabulü; koşullu 12 Nisan yayın hedefi."
         }
-      ]
+      ],
+      "new_event": {
+        "id": "mirror-circuit",
+        "title": "Ayna Devre",
+        "package_id": "S6-AYNA",
+        "starts_on": "2027-04-19",
+        "ends_on": "2027-04-26",
+        "reward": "İlk galibiyette seçilen role bağlı modül parçaları verilir"
+      }
     }
   ],
   "season_intermission_policy": "S1 24 Kasım saat 03.00 TR’de açıldı ve 22 Aralık saat 03.00 TR’de kapanır. Altı günlük sezon arasından sonra, S1 ödül dağıtımının kalıcı kaydı doğrulanırsa S2 ve iki turnuva 28 Aralık saat 03.00 TR’de otomatik açılır. S3–S6 tarihleri ilgili sezonun içerik ve yayın kabulüne bağlıdır."
