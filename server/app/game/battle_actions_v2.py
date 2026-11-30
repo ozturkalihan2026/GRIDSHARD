@@ -80,7 +80,7 @@ def shield(e,side,source,target,amount,duration=5000,kind='guard'):
     return value-previous
 
 
-def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,ignore_shields=False):
+def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,ignore_shields=False,guard_hit=False):
     if amount<0:raise ValueError('Hasar negatif olamaz.')
     u=e._require_module(side,uid)
     if u.status==ModuleStatus.DESTROYED:return 0
@@ -96,7 +96,16 @@ def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,i
             record(e,side,'damage_blocked',absorbed,side,uid)
         if absorbed:e._emit('module_contribution',{'player_id':side,'source_module_id':effect.data.get('source_module_id'),
             'target_player_id':side,'target_module_id':uid,'category':'savunma','contribution_kind':'damage_blocked','value':absorbed,'unit':'hp'})
+    from . import impact_guard
+    guard = guard_hit and remaining > 0 and u.definition.id == impact_guard.IDENTITY and module_is_operational(u)
+    blocked = impact_guard.consume_protection(u, remaining) if guard else 0
+    if blocked:
+        remaining -= blocked
+        emit_effect(e, side, u, (side, u), 'damage_blocked', blocked)
+        e._emit('impact_guard_blocked', {'player_id': side, 'module_id': uid, 'blocked': blocked})
     applied=min(u.hp,remaining);u.hp-=applied
+    if guard and applied and u.hp > 0 and not blocked and impact_guard.record_hit(u):
+        e._emit('impact_guard_ready', {'player_id': side, 'module_id': uid})
     if applied:
         from .pressure_current import credit_received_damage
         credit_received_damage(e,side,u,source_player_id,source_module_id,applied)
@@ -115,6 +124,8 @@ def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,i
         if u.definition.id=='last_bastion':
             from .module_effects_v7 import bastion_legacy
             bastion_legacy(e,side,u)
+        from .recovery_beacon import after_loss
+        after_loss(e, side, u, position, source_player_id)
     from .module_effects_v7 import buffer_conversion
     for effect,absorbed in conversions:buffer_conversion(e,side,u,effect,absorbed)
     return applied
@@ -160,7 +171,8 @@ def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=Fals
     shields_before=sum(int(v.data.get('shield_hp',0)) for k,v in target.persistent_effects.items() if k.startswith('v2_shield_') and not v.is_expired(now))
     hp_before=target.hp
     damage=max(0,round(damage));actual=e.apply_damage(enemy,target.instance_id,damage,
-        source_player_id=side,source_module_id=gun.instance_id,ignore_shields=piercing)
+        source_player_id=side,source_module_id=gun.instance_id,ignore_shields=piercing,
+        guard_hit=direct and side!=enemy and not piercing)
     if side!=enemy and gun.definition.combat_class=='saldırı':
         from .pressure_current import credit_weapon_damage
         credit_weapon_damage(e,side,enemy,target,actual,source=gun)

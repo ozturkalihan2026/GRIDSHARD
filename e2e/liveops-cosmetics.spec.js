@@ -2,6 +2,43 @@ const {test, expect} = require('@playwright/test');
 const {waitForParticipantReady} = require('./ui-helpers');
 const catalog = require('../server/data/cosmetic_releases_v1.json');
 
+for (const [season, frames, teamTheme] of [
+  ['S4', ['ceramic_bastion', 'cable_arch', 'crystal_clamp'], 'expedition_interlock'],
+  ['S5', ['relay_crown', 'coil_spine', 'storm_latch'], 'supply_ward'],
+]) test(`${season} collection previews handle player pairs and a team-only set in TR and EN`, async ({page}, info) => {
+  test.skip(!catalog.themes.some(theme => theme.id === teamTheme), `${season} catalog required`);
+  await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page);
+  await page.locator('#lobby-menu-button').click();
+  await page.locator('#lobby-menu [data-open-screen="avatar"]').click();
+  await page.locator('#avatar-customization-screen [data-open-cosmetic-collection]').click();
+  const dialog = page.locator('#cosmetic-collection-dialog');
+  const player = dialog.locator('#cosmetic-collection-player');
+  const team = dialog.locator('#cosmetic-collection-team');
+  for (const [locale, width, height] of [['tr',320,568],['en',393,852]]) {
+    await page.setViewportSize({width,height});
+    await page.evaluate(language => GridshardI18n.apply(language), locale);
+    for (const theme of frames) {
+      await dialog.getByRole('button').and(dialog.locator(`[data-collection-theme="${theme}"]`)).click();
+      await expect(player).toBeVisible();
+      await expect(player).toHaveAttribute('data-profile-background', theme + '_background');
+      await expect(player.locator('.profile-avatar')).toHaveAttribute('data-frame', theme + '_frame');
+      await expect(team).toBeHidden();
+      await expect(dialog.locator('[data-collection-item][data-owned="false"]')).toHaveCount(2);
+      expect(await player.evaluate(node => getComputedStyle(node).backgroundImage)).toContain(theme + '_background');
+      await player.screenshot({path:info.outputPath(`${theme}-${locale}-${width}.png`)});
+    }
+    await dialog.locator(`button[data-collection-theme="${teamTheme}"]`).click();
+    await expect(player).toBeHidden();
+    await expect(team).toBeVisible();
+    await expect(team).toHaveAttribute('data-team-frame', teamTheme + '_team_frame');
+    await expect(dialog.locator('[data-collection-item][data-owned="false"]')).toHaveCount(3);
+    expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await team.screenshot({path:info.outputPath(`${teamTheme}-${locale}-${width}.png`)});
+  }
+});
+
 test('paused purchases and ads stay hidden in TR/EN, after reload and a real battle, and reject direct clicks', async ({page}, info) => {
   test.setTimeout(180000);
   const transactions = [];

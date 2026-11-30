@@ -46,6 +46,17 @@ test("V7 echo retains separate target impacts and resets with the battle",()=>{
   f.fx.reset();assert.equal(f.layer.children.length,0);
 });
 
+test("Recovery Beacon highlights the repaired target in low graphics and clears it after the cue",()=>{
+  const f=fixture();
+  f.setQuality("dusuk");
+  f.fx.beaconPulse({x:310,y:420},"own:shield");
+  const mark=f.fx.effects.get("beacon-pulse:own:shield").node;
+  assert.equal(mark.style["--module-vfx-ms"],"820ms");
+  assert.deepEqual(mark.children.map(child=>child.attrs.class),["vfx-beacon-link","vfx-beacon-ring","vfx-beacon-plus"]);
+  f.advance(820);
+  assert.equal(f.fx.effects.size,0);
+});
+
 test("V7 full-board echo keeps thirteen target marks inside one low-quality root",()=>{
  const f=fixture();f.setQuality('dusuk');
  f.snapshot.players.enemy.modules=Array.from({length:13},(_,i)=>({...f.snapshot.players.enemy.modules[0],instance_id:'target-'+i}));

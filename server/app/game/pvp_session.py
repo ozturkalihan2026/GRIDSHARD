@@ -7,6 +7,7 @@ from math import ceil
 from typing import Callable
 
 from .engine import INACTIVITY_FORFEIT_MS, BattleEngine
+from . import current_storm
 from .ai_archetypes import normalize_ai_archetype_id
 from .models import BattleCommand, BattleState, BattleStatus, ModuleStatus
 from .pvp_setup import (
@@ -46,6 +47,9 @@ class PvPSessionError(ValueError):
 def module_signature_badges(player,module,elapsed_ms):
     if module.status!=ModuleStatus.ACTIVE:return []
     state=module.mechanic_state;badges=[]
+    from . import impact_guard
+    if module.definition.id == impact_guard.IDENTITY:
+        badges.append({'kind': 'impact_guard', 'value': impact_guard.charge(module), 'max': impact_guard.HITS_TO_CHARGE})
     mark=module.debuffs.get('core_execution')
     if mark:badges.append({'kind':'execution','value':max(0,ceil((mark.data['execute_at_ms']-elapsed_ms)/1000))})
     for key,kind in (('plasma_dot','plasma_dot'),('ember_burn','ember_burn'),('missile_followup','fuse')):
@@ -724,7 +728,11 @@ class PvPSessionService:
                 "tutorial_training": "Eğitim Savaşı",
                 "local_test": "Yerel Test",
                 "random_deck_event": "Rastgele Deste",
+                "pve_expedition": "Devre Seferi",
+                current_storm.MATCH_TYPE: "Akım Fırtınası",
             }.get(state.match_type, state.match_type),
+            **({"current_storm": {**current_storm.phase_at(state.elapsed_ms), "pulse_ms": current_storm.PULSE_MS}}
+               if state.match_type == current_storm.MATCH_TYPE and state.status == BattleStatus.RUNNING else {}),
             "season_id": state.season_id,
             "ranked_eligible": state.ranked_eligible,
             "normalized": state.normalized,

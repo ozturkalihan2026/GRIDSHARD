@@ -17,6 +17,7 @@ LABELS={
  'core_shield_hp':('Çekirdek kalkanı','Core shield','hp'),
  'duration_ms':('Etki süresi','Effect duration','seconds'),
  'heal':('Onarım','Repair','hp'),
+ 'repair':('İkmal darbesi','Supply pulse','hp'),
  'shot_bonus':('Atış güçlendirme','Shot bonus','percent'),
  'interval_penalty':('Yavaşlatma','Slow','percent'),
  'next_interval_reduction':('Bekleme kısaltma','Cooldown reduction','percent'),
@@ -63,6 +64,9 @@ def module_specials(definition,stats):
         if key=='healing_received_multiplier':value-=1
         if unit=='percent':value=round(value*100,2)
         elif unit=='seconds':value=value/1000
+        elif key=='repair':
+            from .recovery_beacon import REPAIR_LIMIT
+            value=min(REPAIR_LIMIT,round(value,2))
         elif unit in {'hp','damage'}:value=round(value*stats['effect_multiplier'],2)
         result.append({'key':key,'label_tr':tr,'label_en':en,'value':value,'unit':unit})
     return result

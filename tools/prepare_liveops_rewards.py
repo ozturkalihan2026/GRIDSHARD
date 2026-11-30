@@ -42,7 +42,8 @@ def render_frontend(registry):
 
 def render_styles(registry):
     lines = ["/* Generated authored motifs; static CSS/SVG, no battle or ownership effects. */"]
-    borders = {"arcs": ("double", "50%"), "rays": ("ridge", "7px"), "tides": ("solid", "16px")}
+    borders = {"arcs": ("double", "50%"), "rays": ("ridge", "7px"), "tides": ("solid", "16px"),
+               "interlock": ("solid", "14px 3px"), "supply": ("double", "6px 18px 8px 18px")}
     for item in registry.items.values():
         identity, look, field = item["id"], item["look"], item["field"]
         color, accent, pattern = look["color"], look["accent"], look["pattern"]

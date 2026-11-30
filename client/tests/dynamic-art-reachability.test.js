@@ -4,8 +4,7 @@ const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
 const root=path.resolve(__dirname,"../.."),client=path.join(root,"client");
 const read=name=>fs.readFileSync(path.join(client,name),"utf8");
 const layers=require("../src/module-layer-data.js");
-const profiles=require("../src/battle/module-presentation-profiles.js");
-const canon=JSON.parse(fs.readFileSync(path.join(root,"server/data/arena_progression_v1.json"),"utf8")).modules;
+const canon=JSON.parse(fs.readFileSync(path.join(root,"server/data/module_roster_v2.json"),"utf8")).modules;
 function documentStub(){
   const doc={createElement:()=>({ownerDocument:doc,children:[],dataset:{},classList:{add(){}},style:{setProperty(){}},
     setAttribute(){},appendChild(n){this.children.push(n);},replaceChildren(...nodes){this.children=nodes;}})};
@@ -13,16 +12,20 @@ function documentStub(){
 }
 function nodes(host){return [host,...host.children.flatMap(nodes)];}
 
-test("server canon → client canon → presentation profiles → mounted paintings covers all 24 current modules",()=>{
+test("server canon → client canon → presentation profiles → mounted paintings covers all admitted modules",()=>{
   const sandbox={GridshardModuleLayerData:layers};
   vm.runInNewContext(read("src/canon-data.js"),sandbox);
+  for (const script of ["recoil-cannon-art-data", "ember-launcher-art-data", "impact-guard-art-data", "recovery-beacon-art-data", "module-presentation-profiles"]) {
+    vm.runInNewContext(read(`src/battle/${script}.js`),sandbox);
+  }
   vm.runInNewContext(read("src/module-device-art.js"),sandbox);
   vm.runInNewContext(read("src/battle/module-card-view.js"),sandbox);
   const ids=canon.map(m=>m.id).sort();
-  assert.equal(ids.length,24);
+  assert.ok(ids.length >= 24);
   assert.deepEqual(Array.from(sandbox.GRIDSHARD_CANON_MODULES,m=>m.id).sort(),ids);
-  assert.deepEqual(Object.keys(profiles).sort(),ids);
-  assert.deepEqual(Object.keys(layers).filter(id=>!layers[id].core).sort(),ids);
+  assert.deepEqual(Object.keys(sandbox.GridshardModulePresentation).sort(),ids);
+  const admittedLayers=sandbox.GridshardModuleLayerData;
+  assert.deepEqual(Object.keys(admittedLayers).filter(id=>!admittedLayers[id].core).sort(),ids);
   const doc=documentStub();
   for(const module of canon){
     assert.match(sandbox.GridshardModuleCardView.emblemFor({definition_id:module.id,nameTr:module.name_tr}),/class="module-emblem module-device-icon"/);

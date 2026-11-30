@@ -106,8 +106,8 @@ def checked(definition):
         validate_fixed(payload)
     elif kind == 'choice':
         if (not isinstance(payload, dict) or set(payload) != {'options'}
-                or not isinstance(payload['options'], list) or len(payload['options']) != 3):
-            raise RewardDefinitionError('Seçim kasasında üç sabit seçenek gerekir.')
+                or not isinstance(payload['options'], list) or len(payload['options']) not in {2, 3}):
+            raise RewardDefinitionError('Seçim ödülünde iki veya üç sabit seçenek gerekir.')
         seen = set()
         for option in payload['options']:
             if (not isinstance(option, dict) or set(option) != {'option_id', 'contents'}

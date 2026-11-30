@@ -165,6 +165,118 @@
       "m4a_bytes": 206560,
       "m4a_sha256": "f94146c37b57c0c412447c12908a4ed51d0def6e90680d635154783ccd2f6cb9"
     },
+    "battle_v270_last_connection_dissonance": {
+      "sha256": "af3e3d6c44984b2da786388a3b9e14e22bf55031afd9d5448b7677a4aa7537ca",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 183910,
+      "ogg_sha256": "bae027d5c8f9d2b549b8e40a372976177f39e71fd1a204a975e6cf009660d282",
+      "m4a_bytes": 449444,
+      "m4a_sha256": "c293f51bda9d6360d4e62837b47033a05c28e777b31898bd762e7c65048abd0b"
+    },
+    "battle_v270_last_connection_ostinato": {
+      "sha256": "601d1edfca72b8c50956d0a5569cd35ab2a6719c6ffda30d7c56115503383777",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 117493,
+      "ogg_sha256": "709656bddf9cf8d49113bce3f0abc31b2adfe3d0e45433c6c8aa5360653a0c3a",
+      "m4a_bytes": 434945,
+      "m4a_sha256": "04c86d3b3381983c4c5b820a7c6c85703d2f9b244f1c03ceae089b65ff52bddf"
+    },
+    "battle_v270_last_connection_percussion": {
+      "sha256": "bf184fd27306591fc7329203ce737cb1787408587f0d908e691f282ebfdc1968",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 162813,
+      "ogg_sha256": "4ead21e6bc3156581506d4cabc6f25a02bda8cff934a5e711a0de2d315122a0a",
+      "m4a_bytes": 467242,
+      "m4a_sha256": "5b408974edd1922fcc660c1c4bafe24a2582c64d4adcb62117a2458a639b3b67"
+    },
+    "battle_v270_last_connection_pressure": {
+      "sha256": "d5f18381f13324900c73b71db9c8d89346d30e42ec379ab6784f8fe6853ca1ef",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 98544,
+      "ogg_sha256": "1aeda55748f7f2194821eff60d6d0bf932139b6102974a67e9a5b3a6ca5ea1f4",
+      "m4a_bytes": 294895,
+      "m4a_sha256": "cdeab5c3cff428ded9d5b953136995cd35be1a52917685d465770a98114b7eba"
+    },
+    "battle_v270_last_connection_pulse": {
+      "sha256": "9d3392a55733e9b2e81aada2283382dd84c5d456644a3c842aa2649db4c2d449",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 116448,
+      "ogg_sha256": "d781f58587d3bda9e889a831a6f05ef606fe7ccce3df8e162a8411d8a271160d",
+      "m4a_bytes": 402776,
+      "m4a_sha256": "80624ea832f839d662f559dfe2d5dd84c48785de035eabc45f0e0b635b3b2b9c"
+    },
+    "battle_v270_last_connection_shards": {
+      "sha256": "56965e96236581c04ea41794a9aad39a15cdabc4092aec96c3e0b00ef4e89ac0",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 92715,
+      "ogg_sha256": "d7441e88e7309a6d340e3188ce9bd92b85fba542d45b877289147ea7b2d60f8a",
+      "m4a_bytes": 401228,
+      "m4a_sha256": "fe1b88229a369386a47656dcc4d65b05e9dcbdaed64b2e5c51ff4d14f8e21afb"
+    },
+    "battle_v270_last_connection_sub": {
+      "sha256": "2fb1e9c77f9a272ea8039a951c942a8a396bbf6e7ffd0e380691e589f208ff15",
+      "wav_bytes": 2565864,
+      "ogg_bytes": 103659,
+      "ogg_sha256": "eeb2f4ed0aed550b6432c5d31e545788f911874840b145107f2c7c93f5dfea56",
+      "m4a_bytes": 308570,
+      "m4a_sha256": "ea104e075d1cc55ab5cf71d02b4152f14070f8e47df90d96893d38a0f2204621"
+    },
+    "battle_v270_unknown_line_dissonance": {
+      "sha256": "754ddf856cb40abb2ca59613d917a384b47a377e707058a6fbcd597499fc4731",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 192924,
+      "ogg_sha256": "1cbf7c49018db8f8da792241ea8090e9a88d6d0f780a6cc15487d0f00618ae9c",
+      "m4a_bytes": 474871,
+      "m4a_sha256": "2693abdd038c3ad320e4653b986c3161731c721e898e34f7ffdb57f6e91f472a"
+    },
+    "battle_v270_unknown_line_ostinato": {
+      "sha256": "a6261fe2892aa40335c21a8dabac4dd95395abc8fe949367da2cb4e6bfba801b",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 118296,
+      "ogg_sha256": "fe24985484701beca064b6e8bd2392e6be2e619c847ef7c255610c23156fa72f",
+      "m4a_bytes": 456445,
+      "m4a_sha256": "3fbd897ad1c2f0730add4aad822bf5977e95218cf3af36875520394c4beda3ac"
+    },
+    "battle_v270_unknown_line_percussion": {
+      "sha256": "8d1429ab79c160c28b5aa4a3fed530bd3fb7e629210f3f9b29cda758d95c5ee1",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 159726,
+      "ogg_sha256": "fe79eafbb21339ca228a8268f2ab36b9b9588c91aee1ee159b4563ce363af166",
+      "m4a_bytes": 499557,
+      "m4a_sha256": "669b78a2783a6c10fe32c245bd5461cc87c063158a12ad28ed0b0cd1dfa0062f"
+    },
+    "battle_v270_unknown_line_pressure": {
+      "sha256": "8dbc0b64aacacc63d01e057e35f975014d9e64194cce48166fd2d3d663a784d7",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 101116,
+      "ogg_sha256": "a2f2c239843f64b7ce8b4aa5d08f72756e9634725d0bd991895a7561bff624ba",
+      "m4a_bytes": 300930,
+      "m4a_sha256": "209154592bf10ff37b8b1b19189ecceb8248b245033219d1741918000acfbbc5"
+    },
+    "battle_v270_unknown_line_pulse": {
+      "sha256": "4414c7d63030c598c9b073c6e59ae1fda82eb73d1e592027ae6c81fd1bb68b2b",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 112720,
+      "ogg_sha256": "4d660a3a54bcd3a592f3004f0a489557269cd1610a93a59559df16981d10c967",
+      "m4a_bytes": 378496,
+      "m4a_sha256": "f6682471b7ac1e9d5d1f40aaf8882c8d8bbddbe53332b9abb8f74b92dac23269"
+    },
+    "battle_v270_unknown_line_shards": {
+      "sha256": "66357dce038eba825ebdc7c84b16e79de5fb400409c2ec73a440ff15d14cdbd9",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 101549,
+      "ogg_sha256": "c6cc4b33a806d6c7bf1fc8e3034f905f4e923019bf3310e01a3f1a594cf88e31",
+      "m4a_bytes": 412611,
+      "m4a_sha256": "77340cd3f1e471f2c84026c39283586823a189d1674a5e3b5de0c6a24df19096"
+    },
+    "battle_v270_unknown_line_sub": {
+      "sha256": "d69fe94328b89ef24a4b37089958d8e67bf5ead7caae15e6edaa8eaff07a158e",
+      "wav_bytes": 2688044,
+      "ogg_bytes": 105826,
+      "ogg_sha256": "0d70a50f4eff09f152f7fd5d1e2b401a471cb0554912301479960e42c4f839b5",
+      "m4a_bytes": 320894,
+      "m4a_sha256": "29b30edf478640e80eb5e17a575c59b401fba6a2d53478cee55c13d8afc089f2"
+    },
     "battle_v9_01_sub": {
       "sha256": "3576954abbfb12d54b16f085a1ed343e1ac34f559fdb038c49ef32102981f454",
       "wav_bytes": 2646044,
@@ -237,6 +349,22 @@
       "m4a_bytes": 3546,
       "m4a_sha256": "d62e7bd6b8f8dd433c79adf8d9b51d2e57925adfc1cb8a260c24e77f3a6c4827"
     },
+    "candidates-v1/impact_guard-block": {
+      "sha256": "d4f567c1b4c93e61104de0fccfd779a6f4bf90f1cf5e905a63bd002eac19ace2",
+      "wav_bytes": 10188,
+      "ogg_bytes": 4648,
+      "ogg_sha256": "b199f1e35feed6cd7aa6ac003eeaca328c7ccbf14bf2ea03db42e1b1f68b61d9",
+      "m4a_bytes": 2580,
+      "m4a_sha256": "5f3ebcbb2cd01e7c0b4aec1c1ec995d142f23872b3c88114bfa2afe968c3823b"
+    },
+    "candidates-v1/impact_guard-ready": {
+      "sha256": "bc248979def9c1540a686fb777507bda97787fc4b2e2c383a971b8dc35982d31",
+      "wav_bytes": 11952,
+      "ogg_bytes": 4635,
+      "ogg_sha256": "005eca3581a98f2b97704f0d6a9d8b01d48db3bbc2a3b7e40fa0d93d342d1b5a",
+      "m4a_bytes": 2927,
+      "m4a_sha256": "042b3550cf2e2b26761b5704a9f37aa557bc410ed59b2b5e0be3c08cdf11634a"
+    },
     "candidates-v1/recoil_cannon-hit": {
       "sha256": "f8fe3b0851a636584cce222d04de77695645c30efccfcc037d05222593bc3db1",
       "wav_bytes": 8424,
@@ -252,6 +380,14 @@
       "ogg_sha256": "f9172f0abd1aa2a4603919950be26be45b927848ee71f568bc07c91e86294a34",
       "m4a_bytes": 4065,
       "m4a_sha256": "a92138e5c30f8f0c4d52c10ceeec75bab1f8224f4dcda6083a69435df3c7b63e"
+    },
+    "candidates-v1/recovery_beacon-pulse": {
+      "sha256": "d0eec15142949f3e1af595510c8d9ac517f856fc1ef8e7643d714576fef61c8a",
+      "wav_bytes": 18566,
+      "ogg_bytes": 5488,
+      "ogg_sha256": "0c959311052cd108dba0c56dc56c2c2b55af2f02b65b1f66e7e2ac475854e241",
+      "m4a_bytes": 3736,
+      "m4a_sha256": "b9c197e9adbb23d40153ff24088ae60d7dc1be208ca02adcd46de4b209ef6fcc"
     },
     "cooling_air": {
       "sha256": "823d49e85a5d3f3100ede2742a2cf58f4bb582fb5f3045d1296eb288fc693782",
@@ -500,6 +636,14 @@
       "ogg_sha256": "72a04b319bd660f10ae9ae6ee45caea4cd2a234bcf54a0a78284b3610d0227cc",
       "m4a_bytes": 2076552,
       "m4a_sha256": "7856287bb4f6b21826d74fe92e887941fe52a50db4187b2c0dc426ba861259be"
+    },
+    "menu_v270_derin_devre": {
+      "sha256": "fbf006cd2ca076bcde2ab86fa6c2715aef1a109149b60a0e4f2b1e7a244e4b75",
+      "wav_bytes": 11289644,
+      "ogg_bytes": 856730,
+      "ogg_sha256": "34d2e4286afc82266e555df1902aa5efb7b52368b673394f5f1a076db8c952b6",
+      "m4a_bytes": 1978107,
+      "m4a_sha256": "85514a930f1e07739f99330e90b84fe2795ca0b60bcd958288bca168737c2ad9"
     },
     "menu_v8_01_durgun_devre": {
       "sha256": "ec766a40b9a564d91cca17cb312a0511b520361a744986c6f1310254fc8a2deb",

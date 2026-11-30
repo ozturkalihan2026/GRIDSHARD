@@ -21,9 +21,10 @@ def registry():
 def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_fallback():
     r = registry()
     assert len([i for i in r.items.values() if i['theme'] in {'aurora','solar','abyss'}]) == 15
-    assert len([i for i in r.items.values() if i.get('inventory_pool','competition')=='competition']) == 27
-    for theme in releases.S3_ART_THEMES:
+    for theme in (*releases.S3_ART_THEMES, *releases.S4_ART_THEMES, *releases.S5_ART_THEMES):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.PLAYER_FIELDS
+    for theme in ('expedition_interlock', 'supply_ward'):
+        assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.TEAM_FIELDS
     assert len([i for i in r.items.values() if i.get('inventory_pool')=='shop']) == 4
     assert not r.used and not r.releases
     service = PlayerProfileService()
@@ -37,7 +38,7 @@ def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_
     assert profile.unlocked_profile_background_ids == ("default",)
 
 
-def test_all_nine_locked_team_cosmetics_are_rejected_without_changing_existing_appearance():
+def test_locked_team_cosmetics_are_rejected_without_changing_existing_appearance():
     teams = TeamService(InMemoryTeamRepository())
     team_id = teams.create_team(player_id="preview-owner", name="Önizleme Takımı", request_id="create-preview")["team_id"]
     before = deepcopy(teams.get_team(team_id)["cosmetics"])
@@ -67,7 +68,8 @@ def test_drafts_do_not_award_and_two_periods_receive_different_real_designs():
 
 def test_stock_exhaustion_never_wraps_and_a_published_reward_cannot_change():
     r = registry()
-    available = sum(i['field'] == 'avatar_frame_id' and i.get('inventory_pool','competition') == 'competition' for i in r.items.values())
+    available = sum(i['field'] == 'avatar_frame_id' and i.get('inventory_pool','competition') == 'competition'
+                    and 'planned_period' not in i for i in r.items.values())
     for week in range(1, available+1):
         r = r.reserve("weekly_tournament", f"2027-W{week:02}", f"week-{week}").publish(f"week-{week}", now=NOW)
     with pytest.raises(CosmeticReleaseError, match="exhausted"):

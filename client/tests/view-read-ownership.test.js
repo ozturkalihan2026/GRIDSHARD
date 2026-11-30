@@ -38,7 +38,7 @@ function fixture(spec) {
     renderTeamSections() {}, setTeamActionStatus() {}, setFriendsStatus() {},
     renderTeamHub:() => paints.push('team'), renderFriendsScreen:() => paints.push('social'),
     renderEventsHub:() => paints.push('events'), renderDailyMetaCard:() => paints.push('daily-card'),
-    challengeView:{refresh:() => paints.push('challenge')},
+    activityView:{refresh:() => paints.push('activity')},
     renderDailyMetaDialog:() => paints.push('daily'), renderLeaderboard:() => paints.push('leaderboard'),
     loadDailyMetaState:() => paints.push('daily-load'), afterStartup:fn => startup.push(fn),
   });

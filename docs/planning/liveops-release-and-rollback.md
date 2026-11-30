@@ -46,6 +46,10 @@ hakkı iptal edilmez; kuşanılmış kozmetik/cüzdan/ilerleme sıfırlanmaz. Ye
 turnuva kaydı kapanır; daha önce kayıtlı oyuncu ve başlamış maçlar korunur.
 Devam eden oyunu durdurmak veya S1 tarihini değiştirmek bu aracın işi değildir.
 
+2.8.0 adayında `--pause current_storm` yeni Akım Fırtınası maçlarının
+girişini durdurur. Sunucu başlamış maçın tarihli uygunluğunu ve oyuncunun
+kazandığı seçim hakkını korur. [2.8.0 ödül provası](release-2.8.0-evidence.md)
+
 ## Geri dönüş kontrolü
 
 `release_rollback_guard.py --write-contract` derlenmiş okuma yeteneklerini,

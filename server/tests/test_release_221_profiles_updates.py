@@ -3,11 +3,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from app import main as gateway
+from app import main as gateway, release_updates
 from app.game.battle_pool import DEFAULT_BATTLE_POOL_IDS
+from app.liveops_calendar import utc
 from app.meta_progression import current_most_used_decks
 from app.player_profile import PlayerProfileService
 from app.release_updates import INBOX_UPDATE_NOTICES, update_notices
+from app.version import VERSION
 
 
 def test_retired_deck_history_cannot_hide_real_current_decks_and_is_preserved():
@@ -42,11 +44,14 @@ def test_both_own_and_visited_profile_fall_back_to_actual_active_deck(monkeypatc
 
 
 def test_new_release_does_not_rearm_old_notice_or_resurrect_dismissed_notice(monkeypatch):
-    monkeypatch.setattr(gateway, "_events_view", lambda: {})
+    versions = ["2.5.0", "2.4.0", "2.3.0", "2.2.1", "2.2.0", "2.1.1"]
+    history = tuple(note for note in INBOX_UPDATE_NOTICES if note["version"] in versions)
+    monkeypatch.setattr(release_updates, "INBOX_UPDATE_NOTICES", history)
+    monkeypatch.setattr(gateway.player_profile_service, "now", lambda: utc("2026-11-24T12:00:00Z"))
     profile = PlayerProfileService().get_or_create("release221-inbox")
     profile.seen_inbox_notice_ids = ("update-2-1-1", "update-2-2-0")
     first = [item for item in gateway._inbox_notices(profile) if item['kind'] == 'update']
-    assert [item["version"] for item in first] == ["2.5.0", "2.4.0", "2.3.0", "2.2.1", "2.2.0", "2.1.1"]
+    assert [item["version"] for item in first] == versions
     assert [item["seen"] for item in first] == [False, False, False, False, True, True]
     assert len({item["notice_id"] for item in first}) == len(first)
     profile.dismissed_inbox_notice_ids = ("update-2-2-0",)
@@ -58,7 +63,7 @@ def test_new_release_does_not_rearm_old_notice_or_resurrect_dismissed_notice(mon
 
 
 def test_release_registry_requires_current_bilingual_notes_and_stable_unique_ids():
-    assert INBOX_UPDATE_NOTICES[-1]["version"] == "2.5.0"
+    assert INBOX_UPDATE_NOTICES[-1]["version"] == VERSION
     note = {"version": "2.2.1", "body_tr": "Düzeltmeler", "body_en": "Fixes"}
     future = {**note, "version": "2.3.0"}
     assert len(update_notices([future, note], "2.2.1")) == 1

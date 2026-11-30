@@ -3,6 +3,10 @@
   "planning_only": true,
   "as_of": "2026-11-28",
   "timezone": "Europe/Istanbul",
+  "intermission_days": {
+    "minimum": 7,
+    "maximum": 14
+  },
   "capacity_assumption": "Tek ana geliştirme akışı; haftada 5 gün, günde 4–6 saat odaklı çalışma; kapasitenin yaklaşık yüzde 20'si hata/test/gözlem payı. Bu çalışma kapasitesi teyit edilmiş zaman çizelgesi değildir.",
   "scope_decision": "Kullanıcı 2.4.0'da mevcut 24 modülle ilk sezonun açılmasını önceliklendirdi. Yeni kart ve geniş kozmetik üretimi sonraki paketlere bölündü. 4 Kasım: aynı takvim korunarak sürüm içerikleri ayrıntılandırıldı; 2.4.0 sarı geri/ileri gezinme ve saldırı/çekirdek ses kalitesi zorunlu kapsamına alındı. 4 Kasım kullanıcı açıklaması: XP açığı bilinçli; eşik düşmez. Topla kasa açılışı ve çekirdek teslimi ile günlük/sezonluk XP emirleri 2.4 zorunlu kapsamıdır.",
   "season_policy": "S1 mevcut 24 modülle 24 Kasım 2026 03.00 TR–22 Aralık 2026 03.00 TR arasında çalışır; otomatik açılış/kapanış ve ödül teslimi canlıda hazırdır. S2 ve sonrası yeni hazır modül, özgün ödül stoğu ve ayrı yayın kabulü gerektirir.",
@@ -325,8 +329,8 @@
       ],
       "season": {
         "number": 2,
-        "starts_on": "2026-12-28",
-        "ends_on": "2027-01-25",
+        "starts_on": "2027-01-04",
+        "ends_on": "2027-02-01",
         "starts_at_utc": "00:00",
         "module": "Geri Tepme Topu",
         "start_mode": "automatic",
@@ -472,7 +476,7 @@
           "steps": [
             "Teklif/seçim kapatma ile kazanılmış hakların korunmasını, boş hedefe restore ve önceki desteklenen istemci uyumunu doğrula.",
             "Kabul edilen 2.5.1 (17) imzalı paketin Play yayını, mağaza bilgileri ve günlük ödül akışını doğrula. S1 son haftası ve Derin Akım teslimini izle.",
-            "S1’in 22 Aralık 03.00 TR otomatik kapanışını ve ödül teslimini doğrula. Altı günlük aradan sonra, kapanış kayda geçtiyse ve Geri Tepme Topu ile yedi ödül kaynağı doğrulanırsa S2 ve iki turnuva 28 Aralık 03.00 TR’de otomatik açılır."
+            "S1’in 22 Aralık 03.00 TR otomatik kapanışını ve ödül teslimini doğrula. On üç günlük aradan sonra, kapanış kayda geçtiyse ve Geri Tepme Topu ile yedi ödül kaynağı doğrulanırsa S2 ve iki turnuva 4 Ocak 2027 03.00 TR’de otomatik açılır."
           ],
           "acceptance": [
             "S1 kapanışı kazanılmış hakları koruyor; S2 gerçek hazır modül denetiminden geçiyor.",
@@ -537,11 +541,11 @@
           "output": "Yayın sonrası regresyon ve S1 kapanışı öncesi operasyon kontrolü."
         }
       ],
-      "development_policy": "26 Kasım 2026 kararı. S2, mevcut tasarım ve 21 Aralık Android yayın hedefi korunarak 2.5.2 paketiyle gelir. S1, 22 Aralık saat 03.00 TRT’de kapanır ve ödüller kalıcı olarak kayda geçer. S2 ve iki turnuva 28 Aralık saat 03.00 TRT’de bu kayıt ve gözden geçirilmiş S2 kataloğuyla otomatik açılır. Geri Tepme Topu 600 kupa eşiğinde bedelsiz ve kalıcı olarak açılır. Yedi ödül kaynağı, Mühendis Kasası, üç mağaza teklifi ve yeni menü ile savaş müzikleri S2 açılışını bekler. Mağaza yalnız oyun içi para kullanır. İmzalı Android paketinde reklam ve ödeme bileşenleri bulunmaz. İnsanlı denge testi kapsamdan çıkarıldı. S1 kapanış ve teslim tutanakları ile S2 canlı açılışı yayın takibinde.",
+      "development_policy": "26 Kasım 2026 kararı. S2, mevcut tasarım ve 21 Aralık Android yayın hedefi korunarak 2.5.2 paketiyle gelir. S1, 22 Aralık saat 03.00 TRT’de kapanır ve ödüller kalıcı olarak kayda geçer. S2 ve iki turnuva 4 Ocak 2027 saat 03.00 TRT’de bu kayıt ve gözden geçirilmiş S2 kataloğuyla otomatik açılır. Geri Tepme Topu 600 kupa eşiğinde bedelsiz ve kalıcı olarak açılır. Yedi ödül kaynağı, Mühendis Kasası, üç mağaza teklifi ve yeni menü ile savaş müzikleri S2 açılışını bekler. Mağaza yalnız oyun içi para kullanır. İmzalı Android paketinde reklam ve ödeme bileşenleri bulunmaz. İnsanlı denge testi kapsamdan çıkarıldı. S1 kapanış ve teslim tutanakları ile S2 canlı açılışı yayın takibinde.",
       "planned_release_notes": [
         "Takım turnuvasının eski Pazartesi–Çarşamba / Perşembe / Cuma–Pazar yardım metinleri, operatör başlangıcına göre ilk üç gün kayıt, 4. gün eşleşme ve 5–7. gün maç olarak TR/EN güncellenecek. Kurallar, kayıt uyarıları ve boş durum mesajları yeni S1 takvimiyle aynı olacak.",
         "Reklam ve satın alma kaynakları depoda korunacak; 2.5.0 paketine AdMob/Native Purchases SDK’ları, native mağaza köprüsü ve BILLING/reklam izinleri alınmayacak.",
-        "S1’in yayımlanmış katalogları, kozmetik stoğu ve kazanılmış hakları korunur. S2 açılışı 28 Aralık 03.00 TRT ve tamamlanmış S1 ödül dağıtımına bağlıdır.",
+        "S1’in yayımlanmış katalogları, kozmetik stoğu ve kazanılmış hakları korunur. S2 açılışı 4 Ocak 2027 03.00 TRT ve tamamlanmış S1 ödül dağıtımına bağlıdır.",
         "Günlük/sezonluk Devre Emirleri, giriş, ücretsiz sezon yolu ve maç sonucu Akı/Devre Kredisi miktarları ücretsiz/reklamsız oyun için birlikte artırılacak; kesin tutarlar ekonomik denge kabulüyle belirlenecek. Sezonluk değişiklikler yeni onaylı dönemde geçerli olacak.",
         "S2 yeni modülünün saldırı adayı Geri Tepme Topu: kendi güçlü atışı karşılığında kendi CAN bedeli. Destek tasarımı Yankı Rölesi ana paketten çıkarıldı; yeni modül henüz aktif değildir."
       ],
@@ -554,7 +558,7 @@
     },
     {
       "version": "2.6.0",
-      "development_policy": "28 Kasım kararı. Kalkan Açığı ve tek hamlelik deney vitrini 2.6.0 kapsamından çıkarıldı. LIVE-02 ve LIVE-03, 25 Ocak–1 Şubat S3 ilk haftasında gerçek savaşla Rastgele Deste pilotunu ve günlük ilk galibiyet ödülünü hazırlar. LIVE-12 ve ANALYT-02 sonraki etkinlik brieflerini ve pilot ölçümünü izler. Kor Fırlatıcı, S3 kozmetikleri ve ödülsüz deste denemesi sürüm kapsamındadır. Android yayın hedefi 18 Ocak, S3 hedefi 25 Ocak 2027.",
+      "development_policy": "28 Kasım kararı. Kalkan Açığı ve tek hamlelik deney vitrini 2.6.0 kapsamından çıkarıldı. LIVE-02 ve LIVE-03, 8–15 Şubat S3 ilk haftasında gerçek savaşla Rastgele Deste pilotunu ve günlük ilk galibiyet ödülünü hazırlar. LIVE-12 ve ANALYT-02 sonraki etkinlik brieflerini ve pilot ölçümünü izler. Kor Fırlatıcı, S3 kozmetikleri ve ödülsüz deste denemesi sürüm kapsamındadır. Android yayın hedefi 18 Ocak, S3 hedefi 8 Şubat 2027.",
       "confidence": "tahmin",
       "work_starts_on": "2026-12-22",
       "scope_freezes_on": "2027-01-11",
@@ -579,11 +583,12 @@
       ],
       "season": {
         "number": 3,
-        "starts_on": "2027-01-25",
-        "ends_on": "2027-02-22",
+        "starts_on": "2027-02-08",
+        "ends_on": "2027-03-08",
         "starts_at_utc": "00:00",
         "module": "Kor Fırlatıcı",
-        "depends_on_season": 2
+        "start_mode": "automatic",
+        "requires_previous_season_closeout": true
       },
       "delivery_document": "docs/planning/releases/2.6.0.md",
       "delivery_packages": [
@@ -600,7 +605,7 @@
           "steps": [
             "Sunucu, oyuncuya ve Dengeli AI rakibine iki saldırı, iki savunma ve iki taktik modülü olan eşit seviyeli desteler verir.",
             "Rakip çekirdeğini yıkan günün ilk galibi 20 Devre Kredisi ve 2 Akı alır. Makbuz ve cüzdan birlikte kaydedilir.",
-            "Pilot 25 Ocak–1 Şubat arası çalışır. Başlayan maç günlük hakkını korur. Başlama öncesi ödülü, maç sonucunda makbuzu göster.",
+            "Pilot 8–15 Şubat arası çalışır. Başlayan maç günlük hakkını korur. Başlama öncesi ödülü, maç sonucunda makbuzu göster.",
             "Ayna Devre, Akım Fırtınası, Devre Seferi ve Kırılma Noktası için ayrı brief hazırla."
           ],
           "acceptance": [
@@ -638,7 +643,7 @@
           "steps": [
             "Mevcut sahip olunan deste için ödülsüz AI deneme akışını hazırla; normal oyunun temel deneme imkanı lisansla kapatılmaz.",
             "Başlama/bitirme/ilk başarı/tekrar, problem bazlı başarısızlık ve süreyi yalnız onaylı örneklemde ölç; D1/D7 ve örneklem yanlılığını raporla. Yayın öncesi devam/düzelt/durdur karar ölçütlerini dosyaya yaz.",
-            "18 Ocak paket hedefi, bir hafta gözlem ve 25 Ocak S3 açılışını ayrı kapılardan geçir. Rastgele Deste pilotunda yeni maç alımını durdurma yolunu test et."
+            "18 Ocak paket hedefi, gözlem ve 8 Şubat S3 açılışını ayrı kapılardan geçir. Rastgele Deste pilotunda yeni maç alımını durdurma yolunu test et."
           ],
           "acceptance": [
             "Ölçüm kaybı ödülü etkilemiyor; karar eşikleri gözlem sonrasında geriye dönük seçilmiyor.",
@@ -710,8 +715,8 @@
         "id": "random-deck",
         "title": "Rastgele Deste",
         "package_id": "S3-DENEY",
-        "starts_on": "2027-01-25",
-        "ends_on": "2027-02-01",
+        "starts_on": "2027-02-08",
+        "ends_on": "2027-02-15",
         "reward": "Günün ilk galibiyeti 20 Devre Kredisi ve 2 Akı kazandırır"
       }
     },
@@ -735,11 +740,12 @@
       ],
       "season": {
         "number": 4,
-        "starts_on": "2027-02-22",
-        "ends_on": "2027-03-22",
+        "starts_on": "2027-03-15",
+        "ends_on": "2027-04-12",
         "starts_at_utc": "00:00",
         "module": "Darbe Muhafızı — ayrıntılı üretim eforu 4 Ocak kontrolünde yeniden tahmin edilecek",
-        "depends_on_season": 2
+        "start_mode": "automatic",
+        "requires_previous_season_closeout": true
       },
       "delivery_document": "docs/planning/releases/2.7.0.md",
       "delivery_packages": [
@@ -808,7 +814,7 @@
           "steps": [
             "4 Ocak efor kontrolündeki sefer/modül/stok tahminini başlangıçta güncelle; ikinci rota yalnız ilk pilot kalitesi/katılımı uygunsa sonraya adaydır.",
             "Kurtarma, ödül bütçesi, ücretsiz erişim, eski istemci ve gerçek cihaz performans kanıtlarını 15 Şubat paket kapısında topla.",
-            "22 Şubat S4 açılışına yeni modül ve stokla ilerle; sefer kapatılsa da tamamlanan koşu hakları silinmesin."
+            "15 Mart S4 açılışına yeni modül ve stokla ilerle; sefer kapatılsa da tamamlanan koşu hakları silinmesin."
           ],
           "acceptance": [
             "Üç duraklı pilot bağımsız kapatılabiliyor, kazanılmış haklar korunuyor.",
@@ -860,8 +866,8 @@
         "id": "circuit-expedition",
         "title": "Devre Seferi",
         "package_id": "S4-SEFER",
-        "starts_on": "2027-02-22",
-        "ends_on": "2027-03-01",
+        "starts_on": "2027-03-15",
+        "ends_on": "2027-03-22",
         "reward": "İlk final zaferinden sonra hedefli modül parçası seçilir"
       }
     },
@@ -874,7 +880,7 @@
       "target_release_on": "2027-03-15",
       "content": "Akım Fırtınası etkinliği. Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi.",
       "required": "Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. Akım Fırtınası için eşzamanlı kural, uyarı okunurluğu ve tekil etkinlik ödülü.",
-      "optional": "Yeniden kurulum kuponu: var olan ücretli yetenek sıfırlama işleminin bedelini tek kez kaldırma; geniş ustalık kataloğu sonraya kalır.",
+      "optional": "Yeniden kurulum kuponu: var olan ücretli yetenek sıfırlama işleminin bedelini tek kez kaldırma; geniş ustalık kataloğu sonraya kalır. Haftalık takvimde Rastgele Deste S5 üçüncü hafta, 3–10 Mayıs 2027 döneminde döner.",
       "excluded": "Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı.",
       "work_items": [
         "LIVE-05",
@@ -888,11 +894,12 @@
       ],
       "season": {
         "number": 5,
-        "starts_on": "2027-03-22",
-        "ends_on": "2027-04-19",
+        "starts_on": "2027-04-19",
+        "ends_on": "2027-05-17",
         "starts_at_utc": "00:00",
         "module": "Toparlanma Feneri — ayrıntılı üretim eforu 4 Ocak kontrolünde yeniden tahmin edilecek",
-        "depends_on_season": 2
+        "start_mode": "automatic",
+        "requires_previous_season_closeout": true
       },
       "delivery_document": "docs/planning/releases/2.8.0.md",
       "delivery_packages": [
@@ -976,7 +983,7 @@
           "steps": [
             "Takım katkı bütçesi, kişisel teslim ve tek ustalık hattını gerçek servis/cihaz üzerinde birlikte doğrula; toplu hak verme ve yoğun event performansını ölç.",
             "15 Mart paket hedefi öncesi onaylı ölçüm kararlarını ve küçük takım erişimini kontrol et. Hazır olmayan geniş ustalık kataloğunu bu pakete ekleme.",
-            "22 Mart S5 başlangıcında modül, oyuncu ve takım stoğunu denetle. Akım Fırtınası’nın zamanlı açılışını, simetrik kuralını ve ilk galibiyet kaydını doğrula."
+            "19 Nisan S5 başlangıcında modül, oyuncu ve takım stoğunu denetle. Akım Fırtınası’nın zamanlı açılışını, simetrik kuralını ve ilk galibiyet kaydını doğrula."
           ],
           "acceptance": [
             "Akım Fırtınası, takım, ustalık, modül ve stok kabulü ayrı kanıtlarla doğrulanır.",
@@ -1048,8 +1055,8 @@
         "id": "current-storm",
         "title": "Akım Fırtınası",
         "package_id": "S5-FIRTINA",
-        "starts_on": "2027-03-22",
-        "ends_on": "2027-03-29",
+        "starts_on": "2027-04-19",
+        "ends_on": "2027-04-26",
         "reward": "İlk galibiyetten sonra Devre Kredisi veya Akı seçilir"
       }
     },
@@ -1062,7 +1069,7 @@
       "target_release_on": "2027-04-12",
       "content": "Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı.",
       "required": "Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir.",
-      "optional": "Draft pilotu için rakip sayısı, bekleme süresi ve bağlantı kabulü ayrı değerlendirilir.",
+      "optional": "Draft pilotu için rakip sayısı, bekleme süresi ve bağlantı kabulü ayrı değerlendirilir. Kapı Savunması için S6 ikinci hafta, 31 Mayıs–7 Haziran 2027 ayrıldı. Canlı kabulü geçince etkinleşir. Devre Seferi üçüncü hafta, 7–14 Haziran 2027 döneminde döner.",
       "excluded": "Kalıcı draft kuyruğu, BO3 ve 2v2.",
       "work_items": [
         "ANALYT-02",
@@ -1074,11 +1081,12 @@
       ],
       "season": {
         "number": 6,
-        "starts_on": "2027-04-19",
-        "ends_on": "2027-05-17",
+        "starts_on": "2027-05-24",
+        "ends_on": "2027-06-21",
         "starts_at_utc": "00:00",
         "module": "Yeni modül konsepti 1 Mart tasarım kontrolünde belirlenecek; hazır olmadan sezon açılmaz",
-        "depends_on_season": 2
+        "start_mode": "automatic",
+        "requires_previous_season_closeout": true
       },
       "delivery_document": "docs/planning/releases/2.9.0.md",
       "delivery_packages": [
@@ -1217,11 +1225,11 @@
         "id": "mirror-circuit",
         "title": "Ayna Devre",
         "package_id": "S6-AYNA",
-        "starts_on": "2027-04-19",
-        "ends_on": "2027-04-26",
+        "starts_on": "2027-05-24",
+        "ends_on": "2027-05-31",
         "reward": "İlk galibiyette seçilen role bağlı modül parçaları verilir"
       }
     }
   ],
-  "season_intermission_policy": "S1 24 Kasım saat 03.00 TR’de açıldı ve 22 Aralık saat 03.00 TR’de kapanır. Altı günlük sezon arasından sonra, S1 ödül dağıtımının kalıcı kaydı doğrulanırsa S2 ve iki turnuva 28 Aralık saat 03.00 TR’de otomatik açılır. S3–S6 tarihleri ilgili sezonun içerik ve yayın kabulüne bağlıdır."
+  "season_intermission_policy": "S1 sonrası 13, sonraki geçişlerde 7 gün sezon arası. Kapanış ödülleri hesaba işlendiğinde sunucu sıradaki sezonun Sistem mesajını gösterir. Sezon ve turnuvalar belirtilen tarihte, önceki ödül teslimi doğrulandıysa otomatik başlar. Tüm sınırlar Türkiye saatiyle 03.00."
 }

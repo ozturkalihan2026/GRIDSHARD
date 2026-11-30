@@ -2207,6 +2207,25 @@ body[data-app-screen="rewards"] .season-reward-card > .season-reward-prize {
 .s3-activity-card .event-register-button { padding: 5px 8px; }
 .s3-activity-card [data-activity="event"] + [data-activity="lab"] { margin-top: 8px; }
 .s3-activity-card [data-activity="event"][hidden] + [data-activity="lab"] { margin-top: 0; }
+.expedition-route { display:grid; gap:5px; margin:8px 0; padding:0; list-style:none; }
+.expedition-route li { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:5px 10px; min-width:0; padding:6px 8px; border:1px solid #345572; border-radius:7px; background:#102941; font-size:.74rem; }
+.expedition-route li[aria-current="step"] { border-color:#76dcca; background:#193d53; color:#eefbff; }
+.expedition-route li[data-cleared="true"] { border-color:#4f815a; }
+.expedition-route span { color:#a9c6d8; font-size:.67rem; }
+.expedition-card [data-expedition="progress"] { color:#9dece0; font-size:.71rem; }
+.expedition-card [data-expedition="status"]:empty { display:none; }
+.expedition-actions { display:grid; gap:6px; margin-top:8px; }
+.expedition-actions button { min-height:36px; white-space:normal; overflow-wrap:anywhere; }
+.expedition-rewards { display:grid; gap:8px; margin-top:10px; }
+.expedition-rewards[hidden] { display:none; }
+.expedition-rewards > div { display:grid; gap:6px; padding:8px; border:1px solid #527892; border-radius:8px; background:#0d263e; }
+.expedition-rewards h3 { margin:0; color:#ffe39c; font-size:.8rem; }
+.expedition-rewards p { margin:0; color:#b9dedf; font-size:.72rem; }
+.expedition-reward-options { display:grid; gap:4px; }
+.expedition-rewards button { min-height:34px; white-space:normal; overflow-wrap:anywhere; }
+.expedition-reward-option { padding:5px 8px; border:1px solid #557f9c; border-radius:7px; background:#163751; color:#eefbff; font-size:.75rem; font-weight:700; }
+.expedition-reward-option[aria-pressed="true"] { background:#1d5059; }
+.expedition-rewards button[aria-pressed="true"] { outline:2px solid #85e4d4; outline-offset:-2px; }
 .event-directory button { position:relative;min-height:88px;padding:13px 42px 13px 14px;display:grid;align-content:center;gap:5px;border:1px solid rgba(79,196,202,.34);border-radius:14px;color:#f4f9ff;background:linear-gradient(135deg,#153c58,#091b31);text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.04); }
 .event-directory button:hover,.event-directory button:focus-visible { border-color:#69e6d4;background:linear-gradient(135deg,#194760,#0c253b); }
 .event-directory button > span { color:#62ead8;font:800 .46rem var(--gs-font-display);letter-spacing:.1em; }
@@ -3598,6 +3617,17 @@ body[data-app-screen="play"] .module-explosion.core-explosion::after {
 .module-signature-badge[data-badge="static"] { --badge-ink:#e7a6ff; }
 .module-signature-badge[data-badge="last_stand"] { --badge-ink:#9fe7ff; }
 .module-signature-badge[data-badge="chain"] { --badge-ink:#ffd36e; }
+.module-signature-badge[data-badge="impact_guard"] {
+  --badge-ink:#ffe396;
+  --guard-progress:0turn;
+  border:1px solid #546e88;
+  border-radius:50%;
+  background:radial-gradient(#102639 56%,transparent 60%), conic-gradient(#ffc363 var(--guard-progress),#32506a 0);
+}
+.module-signature-badge[data-badge="impact_guard"][data-phase="1"] { --guard-progress:.25turn; }
+.module-signature-badge[data-badge="impact_guard"][data-phase="2"] { --guard-progress:.5turn; }
+.module-signature-badge[data-badge="impact_guard"][data-phase="3"] { --guard-progress:.75turn; }
+.module-signature-badge[data-badge="impact_guard"][data-phase="4"] { --guard-progress:1turn; box-shadow:0 0 5px #ffbe6d; }
 @keyframes gs-signature-badge-blink { to { box-shadow:0 0 8px var(--badge-ink); } }
 
 /* Hareket azaltma: sarsıntı yerine kısa parlama; efektler yerinde solar,
@@ -9956,7 +9986,7 @@ body[data-app-screen="play"] .core-power-button[data-ready="true"]::after {
 /* Kilitli modül: amblem gri ve soluk (karo zaten soluk; renk kimliği açılınca gelir). */
 .unified-module-tile[data-locked="true"] .module-emblem { filter:grayscale(1); opacity:.62; }
 .profile-deck-module.has-module-emblem .module-emblem,
-.statistics-deck-module.has-module-emblem .module-emblem { width:60%; height:auto; max-width:30px; }
+.statistics-deck-module.has-module-emblem .module-emblem { width:60%; height:auto; aspect-ratio:1; max-width:30px; }
 .arena-module-unlocks button.has-module-emblem { display:inline-grid; place-items:center; vertical-align:top; }
 .arena-module-unlocks button.has-module-emblem .module-emblem { width:27px; height:27px; }
 .module-unlock-card > i.has-module-emblem .module-emblem { width:62%; height:auto; }
@@ -10824,7 +10854,7 @@ body:not([data-app-screen="play"]) #app-bottom-dock .menu-action .menu-action-ti
    büyük amblemi değişmez; çizimin küçük slotlarda parlaması / kirlenmesi azalır. */
 :is(#home-active-deck,#module-deck-strip,#module-shelf,#enemy-deck-preview,.collection-module-tile,.profile-deck-module,.statistics-deck-module,.arena-module-unlocks) .module-emblem :is(.me-shine,.me-light,.me-dark) { display:none; }
 :is(#home-active-deck,#module-deck-strip,#module-shelf,#enemy-deck-preview,.collection-module-tile,.profile-deck-module,.statistics-deck-module,.arena-module-unlocks) .module-emblem .me-ink { stroke-width:2.2; }
-:is(#home-active-deck,#module-deck-strip,#module-shelf,#enemy-deck-preview) .module-emblem { filter:none !important; }
+:is(#home-active-deck,#module-deck-strip,#module-shelf,#enemy-deck-preview) .module-emblem { filter:var(--module-art-tone,none) !important; }
 
 /* Savaş metni incelir. Sıradan atışta kontursuz kıvılcım; ağır darbe ve çekirdek
    patlamasının mevcut güçlü silueti korunur. Yeni sürekli filtre/ışıma eklenmez. */

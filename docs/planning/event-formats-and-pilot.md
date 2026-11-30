@@ -11,7 +11,7 @@
 
 ## 2.6.0 pilotu · Rastgele Deste
 
-- 25 Ocak 2027 03.00 TRT’de açılması, 1 Şubat 03.00’te yeni maç alımını bitirmesi planlanır. Sezon 3 açılış koşulları ve sunucu etkinlik anahtarı geçerlidir. Başlayan maç, başladığı UTC gününün ödül hakkıyla tamamlanır.
+- 8 Şubat 2027 03.00 TRT’de açılması, 15 Şubat 03.00’te yeni maç alımını bitirmesi planlanır. Sezon 5’in üçüncü haftasında tekrar açılır. Başlayan maç, başladığı UTC gününün ödül hakkıyla tamamlanır. [Haftalık takvim](season-rotation-and-mail.md)
 - Sunucu her maç için oyuncuya ve Dengeli AI rakibine altışar kart dağıtır. Her destede iki saldırı, iki savunma ve iki taktik modülü vardır. Modüller eşit seviyede çalışır. Ödül koşulu, tam savaşta rakibin çekirdeğini yıkmaktır.
 - Günün ilk galibiyeti **20 Devre Kredisi ve 2 Akı** verir. Yedi günde hesap başına tavan **140 Devre Kredisi ve 14 Akı**. Yeniden giriş ücretsizdir. Galibiyet ödülü hesaba ve maçın UTC gününe bağlıdır. Ödül makbuzu maç sonucunda görünür. Kupa, sezon XP’si ve deste sahipliği bu etkinliğin dışında kalır.
 - Etkinlik kartı hedefi ve ödülü gösterir. Tek dokunuşla mevcut savaş ekranına geçilir. Ödülsüz deste denemesi oyuncunun kayıtlı destesiyle ayrı düğmeden açılır. Kalkan Açığı ve tek hamlelik deney vitrini 2.6.0 üretim kapsamından çıkarıldı.
@@ -30,6 +30,16 @@
 | **Sonraki içerik paketi** | **Kırılma Noktası** | Savunma hattı iki aşamada açılır. İlk hattı erken yıkıp ikinci dalgaya düşük Akımla gir veya hazırlık yapıp iki dalgayı da karşıla. | İlk temizlemede etkinliğe özgü arma veya seçili kaynak. İki saldırı penceresi ve rakibin niyeti telefonda okunmalıdır. Sürüm numarası ve tarih takvim kararıyla atanır. |
 
 Draft Arenası, gerçek oyuncu sayısı, eşleşme süresi ve bağlantı kalitesine bağlı ayrı bir pilot kararı olarak izlenir. Ayna Devre’nin AI pilotu kendi kabul koşullarına sahiptir.
+
+Kapı Savunması ve 2’ye 2 Ortak Devre adaylarının kuralları, sıralaması, ödülleri ve prototip sırası ayrı planda yer alır. [Savaş ekranında oynanan etkinlikler](battle-screen-events.md)
+
+## 2.8.0 yerel deneme · Akım Fırtınası
+
+Fırtına savaşın 30. ve 70. saniyelerinde başlar. Her dalga 10 saniye sürer ve beş saniye önce uyarı görünür. İki taraf da dalganın başında ve beşinci saniyesinde birer ek Akım alır. Akım sınırı ve normal üretim sayacı korunur. İkinci dalgadan sonra maç normal Akım üretimiyle devam eder. Oyuncu dalgada ağır modül basmak için alan açabilir veya gelen baskıya karşı Akım saklayabilir.
+
+Etkinlik, mevcut savaş ekranını ve Dengeli AI'yı kullanır. Sezon 5'in ilk haftası 19–26 Nisan 2027, dönüşü Sezon 7'nin ilk haftası. Günün ilk uygun galibiyetinde 30 Devre Kredisi veya 3 Akı seçilir. Ücretsiz maçın ödül günü, sunucunun maçı açtığı UTC günüdür. Hak, pencere kapanınca da alınabilir ve aynı seçenek tekrar istendiğinde aynı makbuz döner. Yedi günlük azami bireysel ödül 210 Devre Kredisi veya 21 Akı. Yerel deneme hesap ödülü vermez. [Sunucu kuralı](../../server/app/game/current_storm.py) · [Savaş ekranı provası](../../e2e/current-storm.spec.js) · [Haftalık takvim](season-rotation-and-mail.md)
+
+29 Kasım yerel kabulünde gerçek maç başladı, altı kart gösterildi ve kartlar sahaya kondu. 320 × 568 Türkçe görünümde ön uyarı, 393 × 852 İngilizce görünümde etkin pencere ve ardından normal süre sayacı doğrulandı. Sunucu testleri iki tarafın aynı anda bonus aldığını, normal Akım sayacının korunduğunu ve 12 Akım sınırının aşılmadığını doğruladı.
 
 ## Ortak yayın kabulü
 

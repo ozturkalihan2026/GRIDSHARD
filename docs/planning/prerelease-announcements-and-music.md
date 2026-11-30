@@ -123,3 +123,19 @@ Bu bir yeni beste veya fiziksel dinleme kabulü değildir. Gerçek AAC yedeği,
 ses sınırları ve sayısal miks kontrolü tarayıcı testinde doğrulanır. Savaş
 kare bütçesi başarısız olsa da işlevsel testler kanıt toplamak için çalışır;
 kare testi işi başarısız bırakır ve kaynak paketini engeller. Eşikler düşmez.
+
+## 2.7.0 · Devre Seferi besteleri
+
+| Eser | Bağlam | Süre |
+| --- | --- | ---: |
+| Derin Devre | S4 takvimiyle menü listesine eklenen sakin ve gizemli beste | 128 sn |
+| Bilinmeyen Hat | Seferde elektro keşif gerilimi, yedi eşzamanlı katman | 30,48 sn |
+| Son Bağlantı | Seferde rock/elektro baskı ve çözülme, yedi eşzamanlı katman | 29,09 sn |
+
+Üç eser proje içindeki özgün sentez kodundan üretildi. Harici örnek kullanılmadı. WAV kaynak özetleri ve ölçümler manifestte. İmzalı aday, OGG ve AAC için 30 dosyayı içerir. Sefer karşılaşmaları iki eser arasında sırayla geçer. Aynı karşılaşma sürdürülürken seçim korunur. Normal arena mevcut repertuvarı kullanır ve ses ayarları korunur.
+
+Mobil Chromium'da 15 kaynağın çözümlemesi ve sefer skoru seçimi doğrulandı. Windows WebKit Web Audio çözümlemesini destekleyen bir test sağlamadı. Fiziksel hoparlör/kulaklık dengesi ve A/B dinleme kabulü açık.
+
+29 Kasım'da imzalı takvim AAB'sindeki 30 OGG/AAC dosyası FFmpeg ile çözüldü. Dosyalar 10.205.480 bayt. En yüksek tek dosya true peak değeri −11,4 dBFS, Derin Devre OGG ölçümü −25,8 LUFS. Katmanların birlikte çalması ve efekt dengesi fiziksel dinleme kabulünde kontrol edilir.
+
+[Özgün beste üreticisi](../../tools/compose_release270_music.py) · [Kaynak özeti](../../client/assets/audio/release270-music-source.json) · [Tarayıcı ses provası](../../e2e/battle-audio.spec.js)

@@ -11,8 +11,9 @@
   // Approved paintings as layers: fixed base + painted heading head (8A v1).
   // Registration is measured from the art by tools/prepare-module-layers.cjs.
   const LAYERS = global.GridshardModuleLayerData || (typeof module !== "undefined" && module.exports ? require("./module-layer-data.js") : null);
-  if (LAYERS?.recoil_cannon) IDS.add('recoil_cannon');
-  if (LAYERS?.ember_launcher) IDS.add('ember_launcher');
+  for (const [id, layer] of Object.entries(LAYERS || {})) {
+    if (!layer.core) IDS.add(id);
+  }
   // Older reward/collection callers sometimes have a name only. Resolve
   // those through the admitted canon as well as historical spelling aliases;
   // registering new artwork must not leave those views on the generic chip.
@@ -134,7 +135,7 @@
   }
   function markup(model) {
     const id = idFor(model);
-    return id ? `<img class="module-emblem module-device-icon" src="${iconUrl(id)}" alt="" aria-hidden="true" draggable="false" decoding="async">` : null;
+    return id ? `<img class="module-emblem module-device-icon" data-module-art="${id}" src="${iconUrl(id)}" alt="" aria-hidden="true" draggable="false" decoding="async">` : null;
   }
   function mount(host, model, enemy = false) {
     const id = idFor(model);

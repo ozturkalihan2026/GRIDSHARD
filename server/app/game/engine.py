@@ -11,6 +11,7 @@ from .economy import (
     DEFAULT_CIRCUIT_CREDIT_CONFIG,
 )
 from .composition import deployment_rejection_reason
+from . import current_storm
 from .result import (
     build_player_summary,
     core_hp,
@@ -256,9 +257,9 @@ class BattleEngine:
         self.state.tick += 1
         self.state.elapsed_ms = self.state.tick * TICK_MS
 
-    def apply_damage(self, player_id, instance_id, amount, *, source_player_id=None, source_module_id=None,ignore_shields=False):
+    def apply_damage(self, player_id, instance_id, amount, *, source_player_id=None, source_module_id=None,ignore_shields=False,guard_hit=False):
         from .battle_actions_v2 import apply_damage
-        return apply_damage(self,player_id,instance_id,amount,source_player_id,source_module_id,ignore_shields)
+        return apply_damage(self,player_id,instance_id,amount,source_player_id,source_module_id,ignore_shields,guard_hit)
 
     # --- Çekirdek yetenekleri (talents.py) -----------------------------------
 
@@ -343,6 +344,10 @@ class BattleEngine:
         return self._require_player(player_id).circuit_credits
 
     def _apply_passive_circuit_credit_income(self) -> None:
+        storm_bonus = (
+            self.state.match_type == current_storm.MATCH_TYPE
+            and current_storm.bonus_due(self.state.elapsed_ms + TICK_MS)
+        )
         for player in self.state.players.values():
             if player.circuit_credits >= self.circuit_credit_config.maximum_current:
                 player.current_regen_remainder_ms = 0
@@ -350,7 +355,7 @@ class BattleEngine:
             player.current_regen_remainder_ms += TICK_MS
             interval = self._current_regen_interval_ms(player.player_id)
             amount, player.current_regen_remainder_ms = divmod(player.current_regen_remainder_ms, interval)
-            granted = min(amount, self.circuit_credit_config.maximum_current - player.circuit_credits)
+            granted = min(amount + storm_bonus, self.circuit_credit_config.maximum_current - player.circuit_credits)
             player.circuit_credits += granted
             player.total_circuit_credits_earned += granted
             # Reaching the cap discards both combat banks.

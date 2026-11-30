@@ -1122,6 +1122,7 @@
         loadMetaProgression({ afterSettle:true });
       }
       if (["shop", "rewards"].includes(screen)) void loadStoreState();
+      if (screen === "events" || screen === "profile") void refreshSeasonFiveProgress();
       if (screen === "team") {
         activeTeamTab = "profile";
         loadTeamView();
@@ -1137,6 +1138,11 @@
         renderEventSubpages();
         renderEventsHub();
         loadEventsView();
+        if (screen === "events") {
+          void expeditionView?.refresh();
+          void refreshGateDefensePilot();
+          void refreshCurrentStorm();
+        }
       }
     } else if (
       screen === "statistics"
@@ -1234,6 +1240,7 @@
       if (!response.ok) throw new Error("Koleksiyon yüklenemedi.");
       metaProgressionState = withCanonicalModuleNames(payload);
       gridshardAudioDirector?.setFollowupSeasonMusic?.(payload.followup_season_active === true);
+      gridshardAudioDirector?.setExpeditionMenuMusic?.(payload.expedition_music_available === true);
       const repair = repairBattleDeckAgainstCollection();
       if (repair.changed) {
         await persistBattlePoolDefinitionIds(repair.definitionIds);
@@ -5187,6 +5194,7 @@
         resetPanel.className = "module-talent-reset-panel";
         const resetCopy = document.createElement("span");
         resetCopy.textContent = item.talent_transition_reselection ? "Yeni özellikler: bir defalık ücretsiz yeniden seçim"
+          : item.talent_reset_coupon ? serverCopy("Bir defalık Yeniden Kurulum Kuponu", "One-time Rebuild Coupon")
           : localizedMessage("module.talent_selections", {count:localizedNumber(selectedCount)});
         const resetButton = document.createElement("button");
         resetButton.type = "button";
@@ -7017,6 +7025,206 @@
       startLocalPlayableMatch({deckLab:!randomDeck, randomDeck});
     },
   });
+  const expeditionHost = document.getElementById("s4-expedition-card");
+  const expeditionView = expeditionHost && globalThis.createExpeditionView?.(expeditionHost, {
+    playerId: () => participantPlayerId,
+    request: (path, options) => requestJsonWithDeadline(path, {cache:"no-store", ...options}, 8000),
+    onReward: () => {
+      void accountDataLoader.loadProfile();
+      void loadMetaProgression();
+    },
+    onBattle: expedition => {
+      openAppScreen("play");
+      void startLocalPlayableMatch({expedition});
+    },
+  });
+  const gateDefenseHost = document.getElementById("gate-defense-pilot-card");
+  const gateDefenseEntry = gateDefenseHost?.querySelector("button");
+  const gateDefensePilot = gateDefenseHost && ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname)
+    && new URLSearchParams(globalThis.location.search).get("gateDefense") === "1";
+  const gateDefensePath = "/local-ai/gate-defense";
+  const gateDefenseView = gateDefensePilot ? globalThis.createGateDefenseBattleView?.(
+    document.getElementById("gate-defense-hud"), document.getElementById("gate-defense-choice"), {
+      choose: (boost, level) => sendLocalServerCommand({kind:"gate_boost", payload:{boost, level}}),
+      remove: instance_id => sendLocalServerCommand({kind:"gate_remove", payload:{instance_id}}),
+      merge: (first_id, second_id, level) => sendLocalServerCommand({kind:"gate_merge", payload:{first_id, second_id, level}}),
+      localize: localizedUiText,
+    }
+  ) : null;
+  gateDefenseEntry?.addEventListener("click", () => {
+    if (!gateDefensePilot || gateDefenseHost.hidden) return;
+    openAppScreen("play");
+    void startLocalPlayableMatch({gateDefense:true});
+  });
+  async function refreshGateDefensePilot() {
+    if (!gateDefensePilot) return;
+    const state = await requestJsonWithDeadline(`${gateDefensePath}/`, {cache:"no-store"}, 3000).catch(() => null);
+    const english = document.documentElement.lang.startsWith("en");
+    gateDefenseHost.querySelector('[data-gate-entry="title"]').textContent = english ? "Gate Defense" : "Kapı Savunması";
+    gateDefenseHost.querySelector('[data-gate-entry="objective"]').textContent = english
+      ? "Use the test deck to stop defenses before they reach the gate. Pick a boost every five kills."
+      : "Test destenle savunma modüllerini kapıya ulaşmadan durdur. Her beş imhada bir güçlendirme seç.";
+    gateDefenseEntry.textContent = english ? "Enter test battle" : "Test savaşına gir";
+    gateDefenseHost.hidden = state?.available !== true;
+  }
+  const currentStormCard = document.getElementById("current-storm-preview-card");
+  const currentStormHud = document.getElementById("current-storm-hud");
+  const currentStormEntry = currentStormCard?.querySelector("button");
+  const currentStormRewards = currentStormCard?.querySelector("[data-storm-rewards]");
+  const currentStormStatus = currentStormCard?.querySelector("[data-storm-status]");
+  const currentStormPreview = currentStormCard && ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname)
+    && new URLSearchParams(globalThis.location.search).get("currentStorm") === "1";
+  currentStormEntry?.addEventListener("click", () => {
+    if (currentStormCard.hidden || currentStormEntry.hidden) return;
+    openAppScreen("play");
+    void startLocalPlayableMatch({currentStorm:true});
+  });
+  async function refreshCurrentStorm() {
+    if (!currentStormCard) return;
+    currentStormCard.hidden = true;
+    currentStormRewards.replaceChildren();
+    currentStormStatus.textContent = "";
+    const playerId = participantPlayerId;
+    const path = `/profile/${encodeURIComponent(playerId)}/current-storm`;
+    const payload = await requestJsonWithDeadline(`${path}${currentStormPreview ? "?preview=true" : ""}`, {cache:"no-store"}, 6000).catch(() => null);
+    if (playerId !== participantPlayerId || !payload?.event) return;
+    const event = payload.event;
+    const english = document.documentElement.lang === "en";
+    const pulse = event.pulse_ms / 1000;
+    const warning = event.warning_ms / 1000;
+    currentStormCard.querySelector("h2").textContent = english ? "Current Storm" : "Akım Fırtınası";
+    currentStormCard.querySelector("p").textContent = english
+      ? `${event.wave_count} storm waves. A warning appears ${warning}s before each wave. Both sides gain 1 extra Current every ${pulse}s during it.`
+      : `${event.wave_count} fırtına dalgası. Her dalgadan ${warning} sn önce uyarı gelir. İki taraf da dalgada ${pulse} sn’de bir 1 ek Akım kazanır.`;
+    currentStormEntry.textContent = event.preview ? (english ? "Enter test battle" : "Test savaşına gir")
+      : (english ? "Enter battle" : "Savaşa gir");
+    currentStormEntry.hidden = !event.can_start;
+    const rewardLabel = option => option.option_id === "credits"
+      ? `${option.contents.circuit_credits} ${english ? "Circuit Credits" : "Devre Kredisi"}`
+      : `${option.contents.flux_shards} ${english ? "Flux" : "Akı"}`;
+    if (!event.preview && event.can_start && !event.today_earned) {
+      const label = document.createElement("p");
+      label.textContent = `${english ? "First win today" : "Günün ilk galibiyeti"} · ${event.options.map(rewardLabel).join(english ? " or " : " veya ")}`;
+      currentStormRewards.appendChild(label);
+    }
+    for (const right of event.pending) {
+      const row = document.createElement("div");
+      row.className = "expedition-actions";
+      row.setAttribute("aria-label", right.day);
+      for (const option of right.options) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "event-register-button";
+        button.textContent = rewardLabel(option);
+        button.addEventListener("click", async () => {
+          if (playerId !== participantPlayerId) return;
+          const buttons = row.querySelectorAll("button");
+          for (const control of buttons) control.disabled = true;
+          try {
+            await requestJsonWithDeadline(`${path}/rewards/${encodeURIComponent(right.day)}`, {
+              method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({option_id:option.option_id}),
+            }, 6000);
+            if (playerId !== participantPlayerId) return;
+            void accountDataLoader.loadProfile();
+            await refreshCurrentStorm();
+          } catch (error) {
+            if (playerId !== participantPlayerId) return;
+            currentStormStatus.textContent = error instanceof Error ? error.message : String(error);
+            for (const control of buttons) control.disabled = false;
+          }
+        });
+        row.appendChild(button);
+      }
+      currentStormRewards.appendChild(row);
+    }
+    currentStormCard.hidden = false;
+  }
+
+  function renderCurrentStormHud() {
+    if (!currentStormHud) return;
+    const snapshot = activePlayMode === "local" && appRouter.currentScreen === "play" && !localBattleFinished
+      ? localServerState.snapshot : null;
+    const storm = snapshot?.current_storm?.phase === "ended" ? null : snapshot?.current_storm;
+    if (currentStormHud.hidden !== !storm) currentStormHud.hidden = !storm;
+    if (!storm) return;
+    const seconds = Math.ceil(storm.remaining_ms / 1000);
+    const pulse = storm.pulse_ms / 1000;
+    const english = document.documentElement.lang === "en";
+    const text = storm.phase === "active"
+      ? (english ? `+1 Current every ${pulse}s · ${seconds}s` : `${pulse} sn’de +1 Akım · ${seconds} sn`)
+      : (english ? `Storm in ${seconds}s` : `Fırtınaya ${seconds} sn`);
+    if (currentStormHud.dataset.phase !== storm.phase) currentStormHud.dataset.phase = storm.phase;
+    if (currentStormHud.textContent !== text) currentStormHud.textContent = text;
+  }
+  async function refreshSeasonFiveProgress() {
+    const teamCard = document.getElementById("team-shared-goal-card");
+    const masteryCard = document.getElementById("repair-mastery-card");
+    if (!teamCard || !masteryCard) return;
+    teamCard.hidden = masteryCard.hidden = true;
+    const owner = participantPlayerId;
+    const path = `/profile/${encodeURIComponent(owner)}/s5-progress`;
+    const data = await requestJsonWithDeadline(path, {cache:"no-store"}, 6000).catch(() => null);
+    if (owner !== participantPlayerId || !data) return;
+    const english = document.documentElement.lang === "en";
+    const team = data.team_goal;
+    const mastery = data.mastery;
+    function add(parent, tag, copy) {
+      const item = document.createElement(tag);
+      item.textContent = copy;
+      parent.appendChild(item);
+      return item;
+    }
+    function claim(parent, endpoint, reward) {
+      const button = add(parent, "button", english
+        ? `Claim · ${reward.circuit_credits} Credits + ${reward.flux_shards} Flux`
+        : `Topla · ${reward.circuit_credits} Kredi + ${reward.flux_shards} Akı`);
+      button.className = "event-register-button";
+      button.type = "button";
+      button.addEventListener("click", async () => {
+        if (owner !== participantPlayerId) return;
+        button.disabled = true;
+        try {
+          await requestJsonWithDeadline(`${path}/${endpoint}`, {method:"POST"}, 6000);
+          if (owner !== participantPlayerId) return;
+          void accountDataLoader.loadProfile();
+          await refreshSeasonFiveProgress();
+        } catch (error) {
+          if (owner !== participantPlayerId) return;
+          add(parent, "p", error instanceof Error ? error.message : String(error)).setAttribute("role", "status");
+          button.disabled = false;
+        }
+      });
+    }
+    if (team?.current || team?.pending?.length) {
+      teamCard.replaceChildren();
+      add(teamCard, "h2", english ? "Team Supply" : "Takım İkmali");
+      if (team.current) {
+        const goal = team.current;
+        add(teamCard, "p", english ? `Team ${goal.total}/${goal.target} · Your contribution ${goal.personal}/${goal.personal_required}`
+          : `Takım ${goal.total}/${goal.target} · Katkın ${goal.personal}/${goal.personal_required}`);
+        add(teamCard, "p", goal.locked_to_previous_team
+          ? (english ? "Your contribution is tied to your previous team this season." : "Bu sezonki katkın önceki takımına bağlı.")
+          : (english ? "Win an AI Arena or Current Storm battle for one contribution a day." : "AI Arena veya Akım Fırtınası galibiyeti günde bir katkı sağlar."));
+      }
+      for (const period of team.pending) claim(teamCard, `team-goal/${encodeURIComponent(period)}`, team.reward);
+      teamCard.hidden = false;
+    }
+    if (mastery) {
+      masteryCard.replaceChildren();
+      const heading = add(masteryCard, "div", "");
+      heading.className = "profile-section-heading";
+      add(heading, "h3", english ? "Repair Mastery" : "Onarım Ustalığı");
+      const list = add(masteryCard, "ul", "");
+      for (const goal of mastery.goals) {
+        add(list, "li", `${goal.completed ? "✓ " : ""}${english ? goal.text_en : goal.text_tr}`);
+      }
+      if (mastery.can_claim) claim(masteryCard, "mastery", mastery.reward);
+      if (mastery.claimed) add(masteryCard, "p", english ? "Mastery complete" : "Ustalık tamamlandı");
+      if (mastery.can_claim || mastery.reset_coupon) add(masteryCard, "p", english
+        ? "One-time Rebuild Coupon · talent reset" : "Yeniden Kurulum Kuponu · bir kez yetenek sıfırlama");
+      masteryCard.hidden = false;
+    }
+  }
   const eventViewReads = createViewReadOwner(() => eventsState);
   async function loadEventsView() {
     const ticket = eventViewReads.begin();
@@ -8978,6 +9186,9 @@
   }
 
   function finishReasonLabel(reason) {
+    if (reason === "gate_breach_limit") {
+      return document.documentElement.lang.startsWith("en") ? "Gate breached three times" : "Kapı üç kez aşıldı";
+    }
     const labels = {
       core_destroyed: "Çekirdek yok edildi",
       player_forfeit: "Savaştan çekilme",
@@ -9135,6 +9346,10 @@
     const host = document.getElementById("post-match-scoreboard");
     if (!host || !result?.result_summary) return;
     host.replaceChildren();
+    if (result.gate_defense) {
+      host.hidden = true;
+      return;
+    }
     const playerIds = Object.keys(result.result_summary).sort((left, right) => {
       if (left === result.winner_player_id) return -1;
       if (right === result.winner_player_id) return 1;
@@ -9339,6 +9554,8 @@
       resultEl.hidden = true;
       resultEl.textContent = "Sonuç bekleniyor";
     }
+    const gateResult = document.getElementById("gate-defense-result");
+    if (gateResult) gateResult.hidden = true;
     const analysis = document.getElementById("battle-analysis-summary");
     if (analysis) analysis.hidden = true;
     const scoreboard = document.getElementById("post-match-scoreboard");
@@ -9926,7 +10143,7 @@
   // bildirdiği ve kurulumda gönderilen eğitim destesidir.
   function battleDeckInstanceIds() {
     const local = activePlayMode === "local" ? localServerState.snapshot : null;
-    if (local?.match_type === "random_deck_event") {
+    if (["random_deck_event", "pve_expedition", "gate_defense_prototype"].includes(local?.match_type)) {
       return definitionIdsToInstanceIds(local.players?.[participantPlayerId]?.battle_pool_ids);
     }
     const tutorialDeck = activePlayMode === "online" ? onlinePlay.tutorialDeckIds : null;
@@ -12206,6 +12423,15 @@
     for (const event of events || []) {
       const data=event.data || {};
 
+      if (event?.type === "impact_guard_ready" || event?.type === "impact_guard_blocked") {
+        const blocked = event.type === "impact_guard_blocked";
+        const english = document.documentElement.lang.startsWith("en");
+        emitServerModuleFeedback(snapshot, data.player_id, data.module_id,
+          blocked ? `−${data.blocked} ${english ? "blocked" : "engellendi"}` : english ? "Guard ready" : "Koruma hazır", "shield");
+        gridshardAudioDirector?.triggerCue(event.type);
+        continue;
+      }
+
       if (event?.type === "battle_emoji") {
         presentBattleEmoji(data.player_id, data.emoji_id);
         continue;
@@ -12290,7 +12516,7 @@
         if(["damage_boosted","damage_blocked"].includes(data.contribution_kind)){
           const n=Math.round(Number(data.value||0));
           if(n>0)emitServerModuleFeedback(snapshot,data.target_player_id,data.target_module_id,
-            `ÇEKİRDEK ${data.contribution_kind==="damage_boosted"?"+":""}${n}`,data.contribution_kind==="damage_boosted"?"hit":"shield");
+            `${data.contribution_kind==="damage_boosted"?"+":""}${n}`,"core-action");
         }
         continue;
       }
@@ -12574,6 +12800,14 @@
   }
 
   function applyOwnBattleModules(player, snapshot) {
+    if (snapshot.gate_defense) {
+      const currentIds = new Set(player.modules.map(module => module.instance_id));
+      for (const module of client.modules.values()) {
+        if (!module.isDeckTemplate && module.definitionId !== "core" && !currentIds.has(module.instanceId)) {
+          client.modules.delete(module.instanceId);
+        }
+      }
+    }
     for (const serverModule of player.modules || []) {
       const destroyed = serverModule.status === "destroyed"
         || destroyedAfterSnapshot(participantPlayerId, serverModule.instance_id, snapshot);
@@ -12773,6 +13007,7 @@
     });
     localServerEventCursor = localServerState.eventCursor;
     const snapshot = localServerState.snapshot;
+    gridshardAudioDirector?.setExpeditionBattle?.(snapshot.match_type === "pve_expedition" ? snapshot.session_id : null);
     const destructionsChanged = rememberServerDestructions(events);
     const suppressEffects = document.hidden
       || GridshardBattlePresentationQueue.missedSnapshots(previousElapsed, snapshot.elapsed_ms);
@@ -12826,6 +13061,15 @@
     if (snapshot.match_type === "random_deck_event" && activeMatchModeEl) {
       activeMatchModeEl.textContent = document.documentElement.lang.startsWith("en") ? "Random Deck" : "Rastgele Deste";
     }
+    if (snapshot.match_type === "pve_expedition" && activeMatchModeEl) {
+      activeMatchModeEl.textContent = document.documentElement.lang.startsWith("en") ? "Circuit Expedition" : "Devre Seferi";
+    }
+    if (snapshot.match_type === "current_storm" && activeMatchModeEl) {
+      activeMatchModeEl.textContent = document.documentElement.lang === "en" ? "Current Storm" : "Akım Fırtınası";
+    }
+    if (snapshot.gate_defense && activeMatchModeEl) {
+      activeMatchModeEl.textContent = document.documentElement.lang.startsWith("en") ? "Gate Defense" : "Kapı Savunması";
+    }
 
     localServerAuthoritative=true;
     document.body.dataset.battleAuthority=
@@ -12854,7 +13098,7 @@
       snapshot.status
       === "finished"
       && !localBattleFinished
-      && !(snapshot.match_type === "random_deck_event" && snapshot.result_delivery_pending)
+      && !(["random_deck_event", "pve_expedition", "current_storm"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
     ) {
       localServerFinalResult = {
         ...snapshot,
@@ -12875,6 +13119,11 @@
     return true;
   }
 
+  function localBattleSessionPath(sessionId) {
+    const root = sessionId.startsWith("gate-defense-") ? gateDefensePath : "/local-ai";
+    return `${root}/sessions/${encodeURIComponent(sessionId)}`;
+  }
+
   async function pollLocalServerBattle() {
     if (
       !localServerSessionId
@@ -12886,7 +13135,7 @@
     try {
       return await localServerRequests.run(async () => {
         return await fetchWithDeadline(
-          `/local-ai/sessions/${encodeURIComponent(sessionId)}/snapshot`
+          `${localBattleSessionPath(sessionId)}/snapshot`
           + `?player_id=${encodeURIComponent(participantPlayerId)}`
           + `&cursor=${localServerEventCursor}`,
           { cache:"no-store" },
@@ -12899,12 +13148,12 @@
     }
   }
 
-  async function connectLocalServerBattle({deckLab=false, randomDeck=false} = {}) {
+  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, currentStorm=false} = {}) {
     stopLocalServerPolling();
     const generation = localServerRequests.generation;
     try {
       const {response, payload}=await fetchWithDeadline(
-        "/local-ai/sessions",
+        gateDefense ? `${gateDefensePath}/sessions` : "/local-ai/sessions",
         {
           method:"POST",
           headers:{
@@ -12920,6 +13169,8 @@
               selectedAiArchetype,
             deck_lab:deckLab,
             random_deck:randomDeck,
+            ...(currentStorm ? {current_storm:true} : {}),
+            ...(expedition ? {expedition} : {}),
             initial_modules:
               buildInitialOnlineSetup().map((module) => ({
                 instance_id:module.instanceId,
@@ -12937,7 +13188,7 @@
       }
       if (!payload?.session_id) return false;
       if (!localServerRequests.isCurrent(generation)) {
-        void closeLocalServerSession(payload.session_id);
+        if (!expedition) void closeLocalServerSession(payload.session_id);
         return false;
       }
 
@@ -12948,11 +13199,7 @@
       telemetryDispatcher.setSession(
         localServerSessionId
       );
-      localServerSyncTimer=
-        window.setInterval(
-          pollLocalServerBattle,
-          250
-        );
+      if (!localBattleFinished) localServerSyncTimer = window.setInterval(pollLocalServerBattle, 250);
       logClientMessage(
         `${aiArchetypeName(activeLocalAiArchetype)} AI savaşı sunucu BattleEngine otoritesine bağlandı.`
       );
@@ -12966,7 +13213,7 @@
     if (!sessionId) return false;
     try {
       const response = await fetchWithDeadline(
-        `/local-ai/sessions/${encodeURIComponent(sessionId)}?player_id=${encodeURIComponent(participantPlayerId)}`,
+        `${localBattleSessionPath(sessionId)}?player_id=${encodeURIComponent(participantPlayerId)}`,
         { method:"DELETE" }, 5000
       );
       return response.ok;
@@ -12989,7 +13236,7 @@
     const generation = localServerRequests.generation;
     try {
       const {response, detail}=await fetchWithDeadline(
-        `/local-ai/sessions/${encodeURIComponent(sessionId)}/commands`,
+        `${localBattleSessionPath(sessionId)}/commands`,
         {
           method:"POST",
           headers:{
@@ -13112,6 +13359,8 @@
   document.addEventListener("visibilitychange", handleBattleVisibilityChange);
 
   function resetBattleVisualSurface() {
+    gateDefenseView?.render(null);
+    gridshardAudioDirector?.setExpeditionBattle?.(null);
     battleCountdown.cancel();
     onlineBattlePresentation.reset();
     clearBattleEffects();
@@ -13176,7 +13425,9 @@
   }
 
   function resetLocalBattleState() {
-    if (localServerSessionId) void closeLocalServerSession(localServerSessionId);
+    if (localServerSessionId && localServerState.snapshot?.match_type !== "pve_expedition") {
+      void closeLocalServerSession(localServerSessionId);
+    }
     resetBattleVisualSurface();
     pvpConnection.disconnect();
 
@@ -13288,7 +13539,9 @@
   }
 
   function prepareLocalMatch() {
-    if (localServerSessionId && !localBattleFinished) void closeLocalServerSession(localServerSessionId);
+    if (localServerSessionId && !localBattleFinished && localServerState.snapshot?.match_type !== "pve_expedition") {
+      void closeLocalServerSession(localServerSessionId);
+    }
     stopLocalServerPolling();
     localServerSessionId = null;
     localServerAuthoritative = false;
@@ -13422,20 +13675,22 @@
     };
   }
 
-  async function startLocalPlayableMatch({deckLab=false, randomDeck=false} = {}) {
+  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, currentStorm=false} = {}) {
     setActivePlayMode(
       "local"
     );
     resetLocalBattleState();
     renderPlayModeUi();
     const connected =
-      await connectLocalServerBattle({deckLab, randomDeck});
+      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, currentStorm});
     if (!connected) {
       // Savaş yalnız sunucu BattleEngine'inde çalışır; bağlantı yoksa maç açılmaz.
       prepareLocalMatch();
       showPlayError(
         "websocket",
-        "AI savaşı başlatılamadı: sunucuya ulaşılamıyor."
+        gateDefense ? "Kapı Savunması başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin."
+          : expedition ? "Sefer savaşı başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin."
+          : "AI savaşı başlatılamadı: sunucuya ulaşılamıyor."
       );
     }
   }
@@ -13600,6 +13855,7 @@
     }
     const won = outcome === "victory";
     const reasons = {
+      gate_breach_limit: [finishReasonLabel(finishReason), "Maç tamamlandı · Mağlubiyet"],
       player_forfeit: won
         ? ["KAZANDIN · Rakip savaştan çekildi", "Maç tamamlandı · Galibiyet"]
         : ["KAYBETTİN · Savaşı bıraktın", "Maç tamamlandı · Savaşı bıraktın"],
@@ -13679,6 +13935,30 @@
         battleResultSummaryEl.textContent += document.documentElement.lang.startsWith("en")
           ? ` First win reward: +${reward.circuit_credits} Circuit Credits and +${reward.flux_shards} Flux.`
           : ` İlk galibiyet ödülü olarak ${reward.circuit_credits} Devre Kredisi ve ${reward.flux_shards} Akı kazandın.`;
+      }
+      const checkpoint = localServerFinalResult?.expedition_result;
+      if (checkpoint) {
+        const english = document.documentElement.lang.startsWith("en");
+        battleResultSummaryEl.textContent += checkpoint.won
+          ? (english ? " Encounter saved." : " Durak kaydedildi.")
+          : (english ? " Retry from your saved checkpoint." : " Kaldığın duraktan tekrar deneyebilirsin.");
+        if (checkpoint.reward_node) battleResultSummaryEl.textContent += english
+          ? " Your expedition reward is ready in Events." : " Sefer ödülün Etkinlikler ekranında hazır.";
+      }
+      const gate = localServerFinalResult?.gate_defense;
+      if (gate) {
+        const english = document.documentElement.lang.startsWith("en");
+        const scores = english
+          ? `Level ${gate.level} · ${gate.kills} kills · ${gate.breaches}/${gate.breach_limit} breaches`
+          : `Seviye ${gate.level} · ${gate.kills} imha · ${gate.breaches}/${gate.breach_limit} ihlal`;
+        battleResultSummaryEl.textContent = finishReason === "gate_breach_limit"
+          ? `${finishReasonLabel(finishReason)}. ${scores}` : scores;
+        const title = finishReason === "gate_breach_limit" ? finishReasonLabel(finishReason)
+          : english ? "Run complete" : "Koşu tamamlandı";
+        setHudText(document.getElementById("gate-defense-result-title"), title);
+        setHudText(document.getElementById("gate-defense-result-scores"), scores);
+        const panel = document.getElementById("gate-defense-result");
+        if (panel) panel.hidden = false;
       }
     }
 
@@ -16791,9 +17071,9 @@
     if(!vs || !upper || !lower || !board.clientWidth || !enemyBoard?.clientWidth)return;
     const a=upper.getBoundingClientRect(),b=lower.getBoundingClientRect(),r=vs.getBoundingClientRect();
     if(!r.height)return;
-    const current=parseFloat(vs.style.getPropertyValue('--circuit-vs-offset')) || 0;
+    const current=parseFloat(arena.style.getPropertyValue('--circuit-vs-offset')) || 0;
     const offset=Math.round((current+(a.top+b.top)/2-(r.top+r.height/2))*100)/100;
-    if(Math.abs(offset-current)>.1)vs.style.setProperty('--circuit-vs-offset',`${offset}px`);
+    if(Math.abs(offset-current)>.1)arena.style.setProperty('--circuit-vs-offset',`${offset}px`);
   }
 
   function observeBattleLayout(element) {
@@ -17079,6 +17359,7 @@
 
 
   const SIGNATURE_BADGE_KINDS = Object.freeze({
+    impact_guard:{label:badge=>`${badge.value}/4`,title:"Darbe Muhafızı yükü"},
     plasma_dot:{label:b => `◉${b.value}`,title:"Plazma İzi: kalan süreli hasar darbeleri; Arındırıcı silebilir"},
     ember_burn:{label:b => `♨${Math.ceil(b.remainingMs / 1000)}s`,title:"Kor Yanması: Arındırıcı silebilir"},
     fuse:{label:() => "⌛",title:"Takip füze yükü: aynı hedefte patlar; Arındırıcı silebilir"},
@@ -17109,7 +17390,8 @@
         value:Math.max(0, Math.round(Number(badge.value || 0))),
         max:Math.max(0, Math.round(Number(badge.max || 0))),
         remainingMs:Math.max(0, Number(badge.remaining_ms || 0)),
-        phase:badge.phase === "debt" ? "debt" : (badge.phase ? "boost" : null),
+        phase:badge.kind === "impact_guard" ? String(Math.min(4, Number(badge.value) || 0))
+          : badge.phase === "debt" ? "debt" : (badge.phase ? "boost" : null),
       }));
   }
 
@@ -17209,11 +17491,12 @@
     if (!enemyBoard) return;
     if (!enemyBoard.children?.length) createEnemyBoard();
     const language = document.documentElement?.lang || "tr";
-    const modules = [{
+    const gate = activePlayMode === "local" && localServerState.snapshot?.gate_defense;
+    const modules = [...(gate ? [] : [{
       instanceId:"enemy-core", nameTr:"Çekirdek", category:"core", definitionId:"core",
       status:"active", position:{x:2,y:1}, hp:mockEnemyCoreHp, maxHp:mockEnemyCoreMaxHp,
       signatureBadges:mockEnemyCoreBadges,
-    }, ...mockEnemyModules.filter(module => module.hp > 0).map(module => ({
+    }]), ...mockEnemyModules.filter(module => module.hp > 0).map(module => ({
       ...module, instanceId:module.id, nameTr:module.name, category:module.kind, status:"active",
     }))];
     enemyBattleBoardView.render(modules, {
@@ -17223,13 +17506,39 @@
       createModuleCard:module => enemyCard(module.instanceId, module.nameTr, module.hp, module.maxHp, module.category, module),
       updateModuleCard:(card, module) => updateBattleModuleCard(card, module, {enemy:true}),
       onCardPlaced:(module, cell) => moduleAnchorCells.set(String(module.instanceId), cell), force,
+      onCardCreated:gate ? (module, cell, card) => {
+        const {x, y} = module.position;
+        const index = gate.route.findIndex(([column, row]) => column === x && row === y);
+        const previous = gate.route[index - 1];
+        if (!previous) return;
+        card.style.setProperty("--gate-from-x", `${(previous[0] - x) * 100}%`);
+        card.style.setProperty("--gate-from-y", `${(previous[1] - y) * 100}%`);
+        card.classList.add("gate-defense-advancing");
+      } : null,
     });
+    if (gate) {
+      if (!enemyBoard.querySelector(".gate-defense-marker")) {
+        gate.route.forEach(([x, y], index) => {
+          const cell = enemyBoard.querySelector(`.board-cell[data-x="${x}"][data-y="${y}"]`);
+          if (!cell) return;
+          const marker = document.createElement("span");
+          marker.className = "gate-defense-step";
+          if (index === gate.route.length - 1) marker.classList.add("gate-defense-marker");
+          else marker.textContent = String(index + 1);
+          cell.appendChild(marker);
+        });
+      }
+      setHudText(enemyBoard.querySelector(".gate-defense-marker"), language.startsWith("en") ? "Gate" : "Kapı");
+    }
     if (enemyBoardStatusEl) setHudText(enemyBoardStatusEl, "Çekirdek " + Math.max(0, mockEnemyCoreHp) + "/" + mockEnemyCoreMaxHp);
     renderBattleIdentityPanels();
-    renderBoardCables(enemyBoard, enemyCircuitCableModules());
+    renderBoardCables(enemyBoard, gate ? [] : enemyCircuitCableModules());
   }
 
   function opponentBattleDisplayName() {
+    if (activePlayMode === "local" && localServerState.snapshot?.gate_defense) {
+      return document.documentElement.lang.startsWith("en") ? "Gate Defense" : "Kapı Savunması";
+    }
     if (enemyBattleDisplayName) return enemyBattleDisplayName;
     if (
       activePlayMode === "local"
@@ -18202,7 +18511,6 @@
     const find = group => Object.values(group).find(item => item.theme === theme.id);
     const frame = find(catalog.avatarFrames), background = find(catalog.backgrounds);
     const emblem = find(catalog.teamEmblems), teamFrame = find(catalog.teamFrames), color = find(catalog.teamNameColors);
-    if (!frame || !background) return;
     const nav = document.getElementById("cosmetic-collection-themes");
     nav.replaceChildren();
     for (const item of catalog.themes) {
@@ -18218,9 +18526,12 @@
       nav.append(button);
     }
     const player = document.getElementById("cosmetic-collection-player");
-    player.dataset.profileBackground = background.id;
-    applyAvatarVisual(player.querySelector(".profile-avatar"), profileState.viewModel()?.cosmetics?.selected_avatar_id || "default", frame.id);
-    player.querySelector("strong").textContent = view.displayName || (language === 'en' ? 'Your profile' : 'Profilin');
+    player.hidden = !frame || !background;
+    if (!player.hidden) {
+      player.dataset.profileBackground = background.id;
+      applyAvatarVisual(player.querySelector(".profile-avatar"), view.cosmetics?.selected_avatar_id || "default", frame.id);
+      player.querySelector("strong").textContent = view.displayName || (language === 'en' ? 'Your profile' : 'Profilin');
+    }
     const team = document.getElementById("cosmetic-collection-team");
     team.hidden = !emblem || !teamFrame || !color;
     if (!team.hidden) {
@@ -20283,7 +20594,7 @@
 
   function battleTransportReady() {
     return activePlayMode === "local"
-      ? Boolean(localServerAuthoritative && localServerSessionId)
+      ? Boolean(localServerAuthoritative && localServerSessionId && !localServerState.snapshot?.gate_defense?.offers?.length)
       : pvpConnection.status === "open" && pvpState.connected;
   }
 
@@ -20689,7 +21000,8 @@
     } else {
       setHudText(shelfHelp, placement.available <= 0
         ? "Devre dolu; boş hücre açılınca yerleştirebilirsin."
-        : "Akım yenileniyor: 3 saniyede +1.");
+        : localServerState.snapshot?.gate_defense && activePlayMode === "local"
+          ? "Akım yenileniyor: saniyede +1." : "Akım yenileniyor: 3 saniyede +1.");
     }
   }
 
@@ -21094,8 +21406,6 @@
       renderedClockText = clockText;
       timeEl.textContent = clockText;
     }
-
-
     renderLockState();
     renderCapacity();
     if (activePlayMode === "online" || (activePlayMode === "local" && !localBattleFinished)) {
@@ -21107,6 +21417,11 @@
     renderPlayerCoreSummary();
     renderShelf();
     renderBoard();
+    renderCurrentStormHud();
+    if (gateDefenseView) {
+      const snapshot = activePlayMode === "local" && appRouter.currentScreen === "play" ? localServerState.snapshot : null;
+      gateDefenseView.render(snapshot?.gate_defense, snapshot?.players?.[participantPlayerId], localBattleFinished);
+    }
   }
 
   if (quickLoadoutFilterAllEl) {
@@ -21590,6 +21905,7 @@
     pvpState.reset();
     onlinePlay.reset();
     resetBattleResultPresentation();
+    gateDefenseView?.render(null);
     returnToMainMenu();
     renderPlayModeUi();
     void loadSocialView();
@@ -21600,6 +21916,11 @@
   document.getElementById("post-match-continue")?.addEventListener(
     "click",
     (event) => {
+      if (["pve_expedition", "gate_defense_prototype", "current_storm"].includes(activeFinalBattleResult()?.match_type)) {
+        returnHomeAfterMatch();
+        openAppScreen("events");
+        return;
+      }
       if (event.currentTarget.dataset.postMatchStage === "rewards") {
         returnHomeAfterMatch();
         return;

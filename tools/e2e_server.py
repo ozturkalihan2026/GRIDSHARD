@@ -65,9 +65,11 @@ def main() -> None:
     for variable in tuple(os.environ):
         if variable in {"DATABASE_URL", "DATABASE_URL_FILE", "REDIS_URL", "REDIS_URL_FILE"} or variable.endswith("_PATH") and variable.startswith(("GRIDSHARD_", "RELAY_")):
             os.environ.pop(variable, None)
+    from app.first_season_profile import PROFILE
+    first_start = PROFILE['starts_at'] if PROFILE['status'] == 'published' else '2026-09-28T00:00:00Z'
     os.environ.update({"GRIDSHARD_RUNTIME_MODE": "development", "GRIDSHARD_RUNTIME_DATA_DIR": str(test_root),
-                       "GRIDSHARD_SEASON_STARTS_AT": "2026-09-28T00:00:00Z",
-                       "GRIDSHARD_TEAM_TOURNAMENT_STARTS_AT": "2026-09-28T00:00:00Z",
+                       "GRIDSHARD_SEASON_STARTS_AT": first_start,
+                       "GRIDSHARD_TEAM_TOURNAMENT_STARTS_AT": first_start,
                        "GRIDSHARD_AUTH_REQUIRED": "1", "GRIDSHARD_RATE_LIMIT_REQUIRED": "0",
                        "GRIDSHARD_AUTH_SIGNING_KEY": "e2e-only-signing-key-change-in-production",
                        "GRIDSHARD_MATCHMAKING_AI_ONLY": "0" if os.environ.get("GRIDSHARD_E2E_HUMAN_MATCHMAKING") == "1" else "1",
@@ -123,6 +125,15 @@ def main() -> None:
         started = time.monotonic()
         virtual = datetime.combine(PILOT_START, datetime.min.time(), tzinfo=timezone.utc)
         challenge_gateway.player_profile_service._now_func = lambda: virtual + timedelta(seconds=time.monotonic()-started)
+    if os.environ.get('GRIDSHARD_E2E_EXPEDITION') == '1':
+        from expedition_browser_fixture import install
+        install()
+    if os.environ.get('GRIDSHARD_E2E_S5_ACCEPTANCE') == '1':
+        from s5_browser_fixture import install
+        install()
+    if os.environ.get('GRIDSHARD_E2E_GATE_DEFENSE') == '1':
+        from gate_defense_browser_fixture import install
+        install()
     if os.environ.get('GRIDSHARD_E2E_RECOIL_CANNON') == '1':
         from recoil_cannon_browser_fixture import install
         install()

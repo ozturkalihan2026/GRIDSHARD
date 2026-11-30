@@ -33,3 +33,9 @@ def test_patch_build_keeps_reviewed_client_lines_and_supports_its_own_build():
     assert body["runtime_release_version"] == "2.5.1"
     assert "2.5.1" in body["client_compatibility"]["supported_client_versions"]
     assert body["client_compatibility"]["supported_client_release_lines"] == ["2.2", "2.3", "2.4", "2.5"]
+
+
+def test_s4_runtime_keeps_the_installed_s3_client_eligible():
+    compatibility = health_release_fields("2.7.0")["client_compatibility"]
+    assert "2.6.0" in compatibility["supported_client_versions"]
+    assert compatibility["supported_client_release_lines"] == ["2.2", "2.3", "2.4", "2.5", "2.6", "2.7"]

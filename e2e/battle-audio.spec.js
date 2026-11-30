@@ -194,3 +194,51 @@ test('the released music sets decode with bundled codecs in both season states',
   expect(samples.newMenu.peak).toBeGreaterThan(0);
   expect(masters).toEqual([]);
 });
+
+test('S4 music keeps the arena soundtrack and alternates two decoded Expedition scores', async ({page, browserName}, info) => {
+  test.setTimeout(120_000);
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page, 60_000);
+  const hasWebAudio = await page.evaluate(() => typeof (window.AudioContext || window.webkitAudioContext) === 'function');
+  test.skip(!hasWebAudio && process.platform === 'win32' && browserName === 'webkit', 'Windows WebKit has no audio decoder');
+  expect(hasWebAudio).toBe(true);
+  const wav = [];
+  await page.route(/\/assets\/audio\/(?!mobile\/).*\.wav$/, route => {
+    wav.push(route.request().url());
+    return route.fulfill({status:404});
+  });
+  const report = await page.evaluate(async () => {
+    const director = new GridshardAudioDirector({followupSeasonMusic:true});
+    const current = () => director._battleLayerSet().map(layer => layer.asset);
+    const arena = current();
+    const menuBefore = director._menuPlaylist.includes(GridshardExpeditionAudio.menu);
+    director.setExpeditionMenuMusic(true);
+    const menu = director._menuPlaylist.at(-1);
+    director.setExpeditionBattle('first');
+    const first = current();
+    director.setExpeditionBattle(null);
+    const after = current();
+    director.setExpeditionBattle('first');
+    const resumed = current();
+    director.setExpeditionBattle('second');
+    const second = current();
+    const check = async asset => {
+      const buffer = await director._loadAudioBuffer(asset);
+      return { seconds:buffer.duration, sampleRate:buffer.sampleRate, pcmBytes:buffer.length * buffer.numberOfChannels * 4 };
+    };
+    const decoded = await Promise.all([menu, ...first, ...second].map(check));
+    director.setAppActive(false);
+    return {arena, after, first, resumed, second, menu, menuBefore, decoded};
+  });
+  await info.attach('decoded-s4-audio', {body:JSON.stringify(report,null,2),contentType:'application/json'});
+  expect(report.menuBefore).toBe(false);
+  expect(report.after).toEqual(report.arena);
+  expect(report.first).toEqual(report.resumed);
+  expect(report.first.every(asset => asset.includes('v270_unknown_line'))).toBe(true);
+  expect(report.second.every(asset => asset.includes('v270_last_connection'))).toBe(true);
+  expect(report.menu).toContain('v270_derin_devre');
+  expect(report.decoded[0].seconds).toBeCloseTo(128, 0);
+  for (const sample of report.decoded.slice(1, 1 + report.first.length)) expect(sample.seconds).toBeCloseTo(30.476, 1);
+  for (const sample of report.decoded.slice(1 + report.first.length)) expect(sample.seconds).toBeCloseTo(29.091, 1);
+  expect(wav).toEqual([]);
+});

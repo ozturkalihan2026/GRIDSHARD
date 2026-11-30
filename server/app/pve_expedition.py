@@ -1,0 +1,330 @@
+"""S4 expedition checkpoints and fixtures for the authoritative battle engine."""
+
+from copy import deepcopy
+from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
+from uuid import uuid4
+
+from . import reward_entitlements as entitlements
+from .arena_canon import unlocked_reward_module_ids
+from .catalog_migration import award_module_shards
+from .module_roster import MODULE_SPECS
+from .reward_definitions import fingerprint, seal
+from .weekly_event_calendar import current_period, in_window, open_now
+from .game.board import CORE_POSITION
+from .game.core_stats import CORE_BASE_HP
+from .game.models import BattleStatus
+from .game.pvp_session import PvPSessionError
+from .game.pvp_setup import InitialModulePlacement, PvPSetupPayload
+
+
+MATCH_TYPE = 'pve_expedition'
+LEGACY_SEASON_ID = 'gridshard_2027_02_22'
+SESSION_PREFIX = 'local-ai-expedition-'
+CONTENT_REVISION = 2
+PILOT_OPENS = datetime(2027, 2, 22, tzinfo=timezone.utc)
+PILOT_CLOSES = PILOT_OPENS + timedelta(days=7)
+LEGACY_PLAYER_DECK = ('laser', 'shield_breaker', 'shield', 'armor', 'repair', 'amplifier')
+PLAYER_DECK = ('laser', 'shield_breaker', 'pulse_cannon', 'armor', 'repair', 'shield')
+REPAIR_HP = 90
+
+
+@dataclass(frozen=True, slots=True)
+class Encounter:
+    id: str
+    title_tr: str
+    title_en: str
+    objective_tr: str
+    objective_en: str
+    ai_style: str
+    deck: tuple[str, ...]
+    formation: tuple[tuple[str, int, int], ...]
+    first_decision_ms: int = 0
+    decision_interval_ms: int | None = None
+
+
+LEGACY_ENCOUNTERS = (
+    Encounter('outer_gate', 'Dış Hat', 'Outer Line',
+              'Kalkanlı savunmayı aş ve rakip çekirdeğini yık.',
+              'Break through the shielded line and destroy the enemy core.', 'defensive',
+              ('laser', 'pulse_cannon', 'shield', 'barrier', 'repair', 'guardian_dome'),
+              (('shield', 2, 0),)),
+    Encounter('pressure_line', 'Baskı Hattı', 'Pressure Line',
+              'Erken saldırıya dayan ve karşı hamleye geç.',
+              'Hold against the opening assault and counterattack.', 'aggressive',
+              ('laser', 'burst_cannon', 'pulse_cannon', 'missile_launcher', 'armor', 'speed_relay'),
+              (('burst_cannon', 1, 0),)),
+    Encounter('core_vault', 'Ana Kasa', 'Core Vault',
+              'Koruyucu Kubbe ve Ray Topu hattını çöz.',
+              'Break the line held by the Guardian Dome and Railgun.', 'balanced_control',
+              ('laser', 'railgun', 'guardian_dome', 'emp', 'virus', 'cleanser'),
+              (('guardian_dome', 2, 0), ('railgun', 3, 1))),
+    Encounter('relay_cache', 'Yan Rota · Röle İkmali', 'Bonus Route · Relay Cache',
+              'Ark Topu ateşi altında devreni kur ve ikmal çekirdeğini ele geçir.',
+              'Build under Arc Cannon fire and take the supply core.', 'balanced_control',
+              ('laser', 'arc_cannon', 'reflector', 'emp', 'repair', 'cleanser'),
+              (('arc_cannon', 1, 0), ('reflector', 3, 0))),
+)
+ENCOUNTERS = (
+    replace(LEGACY_ENCOUNTERS[0], deck=('laser', 'pulse_cannon', 'shield', 'armor', 'amplifier', 'speed_relay'),
+            first_decision_ms=3_500, decision_interval_ms=6_600),
+    replace(LEGACY_ENCOUNTERS[1], first_decision_ms=10_000, decision_interval_ms=7_300),
+    replace(LEGACY_ENCOUNTERS[2], first_decision_ms=9_000, decision_interval_ms=6_500),
+    replace(LEGACY_ENCOUNTERS[3], first_decision_ms=7_500, decision_interval_ms=6_000),
+)
+ROUTE_NODE_ID = ENCOUNTERS[1].id
+FINAL_ID = ENCOUNTERS[-2].id
+BONUS_ID = ENCOUNTERS[-1].id
+REPEAT_ID = 'core_vault_repeat'
+REWARD_NODES = (FINAL_ID, REPEAT_ID, BONUS_ID)
+SHARDS_BY_RARITY = {'common': 20, 'rare': 10, 'epic': 4, 'legendary': 2}
+FIXED_CREDITS = {REPEAT_ID: 20, BONUS_ID: 40}
+ROUTES = ('repair', 'reinforcement')
+
+
+class ExpeditionError(ValueError):
+    pass
+
+
+def _encounters(run):
+    if run is None or run['revision'] == CONTENT_REVISION:
+        return ENCOUNTERS
+    if run['revision'] == 1:
+        return LEGACY_ENCOUNTERS
+    raise ExpeditionError('Seferin kayıtlı kural sürümü kullanılamıyor.')
+
+
+def _encounter(run):
+    encounters = _encounters(run)
+    completed = len(run['cleared'])
+    return encounters[completed] if completed < len(encounters) else None
+
+
+def view(profile):
+    run = profile.pve_expedition_state.get('run')
+    cleared = run['cleared'] if run else {}
+    nodes = [dict(id=encounter.id, title_tr=encounter.title_tr, title_en=encounter.title_en,
+                  objective_tr=encounter.objective_tr, objective_en=encounter.objective_en,
+                  bonus=encounter.id == BONUS_ID, cleared=encounter.id in cleared)
+             for encounter in _encounters(run)]
+    rewards = [_reward_view(profile, node_id, item) for node_id in REWARD_NODES
+               if (item := profile.pve_expedition_state.get('rewards', {}).get(node_id))]
+    if run is None:
+        return {'run': None, 'nodes': nodes, 'core_max_hp': CORE_BASE_HP, 'first_clears': {}, 'rewards': rewards}
+    node = _encounter(run)
+    return {'run': deepcopy(run), 'nodes': nodes, 'next_node': node.id if node else None,
+            'core_max_hp': CORE_BASE_HP, 'main_completed': FINAL_ID in cleared,
+            'repair_hp': REPAIR_HP, 'rewards': rewards,
+            'route_choices': list(ROUTES) if node and node.id == ROUTE_NODE_ID and run['route'] is None else [],
+            'first_clears': deepcopy(profile.pve_expedition_state.get('first_clears', {}))}
+
+
+def _save(profile, state, persist):
+    previous = profile.pve_expedition_state
+    try:
+        profile.pve_expedition_state = state
+        persist()
+    except BaseException:
+        profile.pve_expedition_state = previous
+        raise
+
+
+def _reward_record(profile, node_id, completed_at, season_id):
+    identity = f's4.expedition.{node_id}'
+    if node_id == FINAL_ID:
+        eligible = unlocked_reward_module_ids(profile.rating, profile.highest_rating,
+                                              legacy_ids=profile.legacy_module_unlocks)
+        preferred = (card for card in profile.preferred_battle_pool_ids if card in eligible)
+        targets = list(dict.fromkeys((*preferred, *eligible)))[:3]
+        payload = {'options': [dict(option_id=card, contents=dict(module_definition_id=card,
+            module_shards=SHARDS_BY_RARITY[MODULE_SPECS[card]['rarity']])) for card in targets]}
+        kind = 'choice'
+        identity += '.' + fingerprint(payload)
+    else:
+        payload = {'circuit_credits': FIXED_CREDITS[node_id]}
+        kind = 'fixed'
+    definition = seal(identity=identity, revision=1, kind=kind,
+                      payload=payload, minimum_server_version='2.7.0')
+    return entitlements.create(player_id=profile.player_id, source=MATCH_TYPE, period_id=season_id,
+                               node_id=node_id, definition_snapshot=definition, earned_at=completed_at)
+
+
+def _inspect_reward(profile, node_id, item):
+    record = entitlements.validate(item['record'], player_id=profile.player_id)
+    origin = item.get('season_id', LEGACY_SEASON_ID)
+    if (record['node_id'], record['source'], record['period_id']) != (node_id, MATCH_TYPE, origin):
+        raise ExpeditionError('Bu hak Devre Seferi ödülüne ait değil.')
+    receipt = item.get('receipt')
+    if receipt is not None:
+        receipt = entitlements.validate_receipt(record, receipt)
+    return record, receipt
+
+
+def _reward_view(profile, node_id, item):
+    record, receipt = _inspect_reward(profile, node_id, item)
+    definition = record['definition_snapshot']
+    result = {'node_id': node_id, 'status': 'claimed' if receipt else 'pending', 'receipt': receipt}
+    if definition['kind'] == 'fixed':
+        return {**result, 'contents': definition['payload']}
+    options = []
+    for option in definition['payload']['options']:
+        contents = option['contents']
+        spec = MODULE_SPECS.get(contents['module_definition_id'], {})
+        options.append({**option, 'name_tr': spec.get('name_tr', option['option_id']),
+                        'name_en': spec.get('name_en', option['option_id'])})
+    return {**result, 'options': options}
+
+
+def claim_reward(profile, node_id, option_id, *, now, persist):
+    state = deepcopy(profile.pve_expedition_state)
+    item = state.get('rewards', {}).get(node_id)
+    if node_id not in REWARD_NODES or not item:
+        raise ExpeditionError('Bu ödül henüz kazanılmadı.')
+    record, existing = _inspect_reward(profile, node_id, item)
+    if existing:
+        if existing['option_id'] != option_id:
+            raise ExpeditionError('Ödül başka bir seçimle teslim edilmiş.')
+        return existing
+    receipt = entitlements.receipt(record, option_id=option_id, delivered_at=now)
+    contents = receipt['rewards']
+    previous = (profile.circuit_credits, profile.module_shards.copy(), profile.universal_module_shards)
+    try:
+        if contents.get('module_shards'):
+            award_module_shards(profile, contents['module_definition_id'], contents['module_shards'])
+        profile.circuit_credits += contents.get('circuit_credits', 0)
+        item['receipt'] = receipt
+        _save(profile, state, persist)
+    except BaseException:
+        profile.circuit_credits, profile.module_shards, profile.universal_module_shards = previous
+        raise
+    return deepcopy(receipt)
+
+
+def available(moment, *, scheduled=False):
+    return open_now(MATCH_TYPE, moment, local_window=None if scheduled else (PILOT_OPENS, PILOT_CLOSES))
+
+
+def scheduled_window(moment, *, scheduled=False):
+    return in_window(MATCH_TYPE, moment, local_window=None if scheduled else (PILOT_OPENS, PILOT_CLOSES))
+
+
+def start(profile, *, now, persist, restart_from=None, scheduled=False):
+    state = deepcopy(profile.pve_expedition_state)
+    current = state.get('run')
+    if current and restart_from != current['id']:
+        return view(profile)
+    if current and (FINAL_ID not in current['cleared'] or current['attempt'] is not None):
+        raise ExpeditionError('Önce seferi veya açık karşılaşmayı tamamla.')
+    moment = now.astimezone(timezone.utc)
+    if not available(moment, scheduled=scheduled):
+        raise ExpeditionError('Seferin yeni koşu penceresi kapalı.')
+    period = current_period(MATCH_TYPE, moment) if scheduled else None
+    state['run'] = dict(id=uuid4().hex, revision=CONTENT_REVISION, started_at=moment.isoformat(),
+                        season_id=period['id'] if period else LEGACY_SEASON_ID,
+                        route=None, core_hp=CORE_BASE_HP, attempt=None, cleared={}, last_result=None)
+    _save(profile, state, persist)
+    return view(profile)
+
+
+def _owned_run(profile, run_id):
+    state = deepcopy(profile.pve_expedition_state)
+    run = state.get('run')
+    if not run or run['id'] != run_id:
+        raise ExpeditionError('Bu oyuncuya ait sefer bulunamadı.')
+    return state, run
+
+
+def choose_route(profile, run_id, route, *, persist):
+    if route not in ROUTES:
+        raise ExpeditionError('Geçerli bir sefer yolu seç.')
+    state, run = _owned_run(profile, run_id)
+    if run['route'] == route:
+        return view(profile)
+    node = _encounter(run)
+    if node is None or node.id != ROUTE_NODE_ID or run['route'] is not None:
+        raise ExpeditionError('Bu durakta sefer yolu değiştirilemez.')
+    run['route'] = route
+    if route == 'repair':
+        run['core_hp'] = min(CORE_BASE_HP, run['core_hp'] + REPAIR_HP)
+    _save(profile, state, persist)
+    return view(profile)
+
+
+def open_battle(profile, run_id, node_id, service, *, persist, new_battle_id=None):
+    """Open after the caller has reconciled durable finished matches for this account."""
+    state, run = _owned_run(profile, run_id)
+    node = _encounter(run)
+    if node is None or node.id != node_id:
+        raise ExpeditionError('Sıradaki durak açık olmalı.')
+    if node.id == ROUTE_NODE_ID and run['route'] is None:
+        raise ExpeditionError('Devam etmek için bir sefer yolu seç.')
+    if run['attempt']:
+        try:
+            return service.get_session(run['attempt']['battle_id'])
+        except PvPSessionError:
+            pass  # The service lost the live battle. Resume from the checkpoint.
+
+    battle_id = new_battle_id or SESSION_PREFIX + uuid4().hex
+    ai_id = battle_id + '-opponent'
+    owner = profile.player_id
+    base_deck = LEGACY_PLAYER_DECK if run['revision'] == 1 else PLAYER_DECK
+    deck = tuple('barrier' if card == 'armor' else card for card in base_deck) if run['route'] == 'reinforcement' else base_deck
+    session = service.create_session(battle_id, setup_required=True, match_type=MATCH_TYPE,
+        season_id=run.get('season_id', LEGACY_SEASON_ID), ranked_eligible=False, normalized=True)
+    try:
+        for side, pool, name in ((owner, deck, profile.display_name), (ai_id, node.deck, node.title_tr)):
+            service.join(battle_id, side, display_name=name)
+            core = InitialModulePlacement(f'{side}-core', 'core', CORE_POSITION.x, CORE_POSITION.y)
+            service.submit_setup(battle_id, side, PvPSetupPayload(pool, (core,)))
+            service.set_ready(battle_id, side, True)
+        service.mark_ai_player(battle_id, ai_id, archetype_id=node.ai_style, first_decision_at_ms=node.first_decision_ms)
+        if node.decision_interval_ms is not None:
+            session.ai_profile_options[ai_id] = {'decision_delay_ms': node.decision_interval_ms}
+        for index, (definition, x, y) in enumerate(node.formation):
+            unit = session.engine.grant_module(ai_id, f'{ai_id}-formation-{index}', definition)
+            session.engine.set_initial_active_module(ai_id, unit.instance_id, x, y)
+        service.start(battle_id)
+        session.engine.state.players[owner].modules[f'{owner}-core'].hp = run['core_hp']
+        run['attempt'] = {'battle_id': battle_id, 'node_id': node_id}
+        _save(profile, state, persist)
+    except BaseException:
+        service.delete_session(battle_id)
+        raise
+    return session
+
+
+def settle(profile, battle, *, persist, completed_at=None):
+    state = deepcopy(profile.pve_expedition_state)
+    run = state.get('run')
+    attempt = run.get('attempt') if run else None
+    owner = profile.player_id
+    if (not attempt or attempt['battle_id'] != battle.battle_id or battle.match_type != MATCH_TYPE
+            or battle.status != BattleStatus.FINISHED or battle.account_player_ids != (owner,)):
+        return None
+
+    node = _encounter(run)
+    if node is None or node.id != attempt['node_id']:
+        raise ExpeditionError('Karşılaşma ve kayıtlı durak uyuşmuyor.')
+    won = not battle.is_draw and battle.winner_player_id == owner and battle.finish_reason == 'core_destroyed'
+    result = {'battle_id': battle.battle_id, 'node_id': node.id, 'won': won}
+    run.update(attempt=None, last_result=result)
+    if won:
+        core = next(unit for unit in battle.players[owner].modules.values() if unit.definition.id == 'core')
+        if not 0 < core.hp <= CORE_BASE_HP:
+            raise ExpeditionError('Galibiyetin çekirdek kaydı geçersiz.')
+        run['core_hp'] = core.hp
+        run['cleared'][node.id] = result
+        if node.id in {FINAL_ID, BONUS_ID}:
+            state.setdefault('first_clears', {}).setdefault(node.id, {'run_id': run['id'], **result})
+            rewards = state.setdefault('rewards', {})
+            reward_node = REPEAT_ID if node.id == FINAL_ID and FINAL_ID in rewards else node.id
+            if reward_node not in rewards:
+                origin = run.get('season_id', LEGACY_SEASON_ID)
+                rewards[reward_node] = {
+                    'season_id': origin,
+                    'record': _reward_record(profile, reward_node, completed_at or run['started_at'], origin),
+                    'receipt': None,
+                }
+                result['reward_node'] = reward_node
+    _save(profile, state, persist)
+    return deepcopy(result)

@@ -20,6 +20,13 @@ body[data-graphics="dusuk"] .module-device-rig[data-renderer="layers"] { --devic
   object-fit:contain; pointer-events:none; user-select:none; -webkit-user-drag:none;
 }
 .module-layer-head { transition:transform 90ms ease-out, scale 120ms ease-out; }
+.module-device-icon[data-module-art="recovery_beacon"],
+.module-device-rig[data-device="recovery_beacon"] .module-layer-head {
+  --module-art-tone:brightness(1.27) contrast(.94);
+}
+.module-device-rig[data-device="recovery_beacon"] .module-layer-head {
+  filter:var(--module-art-tone);
+}
 .module-device-rig[data-disabled="true"] .module-layer-stage { filter:saturate(.55) brightness(.8); }
 /* Weapon heads kick back along their painted heading while firing. Uses the
  * individual translate/scale properties so the lean (transform) is kept. */
@@ -82,7 +89,7 @@ body[data-graphics="dusuk"] .module-layer-head { transition:none; }
 }
 :root body[data-app-screen="play"] #module-shelf .module-card.deck-module-card > .module-icon > .module-emblem {
   inset:0 auto auto 2px !important; width:calc(100% - 4px) !important; height:calc(100% - 8px) !important; max-width:none !important; max-height:none !important;
-  filter:drop-shadow(0 2px 1px #02090fcc) !important;
+  filter:var(--module-art-tone,) drop-shadow(0 2px 1px #02090fcc) !important;
 }
 :root body[data-app-screen="play"] #module-shelf .module-card.deck-module-card > .name,
 :root body[data-app-screen="play"] #module-shelf .module-card.deck-module-card > .name[data-long="true"] {

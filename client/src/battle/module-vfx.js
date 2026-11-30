@@ -218,6 +218,16 @@
       }
       this.put(`support:${type}:${sourceId}:${targetId}`,svg,this.reduced()?160:560,[sourceId,targetId]);
     }
+    beaconPulse(from,targetId){
+      const target=this.anchor(targetId);
+      if(!target||this.hidden())return;
+      const {x,y}=target.center,source=from||target.center;
+      const svg=this.surface("beacon-pulse",[source,target.center]);
+      if(from)this.line(svg,from,target.center,"vfx-beacon-link");
+      this.svg("circle",{cx:x,cy:y,r:15,class:"vfx-beacon-ring"},svg);
+      this.svg("path",{d:`M${x-6} ${y}h12M${x} ${y-6}v12`,class:"vfx-beacon-plus"},svg);
+      this.put(`beacon-pulse:${targetId}`,svg,this.reduced()?460:820,[targetId]);
+    }
     signature(id,sourceId,targetId,attack=false,fromOverride=null,toOverride=null){
       const p=profiles[id];if(!p||this.hidden()||this.load()>=2)return;
       const multiTarget=attack&&["arc_cannon","plasma_mortar","drone_bay"].includes(id);
@@ -414,6 +424,10 @@
           const a=this.anchor(sourceId);if(a){if(this.useFx("armor"))this.fx.dampen(a.emitter,{k:this.scale(a)});else this.impact(a.emitter,"dampen",[sourceId]);}
         }else if(e.type==="module_contribution"&&d.contribution_kind==="damage_prevented"&&Number(d.value)>0&&source.definition_id==="shield"){
           const dome=this.dome(sourceId,500);if(dome&&this.useFx("shield"))this.fx.shieldHit({x:dome.x,y:dome.y-dome.ry*.55},{k:this.scale(this.anchor(sourceId))});
+        }else if(e.type==="recovery_beacon_pulse"&&alive(target)){
+          const from=this.cellAnchor?.(player,d)?.center||this.anchor(sourceId)?.emitter;
+          this.beaconPulse(from,targetId);
+          this.cue("recovery_beacon",from);
         }else if(e.type==="module_repaired"&&["repair","buffer_shield"].includes(source.definition_id)&&Number(d.repair)>0&&alive(target)){
           this.support("repair",sourceId,targetId);this.cue("repair",this.anchor(sourceId)?.center);
         }else if(e.type==="module_debuff_removed"&&source.definition_id==="cleanser"&&alive(target)){
@@ -431,13 +445,14 @@
           if(count)this.cue(source.definition_id,this.anchor(sourceId)?.center);
         }else if(e.type==="attack_performed"&&["quantum_fourth","block_bypass"].includes(d.signature)&&alive(target)){
           const a=this.anchor(targetId);if(a)this.impact(a.center,d.signature==="quantum_fourth"?"boost":"dampen",[targetId]);
-        }else if(profiles[source.definition_id] && !FIRST_TEN.has(source.definition_id) && (
+        }else if(profiles[source.definition_id] && source.definition_id!=="recovery_beacon" && !FIRST_TEN.has(source.definition_id) && (
 
           e.type==="damage_reflected" || (e.type==="module_repaired"&&Number(d.repair)>0) ||
           (e.type==="sabotage_applied"&&Number(d.duration_ms)>0) ||
           (e.type==="module_contribution"&&Number(d.value)>0&&profiles[source.definition_id].travel===null)
         )){
-          this.signature(source.definition_id,sourceId,targetId||sourceId);this.cue(source.definition_id);
+          this.signature(source.definition_id,sourceId,targetId||sourceId);
+          if(source.definition_id!=="impact_guard")this.cue(source.definition_id);
         }
       }
     }

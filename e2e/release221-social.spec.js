@@ -87,14 +87,21 @@ test('current deck paintings, public team navigation, visible back buttons and p
   expect(errors).toEqual([]);
 });
 
-test('season module paintings stay visible in both profiles, requests, results and card details', async ({page}, info) => {
-  test.setTimeout(120_000);
-  const definition = {id:'ember_launcher',name_tr:'Kor Fırlatıcı',name_en:'Ember Launcher',category:'saldırı',
+const seasonalPaintings = [
+  {id:'ember_launcher',name_tr:'Kor Fırlatıcı',name_en:'Ember Launcher',category:'saldırı',
     rarity:'rare',max_hp:135,base_damage:16,cooldown_ms:3600,current_cost:4,unlock_trophies:1300,
-    source_release:'gridshard_2027_01_25'};
+    source_release:'gridshard_2027_01_25'},
+  {id:'recovery_beacon',name_tr:'Toparlanma Feneri',name_en:'Recovery Beacon',category:'taktik',
+    rarity:'rare',max_hp:240,base_damage:0,cooldown_ms:4000,current_cost:4,unlock_trophies:3150,
+    source_release:'gridshard_2027_04_19'},
+];
+
+for (const definition of seasonalPaintings) test(`${definition.id} painting stays visible in both profiles, requests, results and card details`, async ({page}, info) => {
+  test.setTimeout(120_000);
   const ids = [definition.id, ...deck.slice(0,5)];
-  const item = {definition_id:definition.id,name_tr:definition.name_tr,rarity:'rare',category:'saldırı',unlocked:true,
-    level:0,shards:0,stats:{max_hp:135,base_damage:16,cooldown_ms:3600},next_upgrade_cost:{shards:6,circuit_credits:400}};
+  const item = {definition_id:definition.id,name_tr:definition.name_tr,rarity:definition.rarity,category:definition.category,unlocked:true,
+    level:0,shards:0,stats:{max_hp:definition.max_hp,base_damage:definition.base_damage,cooldown_ms:definition.cooldown_ms},
+    next_upgrade_cost:{shards:6,circuit_credits:400}};
   const request = {request_id:'art-request',requester_id:'painted-visit',requester_name:'Ziyaret',
     module_id:item.definition_id,module_name_tr:'Eski istek kaydı',rarity:'rare',requested_amount:3};
   await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1','complete'));
@@ -135,11 +142,31 @@ test('season module paintings stay visible in both profiles, requests, results a
   await page.goto('/?e2e=1');
   await waitForParticipantReady(page,60_000);
   const expectArt = async (selector, width = 12) => {
-    const icon = page.locator(`${selector} img.module-device-icon[src$="ember_launcher-y02.webp"]`);
-    await expect.poll(() => icon.evaluateAll((images, minimum) => images.length === 1 && images.every(img => {
-      const size = img.getBoundingClientRect();
+    const icon = page.locator(`${selector} img.module-device-icon[src$="${definition.id}-y02.webp"]`);
+    await expect.poll(() => icon.evaluateAll((images, minimum) => {
+      if (images.length !== 1) return false;
+      const [img] = images, size = img.getBoundingClientRect();
       return img.complete && img.naturalWidth > 0 && size.width >= minimum && size.height > 0;
-    }), width)).toBe(true);
+    }, width)).toBe(true);
+    if (definition.id !== 'recovery_beacon') return;
+    await expect.poll(() => icon.evaluate(img => {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 64;
+      const context = canvas.getContext('2d');
+      context.drawImage(img, 0, 0, 64, 64);
+      const pixels = context.getImageData(0, 0, 64, 64).data;
+      let left = 64, right = 0, top = 64, bottom = 0, silhouette = 0;
+      for (let index = 0; index < 64 * 64; index++) {
+        if (pixels[index * 4 + 3] < 96) continue;
+        silhouette++;
+        const x = index % 64, y = Math.floor(index / 64);
+        left = Math.min(left, x);
+        right = Math.max(right, x);
+        top = Math.min(top, y);
+        bottom = Math.max(bottom, y);
+      }
+      return right - left + 1 >= 57 && bottom - top + 1 >= 55 && bottom < 63 && silhouette >= 64 * 64 * .47;
+    })).toBe(true);
   };
 
   await page.setViewportSize({width:320,height:568});
@@ -147,36 +174,45 @@ test('season module paintings stay visible in both profiles, requests, results a
   await page.evaluate(({item,ids}) => __moduleSurfaceAudit.collection(item,ids), {item,ids});
   await loadedArt(page.locator('#profile-most-used-deck img.module-device-icon'));
   await expectArt('#profile-most-used-deck');
+  const deckSlots = await page.locator('#profile-most-used-deck img.module-device-icon').evaluateAll(images =>
+    images.map(img => {
+      const {width,height} = img.getBoundingClientRect();
+      return {id:img.dataset.moduleArt,width,height};
+    })
+  );
+  expect(deckSlots).toHaveLength(6);
+  expect(deckSlots.every(slot => Math.abs(slot.width - deckSlots[0].width) < 1
+    && Math.abs(slot.height - deckSlots[0].height) < 1), JSON.stringify(deckSlots)).toBe(true);
   await page.locator('#profile-most-used-deck').scrollIntoViewIfNeeded();
-  await page.screenshot({path:info.outputPath('ember-own-profile.png')});
+  await page.screenshot({path:info.outputPath(`${definition.id}-own-profile.png`)});
   await page.evaluate(ids => __moduleSurfaceAudit.visit(ids), ids);
   await loadedArt(page.locator('#public-profile-content .profile-deck-module img'));
   await expectArt('#public-profile-content');
   await page.locator('#public-profile-content .profile-featured-modules').scrollIntoViewIfNeeded();
-  await page.screenshot({path:info.outputPath('ember-visited-profile.png')});
+  await page.screenshot({path:info.outputPath(`${definition.id}-visited-profile.png`)});
   await page.locator('#public-profile-close').click();
 
   await page.setViewportSize({width:393,height:852});
   await page.locator('[data-shell-screen="team"]').click();
   await page.locator('[data-team-tab="requests"]').click();
   await expectArt('#team-module-request-grid');
-  await page.locator('#team-module-request-grid [data-module-definition-id="ember_launcher"]').click({timeout:10_000});
+  await page.locator(`#team-module-request-grid [data-module-definition-id="${definition.id}"]`).click({timeout:10_000});
   await expectArt('#team-module-request-selected');
   await page.evaluate(() => __moduleSurfaceAudit.pendingTeam());
   await expectArt('#team-request-list');
-  await page.screenshot({path:info.outputPath('ember-team-request.png')});
+  await page.screenshot({path:info.outputPath(`${definition.id}-team-request.png`)});
   await page.evaluate(({item,ids}) => {
     __moduleSurfaceAudit.collection(item,ids);
     __moduleSurfaceAudit.detail(item.definition_id);
   }, {item,ids});
   await expectArt('#module-detail-art',70);
-  await page.screenshot({path:info.outputPath('ember-large-card.png')});
+  await page.screenshot({path:info.outputPath(`${definition.id}-large-card.png`)});
   await page.evaluate(id => {
     document.querySelector('#module-detail-dialog').close();
     __moduleSurfaceAudit.result(id);
   },definition.id);
   await expectArt('#post-match-scoreboard .post-match-damage-icon');
-  await page.screenshot({path:info.outputPath('ember-match-result.png')});
+  await page.screenshot({path:info.outputPath(`${definition.id}-match-result.png`)});
 });
 
 test('current and legacy update notes stay ordered and read after reload', async ({page}, info) => {

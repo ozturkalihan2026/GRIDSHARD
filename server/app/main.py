@@ -23,7 +23,7 @@ from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Res
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 from .production_config import environment_secret, production_endpoints
-from . import daily_challenge, random_deck_event, reward_choices, shop_offers, shop_transactions
+from . import current_storm_event, daily_challenge, pve_expedition, random_deck_event, reward_choices, shop_offers, shop_transactions
 from .postgres_reward_entitlements import PostgresRewardEntitlements
 from .reward_entitlements import RewardEntitlementError
 from .reward_definitions import RewardDefinitionError
@@ -99,6 +99,8 @@ from .game.ai_archetypes import (
     get_ai_archetype,
     normalize_ai_archetype_id,
 )
+from .game import current_storm
+from . import mastery_progress, team_shared_goal
 from .game.catalog_view import (
     build_module_catalog_view,
 )
@@ -113,8 +115,9 @@ from .safe_chat import team_description_text, visible_message
 from .match_accounting import TUTORIAL_TRAINING_MATCH_TYPE
 from .version import VERSION, LEGACY_HEALTH_VERSION, LEGACY_RELEASE_VERSION
 from .release_updates import active_update_notices
-from .release_announcements import active_announcements, pending_announcement, can_acknowledge
+from .release_announcements import system_inbox_announcements, pending_announcement, can_acknowledge
 from .season_transition_notices import active_season_transition_notices
+from .weekly_event_calendar import introduced
 from .cosmetic_releases import period_reward
 from .player_profile import (
     PlayerProfileError,
@@ -813,6 +816,9 @@ telemetry_service = InMemoryTelemetryService(
 )
 
 def process_completed_pvp_battle(state) -> None:
+    storm = state.match_type == current_storm.MATCH_TYPE
+    if storm and current_storm_event.admitted_day(state.battle_id) is None:
+        return
     if RUNTIME_STRICT:
         _process_durable_battle_result(state)
         return
@@ -827,6 +833,14 @@ def process_completed_pvp_battle(state) -> None:
     if state.match_type == random_deck_event.MATCH_TYPE:
         with REWARD_INBOX_LOCK:
             _settle_random_deck_battle(state, state.account_player_ids[0])
+        return
+    if storm:
+        with PERSISTENT_STATE.lock:
+            _settle_current_storm(state, state.account_player_ids[0], player_profile_service.now())
+        return
+    if state.match_type == pve_expedition.MATCH_TYPE:
+        with PERSISTENT_STATE.lock:
+            _settle_expedition_battle(state, state.account_player_ids[0])
         return
 
     # The first tournament match of a new four-week period replaces the
@@ -878,6 +892,7 @@ def process_completed_pvp_battle(state) -> None:
         if state.account_player_ids
         else tuple(state.players)
     )
+    _record_season_five_battle(state, account_player_ids, player_profile_service.now())
     for player_id in account_player_ids:
         persist_player_data(
             player_id
@@ -921,7 +936,9 @@ def process_completed_pvp_battle(state) -> None:
 
 async def _finish_battle_off_thread(state):
     await asyncio.to_thread(process_completed_pvp_battle, state)
-    if state.players and state.match_type != random_deck_event.MATCH_TYPE:
+    if state.players and state.match_type not in {
+        random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
+    }:
         await _matchmaking_clear_match(next(iter(state.players)))
 
 
@@ -1249,6 +1266,26 @@ def _settle_random_deck_battle(state, player_id):
     return random_deck_event.settle(profile, state, lambda: persist_player_data(player_id))
 
 
+def _settle_expedition_battle(state, player_id, completed_at=None):
+    profile = _team_member_profile(player_id)
+    return pve_expedition.settle(profile, state, completed_at=completed_at or player_profile_service.now(),
+                                 persist=lambda: persist_player_data(player_id))
+
+
+def _settle_current_storm(state, player_id, completed_at):
+    profile = _team_member_profile(player_id)
+    result = current_storm_event.settle(profile, state, completed_at, lambda: persist_player_data(player_id))
+    team_shared_goal.record(team_service, state, completed_at)
+    return result
+
+
+def _record_season_five_battle(state, account_ids, completed_at):
+    if state.match_type in {"arena_ai", "ranked_pvp"}:
+        team_shared_goal.record(team_service, state, completed_at)
+        for owner in account_ids:
+            mastery_progress.observe(_team_member_profile(owner), state, completed_at)
+
+
 def _process_durable_battle_result(state, *, replaying=False) -> None:
     if state.match_type == "local_test":
         telemetry_service.ingest_finished_battle(state)
@@ -1274,6 +1311,14 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
                         receipt = _settle_random_deck_battle(state, account_ids[0])
                         ledger.apply(state.battle_id, {account_ids[0]: {"event_reward": receipt}})
                         return
+                    if state.match_type == pve_expedition.MATCH_TYPE:
+                        checkpoint = _settle_expedition_battle(state, account_ids[0], entry['completed_at'])
+                        ledger.apply(state.battle_id, {account_ids[0]: {"expedition_result": checkpoint}})
+                        return
+                    if state.match_type == current_storm.MATCH_TYPE:
+                        reward = _settle_current_storm(state, account_ids[0], entry["completed_at"])
+                        ledger.apply(state.battle_id, {account_ids[0]: {"event_reward": reward}})
+                        return
                     # Memory deduplication is not the authority. Clear this
                     # battle only; the durable locked ledger decides replay.
                     _forget_pending_battle_projection(state.battle_id)
@@ -1283,6 +1328,7 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
                             state, completed_at=entry["completed_at"],
                         )
                         _record_engineer_choices(state,entry['completed_at'])
+                        _record_season_five_battle(state, account_ids, entry["completed_at"])
                         if state.match_type == "team_tournament":
                             _record_team_tournament_leg(state)
                         _complete_social_battle_invites(state.battle_id)
@@ -1296,7 +1342,7 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
         except BaseException:
             _forget_pending_battle_projection(state.battle_id)
             raise
-        if state.match_type == random_deck_event.MATCH_TYPE:
+        if state.match_type in {random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE}:
             return
         # Optional observability is separate from authoritative economic state.
         # Repository event IDs are stable and permit later retry without grants.
@@ -1365,6 +1411,10 @@ def attach_player_progression_to_session(
 ) -> None:
     profile = player_profile_service.get_or_create(player_id)
     session = pvp_service.get_session(session_id)
+    if session.engine.state.match_type == "arena_ai" and team_shared_goal.active_period(player_profile_service.now()):
+        team = team_service.team_for_player(player_id)
+        if team:
+            session.engine.state.player_team_ids[player_id] = team["team_id"]
     session.engine.state.player_upgrade_levels[player_id] = dict(profile.module_upgrade_levels)
     session.engine.state.player_match_ratings[player_id] = profile.rating
     battle_player = session.engine.state.players[player_id]
@@ -1429,6 +1479,29 @@ class ReadySessionRequest(BaseModel):
     ready: bool = True
 
 
+class ExpeditionStartRequest(BaseModel):
+    restart_from: str | None = None
+
+
+class ExpeditionRouteRequest(BaseModel):
+    route: str
+
+
+class ExpeditionRewardRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    option_id: str | None = None
+
+
+class CurrentStormRewardRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+    option_id: str
+
+
+class ExpeditionEncounterRequest(BaseModel):
+    run_id: str
+    node_id: str
+
+
 class LocalAiBattleStartRequest(BaseModel):
     player_id: str
     battle_pool_ids: list[str]
@@ -1436,6 +1509,8 @@ class LocalAiBattleStartRequest(BaseModel):
     ai_archetype: str = "balanced"
     deck_lab: bool = False
     random_deck: bool = False
+    expedition: ExpeditionEncounterRequest | None = None
+    current_storm: bool = False
 
 
 class LocalAiBattleCommandRequest(BaseModel):
@@ -4039,38 +4114,7 @@ def _inbox_notices(profile, *, include_dismissed: bool = False) -> list[dict]:
     seen = set(profile.seen_inbox_notice_ids)
     moment = player_profile_service.now()
     notices = active_update_notices(moment)
-    notices.extend(active_announcements(VERSION, moment))
-    try:
-        events = _events_view()
-    except Exception:  # Bildirim üretimi mesaj kutusunu hiçbir zaman düşürmez.
-        events = {}
-    for fixture in (events.get("team_tournament") or {}).get("fixtures", []):
-        if fixture.get("status") not in {"upcoming", "live"}:
-            continue
-        pairing = next(
-            (
-                item for item in fixture.get("member_pairings", [])
-                if profile.player_id in {item.get("home_player_id"), item.get("away_player_id")}
-            ),
-            None,
-        )
-        if pairing is None or all(leg.get("status") == "played" for leg in pairing.get("legs", [])):
-            continue
-        opponent_name = (
-            pairing.get("away_player_name")
-            if pairing.get("home_player_id") == profile.player_id
-            else pairing.get("home_player_name")
-        )
-        live = fixture.get("status") == "live"
-        notices.append({
-            "notice_id": f"fixture:{fixture.get('fixture_id')}",
-            "kind": "game",
-            "title_tr": "Takım turnuvası maçların açık" if live else "Takım turnuvası eşleşmen açıklandı",
-            "body_tr": f"Rakibin: {opponent_name or 'Rakip'}. Rövanşlı iki maç Cuma–Pazar oynanır; Etkinlik → Eşleşmeler bölümünden gir.",
-            "scheduled_at": fixture.get("matches_open_at"),
-            "created_at": fixture.get("created_at") or fixture.get("pairing_at"),
-            "fixture_id": fixture.get("fixture_id"),
-        })
+    notices.extend(system_inbox_announcements(VERSION, moment))
     notices.extend(active_season_transition_notices(moment, team_service.competition_season_settlements))
     # Güncelleme notları eskiden yeniye sıralıdır; sınır aşılırsa en eskiler düşer.
     if not include_dismissed:
@@ -5485,6 +5529,7 @@ def get_player_meta_progression(player_id: str) -> dict:
     return {
         **meta_progression_service.view(profile),
         "followup_season_active": followup_season_active(),
+        "expedition_music_available": introduced(pve_expedition.MATCH_TYPE, player_profile_service.now()),
     }
 
 
@@ -5584,8 +5629,7 @@ def _daily_challenge_profile(player_id):
 def _s3_activity_enabled():
     if not RUNTIME_STRICT:
         return os.environ.get('GRIDSHARD_S3_ACTIVITY_LOCAL') == '1'
-    from .competition_control import released_season_content
-    return released_season_content('gridshard_2027_01_25', player_profile_service.now())
+    return introduced(random_deck_event.MATCH_TYPE, player_profile_service.now())
 
 
 @app.get('/profile/{player_id}/s3-activities')
@@ -5594,14 +5638,127 @@ def get_s3_activities(player_id: str) -> dict:
     if not _s3_activity_enabled():
         raise HTTPException(status_code=404, detail='Sezon 3 etkinlikleri henüz açık değil.')
     moment = player_profile_service.now().astimezone(timezone.utc)
-    event = random_deck_event.status(_team_member_profile(player_id), moment) if random_deck_event.available(moment) else None
+    event = (random_deck_event.status(_team_member_profile(player_id), moment)
+             if random_deck_event.available(moment, scheduled=RUNTIME_STRICT) else None)
     return {'random_deck': event}
+
+
+def _expedition_profile(player_id):
+    moment = player_profile_service.now().astimezone(timezone.utc)
+    if not RUNTIME_STRICT and os.environ.get('GRIDSHARD_EXPEDITION_LOCAL') != '1':
+        raise HTTPException(status_code=404, detail='Devre Seferi henüz açık değil.')
+    profile = _team_member_profile(player_id)
+    if not pve_expedition.scheduled_window(moment, scheduled=RUNTIME_STRICT) and not profile.pve_expedition_state.get('run'):
+        raise HTTPException(status_code=404, detail='Devre Seferi şu anda açık değil.')
+    return profile, moment
+
+
+def _expedition_can_start(moment):
+    return pve_expedition.available(moment, scheduled=RUNTIME_STRICT)
+
+
+@app.get('/profile/{player_id}/expedition')
+@persistent_operation
+def get_expedition(player_id: str) -> dict:
+    profile, moment = _expedition_profile(player_id)
+    return {**pve_expedition.view(profile), 'can_start': _expedition_can_start(moment)}
+
+
+@app.post('/profile/{player_id}/expedition')
+@persistent_operation
+def start_expedition(player_id: str, request: ExpeditionStartRequest) -> dict:
+    profile, moment = _expedition_profile(player_id)
+    can_start = _expedition_can_start(moment)
+    current = profile.pve_expedition_state.get('run')
+    if not can_start and (not current or current['id'] == request.restart_from):
+        raise HTTPException(status_code=409, detail='Devre Seferi yeni koşulara kapalı.')
+    try:
+        result = pve_expedition.start(profile, now=moment, restart_from=request.restart_from, scheduled=RUNTIME_STRICT,
+                                      persist=lambda: persist_player_data(player_id))
+    except pve_expedition.ExpeditionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {**result, 'can_start': can_start}
+
+
+@app.post('/profile/{player_id}/expedition/{run_id}/route')
+@persistent_operation
+def choose_expedition_route(player_id: str, run_id: str, request: ExpeditionRouteRequest) -> dict:
+    profile, moment = _expedition_profile(player_id)
+    try:
+        result = pve_expedition.choose_route(profile, run_id, request.route,
+                                             persist=lambda: persist_player_data(player_id))
+    except pve_expedition.ExpeditionError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {**result, 'can_start': _expedition_can_start(moment)}
+
+
+@app.post('/profile/{player_id}/expedition/rewards/{node_id}')
+@persistent_operation
+def claim_expedition_reward(player_id: str, node_id: str, request: ExpeditionRewardRequest) -> dict:
+    profile = _team_member_profile(player_id)
+    moment = player_profile_service.now()
+    try:
+        receipt = pve_expedition.claim_reward(profile, node_id, request.option_id, now=moment,
+                                              persist=lambda: persist_player_data(player_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {**pve_expedition.view(profile), 'can_start': _expedition_can_start(moment), 'receipt': receipt}
 
 
 @app.get('/profile/{player_id}/daily-challenge')
 @persistent_operation
 def get_daily_challenge(player_id: str) -> dict:
     return daily_challenge.view(_daily_challenge_profile(player_id), now=player_profile_service.now())
+
+
+@app.get('/profile/{player_id}/current-storm')
+@persistent_operation
+def get_current_storm(player_id: str, preview: bool = False) -> dict:
+    return {"event": current_storm_event.status(_team_member_profile(player_id), player_profile_service.now(),
+                                                preview=preview and _current_storm_preview_enabled())}
+
+
+@app.post('/profile/{player_id}/current-storm/rewards/{day}')
+@persistent_operation
+def claim_current_storm(player_id: str, day: str, request: CurrentStormRewardRequest) -> dict:
+    profile = _team_member_profile(player_id)
+    try:
+        receipt = current_storm_event.claim(profile, day, request.option_id, player_profile_service.now(),
+                                            lambda: persist_player_data(player_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"receipt": receipt}
+
+
+@app.get('/profile/{player_id}/s5-progress')
+@persistent_operation
+def get_s5_progress(player_id: str) -> dict:
+    profile = _team_member_profile(player_id)
+    now = player_profile_service.now()
+    return {"team_goal": team_shared_goal.view(team_service, profile, now), "mastery": mastery_progress.view(profile, now)}
+
+
+@app.post('/profile/{player_id}/s5-progress/team-goal/{period}')
+@persistent_operation
+def claim_team_goal(player_id: str, period: str) -> dict:
+    profile = _team_member_profile(player_id)
+    try:
+        result = team_shared_goal.claim(team_service, profile, period, player_profile_service.now(),
+                                        lambda: persist_player_data(player_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"receipt": result}
+
+
+@app.post('/profile/{player_id}/s5-progress/mastery')
+@persistent_operation
+def claim_repair_mastery(player_id: str) -> dict:
+    profile = _team_member_profile(player_id)
+    try:
+        result = mastery_progress.claim(profile, player_profile_service.now(), lambda: persist_player_data(player_id))
+    except ValueError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return {"receipt": result}
 
 
 @app.post('/profile/{player_id}/daily-challenge/start')
@@ -7421,6 +7578,13 @@ def _local_ai_snapshot_envelope(
     if (snapshot['match_type'] == random_deck_event.MATCH_TYPE and snapshot['status'] == 'finished'
             and not snapshot['result_delivery_pending'] and snapshot['winner_player_id'] == player_id):
         snapshot['event_reward'] = random_deck_event.receipt_for(player_profile_service.get_or_create(player_id), session_id)
+    if (snapshot['match_type'] == pve_expedition.MATCH_TYPE and snapshot['status'] == 'finished'
+            and not snapshot['result_delivery_pending']):
+        profile = player_profile_service.get_or_create(player_id)
+        current = profile.pve_expedition_state.get('run') or {}
+        result = current.get('last_result')
+        if result and result['battle_id'] == session_id:
+            snapshot['expedition_result'] = result.copy()
     ai_player_id = next(iter(sorted(session.ai_player_ids)), None)
     archetype = get_ai_archetype(
         session.ai_archetypes.get(ai_player_id, "balanced")
@@ -7584,27 +7748,70 @@ def _create_matchmaking_ai_session(
         telemetry_service.record_now(**telemetry_call)
 
 
+@persistent_operation
+def _reserve_expedition_battle(player_id, request, battle_id):
+    profile, _ = _expedition_profile(player_id)
+    try:
+        return pve_expedition.open_battle(profile, request.run_id, request.node_id, pvp_service,
+                                         persist=lambda: persist_player_data(player_id), new_battle_id=battle_id)
+    except (pve_expedition.ExpeditionError, PvPSessionError) as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+
+
+def _open_expedition_battle(player_id, request):
+    battle_id = pve_expedition.SESSION_PREFIX + uuid4().hex
+    try:
+        return _reserve_expedition_battle(player_id, request, battle_id)
+    except BaseException:
+        # An outer transaction failure must release a newly allocated battle.
+        # Resumed battles retain their original ID and are left in place.
+        pvp_service.delete_session(battle_id)
+        raise
+
+
+def _current_storm_preview_enabled() -> bool:
+    return not RUNTIME_STRICT and os.environ.get("GRIDSHARD_CURRENT_STORM_PREVIEW") == "1"
+
+
+@app.get("/local-ai/current-storm-preview")
+def current_storm_preview() -> dict:
+    return {"available": _current_storm_preview_enabled()}
+
+
 @app.post("/local-ai/sessions")
 async def create_local_ai_session(
     request: LocalAiBattleStartRequest,
 ) -> dict:
-    if request.random_deck and request.deck_lab:
+    if sum((request.random_deck, request.deck_lab, request.expedition is not None, request.current_storm)) > 1:
         raise HTTPException(status_code=422, detail='Bir etkinlik türü seçin.')
+    storm = request.current_storm
+    if request.expedition is not None:
+        session = await asyncio.to_thread(_open_expedition_battle, request.player_id, request.expedition)
+        await pvp_tick_runner.ensure_started(session.session_id)
+        return _local_ai_snapshot_envelope(session.session_id, request.player_id)
     event = request.random_deck
-    moment = player_profile_service.now().astimezone(timezone.utc) if event else None
-    if event and (not _s3_activity_enabled() or not random_deck_event.available(moment)):
+    moment = player_profile_service.now().astimezone(timezone.utc) if event or storm else None
+    live_storm = storm and current_storm_event.available(moment)
+    if storm and not live_storm and not _current_storm_preview_enabled():
+        raise HTTPException(status_code=404, detail='Akım Fırtınası etkinliği kapalı.')
+    if event and (not _s3_activity_enabled() or not random_deck_event.available(moment, scheduled=RUNTIME_STRICT)):
         raise HTTPException(status_code=404, detail='Rastgele Deste etkinliği kapalı.')
-    if request.deck_lab:
-        if not _s3_activity_enabled():
+    if request.deck_lab or live_storm:
+        if request.deck_lab and not _s3_activity_enabled():
             raise HTTPException(status_code=404, detail='Deste denemesi henüz açık değil.')
         profile = _team_member_profile(request.player_id)
         from .arena_canon import unlocked_module_ids
         unlocked = unlocked_module_ids(max(profile.rating, profile.highest_rating), profile.legacy_module_unlocks)
         if not set(request.battle_pool_ids) <= set(unlocked):
-            raise HTTPException(status_code=422, detail='Deste denemesinde yalnız açık modüller kullanılabilir.')
+            raise HTTPException(status_code=422, detail='Bu savaşta yalnız açık modüller kullanılabilir.')
     session_id = f"{random_deck_event.SESSION_PREFIX}{moment.date()}_{uuid4()}" if event else f"local-ai-{uuid4()}"
+    if live_storm:
+        session_id = f"{current_storm_event.SESSION_PREFIX}{moment.date()}_{uuid4()}"
     ai_player_id = f"{session_id}-opponent"
-    practice = request.deck_lab or event
+    practice = request.deck_lab or event or storm
+    match_type = random_deck_event.MATCH_TYPE if event else "local_test"
+    if storm:
+        match_type = current_storm.MATCH_TYPE
     try:
         ai_archetype_id = 'balanced' if practice else normalize_ai_archetype_id(request.ai_archetype)
         deck = random_deck_event.draw_deck(moment) if event else request.battle_pool_ids
@@ -7612,8 +7819,8 @@ async def create_local_ai_session(
             session_id,
             setup_required=True,
             auto_start_when_ready=False,
-            match_type=random_deck_event.MATCH_TYPE if event else "local_test",
-            season_id=season_descriptor()["id"],
+            match_type=match_type,
+            season_id=season_descriptor(moment)["id"],
             ranked_eligible=False,
             normalized=True,
         )
@@ -7625,10 +7832,15 @@ async def create_local_ai_session(
         pvp_service.join(
             session_id,
             ai_player_id,
+            display_name="Fırtına" if storm else None,
         )
         if not practice:
             attach_player_progression_to_session(session_id, request.player_id)
         session = pvp_service.get_session(session_id)
+        if live_storm and team_shared_goal.active_period(moment):
+            team = team_service.team_for_player(request.player_id)
+            if team:
+                session.engine.state.player_team_ids[request.player_id] = team["team_id"]
         # Yerel AI slotu UUID içerdiği için doğrudan kullanılırsa her maçta
         # farklı meta üretir. Arşetip günlük rakip kimliği olarak davranır.
         if not practice:
@@ -7712,10 +7924,14 @@ async def abandon_local_ai_session(
     except PvPSessionError:
         return {"session_id": session_id, "closed": True}
     if (not session_id.startswith("local-ai-")
-        or session.engine.state.match_type not in {"local_test", random_deck_event.MATCH_TYPE}
+        or session.engine.state.match_type not in {
+            "local_test", random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
+        }
         or player_id not in session.slots
         or player_id in session.ai_player_ids):
         raise HTTPException(status_code=403, detail="Bu yerel oturumu kapatamazsınız.")
+    if session.engine.state.match_type == pve_expedition.MATCH_TYPE and session.engine.state.status == BattleStatus.FINISHED:
+        return {"session_id": session_id, "closed": True}  # Keep pending terminal delivery recoverable.
     await pvp_tick_runner.discard_session(session_id)
     return {"session_id": session_id, "closed": True}
 

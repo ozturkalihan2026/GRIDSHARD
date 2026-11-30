@@ -8,14 +8,13 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from app import main as gateway
-from app.release_updates import INBOX_UPDATE_NOTICES
-UPDATE_NOTICE_ID = INBOX_UPDATE_NOTICES[-1]["notice_id"]
 from app.auth import JsonIdentityRepository, ParticipantAuthService
 from app.player_data_store import InMemoryPlayerDataRepository
 from app.player_profile import PlayerProfileService
 from app.reward_delivery import mailbox_messages, queue_purchase_notice
 
 STAMP = "2026-10-13T18:00:00+00:00"
+UPDATE_NOTICE_ID = "update-2-1-1"
 
 
 @pytest.fixture

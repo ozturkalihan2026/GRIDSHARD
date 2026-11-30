@@ -13,15 +13,17 @@ test('2.2.1 boot gate uses actual release while v8 health alias remains compatib
   assert.equal((await make({pvp_protocol_version:1}).check()).ok,false);
   assert.equal((await make({status:'degraded'}).check()).ok,false);
 });
-test('active 2.5 client labels agree with the canonical package version and native metadata',()=>{
+test('active client labels agree with the canonical package version and native metadata',()=>{
   const root=path.resolve(__dirname,'../..');const read=p=>fs.readFileSync(path.join(root,p),'utf8');
   const {clientVersion,assertClientVersion}=require('../../tools/client-version');
-  assert.deepEqual(clientVersion(root),{versionName:'2.5.0',versionCode:16});
-  assertClientVersion(read('client/index.html'),clientVersion(root));
+  const release=clientVersion(root);
+  assertClientVersion(read('client/index.html'),release);
   const native=JSON.parse(read('config/android-production.json'));
-  assert.deepEqual({versionName:native.versionName,versionCode:native.versionCode},clientVersion(root));
-  assert.match(read('android/app/build.gradle'),/versionCode 16\s+versionName "2\.5\.0"/);
-  assert.match(read('server/app/version.py'),/^VERSION = "2\.5\.0"/);
+  assert.deepEqual({versionName:native.versionName,versionCode:native.versionCode},release);
+  const gradle=read('android/app/build.gradle');
+  assert.equal(Number(gradle.match(/\bversionCode (\d+)/)?.[1]),release.versionCode);
+  assert.equal(gradle.match(/\bversionName "([^"]+)"/)?.[1],release.versionName);
+  assert.equal(read('server/app/version.py').match(/^VERSION = "([^"]+)"/m)?.[1],release.versionName);
 });
 test('2.3 client accepts only the reviewed 2.2.1 bridge and never a wrong protocol',async()=>{
   const current={status:'ok',version:'2.1.0-beta.72',release_version:'2.2.1',server_release_version:'2.3.0',pvp_protocol_version:2};

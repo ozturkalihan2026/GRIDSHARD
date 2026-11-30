@@ -26,6 +26,8 @@ PRIMARY={
  'reflector':('reflect_ratio','Yansıma','Reflection'), 'guardian_dome':('guard_ratio','Dost koruması','Ally guard'),
  'phase_armor':('phase_ms','Faz süresi','Phase duration'), 'buffer_shield':('shield_hp','Kalkan CAN','Shield HP'),
  'last_bastion':('core_shield_hp','Çekirdek kalkanı','Core shield'), 'repair':('heal','Onarım','Repair'),
+ 'impact_guard':('impact_guard_ratio','Darbe koruması','Impact protection'),
+ 'recovery_beacon':('repair','İkmal onarımı','Supply repair'),
  'amplifier':('shot_bonus','Atış bonusu','Shot bonus'), 'emp':('duration_ms','Kesinti süresi','Interruption duration'),
  'virus':('interval_penalty','Yavaşlatma','Slow'), 'speed_relay':('next_interval_reduction','Hız yükü','Haste charge'),
 }
@@ -40,6 +42,23 @@ if 'ember_launcher' in MODULE_SPECS:
                set={'ember_tick_damage':8}, multiply={'period_ms':1.10}),
         option('Seramik Gövde', 'Ceramic Housing', 'Azami CAN %18 artar.', 'Maximum HP increases by 18%.',
                multiply={'hp':1.18}),
+    )
+if 'impact_guard' in MODULE_SPECS:
+    SPECIALIZATIONS['impact_guard'] = (
+        option('Seramik Kilit', 'Ceramic Lock', 'Yüklü koruma %65 engeller. Azami CAN %8 azalır.',
+               'Charged protection blocks 65%. Maximum HP is reduced by 8%.',
+               set={'impact_guard_ratio':.65}, multiply={'hp':.92}),
+        option('Takviyeli İskelet', 'Reinforced Chassis', 'Azami CAN %12 artar.',
+               'Maximum HP increases by 12%.', multiply={'hp':1.12}),
+    )
+
+
+if 'recovery_beacon' in MODULE_SPECS:
+    SPECIALIZATIONS['recovery_beacon'] = (
+        option('Yoğun Işık', 'Focused Light', 'Darbe 48 CAN’a çıkar. Azami CAN %8 azalır.',
+               'Pulse repairs up to 48 HP. Maximum HP is reduced by 8%.', set={'repair':48}, multiply={'hp':.92}),
+        option('Koruyucu Kafes', 'Protective Cage', 'Azami CAN %12 artar.',
+               'Maximum HP increases by 12%.', multiply={'hp':1.12}),
     )
 
 

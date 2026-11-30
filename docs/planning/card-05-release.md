@@ -1,0 +1,15 @@
+# Toparlanma Feneri
+
+Nadir taktik modülü. 4 Akım, seviye 1'de 240 CAN. Düşman çekirdek dışındaki bir dost modülü yıktığında en düşük CAN oranındaki yaşayan dost modüle 44 CAN’a kadar onarım verir. Her devre için ortak dolum 4 saniyedir. Aynı anda iki modülün yıkılması veya iki fener bulunması dolumu çoğaltmaz. Fener veya çekirdek kaybı, dost hasarı ve EMP altındaki fener tetik üretmez. Dört yetenek kademesinde darbe tavanı 48 CAN olarak korunur.
+
+Arena 9'da 3.150 zirve kupasıyla ücretsiz ve kalıcı edinim Sezon 5 adayında doğrulandı. Sezon 4 kapanışı tamamlanana ve Sezon 5 açılışı gelene kadar kilitli kalır. Sunucunun savaş destesi doğrulaması da aynı tarih kapısını kullanır.
+
+İki AI deste eşleşmesi üç hamle temposunda Fener ile ve Fener olmadan oynatıldı. Ağır destenin üç kaybı ve 93 saniye medyanı aynı kaldı. Dengeli destenin sonuçlanan tek galibiyeti 123,7 saniyeden 145,2 saniyeye çıktı, iki maç 180 saniyelik ölçüm sınırında kaldı. Bu örnek Fener'in gerçek oyuncu dengesini belirlemek için küçük kalıyor.
+
+Şeffaf kaynak atlası yerleşik ImageGen ile üretildi. On altı WebP kare, ortak kart ve savaş görsel kaydına bağlı. Fiziksel cihaz provası sonrası yıkılan hücreden hedefe giden hat belirginleştirildi, iyileşen modüle yeşil halka ve artı işareti eklendi. Yükselen iki notalı ses telefon hoparlöründe daha rahat duyulması için uzatıldı ve yaklaşık 7 dB öne alındı. [Atlas manifesti](../../client/assets/ui/module-candidates-v1/recovery_beacon-directions.json) · [Motor testleri](../../server/tests/game/test_recovery_beacon.py)
+
+Paketlenen karenin görünür gövdesi, bütün yönlere uygulanan tek ölçekle büyütülür. On altı yön hücrenin ortasında ve aynı taban çizgisinde durur. Kart, deste ve savaş sonucu görselleri aynı normalize kareyi kullanır.
+
+## Atlas istemi
+
+> Create ONE original production sprite atlas for GRIDSHARD, a mobile isometric tactical circuit battle game. The only asset is Toparlanma Feneri (Recovery Beacon), an industrial tactical repair lantern, visually distinct from a cannon or character. A stout teal-green chassis with midnight outlines, copper struts, four squat mechanical feet, warm amber illuminated faceted glass lamp on top, heat sink and one rear coupling. Painterly hard-surface game illustration, saturated teal/green copper/amber, chunky beveled edges and crisp cel shading. Output one directly usable square 4x4 contact sheet on a genuinely transparent background. Precisely 16 cells and one fully isolated instance per cell. Perfectly equal tile widths and heights, fixed aligned object pivots, ample transparent gutters. Show sixteen yaw directions of the identical rigid model in row-major order: front, rotate clockwise by 22.5 degrees for each of the remaining fifteen cells until almost front. Keep the elevation, size, silhouette design, colors, lighting and visual identity consistent across frames. No grid lines, numbers, text, separate props, smoke, background, baselines, silhouettes across tiles or watermark. Each unit should occupy about 70% of its cell and read at 40 pixels.

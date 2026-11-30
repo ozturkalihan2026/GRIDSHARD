@@ -130,11 +130,24 @@ def test_unknown_pool_and_only_shop_stock_fail_closed_in_runtime_reservation():
         CosmeticReleaseRegistry(doc)
     # Authored season art cannot be relabelled as shop stock at all. This
     # branch constructs a valid shop-only catalog from the older generic art.
-    doc['items'] = [i for i in doc['items'] if 'asset' not in i['look'] or i.get('inventory_pool') == 'shop']
+    doc['items'] = [i for i in doc['items'] if 'planned_period' not in i
+                    and ('asset' not in i['look'] or i.get('inventory_pool') == 'shop')]
     for item in doc["items"]:
         item["inventory_pool"]="shop"
     with pytest.raises(CosmeticReleaseError,match="exhausted"):
         CosmeticReleaseRegistry(doc).reserve("weekly_tournament","2027-W01","no-competition-stock")
+
+
+def test_s4_stock_is_reserved_only_for_its_intended_reward_period():
+    original = registry()
+    prepared = original.reserve('weekly_tournament', '2027-W14', 's4-final')
+    placements = prepared.releases[('weekly_tournament', '2027-W14')]['placements']
+    assert placements[0]['cosmetics'] == {
+        'avatar_frame_id':'crystal_clamp_frame', 'profile_background_id':'crystal_clamp_background'}
+    moved = deepcopy(prepared.document)
+    moved['releases'][-1]['period_id'] = '2027-W08'
+    with pytest.raises(CosmeticReleaseError, match='different planned period'):
+        CosmeticReleaseRegistry(moved)
 
 
 @pytest.mark.parametrize("mutation", ["activate_planned","change_pool","reduce_budget","unknown_source","duplicate_source"])

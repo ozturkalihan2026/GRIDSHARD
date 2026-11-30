@@ -80,6 +80,8 @@ function compressedAudioReplacements(source, scripts, environment) {
   if(scripts.includes('./src/canon-data.js'))vm.runInContext(readText(sourceFile(source,'./src/canon-data.js')),context,{timeout:1000});
   const recoilEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recoil_cannon'));
   const emberEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='ember_launcher'));
+  const impactGuardEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='impact_guard'));
+  const recoveryBeaconEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recovery_beacon'));
   const runtime = context.GRIDSHARD_AUDIO_ENCODINGS;
   if (runtime?.version !== manifest.version
       || JSON.stringify(Object.keys(runtime.formats || {}).sort()) !== JSON.stringify([...formats].sort())) {
@@ -91,6 +93,8 @@ function compressedAudioReplacements(source, scripts, environment) {
     if (!/^(?:[a-z0-9_-]+\/)*[a-z0-9_-]+$/.test(name) || !entry) throw new Error(`Manifestte olmayan ses türevi: ${name}`);
     if(name.startsWith('candidates-v1/recoil_cannon-')&&!recoilEnabled)continue;
     if(name.startsWith('candidates-v1/ember_launcher-')&&!emberEnabled)continue;
+    if(name.startsWith('candidates-v1/impact_guard-')&&!impactGuardEnabled)continue;
+    if(name.startsWith('candidates-v1/recovery_beacon-')&&!recoveryBeaconEnabled)continue;
     const wav = path.join(audioRoot, `${name}.wav`);
     if (!fs.existsSync(wav)) throw new Error(`Türevi listelenen sesin kanonik WAV dosyası yok: ${name}.wav`);
     if (digest(fs.readFileSync(wav)) !== entry.sha256) {
@@ -118,6 +122,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
   if(scripts.includes('./src/canon-data.js'))vm.runInContext(readText(sourceFile(source,'./src/canon-data.js')),moduleContext,{timeout:1000});
   const recoilEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recoil_cannon'));
   const emberEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='ember_launcher'));
+  const impactGuardEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='impact_guard'));
+  const recoveryBeaconEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recovery_beacon'));
   const add = (raw) => {
     const relative = String(raw).split(/[?#]/, 1)[0].replace(/^\.\//, "");
     if (!/^assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+$/.test(relative)
@@ -132,6 +138,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
     // copied; a declaration cannot smuggle assets into the 24-card package.
     if(!recoilEnabled && /^assets\/(?:ui\/module-candidates-v1\/recoil_cannon|audio\/(?:mobile\/)?candidates-v1\/recoil_cannon)/.test(relative))return;
     if(!emberEnabled && /^assets\/(?:ui\/module-candidates-v1\/ember_launcher|audio\/(?:mobile\/)?candidates-v1\/ember_launcher)/.test(relative))return;
+    if(!impactGuardEnabled && /^assets\/(?:ui\/module-candidates-v1\/impact_guard|audio\/(?:mobile\/)?candidates-v1\/impact_guard)/.test(relative))return;
+    if(!recoveryBeaconEnabled && /^assets\/(?:ui\/module-candidates-v1\/recovery_beacon|audio\/(?:mobile\/)?candidates-v1\/recovery_beacon)/.test(relative))return;
     let component = source;
     for (const part of relative.split("/")) {
       component = path.join(component, part);
@@ -169,6 +177,10 @@ function runtimeAssets(source, html, scripts, omittedWav) {
       vm.runInContext(readText(sourceFile(source,'./src/battle/recoil-cannon-art-data.js')),context,{timeout:1000});
     if(scripts.includes('./src/battle/ember-launcher-art-data.js'))
       vm.runInContext(readText(sourceFile(source,'./src/battle/ember-launcher-art-data.js')),context,{timeout:1000});
+    if(scripts.includes('./src/battle/impact-guard-art-data.js'))
+      vm.runInContext(readText(sourceFile(source,'./src/battle/impact-guard-art-data.js')),context,{timeout:1000});
+    if(scripts.includes('./src/battle/recovery-beacon-art-data.js'))
+      vm.runInContext(readText(sourceFile(source,'./src/battle/recovery-beacon-art-data.js')),context,{timeout:1000});
     const pending=[context.GridshardModuleLayerData];
     while(pending.length){const item=pending.pop();if(!item||typeof item!=="object")continue;
       for(const [key,value]of Object.entries(item)){
@@ -180,8 +192,13 @@ function runtimeAssets(source, html, scripts, omittedWav) {
   const webManifest = JSON.parse(readText(sourceFile(source, "./manifest.webmanifest")));
   for (const icon of webManifest.icons || []) add(icon.src);
   if (scripts.includes("./src/gridshard-audio.js")) {
-    const audioScript = readText(sourceFile(source, "./src/gridshard-audio.js"))+
-      (scripts.includes('./src/battle/module-presentation-profiles.js')?readText(sourceFile(source,'./src/battle/module-presentation-profiles.js')):'');
+    const audioScripts = [
+      "./src/gridshard-audio.js",
+      "./src/battle/module-presentation-profiles.js",
+      "./src/expedition-audio-assets.js",
+    ];
+    const audioScript = audioScripts.filter(entry => scripts.includes(entry))
+      .map(entry => readText(sourceFile(source, entry))).join("\n");
     const audioNames = new Set();
     for (const match of html.matchAll(/\.\/assets\/audio\/((?:[a-z0-9_-]+\/)*[a-z0-9_-]+)\.wav/g)) audioNames.add(match[1]);
     for (const match of audioScript.matchAll(/["']\.\/assets\/audio\/((?:[a-z0-9_-]+\/)*[a-z0-9_-]+)\.wav["']/g)) {

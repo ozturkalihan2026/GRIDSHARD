@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="./src/fonts.css" />
   <link rel="stylesheet" href="./src/styles.css" />
   <link rel="stylesheet" href="./src/canon.css" />
+  <link rel="stylesheet" href="./src/liveops/gate-defense.css" />
   <link rel="stylesheet" href="./src/account-session-controls.css" />
   <link rel="stylesheet" href="./src/review-access.css" />
   <link rel="stylesheet" href="./src/ui-components-v2.css" />
@@ -857,6 +858,28 @@
         </div>
         <button type="button" data-activity="lab" class="event-register-button">Ödülsüz deste dene</button>
       </article>
+      <article id="s4-expedition-card" class="tournament-panel event-overview-card s3-activity-card expedition-card" hidden>
+        <h2 data-expedition="title">Devre Seferi</h2>
+        <p data-expedition="progress"></p>
+        <ol data-expedition="nodes" class="expedition-route"></ol>
+        <p data-expedition="objective"></p>
+        <p data-expedition="status" role="status"></p>
+        <div data-expedition="actions" class="expedition-actions"></div>
+        <section data-expedition="rewards" class="expedition-rewards" aria-label="Sefer ödülleri" hidden></section>
+      </article>
+      <article id="gate-defense-pilot-card" class="tournament-panel event-overview-card s3-activity-card" hidden>
+        <h2 data-gate-entry="title">Kapı Savunması</h2>
+        <p data-gate-entry="objective">Test destenle savunma modüllerini kapıya ulaşmadan durdur. Her beş imhada bir güçlendirme seç.</p>
+        <button type="button" class="event-register-button">Test savaşına gir</button>
+      </article>
+      <article id="current-storm-preview-card" class="tournament-panel event-overview-card s3-activity-card" hidden>
+        <h2>Akım Fırtınası</h2>
+        <p>İki fırtına dalgasında her iki taraf da 5 saniyede bir ek Akım kazanır.</p>
+        <button type="button" class="event-register-button">Test savaşına gir</button>
+        <div data-storm-rewards class="expedition-rewards"></div>
+        <p data-storm-status role="status"></p>
+      </article>
+      <article id="team-shared-goal-card" class="tournament-panel event-overview-card s3-activity-card" hidden></article>
       <h2 id="event-directory-heading" class="event-directory-heading">Turnuvalar</h2>
       <nav class="event-directory" aria-labelledby="event-directory-heading">
         <button type="button" data-open-screen="weekly-event">
@@ -996,6 +1019,7 @@
         </div>
       </section>
       <section class="profile-clan-card" aria-labelledby="profile-clan-title"><span>TAKIM BİLGİSİ</span><button id="profile-clan-title" class="team-profile-link" type="button" disabled>Takıma dahil değil</button><small id="profile-clan-copy">Bir takıma katıldığında takım bilgilerin burada görünecek.</small></section>
+      <section id="repair-mastery-card" class="profile-season-history" hidden></section>
       <section class="profile-season-history" aria-labelledby="profile-season-title">
         <div class="profile-section-heading"><h3 id="profile-season-title" data-ui-icon="calendar:violet">Sezon Geçmişi</h3></div>
         <article class="profile-current-season"><div><span id="profile-current-season-name">Güncel Sezon</span><strong id="profile-season-countdown">—</strong></div><div><strong id="profile-season-trophies" class="trophy-visual-value" aria-label="0 Kupa"><span class="trophy-value-number">0</span><img class="trophy-value-icon" src="./assets/ui/rating-trophy-v1/rating-trophy.webp" width="128" height="128" alt="" aria-hidden="true" draggable="false" decoding="async" /></strong></div><div><small>MEVCUT LİG</small><strong id="profile-season-league">Arena 1</strong></div></article>
@@ -1924,6 +1948,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <div class="duel-side-heading duel-enemy-identity">
               <button id="enemy-battle-name" class="public-player-link battle-player-link" type="button">AI Rakip</button>
               <div id="enemy-deck-preview" class="enemy-deck-preview" aria-label="Rakip destesi"></div>
+              <div id="gate-defense-hud" class="gate-defense-hud" hidden>
+                <span data-gate="level"></span><span data-gate="kills"></span><span data-gate="breaches"></span>
+              </div>
               <span id="enemy-board-status" class="board-vitals" hidden>Çekirdek 450/450</span>
           </div>
           <section class="duel-side duel-enemy-side">
@@ -1932,6 +1959,27 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           </section>
 
           <div class="duel-vs" aria-hidden="true">VS</div>
+          <div id="current-storm-hud" class="current-storm-hud" hidden></div>
+          <div id="gate-defense-actions" class="gate-defense-actions" hidden>
+            <button id="gate-defense-remove" type="button" aria-pressed="false">Modül sök</button>
+            <button id="gate-defense-merge" type="button" aria-pressed="false">Birleştir</button>
+            <span id="gate-defense-deployment-level" hidden></span>
+          </div>
+          <section id="gate-defense-merge-panel" class="gate-defense-choice" aria-labelledby="gate-defense-merge-title" hidden>
+            <h3 id="gate-defense-merge-title">Modülleri birleştir</h3>
+            <p data-gate-merge="preview"></p>
+            <p data-gate-merge="status" role="status" hidden></p>
+            <div class="gate-defense-offers">
+              <button type="button" data-gate-merge="cancel">Vazgeç</button>
+              <button type="button" data-gate-merge="confirm">Onayla</button>
+            </div>
+          </section>
+
+          <section id="gate-defense-choice" class="gate-defense-choice" aria-labelledby="gate-defense-choice-title" hidden>
+            <h3 id="gate-defense-choice-title">Güçlendirme seç</h3>
+            <div data-gate="offers" class="gate-defense-offers"></div>
+            <p data-gate="notice" role="status" hidden></p>
+          </section>
 
           <section class="duel-side duel-player-side">
             <div class="circuit-terrain" aria-hidden="true"><span class="circuit-rim-point" data-circuit-rim="top"></span></div>
@@ -1973,6 +2021,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
         <strong id="battle-result-title">Maç Sonucu</strong>
         <span id="battle-result-summary" hidden>Sonuç bekleniyor</span>
       </div>
+      <section id="gate-defense-result" class="gate-defense-result" aria-labelledby="gate-defense-result-title" hidden>
+        <h3 id="gate-defense-result-title"></h3>
+        <p id="gate-defense-result-scores"></p>
+      </section>
       <section id="post-match-scoreboard" class="post-match-scoreboard" aria-label="Oyuncuların modül hasarı" hidden></section>
       <details id="post-match-analysis" class="post-match-analysis" hidden>
         <summary>Savaş Analizini Aç</summary>
@@ -2084,7 +2136,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/module-layer-data.js"></script>
   <script src="./src/battle/recoil-cannon-art-data.js"></script>
   <script src="./src/battle/ember-launcher-art-data.js"></script>
+  <script src="./src/battle/impact-guard-art-data.js"></script>
+  <script src="./src/battle/recovery-beacon-art-data.js"></script>
   <script src="./src/liveops/event-view.js"></script>
+  <script src="./src/liveops/gate-defense-view.js"></script>
   <script src="./src/module-device-art.js"></script>
   <script src="./src/battle/module-motion.js"></script>
   <script src="./src/battle/recoil-cannon-presentation.js"></script>
@@ -2102,6 +2157,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/battle/graphics-tier.js"></script>
   <script src="./src/social/safe-chat.js"></script>
   <script src="./src/gridshard-audio-formats.js"></script>
+  <script src="./src/expedition-audio-assets.js"></script>
   <script src="./src/gridshard-audio.js"></script>
   <script src="./src/i18n-catalog.js"></script>
   <script src="./src/i18n.js"></script>

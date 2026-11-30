@@ -1,12 +1,12 @@
 """Season 3 pilot using the normal battle engine and a single daily win reward."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from random import SystemRandom
 
 from .arena_canon import ARENA_MINIMUM_RATING_BY_INDEX, unlocked_module_ids
 from .game.catalog import get_module_definition
 from .game.models import BattleStatus
-from .liveops_control import paused
 from .reward_delivery import apply_fixed_contents
+from .weekly_event_calendar import open_now
 
 MATCH_TYPE = 'random_deck_event'
 SESSION_PREFIX = 'local-ai-random-'
@@ -15,8 +15,12 @@ PILOT_START = date(2027, 1, 25)
 PILOT_END = PILOT_START + timedelta(days=7)
 
 
-def available(moment):
-    return PILOT_START <= moment.date() < PILOT_END and not paused(MATCH_TYPE)
+def available(moment, *, scheduled=False):
+    local = None if scheduled else (
+        datetime.combine(PILOT_START, datetime.min.time(), tzinfo=timezone.utc),
+        datetime.combine(PILOT_END, datetime.min.time(), tzinfo=timezone.utc),
+    )
+    return open_now(MATCH_TYPE, moment, local_window=local)
 
 
 def draw_deck(moment, rng=None):
@@ -27,7 +31,8 @@ def draw_deck(moment, rng=None):
 
 
 def status(profile, moment):
-    return {'reward': dict(REWARD), 'rewarded': moment.date().isoformat() in _receipts(profile)}
+    day = moment.astimezone(timezone.utc).date().isoformat()
+    return {'reward': dict(REWARD), 'rewarded': day in _receipts(profile)}
 
 
 def _receipts(profile):
@@ -45,7 +50,13 @@ def settle(profile, state, persist):
             or not state.battle_id.startswith(SESSION_PREFIX)):
         return None
     day = state.battle_id[len(SESSION_PREFIX):].split('_', 1)[0]
-    if not PILOT_START <= date.fromisoformat(day) < PILOT_END:
+    # Only the server creates these battle IDs, after checking the open window.
+    # Preserve the date admitted at start even if the week closes during play.
+    try:
+        valid_day = date.fromisoformat(day).isoformat() == day
+    except ValueError:
+        valid_day = False
+    if not valid_day:
         return None
     receipts = _receipts(profile)
     if day in receipts:

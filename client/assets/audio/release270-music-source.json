@@ -1,0 +1,125 @@
+{
+  "license": "Original GRIDSHARD score, synthesized instruments, no external samples",
+  "tracks": {
+    "menu_v270_derin_devre.wav": {
+      "seconds": 128.0,
+      "peak_dbfs": -17.964,
+      "rms_dbfs": -28.0,
+      "mono_loss_db": -0.238,
+      "seam_delta": 0.0,
+      "sha256": "fbf006cd2ca076bcde2ab86fa6c2715aef1a109149b60a0e4f2b1e7a244e4b75"
+    },
+    "battle_v270_unknown_line_sub.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -16.238,
+      "rms_dbfs": -25.0,
+      "mono_loss_db": 0.0,
+      "seam_delta": 0.0,
+      "sha256": "d69fe94328b89ef24a4b37089958d8e67bf5ead7caae15e6edaa8eaff07a158e"
+    },
+    "battle_v270_unknown_line_pulse.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -15.823,
+      "rms_dbfs": -27.5,
+      "mono_loss_db": -0.037,
+      "seam_delta": 0.0,
+      "sha256": "4414c7d63030c598c9b073c6e59ae1fda82eb73d1e592027ae6c81fd1bb68b2b"
+    },
+    "battle_v270_unknown_line_percussion.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -12.0,
+      "rms_dbfs": -26.721,
+      "mono_loss_db": -0.0,
+      "seam_delta": 0.0,
+      "sha256": "8d1429ab79c160c28b5aa4a3fed530bd3fb7e629210f3f9b29cda758d95c5ee1"
+    },
+    "battle_v270_unknown_line_ostinato.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -15.509,
+      "rms_dbfs": -28.0,
+      "mono_loss_db": -0.24,
+      "seam_delta": 0.0,
+      "sha256": "a6261fe2892aa40335c21a8dabac4dd95395abc8fe949367da2cb4e6bfba801b"
+    },
+    "battle_v270_unknown_line_shards.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -13.116,
+      "rms_dbfs": -31.0,
+      "mono_loss_db": -0.252,
+      "seam_delta": 0.0,
+      "sha256": "66357dce038eba825ebdc7c84b16e79de5fb400409c2ec73a440ff15d14cdbd9"
+    },
+    "battle_v270_unknown_line_dissonance.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -22.439,
+      "rms_dbfs": -31.0,
+      "mono_loss_db": -0.268,
+      "seam_delta": 0.0,
+      "sha256": "754ddf856cb40abb2ca59613d917a384b47a377e707058a6fbcd597499fc4731"
+    },
+    "battle_v270_unknown_line_pressure.wav": {
+      "seconds": 30.476190476190474,
+      "peak_dbfs": -19.329,
+      "rms_dbfs": -32.0,
+      "mono_loss_db": -0.026,
+      "seam_delta": 0.0,
+      "sha256": "8dbc0b64aacacc63d01e057e35f975014d9e64194cce48166fd2d3d663a784d7"
+    },
+    "battle_v270_last_connection_sub.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -16.159,
+      "rms_dbfs": -25.0,
+      "mono_loss_db": 0.0,
+      "seam_delta": 0.0,
+      "sha256": "2fb1e9c77f9a272ea8039a951c942a8a396bbf6e7ffd0e380691e589f208ff15"
+    },
+    "battle_v270_last_connection_pulse.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -13.734,
+      "rms_dbfs": -27.5,
+      "mono_loss_db": -0.048,
+      "seam_delta": 0.0,
+      "sha256": "9d3392a55733e9b2e81aada2283382dd84c5d456644a3c842aa2649db4c2d449"
+    },
+    "battle_v270_last_connection_percussion.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -12.309,
+      "rms_dbfs": -25.0,
+      "mono_loss_db": -0.0,
+      "seam_delta": 0.0,
+      "sha256": "bf184fd27306591fc7329203ce737cb1787408587f0d908e691f282ebfdc1968"
+    },
+    "battle_v270_last_connection_ostinato.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -13.316,
+      "rms_dbfs": -28.0,
+      "mono_loss_db": -0.24,
+      "seam_delta": 0.0,
+      "sha256": "601d1edfca72b8c50956d0a5569cd35ab2a6719c6ffda30d7c56115503383777"
+    },
+    "battle_v270_last_connection_shards.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -13.329,
+      "rms_dbfs": -31.0,
+      "mono_loss_db": -0.248,
+      "seam_delta": 0.0,
+      "sha256": "56965e96236581c04ea41794a9aad39a15cdabc4092aec96c3e0b00ef4e89ac0"
+    },
+    "battle_v270_last_connection_dissonance.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -22.458,
+      "rms_dbfs": -31.0,
+      "mono_loss_db": -0.269,
+      "seam_delta": 0.0,
+      "sha256": "af3e3d6c44984b2da786388a3b9e14e22bf55031afd9d5448b7677a4aa7537ca"
+    },
+    "battle_v270_last_connection_pressure.wav": {
+      "seconds": 29.09092970521542,
+      "peak_dbfs": -19.405,
+      "rms_dbfs": -32.0,
+      "mono_loss_db": -0.026,
+      "seam_delta": 0.0,
+      "sha256": "d5f18381f13324900c73b71db9c8d89346d30e42ec379ab6784f8fe6853ca1ef"
+    }
+  }
+}

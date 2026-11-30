@@ -115,6 +115,224 @@ def test_random_deck_win_reward_recovers_from_a_pending_postgres_result(social_d
     assert players.load(player).profile == saved
 
 
+def test_current_storm_choice_recovers_after_rollback_and_can_only_be_spent_once(social_db, monkeypatch):
+    from app.current_storm_event import MATCH_TYPE, SESSION_PREFIX
+    from app.game.models import BattleState, BattleStatus, PlayerBattleState
+    from app.postgres_battle_results import PostgresBattleResults
+
+    pool, players, _, (player, _, _) = social_db
+    day = "2027-04-25"
+    battle = BattleState(
+        battle_id=f"{SESSION_PREFIX}{day}_{uuid4()}", match_type=MATCH_TYPE, account_player_ids=(player,),
+        ranked_eligible=False, status=BattleStatus.FINISHED, winner_player_id=player, loser_player_id="bot",
+        finish_reason="core_destroyed", players={owner: PlayerBattleState(owner) for owner in (player, "bot")},
+    )
+    before = deepcopy(players.load(player).profile)
+    save = gateway.persist_player_data
+
+    def fail_after_save(owner):
+        save(owner)
+        raise RuntimeError("injected Storm save failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(gateway, "persist_player_data", fail_after_save)
+        with pytest.raises(RuntimeError, match="Storm save failure"):
+            gateway.process_completed_pvp_battle(battle)
+    assert players.load(player).profile == before
+    assert any(item.battle_id == battle.battle_id for item in PostgresBattleResults(pool).pending())
+    gateway._drain_pending_battle_results()
+    earned = deepcopy(players.load(player).profile)
+    assert earned["meta_progression_state"]["daily_challenge_state"]["current_storm_rewards"][day]["battle_id"] == battle.battle_id
+
+    request = gateway.CurrentStormRewardRequest(option_id="credits")
+    with monkeypatch.context() as patch:
+        patch.setattr(gateway, "persist_player_data", fail_after_save)
+        with pytest.raises(RuntimeError, match="Storm save failure"):
+            gateway.claim_current_storm(player, day, request)
+    assert players.load(player).profile == earned
+    receipt = gateway.claim_current_storm(player, day, request)["receipt"]
+    gateway.player_profile_service._profiles.clear()
+    assert gateway.claim_current_storm(player, day, request)["receipt"] == receipt
+    assert players.load(player).profile["meta_progression_state"]["circuit_credits"] == (
+        before["meta_progression_state"]["circuit_credits"] + 30
+    )
+
+
+def test_team_supply_replays_one_terminal_contribution_and_pays_once_across_concurrent_claims(team_db, monkeypatch):
+    from app import postgres_battle_results, team_shared_goal
+    from app.current_storm_event import MATCH_TYPE, SESSION_PREFIX
+    from app.game.models import BattleState, BattleStatus, PlayerBattleState
+
+    pool, players, _, (owner, other, _), service = team_db
+    period = "gridshard_2027_04_19"
+    start = datetime(2027, 4, 19, tzinfo=timezone.utc)
+    moment = start
+
+    class SettlementClock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return moment
+
+    monkeypatch.setattr(postgres_battle_results, "datetime", SettlementClock)
+    monkeypatch.setattr(gateway.player_profile_service, "_now_func", lambda: moment)
+    monkeypatch.setattr(team_shared_goal, "active_period",
+                        lambda at: period if start <= at < start + timedelta(days=28) else None)
+    team = service.create_team(owner, "İkmal Test Devresi", uuid4().hex)["team_id"]
+    before = deepcopy(players.load(owner).profile)
+
+    def storm_win(day):
+        return BattleState(
+            battle_id=f"{SESSION_PREFIX}{day.date()}_{uuid4()}", season_id=period, match_type=MATCH_TYPE,
+            account_player_ids=(owner,), player_team_ids={owner: team}, ranked_eligible=False,
+            status=BattleStatus.FINISHED, winner_player_id=owner, loser_player_id="bot", finish_reason="core_destroyed",
+            players={actor: PlayerBattleState(actor) for actor in (owner, "bot")},
+        )
+
+    first = storm_win(moment)
+    apply = postgres_battle_results.PostgresBattleResults.apply
+
+    def fail_after_settlement(ledger, battle_id, results):
+        apply(ledger, battle_id, results)
+        raise RuntimeError("injected team settlement failure")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(postgres_battle_results.PostgresBattleResults, "apply", fail_after_settlement)
+        with pytest.raises(RuntimeError, match="team settlement failure"):
+            gateway.process_completed_pvp_battle(first)
+    assert players.load(owner).profile == before
+    stored = service.repository.load()["tournaments"]
+    assert team_shared_goal.STORE not in stored or period not in stored[team_shared_goal.STORE]
+    ledger = postgres_battle_results.PostgresBattleResults(pool)
+    assert any(state.battle_id == first.battle_id and state.player_team_ids == {owner: team} for state in ledger.pending())
+    gateway._drain_pending_battle_results()
+    gateway.process_completed_pvp_battle(first)
+    gateway.process_completed_pvp_battle(storm_win(moment))
+    assert gateway.get_s5_progress(owner)["team_goal"]["current"]["total"] == 1
+
+    for day in range(1, 5):
+        moment = start + timedelta(days=day)
+        gateway.process_completed_pvp_battle(storm_win(moment))
+    moment = start + timedelta(days=28)
+    assert gateway.get_s5_progress(owner)["team_goal"]["pending"] == [period]
+    with pytest.raises(HTTPException) as invalid:
+        gateway.claim_team_goal(other, period)
+    assert invalid.value.status_code == 409
+
+    start_claims = Barrier(2)
+
+    def claim_from_device():
+        start_claims.wait(timeout=5)
+        return gateway.claim_team_goal(owner, period)["receipt"]
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        results = [executor.submit(claim_from_device) for _ in range(2)]
+        first_receipt, second_receipt = [result.result(timeout=10) for result in results]
+    assert first_receipt == second_receipt
+    assert first_receipt["rewards"] == {"circuit_credits": 80, "flux_shards": 6}
+    saved = players.load(owner).profile
+    assert saved["meta_progression_state"]["circuit_credits"] == before["meta_progression_state"]["circuit_credits"] + 80
+    assert saved["engagement"]["flux_shards"] == before["engagement"]["flux_shards"] + 6
+    gateway.player_profile_service._profiles.clear()
+    assert gateway.get_s5_progress(owner)["team_goal"]["pending"] == []
+    assert gateway.claim_team_goal(owner, period)["receipt"] == first_receipt
+
+
+def test_expedition_discards_failed_admission_and_recovers_the_terminal_checkpoint(social_db, monkeypatch):
+    from contextlib import contextmanager
+    from types import SimpleNamespace
+    from app import pve_expedition, weekly_event_calendar
+    from app.game.pvp_session import PvPSessionService
+    from app.postgres_battle_results import PostgresBattleResults
+
+    pool, players, _, (player, _, _) = social_db
+    service = PvPSessionService()
+    monkeypatch.setattr(gateway, 'pvp_service', service)
+    monkeypatch.setattr(gateway.player_profile_service, '_now_func', lambda: pve_expedition.PILOT_OPENS)
+    season_id = pve_expedition.LEGACY_SEASON_ID
+    season = dict(id=season_id, status='published', season_number=4,
+                  starts_at=pve_expedition.PILOT_OPENS.isoformat(), ends_at=pve_expedition.PILOT_CLOSES.isoformat())
+    monkeypatch.setattr(weekly_event_calendar, 'load_calendar', lambda: SimpleNamespace(periods={season_id: season}))
+    monkeypatch.setattr(weekly_event_calendar, 'released_season_content', lambda identity, _: identity == season_id)
+    started = gateway.start_expedition(player, gateway.ExpeditionStartRequest())
+    encounter = gateway.ExpeditionEncounterRequest(run_id=started['run']['id'], node_id=started['next_node'])
+    before = deepcopy(players.load(player).profile)
+    operation = gateway._persistent_operation
+
+    @contextmanager
+    def abort_admission(*args):
+        with operation(*args):
+            yield
+            raise RuntimeError('admission save interrupted')
+
+    with monkeypatch.context() as failure:
+        failure.setattr(gateway, '_persistent_operation', abort_admission)
+        with pytest.raises(RuntimeError, match='admission save interrupted'):
+            gateway._open_expedition_battle(player, encounter)
+    assert not service.active_session_ids() and players.load(player).profile == before
+
+    session = gateway._open_expedition_battle(player, encounter)
+    in_battle = deepcopy(players.load(player).profile)
+    bot, = session.ai_player_ids
+    core = next(unit for unit in session.engine.state.players[bot].modules.values() if unit.definition.id == 'core')
+    session.engine.apply_damage(bot, core.instance_id, core.hp)
+    session.engine.step()
+    state = session.engine.state
+    assert state.winner_player_id == player
+    save = gateway.persist_player_data
+
+    def fail_checkpoint(player_id):
+        save(player_id)
+        raise RuntimeError('checkpoint write interrupted')
+
+    with monkeypatch.context() as failure:
+        failure.setattr(gateway, 'persist_player_data', fail_checkpoint)
+        with pytest.raises(RuntimeError, match='checkpoint write interrupted'):
+            gateway.process_completed_pvp_battle(state)
+    assert players.load(player).profile == in_battle
+    assert any(item.battle_id == session.session_id for item in PostgresBattleResults(pool).pending())
+
+    gateway.player_profile_service._profiles.pop(player, None)
+    gateway._drain_pending_battle_results()
+    saved = players.load(player).profile
+    progress = gateway.get_expedition(player)
+    assert progress['next_node'] == 'pressure_line'
+    assert progress['run']['attempt'] is None
+    assert progress['run']['last_result']['battle_id'] == session.session_id
+    gateway.process_completed_pvp_battle(state)
+    assert players.load(player).profile == saved
+
+    gateway.choose_expedition_route(player, started['run']['id'], gateway.ExpeditionRouteRequest(route='repair'))
+    for node in pve_expedition.ENCOUNTERS[1:3]:
+        encounter = gateway.ExpeditionEncounterRequest(run_id=started['run']['id'], node_id=node.id)
+        session = gateway._open_expedition_battle(player, encounter)
+        bot, = session.ai_player_ids
+        core = next(unit for unit in session.engine.state.players[bot].modules.values() if unit.definition.id == 'core')
+        session.engine.apply_damage(bot, core.instance_id, core.hp)
+        session.engine.step()
+        gateway.process_completed_pvp_battle(session.engine.state)
+
+    saved = players.load(player).profile
+    reward = gateway.get_expedition(player)['rewards'][0]
+    target = reward['options'][0]
+    option_id = target['option_id']
+    claim = gateway.ExpeditionRewardRequest(option_id=option_id)
+    monkeypatch.setattr(gateway.player_profile_service, '_now_func', lambda: pve_expedition.PILOT_CLOSES)
+    with monkeypatch.context() as failure:
+        failure.setattr(gateway, 'persist_player_data', fail_checkpoint)
+        with pytest.raises(RuntimeError, match='checkpoint write interrupted'):
+            gateway.claim_expedition_reward(player, pve_expedition.FINAL_ID, claim)
+    assert players.load(player).profile == saved
+    assert gateway.get_expedition(player)['rewards'][0]['status'] == 'pending'
+    receipt = gateway.claim_expedition_reward(player, pve_expedition.FINAL_ID, claim)['receipt']
+    delivered = players.load(player).profile
+    assert delivered['meta_progression_state']['module_shards'][option_id] == (
+        saved['meta_progression_state']['module_shards'].get(option_id, 0) + target['contents']['module_shards']
+    )
+    gateway.player_profile_service._profiles.pop(player, None)
+    assert gateway.claim_expedition_reward(player, pve_expedition.FINAL_ID, claim)['receipt'] == receipt
+    assert players.load(player).profile == delivered
+
+
 def test_season_mission_claim_rolls_back_then_replays_after_reload(social_db, monkeypatch):
     _, players, _, (player, _, _) = social_db
     with gateway._store_economy_transaction(player):

@@ -1248,7 +1248,7 @@
       "owner": "İstemci / oyun tasarımı",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "UI-01"
       ],
@@ -1271,7 +1271,10 @@
       "old_plan_sections": [
         7
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/battle-readability-review.md",
+        "e2e/battle-render-budget.spec.js"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -1649,7 +1652,7 @@
       "owner": "Oyun motoru / backend / istemci",
       "effort": "XL",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "RELEASE-03"
       ],
@@ -1659,8 +1662,7 @@
         "server/app/player_profile.py"
       ],
       "proposed_paths": [
-        "server/app/pve_expedition.py",
-        "server/tests/test_pve_expedition.py"
+        "docs/planning/s4-expedition-checkpoints.md"
       ],
       "acceptance": [
         "Üç farklı rakip dizisi ve durak arası kayıt; koşu/kural/ödül sürümü sabitlenir.",
@@ -1674,7 +1676,15 @@
       "old_plan_sections": [
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "server/app/pve_expedition.py",
+        "server/tests/test_pve_expedition.py",
+        "server/tests/test_postgres_persistent_operations.py",
+        "e2e/pve-expedition.spec.js",
+        "tools/check_expedition_balance.py",
+        "docs/planning/s4-expedition-checkpoints.md",
+        "docs/planning/release-2.7.0-evidence.md"
+      ],
       "planned_releases": [
         "2.7.0"
       ]
@@ -1686,7 +1696,7 @@
       "owner": "Backend / oyun tasarımı",
       "effort": "XL",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "RELEASE-03",
         "REWARD-04"
@@ -1714,7 +1724,11 @@
         6,
         7
       ],
-      "evidence": [],
+      "evidence": [
+        "server/app/team_shared_goal.py",
+        "server/tests/test_season_five_progress.py",
+        "docs/planning/release-2.8.0-evidence.md"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -1762,7 +1776,7 @@
       "owner": "Oyun tasarımı / backend",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "REWARD-04",
         "UI-05"
@@ -1789,7 +1803,11 @@
         5,
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "server/app/mastery_progress.py",
+        "server/tests/test_season_five_progress.py",
+        "docs/planning/release-2.8.0-evidence.md"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -1966,7 +1984,7 @@
       "owner": "Oyun tasarımı / savaş motoru / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "LIVE-12"
       ],
@@ -1991,7 +2009,15 @@
         5,
         6
       ],
-      "evidence": [],
+      "evidence": [
+        "server/app/game/current_storm.py",
+        "server/tests/game/test_current_storm.py",
+        "e2e/current-storm.spec.js",
+        "docs/planning/event-formats-and-pilot.md",
+        "tools/check_current_storm_balance.py",
+        "server/tests/test_current_storm_rewards.py",
+        "docs/planning/release-2.8.0-evidence.md"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -2647,7 +2673,7 @@
       "owner": "Ürün / backend / istemci",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "REWARD-02",
         "ECON-01"
@@ -2673,7 +2699,10 @@
         4,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/utility-reward-entitlements.md",
+        "server/tests/test_season_five_progress.py"
+      ],
       "planned_releases": [
         "2.6.0",
         "2.8.0"
@@ -2948,7 +2977,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "COS-01"
       ],
@@ -2978,7 +3007,11 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/art-2.7.0-acceptance.md",
+        "e2e/liveops-cosmetics.spec.js",
+        "tools/prepare_s4_candidate.py"
+      ],
       "planned_releases": [
         "2.7.0"
       ]
@@ -2990,7 +3023,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "branch_ready",
       "depends_on": [
         "COS-07"
       ],
@@ -3017,7 +3050,11 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/season-5-art-manifest.md",
+        "e2e/liveops-cosmetics.spec.js",
+        "docs/planning/release-2.8.0-evidence.md"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -3029,7 +3066,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "CARD-02"
       ],
@@ -3058,7 +3095,13 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "server/app/game/impact_guard.py",
+        "server/tests/test_impact_guard.py",
+        "client/src/battle/impact-guard-art-data.js",
+        "client/tests/module-identity-art.test.js",
+        "docs/planning/card-04-release.md"
+      ],
       "planned_releases": [
         "2.7.0"
       ]
@@ -3070,7 +3113,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "L",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "CARD-04"
       ],
@@ -3099,7 +3142,11 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/card-05-release.md",
+        "server/tests/game/test_recovery_beacon.py",
+        "docs/planning/release-2.8.0-evidence.md"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -3152,7 +3199,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "RELEASE-03",
         "LIVE-04",
@@ -3184,7 +3231,10 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/release-2.7.0-evidence.md",
+        "tools/prepare_s4_candidate.py"
+      ],
       "planned_releases": [
         "2.7.0"
       ]
@@ -3196,7 +3246,7 @@
       "owner": "Geliştirme / tasarım / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "RELEASE-04",
         "LIVE-05",
@@ -3230,7 +3280,10 @@
         7,
         9
       ],
-      "evidence": [],
+      "evidence": [
+        "docs/planning/release-2.8.0-evidence.md",
+        "tools/prepare_s5_candidate.py"
+      ],
       "planned_releases": [
         "2.8.0"
       ]
@@ -3590,7 +3643,7 @@
       "owner": "Geliştirme / ses tasarımı / QA",
       "effort": "M",
       "priority": "P1",
-      "status": "todo",
+      "status": "in_progress",
       "depends_on": [
         "AUDIO-03"
       ],
@@ -3620,7 +3673,10 @@
       ],
       "evidence": [
         "docs/planning/prerelease-announcements-and-music.md",
-        "docs/planning/collection-music-sets.md"
+        "docs/planning/collection-music-sets.md",
+        "tools/compose_release270_music.py",
+        "client/assets/audio/release270-music-source.json",
+        "e2e/battle-audio.spec.js"
       ],
       "planned_releases": [
         "2.7.0"
@@ -3807,10 +3863,10 @@
       "exit": "Seçim hakkı/sabit seçenek/tek teslim, atomik limit/harcama, ücretsiz yeni modül edinimi, denge/karşı oyun ve kanal stok ayrımı. AUDIO-03 kabulü ve ön duyuru standardı sürüm kapısındadır. Reklam/ödeme SDK’ları ve BILLING izni son AAB’de bulunmaz; geçmiş haklar korunur. Takım turnuvasının bütün sabit hafta günü açıklamaları TR/EN olarak başlangıca göre gün numaralarıyla eşleşir. ECON-01 ücretsiz kaynak-harcama kararı ve ECON-02 beş ödül kanalının tek teslim/yeni sezon/sezon arası kabulü zorunludur; temel ilerleme reklam, yeni premium veya sıralama kazanımı varsaymaz.",
       "target_release_on": "2026-12-21",
       "scope_freezes_on": "2026-12-14",
-      "season_starts_on": "2026-12-28",
+      "season_starts_on": "2027-01-04",
       "date_confidence": "hedef",
       "delivery_document": "docs/planning/releases/2.5.0.md",
-      "development_policy": "15 Kasım 2026 güncel kararı: 2.4.0 yayımlandı; S1 otomatik takvimi 24 Kasım–22 Aralık 03.00 TR olarak canlıda hazır. 2.5.0 paketinin 21 Aralık yayın hedefi korunur. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK’lar, native mağaza köprüsü ve BILLING/reklam izinleri pakete alınmaz; bu iş için ayrı 2.4.1 üretilmez. Sabit takım yardım metinleri başlangıca göre gün numaralarına çevrilir. Son AAB, TR/EN cihaz kabulü ve Console beyanları yayın kapısıdır. S1’in yayımlanmış kataloğu ve kullanılmış stoğu korunur. Kapanıştan sonra düzenleme/dinlenme arası vardır; 28 Aralık S2 yalnız koşullu hedeftir ve ayrıca operatör onayı gerekir. Paket yayını S2’yi açmaz. Ayrıntı: docs/planning/mobile-250-without-monetization.md.",
+      "development_policy": "15 Kasım 2026 güncel kararı: 2.4.0 yayımlandı; S1 otomatik takvimi 24 Kasım–22 Aralık 03.00 TR olarak canlıda hazır. 2.5.0 paketinin 21 Aralık yayın hedefi korunur. Reklam/satın alma kaynakları ve geçmiş işlem/iade hakları korunur; SDK’lar, native mağaza köprüsü ve BILLING/reklam izinleri pakete alınmaz; bu iş için ayrı 2.4.1 üretilmez. Sabit takım yardım metinleri başlangıca göre gün numaralarına çevrilir. Son AAB, TR/EN cihaz kabulü ve Console beyanları yayın kapısıdır. S1’in yayımlanmış kataloğu ve kullanılmış stoğu korunur. S1 kapanışından sonra 13 günlük sezon arası vardır. S2, ödül dağıtımı doğrulandıysa 4 Ocak 2027 saat 03.00 TRT’de otomatik açılır. Paket yayını S2’yi açmaz. Ayrıntı: docs/planning/mobile-250-without-monetization.md.",
       "server_transition_policy": {
         "preserve_season_number": 1,
         "not_before": "2026-11-24T00:00:00Z",
@@ -3830,7 +3886,7 @@
       "exit": "Gerçek maç, ilk ve tekrar galibiyet, UTC gün değişimi, tekil ödül makbuzu, kaynak bütçesi ve modül karşı oyunu.",
       "target_release_on": "2027-01-18",
       "scope_freezes_on": "2027-01-11",
-      "season_starts_on": "2027-01-25",
+      "season_starts_on": "2027-02-08",
       "date_confidence": "tahmin",
       "delivery_document": "docs/planning/releases/2.6.0.md"
     },
@@ -3846,7 +3902,7 @@
       "exit": "Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır.",
       "target_release_on": "2027-02-15",
       "scope_freezes_on": "2027-02-08",
-      "season_starts_on": "2027-02-22",
+      "season_starts_on": "2027-03-15",
       "date_confidence": "tahmin",
       "delivery_document": "docs/planning/releases/2.7.0.md"
     },
@@ -3862,7 +3918,7 @@
       "exit": "Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. Akım Fırtınası için eşzamanlı kural, uyarı okunurluğu ve tekil etkinlik ödülü.",
       "target_release_on": "2027-03-15",
       "scope_freezes_on": "2027-03-08",
-      "season_starts_on": "2027-03-22",
+      "season_starts_on": "2027-04-19",
       "date_confidence": "tahmin",
       "delivery_document": "docs/planning/releases/2.8.0.md"
     },
@@ -3878,7 +3934,7 @@
       "exit": "Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir.",
       "target_release_on": "2027-04-12",
       "scope_freezes_on": "2027-04-05",
-      "season_starts_on": "2027-04-19",
+      "season_starts_on": "2027-05-24",
       "date_confidence": "koşullu",
       "delivery_document": "docs/planning/releases/2.9.0.md"
     }
@@ -3909,18 +3965,18 @@
     "note": "2.5.2 sunucu geçişi ve Play Üretim taslağı 26 Kasım'da doğrulandı. Kullanıcı paketi incelemeye gönderecek."
   },
   "active_development": {
-    "target_version": "2.6.0",
-    "branch": "codex/develop-2.5.0",
-    "plan": "docs/planning/releases/2.6.0.md",
-    "milestone": "s3_candidate_ready_pending_live_and_device_acceptance",
+    "target_version": "2.8.0",
+    "branch": "codex/develop-2.8.0",
+    "plan": "docs/planning/releases/2.8.0.md",
+    "milestone": "s5_release_candidate",
     "status": "in_progress",
     "scope_decision": "user_approved",
-    "target_release_on": "2027-01-18",
-    "season_starts_on": "2027-01-25",
+    "target_release_on": "2027-03-15",
+    "season_starts_on": "2027-04-19",
     "calendar": "docs/planning/release_calendar_v1.json",
     "season_date_confidence": "conditional"
   },
-  "planning_updated_on": "2026-11-28",
+  "planning_updated_on": "2026-11-29",
   "previous_deployment_status": {
     "server_release": "2.3.0",
     "android_code": 14,

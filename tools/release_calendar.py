@@ -6,6 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'docs/planning/release_calendar_v1.json'
+WEEKLY_EVENTS = ROOT / 'server/data/weekly_events_v1.json'
 REPORT = ROOT / 'docs/GRIDSHARD_ODUL_PORTFOYU_VE_SURUM_TAKVIMI_20261103.md'
 REPORTS = (REPORT, ROOT / 'docs/GRIDSHARD_CANLI_OPERASYON_VE_GELISIM_PLANI_20261102.md')
 START = '<!-- release-calendar:begin -->'
@@ -24,6 +25,10 @@ def validate(document):
         raise ValueError('Duplicate release')
     last_date = last_season_end = None
     event_ids = set()
+    first_event_slots = {}
+    gap_policy = document.get('intermission_days')
+    if gap_policy and gap_policy != {'minimum': 7, 'maximum': 14}:
+        raise ValueError('Invalid season intermission policy')
     for number, release in enumerate(releases, 1):
         version = release['version']
         if (version not in plans or any(plans[version].get(key) != release[key]
@@ -80,6 +85,8 @@ def validate(document):
                 or season['starts_at_utc'] != '00:00' or season['number'] != number
                 or (last_season_end and (starts < last_season_end or (starts != last_season_end and not intermission_allowed)))):
             raise ValueError('Invalid season or rollout buffer: ' + version)
+        if last_season_end and gap_policy and not gap_policy['minimum'] <= (starts - last_season_end).days <= gap_policy['maximum']:
+            raise ValueError('Season intermission must be one to two weeks: ' + version)
         if tuple(map(int, version.split('.'))) >= (2, 6, 0):
             event = release.get('new_event')
             if (not isinstance(event, dict)
@@ -90,8 +97,25 @@ def validate(document):
             event_start, event_end = (date.fromisoformat(event[key]) for key in ('starts_on', 'ends_on'))
             if not starts <= event_start < event_end <= ends:
                 raise ValueError('Event window must fit its season: ' + version)
+            if (event_start - starts).days % 7 or event_end - event_start != timedelta(days=7):
+                raise ValueError('New events use one aligned season week: ' + version)
             event_ids.add(event['id'])
+            first_event_slots[event['id']] = (number, (event_start - starts).days // 7 + 1)
         last_date, last_season_end = target, ends
+    slots, occupied = {}, set()
+    for entry in json.loads(WEEKLY_EVENTS.read_text(encoding='utf-8'))['windows']:
+        key = entry['season'], entry['week']
+        if key in occupied:
+            raise ValueError('Only one event can reserve a season week')
+        occupied.add(key)
+        slots.setdefault(entry['event'], []).append(key)
+    for identity, first in first_event_slots.items():
+        reserved = sorted(slots.get(identity, ()))
+        if not reserved or reserved[0] != first:
+            raise ValueError('New events need a matching launch week: ' + identity)
+    for identity, reserved in slots.items():
+        if len({season for season, _ in reserved}) < 2:
+            raise ValueError('Every scheduled event needs a return season: ' + identity)
     return releases
 
 

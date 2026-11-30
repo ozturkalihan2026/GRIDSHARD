@@ -7,6 +7,7 @@ import re
 
 PATH = Path(__file__).resolve().parents[1] / 'data/release_announcements_v1.json'
 REPLACED_SEASON_PREVIEWS = {'preview-2-5-2-season-two', 'preview-2-6-0-season-three'}
+FIRST_SEASON_NOTICE_ID = 'preview-s1-automatic-opening-20261124'
 
 
 def version_key(value):
@@ -121,10 +122,35 @@ def active_announcements(current_version, now, document=None):
     return result
 
 
+def system_inbox_announcements(current_version, now):
+    """Keep the current S1 schedule readable across app/server upgrades."""
+    if version_key(current_version) < (2, 7, 0):
+        return active_announcements(current_version, now)
+
+    from .first_season_profile import PROFILE
+
+    first_start = instant(PROFILE['starts_at'])
+    if now >= first_start + timedelta(days=28):
+        return active_announcements(current_version, now)
+    for raw in CATALOG['announcements']:
+        if (raw['notice_id'] == FIRST_SEASON_NOTICE_ID and raw.get('campaign_type') == 'season_schedule'
+                and raw['status'] == 'published' and instant(raw['publish_at']) <= now < instant(raw['expires_at'])
+                and raw.get('weekly_tournament_starts_at')
+                and instant(raw['weekly_tournament_starts_at']) == first_start):
+            notice = dict(deepcopy(raw), kind='announcement', delivery='system_mail',
+                          release_date=raw['publish_at'], phase='season-preview')
+            for field in ('title', 'body'):
+                for language in ('tr', 'en'):
+                    key = f'{field}_{language}'
+                    notice[key] = raw.get(f'released_{key}', raw[key])
+            return [notice]
+    return []
+
+
 def pending_announcement(profile, current_version, now):
     acknowledged = set(profile.acknowledged_announcement_ids)
     # Show one current campaign, never a stack of obsolete launch popups.
-    active = active_announcements(current_version, now)
+    active = system_inbox_announcements(current_version, now)
     newest = active[-1] if active else None
     return newest if (newest and newest.get('delivery','popup_and_system') == 'popup_and_system'
                       and newest['notice_id'] not in acknowledged) else None

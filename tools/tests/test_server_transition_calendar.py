@@ -37,3 +37,14 @@ def test_unreviewed_or_premature_transition_policy_is_rejected(monkeypatch, muta
     with pytest.raises(ValueError, match='requires verified stability'):
         calendar.validate(value)
     monkeypatch.setattr(calendar.json,'loads',original)
+
+
+def test_event_without_return_week_is_rejected(tmp_path, monkeypatch):
+    schedule = json.loads(calendar.WEEKLY_EVENTS.read_text(encoding='utf-8'))
+    revised = tmp_path / 'weekly.json'
+    schedule['windows'] = [row for row in schedule['windows']
+                           if not (row['event'] == 'gate-defense' and row['season'] == 8)]
+    revised.write_text(json.dumps(schedule), encoding='utf-8')
+    monkeypatch.setattr(calendar, 'WEEKLY_EVENTS', revised)
+    with pytest.raises(ValueError, match='return season: gate-defense'):
+        calendar.validate(document())

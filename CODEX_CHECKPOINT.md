@@ -1,3 +1,158 @@
+# 29 Kasım 2026 — 2.8.0 yerel sürüm adayı
+
+Bağlı Android'de `GRIDSHARD 2.8 TEST` ile Akım Fırtınası ve Toparlanma
+Feneri çalıştı. İlk provadan sonra Fener'in sesi öne alındı ve iyileşen
+modüle yeşil halka eklendi. Telefon ekranında işaret ve sunucuda 44 CAN
+iyileştirme doğrulandı. Güncel imzalı AAB
+`deliverables/2.8.0/fener-guncel/GRIDSHARD-2.8.0-21.aab`.
+Fiziksel ses onayı ve Play Dahili test taslağı için kullanıcı yanıtı
+bekleniyor.
+
+`codex/develop-2.8.0` çalışma ağacında Akım Fırtınası, Takım İkmali,
+Onarım Ustalığı, Toparlanma Feneri ve S5 için altı oyuncu, üç takım
+kozmetiği bağlandı. Fırtınanın 30. ve 70. saniyede açılan iki dalgası
+her devreye dalga başına en çok iki ek Akım verir. Günün ilk
+galibiyeti 30 Devre Kredisi veya 3 Akı seçimi kazandırır.
+
+Sezon 5, S4 kapanış ve ödül kaydını bekler. S5 takvimi 19 Nisan–17 Mayıs
+2027 saat 03.00 TR. Akım Fırtınası ilk hafta, Rastgele Deste üçüncü
+hafta. Kapı Savunması S6'nın ikinci haftasında (31 Mayıs–7 Haziran).
+
+Yerel sunucu kaynak adayı `qa_reports/s528r`. İmzalı **2.8.0 (21)**
+AAB `deliverables/2.8.0/GRIDSHARD-2.8.0-21.aab`. Yerelde 2.382 sunucu,
+823 istemci ve 21 PostgreSQL testi geçti. Play Console paket geçmişinde
+kod 21 kullanılmamış görünüyor. Arşivdeki 2.6.0 Rastgele Deste ve 2.8.0
+kontrollü karşılaştırması kaydedildi. Fiziksel Android, Play paketi
+kabulü ve saha gözlemi açık. [Kanıt ve kalan işler](docs/planning/release-2.8.0-evidence.md)
+
+# 29 Kasım 2026 — 2.7.0 yerel geliştirme kabulü
+
+LIVE-04 ve CARD-04 yerel geliştirme kontrolleri geçti. Ana görevler
+RELEASE-03 ve CARD-02 önkoşullarını bekliyor. 2.6.0 istemcisi dahil 14
+yerel HTTP senaryosu ve 2.6.0 (19) üzerine 2.7.0 (20) Android emülatör
+güncellemesi geçti. PostgreSQL yedeğinden boş hedefe dönünce sefer kaydı,
+hesap ve ödül makbuzu korundu. Etkinlik durdurulduğunda açık koşu devam
+etti ve ödül tek kez işlendi. Doğrudan 2.6.0 sunucuya dönüş kabul edilmedi.
+
+AUDIO-04 fiziksel dinleme ve RELEASE-04 fiziksel cihaz, oyuncu dengesi
+ve yayın günü kontrolleri açık. İmzalı AAB'nin 30 ses dosyası çözüldü.
+Canlıya geçilmedi. Kanıtlar `docs/planning/release-2.7.0-evidence.md`.
+
+# 29 Kasım 2026 — Otomatik sezon arası ve haftalık etkinlik takvimi
+
+Sezon pencereleri 28 gün. S1 sonrası 13, daha sonraki sezonlarda 7 gün
+ara planlandı. S2 4 Ocak, S3 8 Şubat ve S4 15 Mart 2027 saat 03.00 TR.
+S2/S3 ödül, modül ve mağaza kayıtları yalnız hazırlanan adayda yeni
+dönem kimlikleriyle mühürlendi. S1 kaynakları ve kapanış tarihi korundu.
+Kapanış kaydı olmadan sıradaki sezonun Sistem mesajı ve açılışı bekler.
+
+Rastgele Deste S3 hafta 1 ve S5 hafta 3, Devre Seferi S4 hafta 1 ve S6
+hafta 3 takviminde. Kapı Savunması'nın ilk penceresi S6 hafta 2
+(31 Mayıs–7 Haziran 2027), dönüşü S8 hafta 2. Akım Fırtınası, Ayna Devre
+ve Kapı Savunması planlı durumda. Bundan sonra yeni etkinlik için ilk
+ve dönüş haftası ortak takvimde zorunlu. Gelecekteki bir sezonun kapanış duyurusu, özel metin
+bulunmuyorsa hazırlanmış ödül kayıtlarından oluşturulur. Yerel aday
+kaynak kopyası `qa_reports/b271c`. Plan
+`docs/planning/season-rotation-and-mail.md`. Bu aşamada canlıya geçilmedi.
+
+Sistem kutusu, imzalı 2.7.0 istemci dosyalarıyla yerel Chromium'da Türkçe
+ve İngilizce doğrulandı. 29 Kasım'da yedi sürüm notu ve S1 duyurusu var.
+2.4.0 notundaki sezon tarihleri 24 Kasım–22 Aralık olarak düzeltildi.
+S1 ödül teslimi tamamlandığında yalnız S2 duyurusu açılıyor. 42 ilgili
+sunucu testi geçti. Kanıtlar `docs/planning/release-2.7.0-evidence.md`.
+
+# 28 Kasım 2026 — 2.7.0 yerel sürüm adayı
+
+`codex/develop-2.7.0` çalışma ağacında Devre Seferi, Darbe Muhafızı,
+S4'e ayrılmış altı oyuncu kozmetiği ve Sefer Halkası takım seti, üç özgün
+beste ve TR/EN tarihli mesajlar hazırlandı. S2/S3 kayıtları korunarak S4
+takvimi ve ödülleri `tools/prepare_s4_candidate.py` ile yerel adayda sınandı.
+
+İmzalı **2.7.0 (20)** AAB `qa_reports/b270/deliverables/GRIDSHARD-2.7.0-20.aab`.
+Sunucu kaynak kopyası `qa_reports/s270`. Yerelde 2.364 sunucu, 821 istemci
+ve ek 18 PostgreSQL testi geçti. S4 22 Şubat 2027 saat 03.00 Türkiye saati
+hedefini ve S3 kapanış ödülü kapısını kullanır. Yayın hedefi 15 Şubat 2027.
+Fiziksel telefon ayrı test APK'sını reddetti. Emülatör kurulumu ve açılışı
+başarılı, fiziksel dinleme ve oyuncuyla sefer kabulü açık. Canlı geçiş ve
+Play dağıtımı yapılmadı. Kanıtlar `docs/planning/release-2.7.0-evidence.md`.
+
+# 28 Kasım 2026 — 2.7.0 Devre Seferi rota dengesi
+
+İlk ayarda sefer tamamlanamadığı için oyuncu destesine Darbe Topu eklendi,
+Dış Hat rakip destesi ve dört durağın AI temposu ayarlandı. Normal ve
+260 CAN ile rota seçimi provalarında toplam 24 koşu bonus dahil bitti.
+Önceki koşular kendi kural sürümüyle devam eder. Araç ve ölçümler
+`docs/planning/s4-expedition-checkpoints.md` içinde kayıtlı. Fiziksel
+Android ve oyuncu kabulü açıktır.
+
+# 28 Kasım 2026 — 2.7.0 Devre Seferi ödülleri
+
+Ana Kasa ilk bitirişinde üç açık modülden bir parça hedefi seçilir.
+İkinci final 20 Devre Kredisi, ilk Röle İkmali 40 Devre Kredisi verir.
+Haklar cihaz değişimi, yeni koşu ve pilot kapanışı sonrasında korunur.
+Kazanım, seçim ve tek makbuz akışı `docs/planning/s4-expedition-checkpoints.md`
+içinde kayıtlı. Fiziksel Android ve rota dengesi kabulü açıktır.
+
+# 28 Kasım 2026 — Saniyelik savunma sırası ve 15 seviye
+
+Kapı Savunması maç başında ve aktif savaşın her saniyesinde bir düşman
+çıkarır. Beş imhada sahadakiler ve yeni gelenler üst seviyeye geçer.
+Üçüncü ihlal koşuyu bitirir. Birleştirme kaynak seviyesine göre 3, 4 ve
+5 maç içi Akım kullanır ve 15. seviyeye kadar çıkar. Yeni saldırı
+kartlarının yerleştirme seviyesi savunmayla birlikte yükselir.
+
+# 28 Kasım 2026 — Kapı rotası ve maç içi birleştirme
+
+Kapı Savunması karşı devrenin sağ altından başlayıp alt, orta ve üst
+sırayı sırayla gezer. 14 yol hücresinden sonra sol üstteki kapıya varır.
+Birleştirme aynı tür ve seviyedeki iki saldırı modülünü bir üst seviyeye
+çıkarır. İlk seçilen hücre korunur. Seviye 2, 3, 4 ve 5 için sırasıyla
+2, 4, 6 ve 8 maç içi Akım kullanılır. Önizleme, maliyet ve modül seviyesi
+mevcut savaş ekranında görünür. Pilot hesabı değişiklikleri yereldir.
+
+# 28 Kasım 2026 — Kapı Savunması savaş ekranı ve 14 hücreli rota
+
+Yerel Kapı Savunması mevcut Devre Savaşı ekranında oynanır. Savunma
+modülü 3. satır 5. sütundan çıkar ve saniyede bir adımla 14 hücreyi
+gezip kapıya ilerler. Oyuncu saniyede 1 Akım kazanır. Sökülen saldırı
+modülünün hücresi, sonraki kart için normal Akım bedeliyle ayrılır.
+Mobil prova dokunarak sökme, aynı hücreye yerleştirme, doğal beş imha,
+iki güçlendirme ve seçimden sonra devamı kapsar. Sabit test destesi,
+henüz plan aşamasındaki birleştirme, koleksiyondan deste seçimi ve
+haftalık ödül bağlantısı `docs/planning/battle-screen-events.md` içinde.
+
+# 28 Kasım 2026 — Savaş ekranında oynanan etkinlikler
+
+Devre Seferi’nin Dış Hat durağında yerleştirme ve gerçek CAN kaybı mobil
+tarayıcıda doğrulandı. Kapı Savunması ve 2’ye 2 Ortak Devre, ortak arena
+ve sanat yönüyle `docs/planning/battle-screen-events.md` içinde planlandı.
+Kapı Savunması’nın tek şeritli yerel prototipi mevcut savaş motorunda
+çalışır. Doğal atışlarla ilk beş imha, kapı ihlali, oyun saatini durduran
+iki güçlendirme ve tekrar eden seviye eşiği sınandı. Kapı ve hareket
+çiziminin savaş ekranına bağlanması, sıralama ve ödül teslimi sırada.
+Kapı Savunması’nın sekiz testi, Devre Seferi’nin beş sunucu testi ve mobil
+tarayıcı testi geçti. Geniş araç taramasında eski denge, Geri Tepme Topu
+ve S2 ödül raporlarının güncel kaynaklarla eşleşme kontrolleri kaldı.
+
+# 28 Kasım 2026 — 2.7.0 Devre Seferi giriş ve ilerleme akışı
+
+Yerel 2.7.0 çalışma ağacında Devre Seferi Etkinlikler kartına bağlandı.
+İlk savaş mevcut savaş ekranında açıldı. Tarayıcı yenilenince aynı maç
+kimliğiyle devam edildi. İlk galibiyetten sonra Baskı Hattı açıldı ve
+Bariyer seçimi ikinci savaşta uygulandı. PostgreSQL provasında giriş
+yazımı kesilince oturum temizlendi, terminal sonuç yazımı kesilince
+ilerleme bekleyen kayıttan tek kez kurtarıldı. Hedefli modül parçası
+seçimi ve cihazda denge kabulü sırada.
+
+# 28 Kasım 2026 — 2.7.0 Devre Seferi sunucu prototipi
+
+Yerel `codex/develop-2.7.0` dalı, 2.6.0 adayının kaynak görüntüsü
+`3ef5840b` üzerinden ayrı çalışma ağacında açıldı. Devre Seferi’nin üç
+ana durağı, bonus rotası ve onarım/Bariyer seçimi mevcut savaş motoruna
+bağlandı. Profil kaydı durakları, çekirdek CAN’ını ve ilk bitirişleri korur.
+Etkinlik girişleri, oyuncu ekranı, ödül seçimi ve denge kabulü sırada.
+Ayrıntılar `docs/planning/s4-expedition-checkpoints.md` içinde.
+
 # 28 Kasım 2026 — Her içerik paketinde bir yeni etkinlik
 
 2.6.0 Rastgele Deste, 2.7.0 Devre Seferi, 2.8.0 Akım Fırtınası ve 2.9.0

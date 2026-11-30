@@ -121,6 +121,7 @@ class PlayerBattleState:
     modules: dict[str, BattleModule] = field(default_factory=dict)
     circuit_credits: int = 0
     current_regen_remainder_ms: int = 0
+    recovery_beacon_ready_at_ms: int = 0
     damage_current_progress: float = 0.0
     damage_current_earned: int = 0
     attack_current_total: float = 0.0
@@ -162,6 +163,7 @@ class BattleState:
     player_daily_meta_ids: dict[str, str] = field(default_factory=dict)
     player_unlocked_modules: dict[str, tuple[str, ...]] = field(default_factory=dict)
     player_match_ratings: dict[str, int] = field(default_factory=dict)
+    player_team_ids: dict[str, str] = field(default_factory=dict)
     status: BattleStatus = BattleStatus.WAITING
     tick: int = 0
     elapsed_ms: int = 0

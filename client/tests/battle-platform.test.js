@@ -91,9 +91,9 @@ test('VS follows the actual projected facing rims on layout changes, not a fixed
   const source=read('src/app.js'),start=source.indexOf('  function positionCircuitVs()');
   const code=source.slice(start,source.indexOf('  function observeBattleLayout(',start));
   let upper=300,lower=400,offset=0,writes=0,visible=true;
-  const vs={style:{getPropertyValue:()=>String(offset),setProperty:(_key,value)=>{offset=parseFloat(value);writes++;}},
-    getBoundingClientRect:()=>({top:320+offset,height:30})};
-  const arena={querySelector:selector=>selector==='.duel-vs'?vs:{getBoundingClientRect:()=>({top:selector.includes('bottom')?upper:lower})}};
+  const vs={getBoundingClientRect:()=>({top:320+offset,height:30})};
+  const arena={style:{getPropertyValue:()=>String(offset),setProperty:(_key,value)=>{offset=parseFloat(value);writes++;}},
+    querySelector:selector=>selector==='.duel-vs'?vs:{getBoundingClientRect:()=>({top:selector.includes('bottom')?upper:lower})}};
   const board={get clientWidth(){return visible?320:0;},closest:()=>arena};
   const sandbox={board,enemyBoard:{clientWidth:320}};
   vm.runInNewContext(code+';this.place=positionCircuitVs;',sandbox);

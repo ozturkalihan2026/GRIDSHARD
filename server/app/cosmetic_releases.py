@@ -25,9 +25,11 @@ AUTHORED_SHOP_PATTERNS = {
     'dockyard_deck': 'profile_background_id', 'workshop_bay': 'profile_background_id',
 }
 S3_ART_THEMES = ('reactor_shutter', 'prism_cradle', 'turbine_gear')
+S4_ART_THEMES = ('ceramic_bastion', 'cable_arch', 'crystal_clamp')
+S5_ART_THEMES = ('relay_crown', 'coil_spine', 'storm_latch')
 AUTHORED_SEASON_PATTERNS = {
     f'{theme}_{kind}': field
-    for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring', *S3_ART_THEMES)
+    for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring', *S3_ART_THEMES, *S4_ART_THEMES, *S5_ART_THEMES)
     for kind, field in (('frame', 'avatar_frame_id'), ('background', 'profile_background_id'))
 }
 AUTHORED_PATTERNS = {**AUTHORED_SHOP_PATTERNS, **AUTHORED_SEASON_PATTERNS}
@@ -129,6 +131,13 @@ class CosmeticReleaseRegistry:
                 raise CosmeticReleaseError("Unknown cosmetic theme")
             if identity in self.items or item["field"] not in PLAYER_FIELDS | TEAM_FIELDS:
                 raise CosmeticReleaseError("Duplicate or unsupported cosmetic")
+            if "planned_period" in item:
+                planned = item["planned_period"]
+                if not isinstance(planned, list) or len(planned) != 2 or item.get("inventory_pool", "competition") != "competition":
+                    raise CosmeticReleaseError("Invalid cosmetic planned period")
+                validate_period(*planned)
+                if (item["field"] in TEAM_FIELDS) != (planned[0] == "team_tournament"):
+                    raise CosmeticReleaseError("Cosmetic planned period must match its reward field")
             # A renamed/recolored copy of the same authored motif is not new art.
             design = (item["field"], item["design_id"])
             if design in designs or not item.get("name_tr") or not item.get("name_en"):
@@ -136,7 +145,8 @@ class CosmeticReleaseRegistry:
             designs.add(design)
             look = item.get("look", {})
             if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", identity)
-                or look.get("pattern") not in {"arcs", "rays", "tides", *AUTHORED_PATTERNS}
+                or (look.get("pattern") not in {"arcs", "rays", "tides", *AUTHORED_PATTERNS}
+                    and not (look.get("pattern") in {"interlock", "supply"} and item["field"] in TEAM_FIELDS))
                 or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", str(look.get(k, ""))) for k in ("color", "accent"))):
                 raise CosmeticReleaseError("Unsupported cosmetic rendering contract")
             authored_structure = checked_shop_art(item) if look['pattern'] in AUTHORED_PATTERNS else None
@@ -190,6 +200,8 @@ class CosmeticReleaseRegistry:
                         raise CosmeticReleaseError("Unknown cosmetic or reward field mismatch")
                     if item.get("inventory_pool", "competition") != "competition":
                         raise CosmeticReleaseError("Cosmetic reserved for another channel pool")
+                    if "planned_period" in item and tuple(item["planned_period"]) != key:
+                        raise CosmeticReleaseError("Cosmetic reserved for a different planned period")
                     if field in TEAM_FIELDS and release["source"] != "team_tournament":
                         raise CosmeticReleaseError("Team cosmetic assigned to a player-only source")
                     if identity in used and used[identity] != release["id"]:
@@ -260,10 +272,11 @@ class CosmeticReleaseRegistry:
         for field in fields:
             candidates = [item for item in self.items.values() if item["field"] == field
                           and item.get("inventory_pool", "competition") == "competition"
-                          and item.get("status") == "approved" and item["id"] not in self.used]
+                          and item.get("status") == "approved" and item["id"] not in self.used
+                          and ("planned_period" not in item or item["planned_period"] == [source, period_id])]
             if not candidates:
                 raise CosmeticReleaseError(f"Fresh content exhausted for {field}; create/review new art, never recycle")
-            fresh[field] = candidates[0]["id"]
+            fresh[field] = next((item["id"] for item in candidates if "planned_period" in item), candidates[0]["id"])
         slot = 40 if source == "season_road" else 1
         release = {"id": release_id, "source": source, "period_id": period_id, "status": "draft",
                    "placements": [{"slot": slot, "cosmetics": fresh}]}

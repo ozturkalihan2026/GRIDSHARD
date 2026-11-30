@@ -160,12 +160,22 @@ def content_coverage(cosmetics, *, sources=None, cycles=2, starts_at=None,
         counts[source] = count
 
     available = Counter()
+    period_stock = set()
     for item in cosmetics.items.values():
         pool = item.get("inventory_pool", "competition")
         if pool not in INVENTORY_POOLS:
             raise ContentPlanError("Cosmetic references an unknown stock pool")
-        if item.get("status") == "approved" and item["id"] not in cosmetics.used:
+        if item.get("status") != "approved" or item["id"] in cosmetics.used:
+            continue
+        planned = item.get("planned_period")
+        if planned:
+            source, period = planned
+            if period in periods.get(source, ()) and (source, period) not in cosmetics.releases:
+                period_stock.add((source, period, pool, item["field"]))
+        else:
             available[pool, item["field"]] += 1
+    for _, _, pool, field in period_stock:
+        available[pool, field] += 1
     # Never count already-used art as free stock, including draft reservations.
     # Only reservations for this exact calendar count toward its own demand.
     for (source, period), release in cosmetics.releases.items():

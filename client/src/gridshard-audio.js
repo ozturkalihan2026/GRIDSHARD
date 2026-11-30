@@ -290,7 +290,7 @@
       "core_resonance_activate", "core_guardian_activate", "core_overdrive_activate", "core_disruptor_activate", "core_capacitor_activate", "core_phoenix_activate", "core_quantum_activate",
       "core_resonance_shot", "core_guardian_shot", "core_overdrive_shot", "core_disruptor_shot", "core_capacitor_shot", "core_phoenix_shot", "core_quantum_shot",
       "core_hit", "kill_confirm", "module_lost", "warning",
-      "shield_activate", "phoenix_revive", "core_rebirth", "emp",
+      "shield_activate", "phoenix_revive", "core_rebirth", "emp", "module_recovery_beacon",
     ]),
   });
 
@@ -300,6 +300,10 @@
     }:{}),
     ...(global.GridshardModulePresentation?.ember_launcher?{
       ember_launcher_hit:{asset:"./assets/audio/candidates-v1/ember_launcher-hit.wav",gain:.28,identity:'Kor Fırlatıcı · kor isabeti'}
+    }:{}),
+    ...(global.GRIDSHARD_CANON_MODULES?.some(module => module.id === "impact_guard")?{
+      impact_guard_ready:{asset:"./assets/audio/candidates-v1/impact_guard-ready.wav",gain:.34,identity:'Darbe Muhafızı · koruma hazır'},
+      impact_guard_blocked:{asset:"./assets/audio/candidates-v1/impact_guard-block.wav",gain:.43,identity:'Darbe Muhafızı · koruma emişi'}
     }:{}),
     core_resonance_activate:{asset:"./assets/audio/core_resonance_activate.wav",gain:0.78,identity:"core v6 resonance activate"},
     core_resonance_shot:{asset:"./assets/audio/core_resonance_shot.wav",gain:0.58,identity:"core v6 resonance shot"},
@@ -707,6 +711,9 @@
     }
 
     _seasonMenuPlaylist() {
+      if (this._expeditionMenuMusic && global.GridshardExpeditionAudio?.menu) {
+        return [...GRIDSHARD_MENU_PLAYLIST, global.GridshardExpeditionAudio.menu];
+      }
       return this._followupSeasonMusic ? GRIDSHARD_MENU_PLAYLIST : FIRST_SEASON_MENU_PLAYLIST;
     }
 
@@ -727,6 +734,27 @@
       this._menuPlaylistIndex = -1;
       this._menuResume = null;
       this._transitionToStateAsset(this.state);
+    }
+
+    setExpeditionMenuMusic(enabled) {
+      const next = enabled === true;
+      if (next === Boolean(this._expeditionMenuMusic)) return;
+      this._expeditionMenuMusic = next;
+      this._menuPlaylist = [...this._seasonMenuPlaylist()];
+      if (this._menuPlaylistIndex >= this._menuPlaylist.length) this._menuPlaylistIndex = -1;
+    }
+
+    setExpeditionBattle(sessionId) {
+      if (sessionId === (this._expeditionBattleId || null)) return;
+      this._expeditionBattleId = sessionId;
+      if (sessionId && sessionId !== this._lastExpeditionBattleId) {
+        this._expeditionScore = ((this._expeditionScore ?? -1) + 1) % 2;
+        this._lastExpeditionBattleId = sessionId;
+      }
+      if (this.battleLayerTracks.length) {
+        this._stopBattleLayers({fade:false});
+        if (sessionId && this._isLayeredBattleState(this.state)) this._transitionToBattleLayers(this.state);
+      }
     }
 
     setAppActive(active) {
@@ -1688,7 +1716,9 @@
     }
 
     _battleLayerSet() {
-      const layers = this._followupSeasonMusic ? GRIDSHARD_BATTLE_LAYERS : FIRST_SEASON_BATTLE_LAYERS;
+      const expedition = this._expeditionBattleId && global.GridshardExpeditionAudio?.battles?.[this._expeditionScore];
+      const layers = expedition ? GRIDSHARD_BATTLE_LAYERS.map(layer => ({...layer, asset:expedition[layer.id]}))
+        : this._followupSeasonMusic ? GRIDSHARD_BATTLE_LAYERS : FIRST_SEASON_BATTLE_LAYERS;
       const memory = Number(global.navigator?.deviceMemory);
       if (Number.isFinite(memory) && memory > 0 && memory <= 2) {
         return layers.filter(

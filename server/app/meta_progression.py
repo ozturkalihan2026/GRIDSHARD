@@ -12,6 +12,7 @@ from .game.battle_pool import BattlePoolValidationError, validate_battle_pool
 from .game.catalog_view import build_module_catalog_view
 from .game.core_balance import core_signature
 from .game.core_stats import core_max_hp
+from .mastery_progress import has_reset_coupon
 from .player_profile import CURRENT_SEASON_ID, OPERATOR_TITLE_STAGES, operator_title_view
 from .premium_reward_recovery import wallet_snapshot
 from .reward_definitions import freeze_chest, chest_contents, RewardDefinitionError
@@ -883,7 +884,9 @@ class MetaProgressionService:
             "talents": [{**node, **({'circuit_credits_cost':0,'flux_cost':0,'transition_free':True} if node['tier'] in reselection.get('free_tiers',[]) else {}), "selected": profile.module_talents.get(module_id, {}).get(node["tier"])} for node in module_talent_options(module_id)],
             "talent_levels": {"common": [5, 8, 11, 14], "rare": [6, 9, 12, 15], "epic": [7, 10, 13, 15], "legendary": [8, 11, 14, 15]}[rarity],
             "selected_talent_count": selected_talent_count,
-            "talent_reset_cost_flux": 0 if reselection.get('available') else selected_talent_count * MODULE_TALENT_RESET_COST_PER_SELECTION,
+            "talent_reset_cost_flux": 0 if reselection.get('available') or has_reset_coupon(profile)
+                else selected_talent_count * MODULE_TALENT_RESET_COST_PER_SELECTION,
+            "talent_reset_coupon": has_reset_coupon(profile),
             "talent_transition_reselection":bool(reselection.get('available')),
             "ranked_normalized": False,
         }
@@ -1013,7 +1016,8 @@ class MetaProgressionService:
                 raise MetaProgressionError("Bu modülde sıfırlanacak yetenek yok.")
             reselection=profile.retired_rules_archive.get('module_v7_reselection',{}).get(module_id,{})
             free=bool(reselection.get('available'))
-            reset_cost = 0 if free else len(selected) * MODULE_TALENT_RESET_COST_PER_SELECTION
+            coupon = not free and has_reset_coupon(profile)
+            reset_cost = 0 if free or coupon else len(selected) * MODULE_TALENT_RESET_COST_PER_SELECTION
             if profile.flux_shards < reset_cost:
                 raise MetaProgressionError(
                     f"Yetenekleri sıfırlamak için {reset_cost} Akı gerekli."
@@ -1023,6 +1027,8 @@ class MetaProgressionService:
             profile.module_talents.pop(module_id, None)
             if free:
                 reselection['available']=False;reselection['free_tiers']=list(reselection['paid_tiers'])
+            if coupon:
+                profile.mastery_state["reset_coupon_used_by"] = clean_request_id
             receipt = {
                 "request_id": clean_request_id,
                 "operation": "talent_reset",
@@ -1031,6 +1037,8 @@ class MetaProgressionService:
                 "flux_shards_spent": reset_cost,
                 "transition_free":free,
             }
+            if coupon:
+                receipt["reset_coupon_used"] = True
             profile.module_upgrade_receipts[clean_request_id] = dict(receipt)
             return receipt
 

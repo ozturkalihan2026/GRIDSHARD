@@ -10,14 +10,19 @@ from app.team_service import InMemoryTeamRepository, TeamService
 
 
 @pytest.mark.parametrize(('index', 'starts_at', 'start_tr', 'reward_tr', 'reward_en'), [
-    (0, '2026-12-28T00:00:00Z', '28 Aralık 2026', 'Manyetik Köprü', 'Magnetic Bridge'),
-    (1, '2027-01-25T00:00:00Z', '25 Ocak 2027', 'Reaktör Kepengi', 'Reactor Shutter'),
+    (0, '2027-01-04T00:00:00Z', '4 Ocak 2027', 'Manyetik Köprü', 'Magnetic Bridge'),
+    (1, '2027-02-08T00:00:00Z', '8 Şubat 2027', 'Reaktör Kepengi', 'Reactor Shutter'),
 ])
 def test_transition_is_system_only_and_respects_schedule_delivery_and_dismissal(
         monkeypatch, index, starts_at, start_tr, reward_tr, reward_en):
     item = transitions.CATALOG[index]
-    program = dict(status='published', season_number=index + 2, starts_at=starts_at)
-    monkeypatch.setattr(transitions, 'load_calendar', lambda: SimpleNamespace(periods={item['next_season_id']: program}))
+    program = dict(id=item['next_season_id'], status='published', season_number=index + 2, starts_at=starts_at)
+    periods = {item['next_season_id']: program}
+    if index:
+        periods[item['finished_season_id']] = dict(id=item['finished_season_id'], status='published',
+            season_number=index + 1, starts_at=(utc(item['publish_at']) - timedelta(days=28)).isoformat(),
+            ends_at=item['publish_at'])
+    monkeypatch.setattr(transitions, 'load_calendar', lambda: SimpleNamespace(periods=periods))
     teams = TeamService(InMemoryTeamRepository())
     monkeypatch.setattr(main, 'team_service', teams)
     monkeypatch.setattr(main, '_events_view', lambda: {})
@@ -37,6 +42,8 @@ def test_transition_is_system_only_and_respects_schedule_delivery_and_dismissal(
     if index == 0:
         assert transitions.active_season_transition_notices(clock[0], unexpected_storage_read) == []
     assert not visible()
+
+
     clock[0] = scheduled
     # One frozen competition result does not certify an entire season rollover.
     teams.close_competition_period('season_leaderboard', item['finished_season_id'], [], [])
@@ -64,6 +71,28 @@ def test_transition_is_system_only_and_respects_schedule_delivery_and_dismissal(
     program['status'] = 'published'
     monkeypatch.setattr(transitions, 'CATALOG', (dict(item, status='withdrawn'),))
     assert not visible()
+
+
+def test_future_season_generates_an_inbox_notice_without_authored_copy(monkeypatch):
+    from app import cosmetic_releases
+
+    end = utc('2027-04-12T00:00:00Z')
+    start = end + timedelta(days=7)
+    four = dict(id='four', status='published', season_number=4,
+                starts_at=(end - timedelta(days=28)).isoformat(), ends_at=end.isoformat())
+    five = dict(id='five', status='published', season_number=5, starts_at=start.isoformat())
+    monkeypatch.setattr(transitions, 'load_calendar', lambda: SimpleNamespace(periods={'four': four, 'five': five}))
+    monkeypatch.setattr(transitions, 'CATALOG', ())
+    source = {'status': 'published', 'placements': [{'cosmetics': {'avatar_frame_id': 'fresh'}}]}
+    rewards = SimpleNamespace(items={'fresh': {'name_tr': 'Yeni Çerçeve', 'name_en': 'New Frame'}},
+                              releases=dict.fromkeys(transitions.expected_sources(start), source))
+    monkeypatch.setattr(cosmetic_releases, 'REGISTRY', rewards)
+    assert transitions.active_season_transition_notices(end, lambda: {'four': (end - timedelta(seconds=1)).isoformat()}) == []
+    assert transitions.active_season_transition_notices(end, dict) == []
+    item, = transitions.active_season_transition_notices(end, lambda: {'four': end.isoformat()})
+    assert item['notice_id'] == 'season-transition-4-5'
+    assert '19 Nisan 2027' in item['body_tr'] and 'Yeni Çerçeve' in item['body_tr']
+    assert 'New Frame' in item['body_en']
 
 
 @pytest.mark.parametrize(('legacy_id', 'moment', 'version'), [

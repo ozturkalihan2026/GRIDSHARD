@@ -172,7 +172,8 @@ def test_new_schedule_supersedes_old_popups_without_reusing_their_ack(inbox):
     selected = announcements.pending_announcement(profile, '2.4.0', now)
     assert selected['notice_id'] == 'preview-s1-automatic-opening-20261124'
     assert '24 Kasım 2026' in selected['body_tr'] and '22 Aralık 2026' in selected['body_tr']
-    assert 'S2' in selected['body_tr'] and selected['season_starts_on'] == '2026-11-24'
+    assert 'kapanış ödülleri teslim edildikten sonra' in selected['body_tr']
+    assert selected['season_starts_on'] == '2026-11-24'
     assert len(announcements.active_announcements('2.4.0', now)) == 1
 
 
@@ -190,3 +191,39 @@ def test_reading_the_previous_maintenance_notice_does_not_hide_the_early_patch(i
     assert not notice['seen']
     assert 'Zorunlu bir yama' in notice['body_tr']
     assert view['announcement'] is None  # Installed 2.3.0 uses System mail only.
+
+
+def test_s1_system_inbox_on_270_shows_only_released_updates_and_current_schedule(inbox, monkeypatch):
+    profile, profiles, _ = inbox
+    clock = datetime(2026, 11, 29, tzinfo=timezone.utc)
+    monkeypatch.setattr(profiles, '_now_func', lambda: clock)
+    monkeypatch.setattr(gateway, 'VERSION', '2.7.0')
+    fixture = {'fixture_id': 'upcoming-fixture', 'status': 'upcoming', 'member_pairings': [
+        {'home_player_id': profile.player_id, 'legs': [{'status': 'upcoming'}]}
+    ]}
+    monkeypatch.setattr(gateway, '_events_view', lambda: {'team_tournament': {'fixtures': [fixture]}})
+    campaign = deepcopy(announcements.CATALOG['announcements'][-1])
+    campaign.update(notice_id='preview-future-season', target_version='2.7.0', min_server_version='2.7.0',
+                    publish_at='2026-11-28T00:00:00Z', expires_at='2026-12-22T00:00:00Z')
+    announcements.CATALOG['announcements'].append(campaign)
+    assert any(row['notice_id'] == campaign['notice_id'] for row in announcements.active_announcements('2.7.0', clock))
+
+    notice_id = announcements.FIRST_SEASON_NOTICE_ID
+    profile.seen_inbox_notice_ids = (notice_id,)
+    state = gateway._reward_inbox_view(profile)
+    entries = state['notices']
+    schedule, = (item for item in entries if item['kind'] != 'update')
+    assert schedule['notice_id'] == notice_id and schedule['seen']
+    assert schedule['delivery'] == 'system_mail'
+    assert state['announcement'] is None
+    assert '24 Kasım 2026' in schedule['body_tr'] and '22 Aralık 2026' in schedule['body_tr']
+    old_release = next(item for item in entries if item.get('version') == '2.4.0')
+    assert '24 Kasım 2026' in old_release['body_tr'] and '22 Aralık 2026' in old_release['body_tr']
+    assert 'November 24, 2026' in old_release['body_en'] and 'December 22, 2026' in old_release['body_en']
+    assert '30 Kasım' not in schedule['body_tr'] + old_release['body_tr']
+    assert [item['version'] for item in entries if item['kind'] == 'update'] == [
+        item['version'] for item in reversed(gateway.active_update_notices(clock))
+    ]
+    assert state['purchases']  # This policy only filters the System tab.
+    profile.dismissed_inbox_notice_ids = (notice_id,)
+    assert all(item['kind'] == 'update' for item in gateway._inbox_notices(profile))

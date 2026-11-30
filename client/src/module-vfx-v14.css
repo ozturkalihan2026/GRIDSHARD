@@ -19,6 +19,9 @@
 .vfx-support-pulse { fill:none; stroke:var(--vfx-color); stroke-width:2; stroke-opacity:.8; }
 .vfx-signature-stroke { fill:none; stroke:var(--vfx-color); stroke-width:2; stroke-linejoin:round; stroke-linecap:round; }
 .vfx-signature-transfer { fill:none; stroke:var(--vfx-color); stroke-width:1.5; stroke-opacity:.6; stroke-dasharray:4 7; }
+.vfx-beacon-link { fill:none; stroke:#8bffc1; stroke-width:3; stroke-linecap:round; }
+.vfx-beacon-ring { fill:#103934; fill-opacity:.58; stroke:#8bffc1; stroke-width:2.5; }
+.vfx-beacon-plus { fill:none; stroke:#fffbe2; stroke-width:3; stroke-linecap:round; }
 .vfx-signature-flight { animation:gs-signature-flight var(--travel-ms,300ms) ease-in both; }
 .vfx-signature-contact { animation:gs-signature-contact 220ms ease-out both; animation-delay:var(--contact-delay,0ms); }
 @keyframes gs-signature-contact { from { opacity:0; } 10%,60% { opacity:1; } to { opacity:0; } }

@@ -71,12 +71,21 @@ def launch_status(moment=None, *, team=False):
     cycles = int(os.environ.get('GRIDSHARD_SEASON_AUTO_CYCLES', '0'))
     if cycles < 0:
         raise ValueError('GRIDSHARD_SEASON_AUTO_CYCLES cannot be negative')
-    if season and cycles and current >= season + timedelta(days=28 * cycles):
+    from .first_season_profile import PROFILE
+
+    is_reviewed_first = PROFILE['status'] == 'published' and season == datetime.fromisoformat(PROFILE['starts_at'])
+    if season and (cycles or is_reviewed_first) and current >= season + timedelta(days=28 * (1 if is_reviewed_first else cycles)):
+        from .liveops_calendar import load_calendar
+
+        next_period = min((p for p in load_calendar().periods.values()
+                           if p['status'] == 'published' and datetime.fromisoformat(p['starts_at']) > current),
+                          key=lambda p: p['starts_at'], default=None)
+        next_start = next_period['team_starts_at' if team else 'starts_at'] if next_period else ''
         return {'active': False, 'status': 'waiting_for_content',
-                'starts_at': start.isoformat().replace('+00:00', 'Z') if start else '',
+                'starts_at': next_start,
                 'intermission': True}
     if active and season:
-        from .first_season_profile import content_ready, PROFILE
+        from .first_season_profile import content_ready
         first_start=datetime.fromisoformat(PROFILE['starts_at'].replace('Z','+00:00'))
         if season>first_start:
             from .liveops_calendar import content_ready as reviewed_content_ready
