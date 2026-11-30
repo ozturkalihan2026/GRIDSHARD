@@ -1,3 +1,18 @@
+# 30 Kasım 2026 — 2.8.0 sürüm geçişi provası
+
+Son commit `f627c5b6` ve mühürlü S4 kaynaklarından 2.8.0 adayı yeniden
+hazırlandı. İmzalı adayın kaynak kopyasıyla sezon verileri ve Fener
+varlıkları eşleşti. 2.5.2 uyumluluğu için 14 yerel HTTP senaryosu geçti.
+İzole hesap taşımasında profil, deste, cüzdan, ayarlar ve günlük ödül
+makbuzu korundu. 2.8.0 istemcisi eski 2.5.2 sunucusunda sürüm engeli aldı.
+2.8.0 yayın kabulünde Play ve fiziksel Android doğrulaması ile önceki
+sürümün saha kabulü açık. [Kanıtlar](docs/planning/release-2.8.0-evidence.md)
+
+1 Aralık 2026 için kullanıcıyla kararlaştırılan sıra: sunucu geçişini
+ve sürüm uyumluluğunu doğrula, 2.8.0 imzalı AAB'yi üret ve denetle,
+paketi Play Console'a yükle. Yüklemeden önce sürüm kodunun kullanılabilirliğini
+yeniden kontrol et. S5 içeriği sunucu takvimi ve S4 ödül teslimiyle açılır.
+
 # 29 Kasım 2026 — 2.8.0 yerel sürüm adayı
 
 Bağlı Android'de `GRIDSHARD 2.8 TEST` ile Akım Fırtınası ve Toparlanma
@@ -18,8 +33,7 @@ Sezon 5, S4 kapanış ve ödül kaydını bekler. S5 takvimi 19 Nisan–17 Mayı
 2027 saat 03.00 TR. Akım Fırtınası ilk hafta, Rastgele Deste üçüncü
 hafta. Kapı Savunması S6'nın ikinci haftasında (31 Mayıs–7 Haziran).
 
-Yerel sunucu kaynak adayı `qa_reports/s528r`. İmzalı **2.8.0 (21)**
-AAB `deliverables/2.8.0/GRIDSHARD-2.8.0-21.aab`. Yerelde 2.382 sunucu,
+Yerel sunucu kaynak adayı `qa_reports/s528r`. Yerelde 2.382 sunucu,
 823 istemci ve 21 PostgreSQL testi geçti. Play Console paket geçmişinde
 kod 21 kullanılmamış görünüyor. Arşivdeki 2.6.0 Rastgele Deste ve 2.8.0
 kontrollü karşılaştırması kaydedildi. Fiziksel Android, Play paketi

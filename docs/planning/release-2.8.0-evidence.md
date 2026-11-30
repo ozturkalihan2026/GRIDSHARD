@@ -24,6 +24,12 @@
 - Fener'in on altı yönündeki şeffaf kenarlar daraltıldı ve tüm ayaklar aynı taban çizgisine yerleşti. 320 ve 393 px’de savaş rafı ve saha görüntüsü kontrol edildi. Fener hücreye ortalandı ve tabanı CAN çubuğunun yaklaşık 1,2 px üzerinde kaldı. Mobil profiller, takım istekleri, büyük kart ve savaş sonucu testleri geçti. Güncel imzalı AAB ve üretim APK'sındaki on altı yönün dosya özetleri kaynakla eşleşti. Bu son görsel düzeltmeye ait test APK'sı hazır, fiziksel kurulumda USB cihazı görünmedi. [Arayüz testi](../../e2e/release221-social.spec.js)
 - Komşu kart karşılaştırmasında Fener'in görünür genişliği %84,4'ten %92,2'ye çıktı. Fener karenin %47,3'ünü, Onarım %48,1'ini, EMP %51,2'sini dolduruyor. Profil amblem kutuları kareye alındı. Savaş rafında Fener ve diğer beş görselin kutuları 393 px ekranda 39 × 48 px eşitlendi. Saha ayak çizgisi her yönde korundu. Gölgelerin okunabilirliği için uygulanan görsel ayarın hem rafta hem sahada etkin olduğu doğrulandı.
 
+### 30 Kasım 2026 sürüm geçişi provası
+
+- `f627c5b6` kaynak ağacından ve mühürlü S4 adayından `qa_reports/revalidated-280` yeniden hazırlandı. S2–S5 ödül bütçeleri, S4 kapanış kapısı, tarihli duyuru, S5 takvimi ve Fener'in 3.150 kupadaki ücretsiz edinimi doğrulandı. İncelenen sunucu ve istemci dosyaları, takvimler ve iki mobil ses biçimi ile on altı yön görseli imzalı adayın kaynak kopyasıyla eşleşti.
+- Arşivdeki üretim 2.5.2 kaynağı ve yeni 2.8.0 adayı arasında izole web ve Android protokolüyle 14 HTTP senaryosu geçti. 2.5.2 istemcisi yeni sunucuda açıldı. 2.8.0 istemcisi eski 2.5.2 sunucusunda beklenen sürüm engelini aldı. Bu ikiliyle dağıtımda önce sunucu güncellenmeli.
+- İzole JSON denemesinde 2.5.2'de oluşturulan hesap ve günlük ödül kaydı, uygulamanın normal oturum açılışıyla 2.8.0'da yüklendi. Mevcut oturum, profil adı, deste, ses ayarları, cüzdan ve ödül makbuzu korundu. Aynı talep aynı makbuzu döndürdü. Başka bir talep kimliğiyle aynı ödül tekrar alınamadı.
+
 ## Takvim
 
 Sezon 5, 19 Nisan 2027 saat 03.00 Türkiye saatiyle açılır ve 17 Mayıs 03.00'te kapanır. Akım Fırtınası ilk hafta 19–26 Nisan, Rastgele Deste üçüncü hafta 3–10 Mayıs. Planlanan paket teslim tarihi 15 Mart 2027. [Haftalık takvim](season-rotation-and-mail.md)
