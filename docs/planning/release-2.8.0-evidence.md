@@ -54,16 +54,56 @@ Ray Topu örneğinde iki maç sınırda tamamlanmadı. Uzun karşılaştırmada 
 
 Eşleştirilmiş 2.8.0 provasında fırtına medyanı 0,60 saniye azalttı. Bitiş ve maliyetli deste galibiyet sayısı aynı kaldı. 2.6.0 ile olan fark başka deste dağılımını da içeriyor. 2.8.0'da iki koşulda da 12 maç ölçüm sınırına ulaştı. Gerçek oyuncu süreleri pilot açıldığında ölçülecek. Yeni girişler kapanırken başlamış maçları ve kazanılan ödülleri korumak için `current_storm` giriş anahtarı kullanılır. [Simülasyon aracı](../../tools/check_current_storm_balance.py) · [Durdurma ve geri dönüş](liveops-release-and-rollback.md)
 
-## Açık yayın kabulü
+## 1 Aralık 2026 canlı sunucu geçişi
 
-29 Kasım 2026'da GRIDSHARD'ın Play Console paket geçmişinde `21` araması boş döndü. Üretim kanalında 2.5.2 (18) görünüyor. Sürüm kodu 21'in kullanım durumu kontrol edildi. Paket yükleme kabulü, aktarım yapıldığında doğrulanacak.
+- Frankfurt EC2 örneğinin kimliği AWS konsoluyla üretim operasyon
+  kaydında ve sunucu içindeki EC2 kimlik belgesinde eşleşti. Bu adresin
+  SSH anahtarı ayrı bir yerel kayıtta kullanıldı. İstanbul saati 21.16'da
+  dış HTTPS 2.8.0 ve sağlıklı PostgreSQL ile Redis yanıtını verdi.
+- Kullanılmayan derleme önbelleği temizlendi. 2.1.1 ve 2.2.0 bakım
+  imajları, Docker arşivindeki etiketleri ve SHA-256 doğrulandıktan
+  sonra diskte yer açmak için sunucudan çıkarıldı. Arşiv
+  `qa_reports/ops-280-20261201/historical-maintenance-images.tar.gz`.
+  Geçiş sonrası boş alan 1,1 GB.
+- Aktif maç ve soket sayısı sıfırken PostgreSQL dökümü ve çalışma zamanı
+  yedeği alındı. Depolanan veri ve göç tabloları, yedek içeriği ve
+  özetleri doğrulandı. Yedek ve canlı PostgreSQL'de 71 profil, 71 kimlik
+  ve 15 şema göç kaydı eşleşti. Yedek
+  `/var/backups/gridshard-production/20261201-before-280`.
+  Canlı imaj `gridshard:2.8.0-20261201`. Geçiş öncesi yedek ve
+  canlı imaj özeti sunucuda `/opt/gridshard/operations/280-20261201/deployment-success.json`.
+- Web açılışı 2.8.0 ve giriş betiği HTTPS 200. Arşivdeki 2.5.2 ve
+  2.8.0 istemcisinin açılış kodu canlı sağlık yanıtını kabul etti.
+  Sezon 1 ve takım turnuvası açık, 24 modül var. Sonraki sezonlar ve
+  Akım Fırtınası henüz kapalı. Sezon 2, Sezon 1 ödül kapanışından sonra
+  4 Ocak 2027 03.00 Türkiye saatinde açılmak üzere hazır.
+- Geçiş sonrasında 336,55 saniyede 23 dış HTTPS sağlık kontrolü geçti.
+  PostgreSQL profil ve telemetri, Redis ve işçi sahipliği tüm
+  ölçümlerde hazırdı. Yerel kayıt
+  `qa_reports/ops-280-20261201/public-health-soak.ndjson`.
 
-| Açık ana madde | Kalan kabul |
+## Android yayını ve saha takibi
+
+1 Aralık 2026'da imzalı paket yeniden üretildi. SHA-256, 29 Kasım
+adayına eşit. Android sürüm kodu 21, paket kimliği, dikey ekran, imza
+ve reklam/ödeme izinlerinin çıkarılması doğrulandı. Google Play paketi
+işledi ve Üretim kanalına `21 (2.8.0)` adıyla Türkçe ve İngilizce notlu
+taslak olarak kaydetti. Kullanıcı 1 Aralık'ta tam dağıtım için incelemeye
+gönderdi. İnceleme sonrasında Play Console, Üretim kanalındaki
+`21 (2.8.0)` sürümünün 1 Aralık 22.08'de Google Play'de kullanıma sunulduğunu
+gösterdi.
+
+29 Kasım 2026'da GRIDSHARD'ın Play Console paket geçmişinde `21` araması boş döndü. O tarihte Üretim kanalında 2.5.2 (18) vardı.
+
+2.8.0 geliştirmesi kapatıldı. Cihaz ve sezon gözlemleri aşağıdaki
+başlıklarla takip edilir.
+
+| Takip konusu | Kontrol |
 | --- | --- |
 | LIVE-05 · Takım İkmali | Yerel katkı ve ödül akışı geçti. 2.6.0 etkinlik kabulüne bağlı. |
 | CARD-05 · Toparlanma Feneri | Yerel motor, ücretsiz edinim, 16 yön ve ses paketi geçti. Test APK'sında cihazda oyun akışı çalıştı. Akustik dinleme, gerçek oyuncu denge kontrolü ve Darbe Muhafızı'nın önceki kabulü bekliyor. |
-| RELEASE-05 · 2.8.0 yayın kabulü | Önceki sürümün kabulü, Play tarafından imzalanmış üretim paketiyle fiziksel cihaz testi, Play paket kabulü ve canlı gözlem bekliyor. |
+| RELEASE-05 · 2.8.0 yayın kabulü | Play Üretim dağıtımı, sunucu geçişi ve ilk sağlık izlemi geçti. Önceki sürümün saha kabulü, Play imzalı üretim paketiyle fiziksel cihaz ve sezon açılışı gözlemi bekliyor. |
 
-REWARD-05 içindeki 2.8.0 kuponu yerelde hazır. Üst görevde ayrı Laboratuvar lisansı pilotu açık. 2.8.0 için Play aktarımı ve canlı sunucu geçişi yapılmadı.
+REWARD-05 içindeki 2.8.0 kuponu yerelde hazır. Üst görevde ayrı Laboratuvar lisansı pilotu açık.
 
 [Toparlanma Feneri](card-05-release.md) · [Sezon 5 sanat stoğu](season-5-art-manifest.md) · [Yeniden Kurulum Kuponu](utility-reward-entitlements.md)

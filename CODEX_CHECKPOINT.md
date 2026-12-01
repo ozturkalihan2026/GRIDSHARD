@@ -1,3 +1,28 @@
+# 1 Aralık 2026 — 2.8.0 kapanışı ve 2.9.0 devri
+
+`5b8e57dd` dalından imzalı 2.8.0 (21) AAB yeniden üretildi. Dosya
+`deliverables/2.8.0/20261201/GRIDSHARD-2.8.0-21.aab`. Paket ve imza
+kontrolleri geçti. Türkçe ve İngilizce notlarıyla kaydedilen sürüm,
+kullanıcı tarafından Üretim kanalında tam dağıtım için incelemeye gönderildi.
+Play Console, `21 (2.8.0)` sürümünü 1 Aralık 22.08'de Üretim
+kanalında Google Play'de mevcut olarak gösterdi.
+
+Canlı sunucu 2.8.0'a geçti. AWS konsolundaki Frankfurt EC2 örneği,
+sunucu içinden örnek kimliği ve çalışan üretim servisleriyle eşleşti.
+Eski Stockholm adresinin SSH kaydı korundu. Geçişten önce maç ve
+soket sayısı sıfırdı. PostgreSQL ve çalışma zamanı yedeği
+`/var/backups/gridshard-production/20261201-before-280` altında.
+Canlı HTTPS, web açılışı, 2.5.2 ve 2.8.0 istemci uyumluluğu,
+Sezon 1 ve takım turnuvası ile 24 modüllük katalog doğrulandı.
+336 saniye boyunca 23 HTTPS sağlık kontrolü geçti.
+Gelecek sezonlar takvimde kapalı. Sunucu paketi, sağlık gözlemleri ve
+iki eski bakım imajının arşivi `qa_reports/ops-280-20261201` dizininde.
+
+Kullanıcı 2.8.0 geliştirmesini kapattı. Fiziksel cihaz ve sezon açılışı
+sonrası saha gözlemleri sürüm kanıt dosyasında izlenir. Sıradaki
+geliştirme `codex/develop-2.9.0` dalında Ayna Devre ve S6 içeriği.
+[2.9.0 planı](docs/planning/releases/2.9.0.md)
+
 # 30 Kasım 2026 — 2.8.0 sürüm geçişi provası
 
 Son commit `f627c5b6` ve mühürlü S4 kaynaklarından 2.8.0 adayı yeniden
