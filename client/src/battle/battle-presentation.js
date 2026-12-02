@@ -146,6 +146,45 @@
       }
     }
   }
+
+  class GridshardBattleVfxQueue {
+    constructor({
+      receive, attack, beforeFlush, hidden,
+      defer = run => typeof queueMicrotask === "function" ? queueMicrotask(run) : Promise.resolve().then(run),
+    }) {
+      Object.assign(this, { receive, attack, beforeFlush, hidden, defer });
+      this.reset();
+    }
+    reset() {
+      this.pending = null;
+    }
+    push(events, snapshot) {
+      if (this.pending) {
+        for (const event of events || []) this.pending.events.push(event);
+        this.pending.snapshot = snapshot;
+        return;
+      }
+      const batch = { events: [...(events || [])], snapshot, attacks: [] };
+      this.pending = batch;
+      this.defer(() => {
+        if (this.pending !== batch) return;
+        this.pending = null;
+        if (this.hidden()) return;
+        this.beforeFlush();
+        this.receive(batch.events, batch.snapshot);
+        for (const args of batch.attacks) this.attack(...args);
+      });
+    }
+    queueAttack(...args) {
+      if (!this.pending) return false;
+      this.pending.attacks.push(args);
+      return true;
+    }
+  }
+
   global.GridshardBattlePresentationQueue = GridshardBattlePresentationQueue;
-  if (typeof module !== "undefined" && module.exports) module.exports = { GridshardBattlePresentationQueue };
+  global.GridshardBattleVfxQueue = GridshardBattleVfxQueue;
+  if (typeof module !== "undefined" && module.exports) {
+    module.exports = { GridshardBattlePresentationQueue, GridshardBattleVfxQueue };
+  }
 })(typeof window !== "undefined" ? window : globalThis);

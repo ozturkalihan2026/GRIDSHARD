@@ -22,7 +22,7 @@ from .arena_canon import (
 from .text_safety import public_name_rejection
 from .competition_cycle import CYCLE_EPOCH, CYCLE_LENGTH, competition_cycle, cycle_for_id
 from .cosmetic_releases import period_reward
-from .competition_control import launch_status, configured_start, owner_account, competition_eligible
+from .competition_control import launch_status, configured_start, player_features_eligible
 from . import season_missions, free_economy_rewards as free_economy
 from .season_competition import LEADERBOARD_PRIZES, TEAM_PRIZES, WEEKLY_PRIZES
 from .game.battle_pool import default_battle_pool, validate_battle_pool
@@ -1042,8 +1042,7 @@ class PlayerProfileService:
     def _sync_season(self, profile: PlayerProfile) -> bool:
         season = season_descriptor(self.now())
         if not season["active"]:
-            if (season['status'] == 'waiting_for_content' and profile.active_meta_season_id != 'gridshard_waiting'
-                    and not owner_account(profile.player_id)):
+            if season['status'] == 'waiting_for_content' and profile.active_meta_season_id != 'gridshard_waiting':
                 from .meta_progression import archive_and_soft_reset_season
                 period = profile.active_meta_season_id.removeprefix('gridshard_').replace('_', '-')
                 try:
@@ -1052,9 +1051,6 @@ class PlayerProfileService:
                     closed_at = _iso_utc(self.now())  # Legacy non-calendar ID; preserve its rights too.
                 archive_and_soft_reset_season(profile, 'gridshard_waiting', archived_at=closed_at)
                 return True
-            return False
-        if owner_account(profile.player_id):
-            profile.active_meta_season_id = season["id"]
             return False
         if profile.active_meta_season_id == season["id"]:
             return False
@@ -1243,7 +1239,7 @@ class PlayerProfileService:
         free_economy.pin_season(profile,cycle['id'],moment=now)
         if profile.login_period_id != cycle["id"]:
             profile.login_period_id = cycle["id"]
-            profile.claimed_login_period_days = tuple(range(1, 29)) if owner_account(profile.player_id) else ()
+            profile.claimed_login_period_days = ()
         profile.login_period_day = (now - cycle["starts_at"]).days + 1
         profile.login_period_day_count = len(LOGIN_PERIOD_REWARDS)
         if profile.login_period_day not in profile.claimed_login_period_days:
@@ -1313,7 +1309,7 @@ class PlayerProfileService:
         if battle_id and launch_status(self.now())["active"]:
             season_missions.progress_battle(
                 profile, match_type=match_type, moment=self.now().astimezone(timezone.utc),
-                won=won, core_uses=core_power_uses, eligible=competition_eligible(player_id),
+                won=won, core_uses=core_power_uses, eligible=player_features_eligible(player_id),
             )
         if launch_status(self.now())["active"]:
             profile.season_xp += max(0, int(season_xp_awarded))

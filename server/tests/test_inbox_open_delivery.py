@@ -85,6 +85,25 @@ def test_concurrent_claims_issue_one_receipt(monkeypatch):
     assert player.circuit_credits == credits + 100 and player.core_shards_by_type['core_resonance'] == 3
 
 
+@pytest.mark.parametrize("delivery", ["", "open"])
+def test_failed_store_write_rolls_back_claim_and_allows_same_request_retry(monkeypatch, delivery):
+    player, _ = setup(monkeypatch)
+    before = deepcopy(player)
+
+    def fail(_player_id):
+        raise OSError("test persistence failure")
+
+    with monkeypatch.context() as failing:
+        failing.setattr(main, "persist_player_data", fail)
+        with pytest.raises(OSError):
+            claim(player, "same-request", delivery)
+    assert player == before
+    response = claim(player, "same-request", delivery)
+    assert response["replayed"] is False
+    assert player.reward_inbox[0]["status"] == "claimed"
+    assert player.circuit_credits == before.circuit_credits + (100 if delivery else 0)
+
+
 def test_invalid_fixed_payload_does_not_partially_change_wallet_when_opened_in_inventory(monkeypatch):
     player, meta = setup(monkeypatch, dict(chest_tier='gold', circuit_credits=100,
                                           core_type_id='unknown', core_shards=2))

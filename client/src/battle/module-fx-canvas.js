@@ -11,7 +11,34 @@
   // These are presentation budgets only; authoritative combat is untouched.
   const LIMITS=Object.freeze({parts:260,rings:32,beams:24,shots:48,arcs:32,timers:512});
   const LATE_EFFECT_MS=300;
+  const PARTICLE_REFERENCE_STEP_MS = 1000 / 60;
+  const PARTICLE_REFERENCE_STEP_SECONDS = PARTICLE_REFERENCE_STEP_MS / 1000;
+  const BEAM_WIDTHS = [3.2, 1.7, .9, .35];
+  const BEAM_OPACITIES = [.16, .42, .9, 1];
   const rnd=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), lerp=(a,b,t)=>a+(b-a)*t;
+
+  function advanceParticle(particle, deltaMs) {
+    if (deltaMs <= 0) return;
+    const steps = deltaMs / PARTICLE_REFERENCE_STEP_MS;
+    const seconds = deltaMs / 1000;
+    const step = PARTICLE_REFERENCE_STEP_SECONDS;
+    if (particle.drag === 1) {
+      particle.x += particle.vx * seconds;
+      particle.y += (particle.vy + particle.grav * step * (steps + 1) / 2) * seconds;
+      particle.vy += particle.grav * seconds;
+      return;
+    }
+    // Closed form of the 60 Hz velocity update and its displacement sum.
+    // Fractional steps compose, so sampling at 30 or 120 Hz gives the same path.
+    const damping = particle.drag ** steps;
+    const velocitySum = step * particle.drag * (1 - damping) / (1 - particle.drag);
+    const terminalVy = particle.grav * step / (1 - particle.drag);
+    particle.x += particle.vx * velocitySum;
+    particle.y += terminalVy * seconds + (particle.vy - terminalVy) * velocitySum;
+    particle.vx *= damping;
+    particle.vy = terminalVy + (particle.vy - terminalVy) * damping;
+  }
+
   class GridshardModuleFxCanvas {
     constructor({doc,layer,now=()=>performance.now(),quality=()=>"orta",wake=()=>{},dpr=()=>root.devicePixelRatio||1}){
       Object.assign(this,{doc,layer,now,quality,wake,dpr});
@@ -184,18 +211,28 @@
       if(!Number.isFinite(now))return this.active;
       if(!this.active){this.last=null;return false;}
       if(!this.ensure()){this.clear();return false;}
-      const dt=this.last===null?1/60:clamp((now-this.last)/1000,0,.05);this.last=now;
+      now = Math.max(now, this.last ?? now);
+      this.last = now;
       for(let i=this.timers.length-1;i>=0;i--)if(this.timers[i].at<=now){const t=this.timers[i];this.timers.splice(i,1);if(now-t.at<=LATE_EFFECT_MS)t.run();}
       const g=this.ctx;g.clearRect(0,0,this.w,this.h);
-      // Clamp physics integration, not visual lifetime: stale effects must
-      // expire after a stall instead of replaying in slow motion on recovery.
-      for(let i=this.parts.length-1;i>=0;i--){const p=this.parts[i];p.life=Math.max(0,now-p.born);if(p.life>=p.max){this.parts.splice(i,1);continue;}
-        p.vx*=p.drag;p.vy=p.vy*p.drag+p.grav*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;const f=p.life/p.max;
+      // Compact in place while keeping reverse draw order and insertion order.
+      let particleStart = this.parts.length;
+      for(let i=this.parts.length-1;i>=0;i--){
+        const p=this.parts[i], age=Math.max(0,now-p.born);
+        if(age>=p.max)continue;
+        advanceParticle(p, age - p.life);
+        p.life = age;
+        this.parts[--particleStart] = p;
+        const f=p.life/p.max;
         g.globalCompositeOperation=p.add?"lighter":"source-over";g.globalAlpha=(1-f)*p.alpha;
         if(p.kind==="smoke"){const r=p.size+p.grow*f;this.orb(g,p.x,p.y,r,p.color,p.color);}
         else if(p.kind==="streak"){g.strokeStyle=p.color;g.lineWidth=p.size;g.lineCap="round";g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-p.vx*.03,p.y-p.vy*.03);g.stroke();}
         else if(p.kind==="plus"){g.fillStyle=p.color;const s=p.size;g.fillRect(p.x-s,p.y-s/3,s*2,s*2/3);g.fillRect(p.x-s/3,p.y-s,s*2/3,s*2);}
         else{g.fillStyle=p.color;g.beginPath();g.arc(p.x,p.y,p.size*(1-f*.5),0,TAU);g.fill();}
+      }
+      if (particleStart > 0) {
+        this.parts.copyWithin(0, particleStart);
+        this.parts.length -= particleStart;
       }
       for(let i=this.rings.length-1;i>=0;i--){const r=this.rings[i];r.life=Math.max(0,now-r.born);if(r.life>=r.max){this.rings.splice(i,1);continue;}
         const f=r.life/r.max,e=1-Math.pow(1-f,3),rad=lerp(r.r0,r.r1,e);g.globalCompositeOperation="lighter";g.globalAlpha=1-f;
@@ -216,8 +253,12 @@
       const f=b.life/b.max,grow=clamp(b.life/60,0,1),fade=f<.8?1:1-(f-.8)/.2,fl=.86+Math.sin(b.life*.09)*.08+rnd(-.05,.05);
       const ex=lerp(b.x0,b.x1,grow),ey=lerp(b.y0,b.y1,grow);
       g.globalCompositeOperation="lighter";g.lineCap="round";
-      for(const[w,c,a]of[[b.w*3.2,b.c0,.16],[b.w*1.7,b.c0,.42],[b.w*.9,b.c1,.9],[b.w*.35,"#ffffff",1]]){
-        g.globalAlpha=a*fade*fl;g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(b.x0,b.y0);g.lineTo(ex,ey);g.stroke();}
+      for (let index = 0; index < BEAM_WIDTHS.length; index++) {
+        g.globalAlpha = BEAM_OPACITIES[index] * fade * fl;
+        g.strokeStyle = index < 2 ? b.c0 : index === 2 ? b.c1 : "#ffffff";
+        g.lineWidth = b.w * BEAM_WIDTHS[index];
+        g.beginPath();g.moveTo(b.x0,b.y0);g.lineTo(ex,ey);g.stroke();
+      }
       g.globalAlpha=fade;this.orb(g,b.x0,b.y0,b.w*2.6,"#fff",b.c1);
       if(grow>=1)this.orb(g,ex,ey,b.w*3.2*fl,"#fff",b.c1);
     }

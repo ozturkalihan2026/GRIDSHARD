@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from .competition_control import competition_eligible, launch_status
+from .competition_control import player_features_eligible, launch_status
 from .competition_cycle import weekly_cycle
 from datetime import datetime, timezone
 
@@ -275,7 +275,7 @@ class PlayerProgressionService:
             if (
                 updated.weekly_tournament_registered_period == weekly_period
                 and contributes_to_weekly_tournament(state.match_type)
-                and competition_eligible(player_id)
+                and player_features_eligible(player_id)
                 and self.weekly_active(completed_at)
             ):
                 if updated.weekly_tournament_period != weekly_period:

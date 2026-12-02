@@ -35,7 +35,14 @@ TICK_MS = 1000 // TICK_RATE
 DEFAULT_MAX_PENDING_COMMANDS = 128
 DEFAULT_MAX_PENDING_COMMANDS_PER_PLAYER = 32
 DEFAULT_MAX_COMMANDS_PER_TICK = 32
-
+MAX_COMMAND_TEXT_LENGTH = 160
+BATTLE_EMOJI_COOLDOWN_MS = 3_000
+COMMAND_PAYLOAD_FIELDS = {
+    "deploy_module": ("definition_id",),
+    "use_core_power": ("request_id", "target_module_id"),
+    "send_battle_emoji": ("emoji_id",),
+    "forfeit_battle": (),
+}
 
 MAX_ACTIVE_MODULES = 15  # Core + 14 deployable cells.
 DESTROYED_CELL_DEBRIS_DURATION_MS = 3_000
@@ -237,7 +244,20 @@ class BattleEngine:
             raise CommandRejected(
                 "Oyuncunun bekleyen komut sınırı aşıldı."
             )
-        self._command_queue.append(command)
+        if not isinstance(command.kind, str) or not 0 < len(command.kind) <= MAX_COMMAND_TEXT_LENGTH:
+            raise CommandRejected("Geçersiz savaş komutu türü.")
+        if not isinstance(command.payload, dict):
+            raise CommandRejected("Savaş komutu verisi nesne olmalıdır.")
+        # Retain only the command's scalar inputs in the queue and event log.
+        payload = {}
+        for name in COMMAND_PAYLOAD_FIELDS.get(command.kind, ()):
+            if name not in command.payload or command.payload[name] is None:
+                continue
+            value = command.payload[name]
+            if not isinstance(value, str) or len(value) > MAX_COMMAND_TEXT_LENGTH:
+                raise CommandRejected(f"Geçersiz savaş komutu alanı: {name}")
+            payload[name] = value
+        self._command_queue.append(replace(command, payload=payload))
 
     @property
     def pending_command_count(self) -> int:
@@ -566,6 +586,8 @@ class BattleEngine:
         loser_player_id: str | None,
         is_draw: bool,
         reason: str,
+        *,
+        at_tick_end: bool = True,
     ) -> None:
         if self.state.status == BattleStatus.FINISHED:
             return
@@ -584,9 +606,7 @@ class BattleEngine:
         self.state.loser_player_id = loser_player_id
         self.state.is_draw = is_draw
         self.state.finish_reason = reason
-        self.state.finished_at_ms = (
-            self.state.elapsed_ms + TICK_MS
-        )
+        self.state.finished_at_ms = self.state.elapsed_ms + (TICK_MS if at_tick_end else 0)
         self.state.result_summary = {
             player_id: {
                 **summary_to_dict(summary),
@@ -656,6 +676,8 @@ class BattleEngine:
                     "persistent_effects",
                 ):
                     collection = getattr(module, collection_name)
+                    if not collection:
+                        continue
                     expired = [
                         effect_id
                         for effect_id, effect in collection.items()
@@ -673,6 +695,8 @@ class BattleEngine:
                             },
                         )
 
+                if not module.cooldowns_ready_at_ms:
+                    continue
                 ready_cooldowns = [
                     cooldown_id
                     for cooldown_id, ready_at_ms in module.cooldowns_ready_at_ms.items()
@@ -758,6 +782,7 @@ class BattleEngine:
             loser_player_id=player_id,
             is_draw=False,
             reason="player_forfeit",
+            at_tick_end=False,
         )
 
 
@@ -767,7 +792,7 @@ class BattleEngine:
         allowed = set(player.battle_emoji_ids) | {player.selected_battle_emoji_id}
         if not emoji_id or emoji_id == "none" or emoji_id not in allowed:
             raise CommandRejected("Kazanılmış bir savaş emojisi gerekli.")
-        if self.state.elapsed_ms - player.last_battle_emoji_at_ms < 3000:
+        if self.state.elapsed_ms - player.last_battle_emoji_at_ms < BATTLE_EMOJI_COOLDOWN_MS:
             raise CommandRejected("Savaş emojisi yeniden kullanım beklemesinde.")
         player.last_battle_emoji_at_ms = self.state.elapsed_ms
         self._emit(

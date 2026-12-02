@@ -1769,6 +1769,7 @@
     "event.team_rules": {tr:"Takım lideri ücretsiz kaydeder. Kayıt dönemin ilk üç günü, eşleşme 4. gün, savaşlar 5–7. günlerdedir. Katkı koşulu ve savaş saatleri bu dönemin turnuva ekranında gösterilir.", en:"The team leader registers for free. Registration is on the first three days of the period, pairing on day 4 and battles on days 5–7. This period's tournament screen shows contribution requirements and battle times."},
     "event.joined_upper": {tr:"TURNUVAYA KATILDIN", en:"TOURNAMENT JOINED"},
     "event.unranked_account": {tr:"DERECESİZ HESAP", en:"UNRANKED ACCOUNT"},
+    "event.outside_rankings": {tr:"Sıralama dışı", en:"Outside rankings"},
     "event.unranked_registration": {tr:"Derecesiz hesaplar turnuvalara kaydolamaz.", en:"Unranked accounts cannot enter tournaments."},
     "event.duration": {tr:"SÜRE", en:"DURATION"},
     "event.your_rank": {tr:"SIRAN", en:"YOUR RANK"},

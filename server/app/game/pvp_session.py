@@ -6,7 +6,7 @@ import time
 from math import ceil
 from typing import Callable
 
-from .engine import INACTIVITY_FORFEIT_MS, BattleEngine
+from .engine import INACTIVITY_FORFEIT_MS, TICK_MS, BattleEngine
 from . import current_storm
 from .ai_archetypes import normalize_ai_archetype_id
 from .models import BattleCommand, BattleState, BattleStatus, ModuleStatus
@@ -21,6 +21,7 @@ from .tutorial import ACK_COMMAND as TUTORIAL_ACK_COMMAND, deck_supports_tutoria
 
 
 MAX_PVP_PLAYERS = 2
+RECENT_LOCAL_COMMAND_LIMIT = 256
 _IMMUTABLE_EVENT_VALUE_TYPES = frozenset({str, int, float, bool, type(None)})
 
 OWNER_ONLY_EVENT_TYPES = frozenset({
@@ -64,7 +65,7 @@ def module_signature_badges(player,module,elapsed_ms):
         if count:badges.append({'kind':'repeat','value':count,'max':4})
     from .battle_actions_v2 import params
     from .operations import module_is_operational
-    if module.definition.id=='phase_armor' and module_is_operational(module) and elapsed_ms%max(100,module.definition.cooldown_ms)<params(module)['phase_ms']:
+    if module.definition.id=='phase_armor' and module_is_operational(module) and elapsed_ms%max(TICK_MS,module.definition.cooldown_ms)<params(module)['phase_ms']:
         badges.append({'kind':'phase'})
     if state.get('v2_windup'):badges.append({'kind':'lock'})
     if state.get('v2_damage_charge'):badges.append({'kind':'boost','value':round(state['v2_damage_charge']['value']*100)})
@@ -95,6 +96,7 @@ class PvPPlayerSlot:
     acknowledged_event_cursor: int = 0
     setup_submitted: bool = False
     ready: bool = False
+    recent_local_command_ids: dict[str, None] = field(default_factory=dict)
 
 
 @dataclass(slots=True)
@@ -474,6 +476,23 @@ class PvPSessionService:
             raise PvPSessionError(str(exc)) from exc
         self._touch(session)
 
+    def submit_local_command(
+        self,
+        session_id: str,
+        player_id: str,
+        command: BattleCommand,
+        request_id: str | None,
+    ) -> None:
+        slot = self.get_session(session_id).slot_for(player_id)
+        recent = slot.recent_local_command_ids
+        if request_id is not None and request_id in recent:
+            return
+        self.submit_command(session_id, player_id, command)
+        if request_id is not None:
+            recent[request_id] = None
+            if len(recent) > RECENT_LOCAL_COMMAND_LIMIT:
+                del recent[next(iter(recent))]
+
     def submit_sequenced_command(
         self,
         session_id: str,
@@ -530,6 +549,8 @@ class PvPSessionService:
             raise PvPSessionError(
                 "PvP maçı henüz tamamlanmadı."
             )
+        if session.result_delivery_pending:
+            raise PvPSessionError("PvP maç sonucu hazırlanıyor.")
 
         return {
             "session_id": session_id,

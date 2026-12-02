@@ -27,51 +27,31 @@ def has_living_attack_module(player: PlayerBattleState) -> bool:
     )
 
 
-def selectable_targets(player: PlayerBattleState) -> list[BattleModule]:
-    active = [
-        module
-        for module in player.modules.values()
-        if module_is_present(module)
-    ]
-
-    normal_targets = [
-        module
-        for module in active
-        if module.definition.id != "core"
-    ]
-    if normal_targets:
-        return sorted(
-            normal_targets,
-            key=lambda module: (
-                TARGET_CATEGORY_PRIORITY.get(
-                    module.definition.category,
-                    len(TARGET_CATEGORY_PRIORITY),
-                ),
-                # Powered barriers retain their established precedence, but
-                # only inside the defense class selected by the canonical
-                # class order above.
-                0
-                if (
-                    module.definition.id == "barrier"
-
-                )
-                else 1,
-                module.instance_id,
-            ),
-        )
-
-    core_targets = [
-        module
-        for module in active
-        if module.definition.id == "core"
-    ]
-    return sorted(
-        core_targets,
-        key=lambda module: module.instance_id,
+def _target_priority(module: BattleModule) -> tuple[int, int, str]:
+    definition = module.definition
+    if definition.id == "core":
+        return len(TARGET_CATEGORY_PRIORITY) + 1, 0, module.instance_id
+    return (
+        TARGET_CATEGORY_PRIORITY.get(definition.category, len(TARGET_CATEGORY_PRIORITY)),
+        0 if definition.id == "barrier" else 1,
+        module.instance_id,
     )
 
 
+def selectable_targets(player: PlayerBattleState) -> list[BattleModule]:
+    targets = sorted(
+        (module for module in player.modules.values() if module_is_present(module)),
+        key=_target_priority,
+    )
+    # Multi-target abilities cannot reach the core through a living module.
+    return [target for target in targets if target.definition.id != "core"] if (
+        targets and targets[0].definition.id != "core"
+    ) else targets
+
+
 def select_target(player: PlayerBattleState) -> BattleModule | None:
-    # Süre Çekirdeği hedefe açmaz; hedef sırası her zaman modüller, sonra Çekirdek.
-    targets = selectable_targets(player)
-    return targets[0] if targets else None
+    return min(
+        (module for module in player.modules.values() if module_is_present(module)),
+        key=_target_priority,
+        default=None,
+    )

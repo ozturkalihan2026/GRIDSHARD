@@ -131,3 +131,33 @@ test("repeated battles release callbacks and unavailable surfaces clear effects"
   assert.equal(f.tick(200_000), false);
   for (const key of queues) assert.equal(f.fx[key].length, 0);
 });
+
+test("particle motion matches 60 Hz reference steps at 15, 30 and 120 FPS", () => {
+  for (const drag of [1, .98]) {
+    const initial = {vx:120, vy:-80, grav:500, drag, max:1000};
+    let x = 10, y = 20, {vx, vy} = initial;
+    for (let i = 0; i < 24; i++) {
+      vx *= drag;
+      vy = vy * drag + initial.grav / 60;
+      x += vx / 60;
+      y += vy / 60;
+    }
+    for (const fps of [15, 30, 60, 120]) {
+      const {fx, tick} = fixture();
+      fx.spark(10, 20, initial);
+      for (let frame = 1; frame <= fps * .4; frame++) tick(frame * 1000 / fps);
+      const particle = fx.parts[0];
+      for (const [key, expected] of Object.entries({x, y, vx, vy})) {
+        assert.ok(Math.abs(particle[key] - expected) < 1e-8, `${fps} Hz ${key}`);
+      }
+    }
+  }
+});
+
+test("expired particles are removed in place without changing survivor order", () => {
+  const {fx, tick} = fixture();
+  for (const max of [10, 100, 10, 100, 10]) fx.spark(0, 0, {max});
+  const survivors = [fx.parts[1], fx.parts[3]];
+  tick(30);
+  assert.deepEqual(fx.parts, survivors);
+});

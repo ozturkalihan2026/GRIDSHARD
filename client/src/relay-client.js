@@ -388,7 +388,9 @@
       const payload = message.payload || {};
 
       if (message.type === "error") {
-        this.phase = PVP_PHASE.ERROR;
+        if (this.phase !== PVP_PHASE.BATTLE && this.phase !== PVP_PHASE.FINISHED) {
+          this.phase = PVP_PHASE.ERROR;
+        }
         this.lastError = payload.message || "PvP sunucu hatası.";
         return { ok: false, reason: this.lastError };
       }
@@ -484,9 +486,11 @@
     }
 
     applySnapshot(snapshot) {
+      if (snapshot.session_id && this.sessionId && snapshot.session_id !== this.sessionId) return false;
       const revision = Number(snapshot.snapshot_revision || snapshot.tick || 0);
       const currentRevision = Number(this.snapshot?.snapshot_revision || this.snapshot?.tick || 0);
       if (revision < currentRevision || (this.phase === PVP_PHASE.FINISHED && snapshot.status !== "finished")) return false;
+      if (this.snapshot?.status === "finished" && !this.snapshot.result_delivery_pending && snapshot.result_delivery_pending) return false;
       this.snapshot = snapshot;
       this.snapshotRevision = Math.max(
         this.snapshotRevision,
@@ -890,6 +894,8 @@
     SETTINGS: "settings",
   });
 
+  const MAX_APP_SCREEN_HISTORY = 64;
+
   class RelayAppRouter {
     constructor() {
       this.currentScreen = APP_SCREEN.MENU;
@@ -909,6 +915,7 @@
 
       if (screen !== this.currentScreen) {
         this.history.push(this.currentScreen);
+        if (this.history.length > MAX_APP_SCREEN_HISTORY) this.history.shift();
       }
 
       this.currentScreen = screen;
@@ -919,14 +926,7 @@
     }
 
     goMenu() {
-      if (this.currentScreen !== APP_SCREEN.MENU) {
-        this.history.push(this.currentScreen);
-      }
-      this.currentScreen = APP_SCREEN.MENU;
-      return {
-        ok: true,
-        screen: APP_SCREEN.MENU,
-      };
+      return this.go(APP_SCREEN.MENU);
     }
 
     back() {
@@ -2446,12 +2446,15 @@
         statistics: null,
         settings: null,
       };
+      this.reads = {};
+      this.mutations = {};
     }
 
     async loadProfile() {
       return this._load(
         "profile",
         `/profile/${encodeURIComponent(this.playerId)}`,
+        () => this.profileState.profile,
         (payload) =>
           this.profileState
             .applyProfile(payload)
@@ -2462,6 +2465,7 @@
       return this._load(
         "statistics",
         `/statistics/${encodeURIComponent(this.playerId)}`,
+        () => this.statisticsState.statistics,
         (payload) =>
           this.statisticsState
             .applyStatistics(payload)
@@ -2472,6 +2476,7 @@
       return this._load(
         "settings",
         `/settings/${encodeURIComponent(this.playerId)}`,
+        () => this.settingsState.settings,
         (payload) =>
           this.settingsState
             .applySettings(payload)
@@ -2491,7 +2496,10 @@
             "Görünen oyuncu adı boş olamaz.",
         };
       }
+      return this._queueMutation("profile", () => this._saveDisplayName(normalized));
+    }
 
+    async _saveDisplayName(normalized) {
       this.status.profile =
         REMOTE_DATA_STATUS.LOADING;
       this.errors.profile = null;
@@ -2549,7 +2557,10 @@
           reason: "Bilinmeyen sezon ödülü.",
         };
       }
+      return this._queueMutation("profile", () => this._claimEngagementReward(kind, id, requestId, missionContext));
+    }
 
+    async _claimEngagementReward(kind, id, requestId, missionContext) {
       this.status.profile = REMOTE_DATA_STATUS.LOADING;
       this.errors.profile = null;
 
@@ -2593,6 +2604,10 @@
     }
 
     async saveSettings(patch) {
+      return this._queueMutation("settings", () => this._saveSettings(patch));
+    }
+
+    async _saveSettings(patch) {
       this.status.settings =
         REMOTE_DATA_STATUS.LOADING;
       this.errors.settings = null;
@@ -2652,11 +2667,32 @@
       };
     }
 
+    _queueMutation(key, run) {
+      const previous = this.mutations[key];
+      const request = previous ? previous.then(run, run) : run();
+      // A read started before this write must not overwrite its response.
+      delete this.reads[key];
+      this.mutations[key] = request;
+      return request.finally(() => {
+        if (this.mutations[key] === request) delete this.mutations[key];
+      });
+    }
+
     async _load(
       key,
       path,
+      readState,
       apply
     ) {
+      const mutation = this.mutations[key];
+      if (mutation) {
+        await mutation;
+        return this._load(key, path, readState, apply);
+      }
+      const before = readState();
+      const ticket = {};
+      this.reads[key] = ticket;
+      const isCurrent = () => this.reads[key] === ticket && readState() === before;
       this.status[key] =
         REMOTE_DATA_STATUS.LOADING;
       this.errors[key] = null;
@@ -2666,6 +2702,7 @@
           await this.requestJson(
             path
           );
+        if (!isCurrent()) return { ok:false, stale:true };
         apply(payload);
         this.status[key] =
           REMOTE_DATA_STATUS.READY;
@@ -2675,6 +2712,7 @@
           payload,
         };
       } catch (error) {
+        if (!isCurrent()) return { ok:false, stale:true };
         this.status[key] =
           REMOTE_DATA_STATUS.ERROR;
         this.errors[key] =
@@ -2687,6 +2725,12 @@
           reason:
             this.errors[key],
         };
+      } finally {
+        if (this.reads[key] === ticket) {
+          delete this.reads[key];
+          // A separate confirmed write may have installed this state.
+          if (this.status[key] === REMOTE_DATA_STATUS.LOADING) this.status[key] = REMOTE_DATA_STATUS.READY;
+        }
       }
     }
   }

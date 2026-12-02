@@ -14,7 +14,7 @@ import re
 
 from . import free_economy_rewards as economy, version
 from .arena_canon import arena_index_for_rating, unlocked_reward_module_ids
-from .competition_control import competition_eligible
+from .competition_control import player_features_eligible
 from .module_roster import MODULE_SPECS
 from .reward_definitions import fingerprint, seal, _version
 
@@ -229,7 +229,7 @@ def preview(profile, catalog, identity, revision, *, moment, secret):
     delivery is implied by a preview. SHOP-02 revalidates this snapshot.
     """
     row = catalog.offer(identity, revision, moment=moment)
-    if not competition_eligible(profile.player_id):
+    if not player_features_eligible(profile.player_id):
         raise ShopOfferError('account_ineligible', 'Bu hesap teklif için uygun değil.')
     if arena_index_for_rating(max(profile.rating, profile.highest_rating)) < row['minimum_arena']:
         raise ShopOfferError('arena_locked', 'Teklifin arena şartı henüz açılmadı.')

@@ -118,6 +118,23 @@ test("windup does not fabricate a shot",()=>{
   s.motion.tick();s.setTime(310);s.motion.tick();s.setTime(500);s.motion.tick();
   assert.ok(s.draws.every(x=>x.phase!=="work"));
 });
+
+test("windup follows the server deadline when events arrive in a delayed batch", () => {
+  const s = setup();
+  s.setTime(5000);
+  const base = {player_id:"own", module_id:"same", target_player_id:"rival", target_module_id:"same"};
+  s.receive([
+    s.event("attack_windup_started", {...base, ready_at_ms:1320, windup_ms:400}),
+    s.event("module_cooldown_ready", {}, 1200),
+  ]);
+  const pose = () => s.draws.filter(draw => draw.key === '["own","same"]').at(-1);
+  s.motion.tick(5000);
+  assert.equal(pose().phase, "aim");
+  assert.equal(pose().aimProgress, .625);
+  s.motion.tick(5121);
+  assert.equal(pose().phase, "recover");
+  assert.ok(s.draws.every(draw => draw.phase !== "work"));
+});
 test("duplicate, old and out-of-order snapshot events are not replayed",()=>{
   const s=setup();s.receive([s.attack()]);s.motion.tick();
   const start=[...s.motion.actions.values()][0].start;

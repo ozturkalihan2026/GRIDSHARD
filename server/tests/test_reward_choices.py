@@ -83,11 +83,33 @@ def test_excluded_battles_never_progress(clock,mode,reason,owner):
     assert not p.reward_choice_state
 
 
-def test_owner_and_old_runtime_are_excluded_and_no_login_counts(clock,monkeypatch):
-    p=profile();monkeypatch.setenv('GRIDSHARD_OWNER_PLAYER_ID','a')
+def test_old_runtime_is_excluded_and_no_login_counts(clock,monkeypatch):
+    p=profile()
+    monkeypatch.setattr(version,'VERSION','2.4.0')
     assert earn(p,clock[0]) is None and not p.reward_choice_state
-    monkeypatch.delenv('GRIDSHARD_OWNER_PLAYER_ID');monkeypatch.setattr(version,'VERSION','2.4.0')
-    assert earn(p,clock[0]) is None and not p.reward_choice_state
+
+
+def test_hidden_owner_earns_and_claims_once_when_public_rollout_opens(clock, monkeypatch):
+    p = profile('owner')
+    monkeypatch.setenv('GRIDSHARD_OWNER_PLAYER_ID', p.player_id)
+    monkeypatch.setenv('GRIDSHARD_UNRANKED_PLAYER_IDS', p.player_id)
+    with monkeypatch.context() as before_release:
+        before_release.delenv('GRIDSHARD_FREE_ECONOMY_FROM')
+        assert not choices.view(p, moment=clock[0])['earning_enabled']
+        assert choices.view(p, moment=clock[0])['opens_in_season'] == 2
+        assert earn(p, clock[0]) is None
+        assert not p.reward_choice_state
+    assert choices.view(p, moment=clock[0])['earning_enabled']
+    assert choices.view(p, moment=clock[0])['opens_in_season'] is None
+    assert choices.view(profile(), moment=clock[0])['earning_enabled']
+    identity = earn(p, clock[0])
+    assert identity
+    assert battle(p, 'extra', clock[0]) is None
+    receipt = choices.claim(p, identity, 'attack', request_id='owner-crate', moment=clock[0])
+    assert receipt['rewards']['module_shards'] > 0
+    assert not choices.view(p, moment=clock[0])['pending']
+    monkeypatch.setattr(choices, 'paused', lambda _: True)
+    assert not choices.view(p, moment=clock[0])['earning_enabled']
 
 
 def test_earned_options_survive_pool_secret_catalog_and_rollout_changes(clock,monkeypatch):

@@ -1,5 +1,6 @@
 from app.game.engine import BattleEngine
 from app.game.models import (
+    BattleCommand,
     BattleState,
     BattleStatus,
     ModuleStatus,
@@ -91,3 +92,14 @@ def test_match_end_does_not_pause_before_core_is_destroyed():
     engine=base_engine()
     engine._evaluate_battle_end()
     assert engine.state.status==BattleStatus.RUNNING
+
+
+def test_forfeit_result_and_board_freeze_on_the_same_tick():
+    engine = base_engine()
+    engine.step()
+    elapsed = engine.state.elapsed_ms
+    engine.enqueue_command(BattleCommand("a", "forfeit_battle"))
+    engine.step()
+    assert engine.state.elapsed_ms == elapsed
+    assert engine.state.finished_at_ms == elapsed
+    assert engine.state.events[-1].data["finished_at_ms"] == elapsed

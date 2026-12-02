@@ -72,8 +72,9 @@ def tick_effects(e):
 def use(e,side,payload):
     from .engine import CommandRejected
     from .battle_actions_v2 import heal,live
-    p=e.state.players[side];core=core_of(p);request=str(payload.get('request_id') or '')
-    if not request:raise CommandRejected('Çekirdek gücü istek kimliği gerekli.')
+    p=e.state.players[side];core=core_of(p);request=payload.get('request_id')
+    if not isinstance(request, str) or not request.strip():
+        raise CommandRejected('Çekirdek gücü istek kimliği gerekli.')
     if request in p.consumed_core_power_request_ids:return
     if not core or core.hp<=0 or core.status!=ModuleStatus.ACTIVE:raise CommandRejected('Çekirdek etkin değil.')
     if p.core_power_charge<99.999:raise CommandRejected('Çekirdek gücü henüz hazır değil.')

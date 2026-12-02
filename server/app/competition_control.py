@@ -134,10 +134,21 @@ def released_season_content(season_id, moment=None):
     return launch['active'] and launch.get('season_number') == period['season_number']
 
 
+def _human_player(player_id, *, is_bot=False):
+    return bool(player_id) and not is_bot and not str(player_id).startswith(('bot_a', 'bot_b'))
+
+
 def competition_eligible(player_id, *, is_bot=False):
+    """Eligibility for individual standings and rank-based rewards."""
     excluded = {p.strip() for p in os.environ.get("GRIDSHARD_UNRANKED_PLAYER_IDS", "").split(",") if p.strip()}
-    excluded.add(os.environ.get("GRIDSHARD_OWNER_PLAYER_ID", "").strip())
-    return not is_bot and not str(player_id).startswith(('bot_a', 'bot_b')) and str(player_id) not in excluded
+    return _human_player(player_id, is_bot=is_bot) and not owner_account(player_id) and str(player_id) not in excluded
+
+
+def player_features_eligible(player_id, *, is_bot=False):
+    """The configured owner plays while remaining outside individual rankings."""
+    return _human_player(player_id, is_bot=is_bot) and (
+        owner_account(player_id) or competition_eligible(player_id)
+    )
 
 
 def first_season_bots(moment=None, *, period_id=None, team=False):

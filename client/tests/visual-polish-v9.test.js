@@ -17,12 +17,13 @@ const find=(node,name)=>node.className===name?node:node.children.map(c=>find(c,n
 function fixture(messages=[],{open=false}={}){
   const read=new Set(),marks=[],requests=[],applied=[],reveals=[],status=new Element("p");let failId=null;
   const context=vm.createContext({document:{createElement:t=>new Element(t),getElementById:id=>id==="reward-inbox-status"?status:null},
-    participantPlayerId:"own",activeInboxTab:"battle",inboxExpanded:new Set(),inboxReadStore:{has:k=>read.has(k),mark:k=>read.add(k)},
+    participantPlayerId:"own",navigationRevision:0,pendingEngagementClaims:new Set(),metaProgressionState:null,
+    activeInboxTab:"battle",inboxExpanded:new Set(),inboxReadStore:{has:k=>read.has(k),mark:k=>read.add(k)},
     inboxClaimBusy:false,inboxDismissBusy:false,inboxMutationVersion:0,rewardInboxState:{messages},
     localizedUiText:s=>s,uiLocale:()=>"tr-TR",markInboxNoticesSeen:ids=>marks.push(ids),dismissInboxMessages:()=>{},
     createInboxCardMeta:()=>new Element("div"),createRewardChestButton:()=>new Element("button"),
     profileState:{applyProfile:p=>applied.push(p)},renderRewardInbox:()=>{},renderProfileSummary:()=>{},loadMetaProgression:async()=>{},loadRewardInbox:async()=>{},
-    showChestOpening:args=>reveals.push({kind:"opening",args}),showChestReveal:args=>reveals.push({kind:"single",args}),
+    showChestOpening:args=>{reveals.push({kind:"opening",args});return ()=>true;},showChestReveal:args=>reveals.push({kind:"single",args}),
     showBulkChestReveal:args=>reveals.push({kind:"bulk",args}),showChestFailure:args=>reveals.push({kind:"failure",args}),
     showClaimedChest:()=>{},triggerGridshardCue:()=>{},matchMedia:()=>({matches:true}),
     requestJsonWithDeadline:async(url,options)=>{
@@ -165,7 +166,7 @@ test("every season container opens/reveals now; only explicit nested chests get 
       season_reward_receipt:{...reward,circuit_credits:125},
       ...(kind==="tiers"?{season_chest_delivery:deliveries[0]||null}:{season_chest_deliveries:deliveries}),
     }})};
-    f.context.showChestOpening=options=>shown.push({kind:"opening",options});
+    f.context.showChestOpening=options=>{shown.push({kind:"opening",options});return ()=>true;};
     f.context.showChestReveal=receipt=>shown.push({kind:"reveal",receipt});
     f.context.showChestFailure=()=>assert.fail("Successful season reward must reveal contents");
     f.context.renderRemoteDataStatus=()=>{};
@@ -201,11 +202,32 @@ test("daily rewards render from the receipt while collection and inbox refresh i
   assert.equal(button.disabled,true);
   assert.equal((await Promise.race([claim,new Promise(resolve=>setImmediate(resolve))]))?.ok,true);
   assert.equal(f.status.textContent,"");
-  assert.deepEqual(f.context.metaProgressionState,{circuit_credits:48,flux_shards:5});
+  assert.deepEqual({...f.context.metaProgressionState},{circuit_credits:48,flux_shards:5});
   assert.deepEqual(events,["balance","profile"]);
   finishCollection();
   await collection;
   assert.deepEqual(events,["balance","profile","inbox"]);
+});
+
+test("a detached season claim keeps its confirmation and releases the duplicate guard without reopening the dialog", async () => {
+  const f = fixture();
+  let complete, sent = 0;
+  f.context.accountDataLoader = {claimEngagementReward:() => {
+    sent++;
+    return new Promise(resolve => { complete = resolve; });
+  }};
+  f.context.profileState.viewModel = () => ({engagement:{season_id:"s3"}});
+  f.context.loadMetaProgression = () => new Promise(() => {});
+  f.context.renderRemoteDataStatus = () => {};
+  vm.runInContext(between("  async function claimEngagementReward(","  async function saveProfileDisplayName("),f.context);
+  const claim = f.context.claimEngagementReward("tiers", 1, new Element("button"));
+  assert.equal((await f.context.claimEngagementReward("tiers", 1, new Element("button"))).pending, true);
+  assert.equal(sent, 1);
+  f.context.navigationRevision++;
+  complete({ok:true, payload:{season_chest_receipt:{definition_id:"field_3h"}}});
+  assert.equal((await claim).ok, true);
+  assert.deepEqual(f.reveals.map(item => item.kind), ["opening"]);
+  assert.equal(f.context.pendingEngagementClaims.size, 0);
 });
 
 test("collected arena rewards remain colorful without enabling another claim; leaderboard is one row",()=>{

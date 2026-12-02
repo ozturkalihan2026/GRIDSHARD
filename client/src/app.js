@@ -478,6 +478,7 @@
       requestJson: requestJsonWithDeadline,
     });
   let metaProgressionState = null;
+  const metaProgressionReads = createViewReadOwner(() => metaProgressionState);
   // Modülün adı yalnız "Onarım"dır; eski sunucu verisi "Onarım Modülü" gönderir.
   function withCanonicalModuleNames(state) {
     for (const item of state?.module_collection || []) {
@@ -491,6 +492,7 @@
   }
   // Gerçek para mağazası (/store): ürünler, sağlayıcılar, geçiş ve premium durumu.
   let storeState = null;
+  const storeReads = createViewReadOwner(() => storeState);
   let purchaseInFlight = false;
   const pendingPurchaseIds = new Map();
   // Mağazada ödenmiş ama sunucuya henüz işlenmemiş alımlar (ürün → alım bilgisi).
@@ -1047,7 +1049,8 @@
     navigationTasks.clear();
     navigationSettleUntil = performance.now() + NAVIGATION_SETTLE_MS;
     hideRewardPreview();
-    for(const id of ["module-detail-dialog","core-detail-dialog","chest-odds-dialog","battle-pool-preset-dialog"]){
+    for(const id of ["module-detail-dialog","core-detail-dialog","chest-odds-dialog","battle-pool-preset-dialog",
+      "shop-offer-dialog","reward-inbox-dialog","chest-reveal-dialog","engineer-case-dialog"]){
       const dialog=document.getElementById(id);
       if(dialog?.open)dialog.close?.();
     }
@@ -1056,6 +1059,7 @@
   }
 
   function afterNavigationSettle(task) {
+    if (document.hidden) return;
     const wait = navigationSettleUntil - performance.now();
     if (wait <= 0) task();
     else {
@@ -1179,9 +1183,11 @@
       rewards: "season",
     })[screen];
     if (!section) return { ok: true, skipped: true };
+    const playerId = participantPlayerId;
+    const before = profileState.profile;
     try {
       const profile = await requestJsonWithDeadline(
-        `/profile/${encodeURIComponent(participantPlayerId)}/notifications/${encodeURIComponent(section)}/seen`,
+        `/profile/${encodeURIComponent(playerId)}/notifications/${encodeURIComponent(section)}/seen`,
         {
           method: "POST",
           credentials: "same-origin",
@@ -1189,7 +1195,9 @@
         },
         12000
       );
-      profileState.applyProfile(profile);
+      if (playerId !== participantPlayerId) return { ok:false, stale:true };
+      if (profileState.profile === before) profileState.applyProfile(profile);
+      else await accountDataLoader.loadProfile();
       return { ok: true };
     } catch (_error) {
       // A failed acknowledgement intentionally leaves the dot visible. The
@@ -1230,15 +1238,18 @@
   }
 
   async function loadMetaProgression({required = false, afterSettle = false} = {}) {
+    const ticket = metaProgressionReads.begin();
     try {
       const {response, payload} = await fetchWithDeadline(
-        `/profile/${encodeURIComponent(participantPlayerId)}/meta-progression`,
+        `/profile/${encodeURIComponent(ticket.playerId)}/meta-progression`,
         { cache: "no-store" },
         30000,
         async response => ({response, payload:response.ok ? await response.json() : null})
       );
       if (!response.ok) throw new Error("Koleksiyon yüklenemedi.");
-      metaProgressionState = withCanonicalModuleNames(payload);
+      if (!metaProgressionReads.commit(ticket, () => {
+        metaProgressionState = withCanonicalModuleNames(payload);
+      })) return metaProgressionState;
       gridshardAudioDirector?.setFollowupSeasonMusic?.(payload.followup_season_active === true);
       gridshardAudioDirector?.setExpeditionMenuMusic?.(payload.expedition_music_available === true);
       const repair = repairBattleDeckAgainstCollection();
@@ -1246,6 +1257,7 @@
         await persistBattlePoolDefinitionIds(repair.definitionIds);
       }
     } catch (_error) {
+      if (!metaProgressionReads.isCurrent(ticket)) return metaProgressionState;
       if (required) throw _error;
       metaProgressionState ||= fallbackMetaProgression();
       for (const id of ["module-action-status", "shop-action-status"]) {
@@ -1253,7 +1265,7 @@
         if (status) status.textContent = "Hesap verileri yüklenemedi. Sunucu bağlantısını kontrol edip sayfayı yenile.";
       }
     }
-    if (afterSettle) afterNavigationSettle(() => renderMetaHubScreens({defer:true}));
+    if (afterSettle && !document.hidden) afterNavigationSettle(() => renderMetaHubScreens({defer:true}));
     else renderMetaHubScreens({defer:true});
     return metaProgressionState;
   }
@@ -4081,7 +4093,9 @@
     if (kicker) {
       kicker.hidden = !batchReceipt?.partial;
       kicker.textContent = batchReceipt?.partial
-        ? `${receipts.length} AÇILDI · ${batchReceipt.remaining_count || 0} KALDI`
+        ? (Number.isInteger(batchReceipt.remaining_count)
+          ? `${receipts.length} AÇILDI · ${batchReceipt.remaining_count} KALDI`
+          : `${receipts.length} AÇILDI`)
         : "";
     }
     if (host) {
@@ -4101,7 +4115,9 @@
     else dialog?.setAttribute("open", "");
   }
 
+  let chestOpeningGeneration = 0;
   function showChestOpening({ tier = "bronze", title = "Sandık", visualId = "" } = {}) {
+    const generation = ++chestOpeningGeneration;
     const dialog = document.getElementById("chest-reveal-dialog");
     const card = document.getElementById("chest-reveal-card");
     const visual = document.getElementById("chest-reveal-visual");
@@ -4119,6 +4135,7 @@
     if (close) { close.disabled = true; close.textContent = "AÇILIYOR…"; }
     if (dialog?.showModal && !dialog.open) dialog.showModal();
     else dialog?.setAttribute("open", "");
+    return () => Boolean(dialog?.open) && generation === chestOpeningGeneration;
   }
 
   function showChestFailure(error) {
@@ -4187,7 +4204,7 @@
     const item = metaProgressionState?.shop?.chest_store?.items?.find(
       (entry) => entry.definition_id === definitionId
     );
-    showChestOpening({ tier: item?.tier || "bronze", title: item?.name_tr || "Sandık" });
+    const openingIsActive = showChestOpening({ tier: item?.tier || "bronze", title: item?.name_tr || "Sandık" });
     try {
       const payload = await metaProgressionMutation(
         `/store/${encodeURIComponent(participantPlayerId)}/chests/${encodeURIComponent(definitionId)}/buy`
@@ -4195,23 +4212,25 @@
       if (status) status.textContent = payload.receipt?.sale
         ? `İndirimli alım: liste fiyatı ${payload.receipt.base_cost}, ödenen ${payload.receipt.cost}.`
         : "";
-      showChestReveal(payload.receipt);
+      if (openingIsActive()) showChestReveal(payload.receipt);
     } catch (error) {
       if (status) status.textContent = error instanceof Error ? error.message : String(error);
       restoreShopAction({ storeChestId: definitionId, action:"buy" });
-      showChestFailure(error);
+      if (openingIsActive()) showChestFailure(error);
     }
   }
 
   const PAID_ICON_TOKENS = Object.freeze({ flux_shards:"flux", circuit_credits:"credit" });
 
   async function loadStoreState() {
+    const ticket = storeReads.begin();
     try {
-      storeState = await requestJsonWithDeadline(
-        `/store/${encodeURIComponent(participantPlayerId)}${storePolicyQuery()}`,
+      const payload = await requestJsonWithDeadline(
+        `/store/${encodeURIComponent(ticket.playerId)}${storePolicyQuery()}`,
         { cache:"no-store" },
         12000
       );
+      if (!storeReads.commit(ticket, () => { storeState = payload; })) return { ok:false, stale:true };
     } catch (_error) {
       return { ok:false };
     }
@@ -4770,7 +4789,7 @@
     );
     const visualIds = [...new Set((metaProgressionState?.chests?.slots || [])
       .filter(item => item.definition_id === definitionId).map(item => item.chest_visual_id || ""))];
-    showChestOpening({
+    const openingIsActive = showChestOpening({
       tier: chestTier(definition || { id: definitionId }),
       title: `${definition?.name_tr || "Sandık"} sandıkları`,
       visualId:visualIds.length === 1 ? visualIds[0] : "",
@@ -4782,11 +4801,11 @@
       if (status) status.textContent = payload.receipt?.partial
         ? "Açılabilen sandıklar işlendi; açılamayan sandıklar envanterde korundu."
         : "";
-      showBulkChestReveal(payload.receipt);
+      if (openingIsActive()) showBulkChestReveal(payload.receipt);
     } catch (error) {
       if (status) status.textContent = error instanceof Error ? error.message : String(error);
       restoreShopAction({ definitionId, action:"open-all" });
-      showChestFailure(error);
+      if (openingIsActive()) showChestFailure(error);
     }
   }
 
@@ -4795,7 +4814,7 @@
     const definition = metaProgressionState?.chests?.definitions?.find(
       (item) => item.id === definitionId
     );
-    showChestOpening({
+    const openingIsActive = showChestOpening({
       tier: chestTier(definition || { id: definitionId }),
       title: definition?.name_tr || "Hediye Sandık",
     });
@@ -4804,11 +4823,11 @@
         `/profile/${encodeURIComponent(participantPlayerId)}/meta-progression/chests/gifts/${encodeURIComponent(definitionId)}/claim`
       );
       if (status) status.textContent = "";
-      showChestReveal(payload.receipt);
+      if (openingIsActive()) showChestReveal(payload.receipt);
     } catch (error) {
       if (status) status.textContent = error instanceof Error ? error.message : String(error);
       restoreShopAction({ definitionId, action:"gift" });
-      showChestFailure(error);
+      if (openingIsActive()) showChestFailure(error);
     }
   }
 
@@ -5797,6 +5816,7 @@
   let directMessageLoadedPeerId = "";
   // Sohbet başına sunucuya okundu bildirilen son gelen mesaj.
   const directMessageSeenMarks = new Map();
+  const directMessageSeenPending = new Set();
 
   function directMessageConversations() {
     return Array.isArray(socialState?.conversations) ? socialState.conversations : [];
@@ -6084,51 +6104,76 @@
   async function loadDirectMessageThread() {
     const peerId = activeDirectMessagePeerId;
     if (!peerId) return;
+    const playerId = participantPlayerId;
+    const revision = navigationRevision;
     const sequence = ++directMessageLoadSequence;
+    const isCurrent = () => sequence === directMessageLoadSequence
+      && peerId === activeDirectMessagePeerId && playerId === participantPlayerId;
+    const isVisible = () => revision === navigationRevision && !document.hidden
+      && document.body.dataset.appScreen === "friends" && activeFriendsTab === "messages";
     try {
       const payload = await requestJsonWithDeadline(
-        `/social/${encodeURIComponent(participantPlayerId)}/messages?peer_id=${encodeURIComponent(peerId)}`,
+        `/social/${encodeURIComponent(playerId)}/messages?peer_id=${encodeURIComponent(peerId)}`,
         { cache:"no-store" },
         12000
       );
       // Yanıt gelmeden başka bir sohbete geçildiyse eski sonuç çizilmez.
-      if (sequence !== directMessageLoadSequence || peerId !== activeDirectMessagePeerId) return;
+      if (!isCurrent()) return;
       directMessagesCache = payload.messages || [];
       directMessageLoadedPeerId = peerId;
+      if (!isVisible()) return;
       renderDirectMessageThread();
-      const lastIncoming = [...directMessagesCache].reverse().find((message) => message.sender_id === peerId);
+      let lastIncoming = null;
+      for (let index = directMessagesCache.length - 1; index >= 0; index--) {
+        if (directMessagesCache[index].sender_id === peerId) {
+          lastIncoming = directMessagesCache[index];
+          break;
+        }
+      }
       const conversation = directMessageConversations().find((item) => item.peer_id === peerId);
       if (
         Number(conversation?.unread_count || 0) > 0
         || (lastIncoming && directMessageSeenMarks.get(peerId) !== lastIncoming.message_id)
       ) {
-        directMessageSeenMarks.set(peerId, lastIncoming?.message_id || "");
-        void markDirectMessageThreadSeen(peerId);
+        void markDirectMessageThreadSeen(playerId, peerId, lastIncoming?.message_id || "");
       }
     } catch (error) {
-      if (sequence === directMessageLoadSequence) {
+      if (isCurrent() && isVisible()) {
         setFriendsStatus(error instanceof Error ? error.message : String(error), "error");
       }
     }
   }
 
-  async function markDirectMessageThreadSeen(peerId) {
+  async function markDirectMessageThreadSeen(playerId, peerId, messageId) {
+    const key = JSON.stringify([playerId, peerId]);
+    if (directMessageSeenPending.has(key)) return;
+    directMessageSeenPending.add(key);
+    const before = socialState;
     try {
-      socialState = await requestJsonWithDeadline(
-        `/social/${encodeURIComponent(participantPlayerId)}/messages/seen`,
+      const payload = await requestJsonWithDeadline(
+        `/social/${encodeURIComponent(playerId)}/messages/seen`,
         {
           method:"POST",
           body:JSON.stringify({
-            player_id:participantPlayerId,
+            player_id:playerId,
             peer_id:peerId,
             request_id:socialRequestId("messages-seen"),
           }),
         },
         12000
       );
-      renderFriendsScreen();
+      if (playerId !== participantPlayerId) return;
+      directMessageSeenMarks.set(peerId, messageId);
+      if (socialState === before) {
+        socialState = payload;
+        renderFriendsScreen();
+      } else {
+        void loadSocialView({quiet:true});
+      }
     } catch (_error) {
       // Okundu işareti bir sonraki yenilemede tekrar denenir.
+    } finally {
+      directMessageSeenPending.delete(key);
     }
   }
 
@@ -6633,8 +6678,10 @@
     const participant = (tournament.standings || []).find((row) => row.player_id === participantPlayerId);
     renderEventSummary("weekly-event-summary", [
       ["SÜRE", `${eventDateLabel(tournament.period?.starts_at)} — ${eventDateLabel(tournament.period?.ends_at)}`],
-      ["SIRAN", participant ? `#${participant.position}` : "Henüz yok"],
-      ["KAZANILAN KUPA", participant ? participant.trophies_earned || participant.points : 0, true],
+      ["SIRAN", viewer.ranking_visible === false ? localizedMessage("event.outside_rankings")
+        : participant ? `#${participant.position}` : "Henüz yok"],
+      ["KAZANILAN KUPA", participant ? participant.trophies_earned || participant.points
+        : Number(viewer.weekly_trophies_earned || 0), true],
     ]);
     if (activeWeeklyEventTab === "rewards") {
       renderTournamentRewards("weekly-tournament-rewards", tournament.prizes || [], "Hafta sonunda mesaj kutusuna teslim edilir.");
@@ -7389,9 +7436,11 @@
     dailyMetaWheelRotation = next;
     return new Promise((resolve) => {
       let finished = false;
+      let timer;
       const finish = () => {
         if (finished) return;
         finished = true;
+        window.clearTimeout(timer);
         wheel.removeEventListener("transitionend", onEnd);
         wheel.classList.remove("is-spinning");
         resolve();
@@ -7400,7 +7449,7 @@
         if (event.target === wheel && event.propertyName === "transform") finish();
       };
       wheel.addEventListener("transitionend", onEnd);
-      window.setTimeout(finish, DAILY_META_SPIN_MS + 150);
+      timer = window.setTimeout(finish, DAILY_META_SPIN_MS + 150);
     });
   }
 
@@ -7444,6 +7493,7 @@
       return;
     }
     if (dailyMetaRollPending) return;
+    const playerId = participantPlayerId;
     dailyMetaRollPending = true;
     const wheel = document.getElementById("daily-meta-wheel");
     const status = document.getElementById("daily-meta-dialog-status");
@@ -7451,20 +7501,24 @@
     renderDailyMetaDialog();
     try {
       const payload = await requestJsonWithDeadline(
-        `/profile/${encodeURIComponent(participantPlayerId)}/daily-meta/roll`,
+        `/profile/${encodeURIComponent(playerId)}/daily-meta/roll`,
         {
           method:"POST",
           body:JSON.stringify({ request_id:operationRequestId("daily-meta") }),
         },
         30000
       );
+      const canApply = () => playerId === participantPlayerId
+        && !(payload.day && dailyMetaState?.day && payload.day < dailyMetaState.day);
+      if (!canApply()) return;
       const target = dailyMetaTargetAngle(payload);
       if (target !== null) await spinDailyMetaWheel(wheel, target);
+      if (!canApply()) return;
       dailyMetaState = payload;
       if (status) status.textContent = "Günlük meta belirlendi.";
       renderDailyMetaCard();
     } catch (error) {
-      if (status) status.textContent = error instanceof Error ? error.message : String(error);
+      if (status && playerId === participantPlayerId) status.textContent = error instanceof Error ? error.message : String(error);
     } finally {
       dailyMetaRollPending = false;
       renderDailyMetaDialog();
@@ -9907,20 +9961,14 @@
   });
   // State/DOM presentation completes synchronously after transport events.
   // Flush new VFX once afterward, so newly placed modules have real anchors.
-  let pendingModuleVfx = null;
-  function queueModuleVfx(events,snapshot) {
-    if(pendingModuleVfx){pendingModuleVfx.events.push(...events||[]);pendingModuleVfx.snapshot=snapshot;return;}
-    const batch={events:[...events||[]],snapshot,attacks:[],generation:battleVisualGeneration};
-    pendingModuleVfx=batch;
-    const flush=()=>{
-      if(pendingModuleVfx!==batch)return;pendingModuleVfx=null;
-      if(batch.generation!==battleVisualGeneration||document.hidden)return;
+  const battleVfxQueue = new GridshardBattleVfxQueue({
+    receive:(events, snapshot) => moduleVfx.receive(events, snapshot),
+    attack:(...args) => moduleVfx.attack(...args),
+    hidden:() => document.hidden,
+    beforeFlush:() => {
       battleAnchorBatch=null; // discard the pre-presentation geometry batch
-      moduleVfx.receive(batch.events,batch.snapshot);
-      for(const args of batch.attacks)moduleVfx.attack(...args);
-    };
-    if(typeof queueMicrotask==="function")queueMicrotask(flush);else Promise.resolve().then(flush);
-  }
+    },
+  });
   const onlineBattlePresentation = new GridshardBattlePresentationQueue({
     requestFrame:(run) => window.requestAnimationFrame(run),
     cancelFrame:(id) => window.cancelAnimationFrame(id),
@@ -12418,7 +12466,7 @@
       }
     }
     moduleMotion.receive(events, snapshot, { ownPlayerId:participantPlayerId, domId:serverModuleDomId });
-    queueModuleVfx(events, snapshot);
+    battleVfxQueue.push(events, snapshot);
     requestBattleMotionFrame();
     for (const event of events || []) {
       const data=event.data || {};
@@ -13248,6 +13296,7 @@
               participantPlayerId,
             kind:command.kind,
             payload:command.payload,
+            request_id:operationRequestId("local-battle-command"),
           }),
         },
         5000,
@@ -13301,7 +13350,7 @@
     clearBattleEmojiResources();
     clearBattleDeployments();
     moduleMotion.reset();
-    pendingModuleVfx=null;
+    battleVfxQueue.reset();
     moduleVfx.reset();
     battleVisualGeneration += 1;
     if (signatureEffectFrame !== null) window.cancelAnimationFrame?.(signatureEffectFrame);
@@ -13339,7 +13388,7 @@
       clearBattleEmojiResources();
       clearBattleDeployments();
       moduleMotion.clear();
-      pendingModuleVfx=null;
+      battleVfxQueue.reset();
       moduleVfx.clearEffects();
       battleHiddenAt = performance.now();
       return;
@@ -14255,7 +14304,7 @@
     // retain their existing presentation; do not draw both old and new beams.
     if (typeof moduleVfx !== "undefined") {
       const duration=GridshardModuleVfx.travelFor(definitionId);
-      if(duration!==null&&pendingModuleVfx){pendingModuleVfx.attacks.push([sourceModuleId,targetModuleId,definitionId,kind === "shield"]);return duration;}
+      if (duration !== null && battleVfxQueue.queueAttack(sourceModuleId, targetModuleId, definitionId, kind === "shield")) return duration;
       const result=moduleVfx.attack(sourceModuleId,targetModuleId,definitionId,kind === "shield");
       if(result !== null)return result;
     }
@@ -19651,6 +19700,7 @@
   async function collectInboxRewards(ids = null, button = null) {
     if (inboxClaimBusy || inboxDismissBusy) return;
     const playerId = participantPlayerId, tab = activeInboxTab;
+    const viewRevision = navigationRevision;
     const wanted = ids ? new Set(ids) : null;
     const visited = new Set();
     const status = document.getElementById("reward-inbox-status");
@@ -19659,16 +19709,18 @@
     renderRewardInbox();
     let collected = 0;
     const openedReceipts = [];
-    let lastCollectedReceipt = null, openingStartedAt = null;
+    let lastCollectedReceipt = null, openingStartedAt = null, openingIsActive = null;
+    const canPresent = () => participantPlayerId === playerId && viewRevision === navigationRevision
+      && (!openingIsActive || openingIsActive());
     const reveal = async (partial = false) => {
-      if (!openedReceipts.length || participantPlayerId !== playerId) return;
+      if (!openedReceipts.length || !canPresent()) return;
       const reduced = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
       const remaining = reduced ? 0 : Math.max(0, 420 - (Date.now() - openingStartedAt));
       if (remaining) await new Promise(resolve => setTimeout(resolve, remaining));
-      if (participantPlayerId !== playerId) return;
+      if (!canPresent()) return;
       if (openedReceipts.length === 1) showChestReveal(openedReceipts[0]);
       else showBulkChestReveal({receipts:openedReceipts, definition_id:openedReceipts[0].definition_id, partial});
-      triggerGridshardCue("tier_up");
+      if (!document.hidden) triggerGridshardCue("tier_up");
     };
     try {
       // Serial, deterministic per-message request IDs. Each response supplies
@@ -19683,7 +19735,7 @@
           const sourceTier = message.chest?.chest_tier || "bronze";
           const tier = ({weekly_first:"diamond",weekly_second:"gold",weekly_third:"silver",
             team_first:"diamond",team_second:"gold",team_third:"silver"})[sourceTier] || sourceTier;
-          showChestOpening({tier,
+          openingIsActive = showChestOpening({tier,
             title:message.chest?.chest_name_tr || "Ödül Kasası", visualId:message.chest?.chest_visual_id || ""});
         }
         visited.add(message.message_id);
@@ -19700,22 +19752,22 @@
       await reveal();
       // A supported older server may ignore the new query flag. Its existing
       // unopened inventory remains valid; never invent a local reward result.
-      if (!openedReceipts.length && lastCollectedReceipt) showClaimedChest(lastCollectedReceipt);
-      if (status) status.textContent = openedReceipts.length ? localizedUiText("Ödüller alındı.")
+      if (!openedReceipts.length && lastCollectedReceipt && canPresent()) showClaimedChest(lastCollectedReceipt);
+      if (status && canPresent()) status.textContent = openedReceipts.length ? localizedUiText("Ödüller alındı.")
         : collected ? `${collected} sandık mağazadaki stoğuna eklendi.` : "";
     } catch (error) {
-      if (participantPlayerId === playerId && openingStartedAt !== null) {
+      if (canPresent() && openingStartedAt !== null) {
         if (openedReceipts.length) await reveal(true);
         else showChestFailure(error);
       }
-      if (participantPlayerId === playerId && status) status.textContent = `${collected ? collected + " sandık toplandı. " : ""}${error instanceof Error ? error.message : String(error)}`;
+      if (canPresent() && status) status.textContent = `${collected ? collected + " sandık toplandı. " : ""}${error instanceof Error ? error.message : String(error)}`;
     } finally {
       inboxClaimBusy = false; inboxMutationVersion += 1;
       if (participantPlayerId === playerId) {
         if (collected) await loadMetaProgression();
         if (participantPlayerId === playerId) await loadRewardInbox({quiet:true});
         if (participantPlayerId === playerId) { renderRewardInbox(); renderProfileSummary(); }
-      } else if (openingStartedAt !== null) {
+      } else if (openingIsActive?.()) {
         document.getElementById("chest-reveal-dialog")?.close?.();
       }
     }
@@ -19839,7 +19891,7 @@
   // Arkadaşın ya da takım üyen daveti kabul edince davet eden oyuncu da savaş
   // alanına otomatik girer (yalnız bu oturumda gönderilen davetler için).
   function maybeAutoLaunchAcceptedInvite() {
-    if (document.body.dataset.appScreen === "play") return false;
+    if (document.hidden || document.body.dataset.appScreen === "play") return false;
     const item = (rewardInboxState?.invitations || []).find((candidate) =>
       !candidate.incoming
       && candidate.status === "accepted"
@@ -19874,8 +19926,25 @@
         12000
       );
       if (version !== inboxMutationVersion || inboxDismissBusy || inboxClaimBusy || playerId !== participantPlayerId) return;
-      rewardInboxState = payload;
-      renderRewardInbox();
+      const acknowledged = new Set(
+        [...(payload.notices || []), ...(payload.purchases || [])]
+          .filter(item => item.seen).map(item => item.notice_id)
+      );
+      // This write only acknowledges notices. A delayed reply cannot replace
+      // a newer mailbox snapshot or restore a dismissed item.
+      let changed = 0;
+      const mark = item => {
+        if (item.seen || !acknowledged.has(item.notice_id)) return item;
+        changed += 1;
+        return {...item, seen:true};
+      };
+      const notices = (rewardInboxState?.notices || []).map(mark);
+      const purchases = (rewardInboxState?.purchases || []).map(mark);
+      if (changed) {
+        rewardInboxState = {...rewardInboxState, notices, purchases,
+          unread_count:Math.max(0, Number(rewardInboxState.unread_count || 0) - changed)};
+        renderRewardInbox();
+      }
     } catch (_error) {
       // Okundu işareti bir sonraki açılışta yeniden denenir.
     }
@@ -19935,32 +20004,56 @@
     return candidates.reduce((latest,item)=>item.at>latest.at ? item : latest).tab;
   }
 
-  async function loadRewardInbox({ open=false, quiet=false } = {}) {
-    const status = document.getElementById("reward-inbox-status");
-    const playerId = participantPlayerId;
-    const version = inboxMutationVersion;
-    if (inboxDismissBusy || inboxClaimBusy) return;
-    try {
-      const payload = await requestJsonWithDeadline(
-        `/profile/${encodeURIComponent(playerId)}/reward-inbox`,
-        { cache:"no-store" },
-        12000
-      );
-      if (version !== inboxMutationVersion || inboxDismissBusy || inboxClaimBusy || playerId !== participantPlayerId) return;
-      rewardInboxState = payload;
-      if (open || !engineerChoicesPrimed) {
-        engineerChoicesPrimed = true;
-        await engineerChoices.load({force:open});
+  let inboxReadFlight = null;
+  function readRewardInbox(playerId, version) {
+    const before = rewardInboxState;
+    if (inboxReadFlight?.playerId === playerId && inboxReadFlight.version === version
+        && inboxReadFlight.before === before) return inboxReadFlight.promise;
+    const entry = {playerId, version, before};
+    inboxReadFlight = entry;
+    const isCurrent = () => inboxReadFlight === entry && playerId === participantPlayerId
+      && version === inboxMutationVersion && before === rewardInboxState;
+    entry.promise = (async () => {
+      try {
+        const payload = await requestJsonWithDeadline(
+          `/profile/${encodeURIComponent(playerId)}/reward-inbox`,
+          {cache:"no-store"}, 12000
+        );
+        if (!isCurrent()) return {stale:true};
+        rewardInboxState = payload;
+        renderRewardInbox();
+        releaseAnnouncement.offer(payload.announcement, playerId);
+        maybeAutoLaunchAcceptedInvite();
+        return {ok:true};
+      } catch (error) {
+        if (!isCurrent()) return {stale:true};
+        releaseAnnouncement.unavailable(playerId);
+        return {error};
+      } finally {
+        if (inboxReadFlight === entry) inboxReadFlight = null;
       }
-      if (status && !quiet) status.textContent = "";
-      renderRewardInbox();
-      releaseAnnouncement.offer(payload.announcement, playerId);
-      maybeAutoLaunchAcceptedInvite();
-    } catch (error) {
-      releaseAnnouncement.unavailable(playerId);
-      if (status && !quiet) status.textContent = error instanceof Error ? error.message : String(error);
+    })();
+    return entry.promise;
+  }
+
+  async function loadRewardInbox({ open=false, quiet=false } = {}) {
+    const playerId = participantPlayerId, version = inboxMutationVersion, revision = navigationRevision;
+    const accountIsCurrent = () => playerId === participantPlayerId && version === inboxMutationVersion
+      && !inboxDismissBusy && !inboxClaimBusy;
+    if (!accountIsCurrent()) return;
+    const result = await readRewardInbox(playerId, version);
+    if (!accountIsCurrent()) return;
+    // The optional engineer listing never blocks a mailbox backed by confirmed data.
+    if (result.ok && (open || !engineerChoicesPrimed)) {
+      engineerChoicesPrimed = true;
+      void engineerChoices.load({force:open});
     }
-    if (open) {
+    if (revision !== navigationRevision || document.hidden) return;
+    const status = document.getElementById("reward-inbox-status");
+    if (status && !quiet && !result.stale) {
+      status.textContent = result.error ? result.error.message || String(result.error) : "";
+    }
+    if (open && (!result.stale || rewardInboxState)) {
       setRewardInboxTab(preferredRewardInboxTab());
       const dialog = document.getElementById("reward-inbox-dialog");
       if (dialog?.showModal && !dialog.open) dialog.showModal();
@@ -20345,24 +20438,21 @@
     return `${prefix}:${participantPlayerId}:${suffix}`;
   }
 
+  const pendingEngagementClaims = new Set();
   async function claimEngagementReward(kind, id, button) {
+    const playerId = participantPlayerId;
+    const revision = navigationRevision;
     const isSeasonTrack = kind === "tiers" || kind === "premium-tiers";
     const status = document.getElementById(
       isSeasonTrack ? "season-action-status" : "daily-action-status"
     );
-    const viewEngagement = profileState.viewModel()?.engagement || {};
+    const engagement = profileState.viewModel()?.engagement || {};
     const selectedReward = isSeasonTrack
       ? (kind === "premium-tiers"
-          ? viewEngagement.premiumRewardTrack
-          : viewEngagement.rewardTrack
+          ? engagement.premiumRewardTrack
+          : engagement.rewardTrack
         )?.find((reward) => String(reward.tier) === String(id))
       : null;
-    if (button) button.disabled = true;
-    if (status) status.textContent = "Ödül alınıyor…";
-    // Every season tile is a presentation container: it opens now, even when
-    // there is no nested inventory chest in its contents.
-    if (isSeasonTrack) showChestOpening({tier:selectedReward?.chest_tier || "bronze", title:`Kademe ${id} Ödülü`});
-    const engagement = profileState.viewModel()?.engagement || {};
     const missionContext = kind === "season-missions" ? {
       season_id: button?.dataset.missionSeason || "",
       day_key: button?.dataset.missionDay || "",
@@ -20374,72 +20464,83 @@
       : kind === "login"
         ? (engagement.daily_login?.period || new Date().toISOString().slice(0, 10))
         : (engagement.season_id || "current");
-    const requestId = `engagement:${participantPlayerId}:${claimScope}:${kind}:${id}`;
-    const result = await accountDataLoader.claimEngagementReward(kind, id, requestId, missionContext);
-    // A failed request must remain retryable.  The deterministic request id
-    // makes a retry safe even when the server committed the reward before a
-    // network response was lost.
-    if (!result.ok && button) button.disabled = false;
-    if (result.ok) {
-      if (isSeasonTrack) {
-        await loadMetaProgression();
-        await loadRewardInbox({ quiet:true });
-      } else {
-        // The claim response already contains the confirmed mission and wallet.
-        // Collection and inbox reads must not keep the claim button pending.
+    const requestId = `engagement:${playerId}:${claimScope}:${kind}:${id}`;
+    if (pendingEngagementClaims.has(requestId)) return {ok:false, pending:true};
+    pendingEngagementClaims.add(requestId);
+    let result;
+    try {
+      if (button) button.disabled = true;
+      if (status) status.textContent = "Ödül alınıyor…";
+      const openingIsActive = isSeasonTrack
+        ? showChestOpening({tier:selectedReward?.chest_tier || "bronze", title:`Kademe ${id} Ödülü`})
+        : null;
+      result = await accountDataLoader.claimEngagementReward(kind, id, requestId, missionContext);
+      if (playerId !== participantPlayerId) return result;
+      if (result.ok) {
         const credits = result.payload?.meta_progression_summary?.circuit_credits;
         const flux = result.payload?.engagement?.flux_shards;
         if (metaProgressionState && Number.isFinite(credits) && Number.isFinite(flux)) {
-          metaProgressionState.circuit_credits = credits;
-          metaProgressionState.flux_shards = flux;
+          metaProgressionState = {...metaProgressionState, circuit_credits:credits, flux_shards:flux};
           renderMetaHubScreens({defer:true});
         }
-        const playerId = participantPlayerId;
         void loadMetaProgression().then(() => {
           if (participantPlayerId === playerId) return loadRewardInbox({quiet:true});
         });
       }
-      const premiumReceipts = result.payload?.season_chest_receipts || [];
-      if (premiumReceipts.length > 1) {
-        showBulkChestReveal({
-          receipts:premiumReceipts,
-          definition_id:premiumReceipts[0]?.definition_id,
-        });
-      } else if (premiumReceipts.length === 1) {
-        showChestReveal(premiumReceipts[0]);
-      } else if (result.payload?.season_chest_receipt) {
-        showChestReveal(result.payload.season_chest_receipt);
-      } else if (isSeasonTrack && result.payload?.season_reward_receipt) {
-        const reward = result.payload.season_reward_receipt;
-        showChestReveal({
-          definition_id:({bronze:"field_3h",silver:"circuit_8h",gold:"core_24h",diamond:"diamond_24h"})[selectedReward?.chest_tier] || "field_3h",
-          rewards:{...reward, chest_name_tr:`Kademe ${id} Ödülü`},
-        });
-        // Only explicit unopened chests INSIDE the season reward are stocked.
-        // Never treat the outer animation/presentation chest as inventory.
-        const stocks = [result.payload.season_chest_delivery, ...(result.payload.season_chest_deliveries || [])].filter(item => item?.delivery === "inventory");
-        const host = document.getElementById("chest-reveal-rewards");
-        for (const stock of stocks) {
-          const row = document.createElement("div"); row.className = "season-stock-reward";
-          const caption = document.createElement("span");
-          caption.textContent = `${stock.chest?.name_tr || "Sandık"} · Mağaza stoğuna eklendi`;
-          row.append(createRewardChestButton({tier:selectedReward?.chest_tier || "bronze", title:stock.chest?.name_tr || "Sandık",
-            reward:{chest_is_container:true}, note:"Mağazadan açabilirsin."}), caption);
-          host?.appendChild(row);
+      if (revision === navigationRevision) {
+        if (openingIsActive?.()) {
+          if (result.ok) presentSeasonReward(result.payload, selectedReward, id);
+          else showChestFailure(result.reason || "Ödül alınamadı.");
         }
-      } else if (isSeasonTrack) {
-        showChestFailure("Ödül alındı ancak içerik kaydı sunucudan alınamadı. Sayfayı yenileyebilirsin.");
+        if (status) {
+          status.textContent = result.ok ? "" : (result.reason || "Ödül alınamadı.");
+          status.dataset.status = result.ok ? "success" : "error";
+        }
       }
-    } else if (isSeasonTrack) {
-      showChestFailure(result.reason || "Ödül alınamadı.");
+      renderProfileSummary();
+      renderRemoteDataStatus();
+      return result;
+    } finally {
+      pendingEngagementClaims.delete(requestId);
+      if (!result?.ok && button) button.disabled = false;
     }
-    renderProfileSummary();
-    renderRemoteDataStatus();
-    if (status) {
-      status.textContent = result.ok ? "" : (result.reason || "Ödül alınamadı.");
-      status.dataset.status = result.ok ? "success" : "error";
+  }
+
+  function presentSeasonReward(payload, selectedReward, id) {
+    const premiumReceipts = payload?.season_chest_receipts || [];
+    if (premiumReceipts.length > 1) {
+      showBulkChestReveal({receipts:premiumReceipts, definition_id:premiumReceipts[0]?.definition_id});
+      return;
     }
-    return result;
+    const chestReceipt = premiumReceipts[0] || payload?.season_chest_receipt;
+    if (chestReceipt) {
+      showChestReveal(chestReceipt);
+      return;
+    }
+    const reward = payload?.season_reward_receipt;
+    if (!reward) {
+      showChestFailure("Ödül alındı ancak içerik kaydı sunucudan alınamadı. Sayfayı yenileyebilirsin.");
+      return;
+    }
+    const tier = selectedReward?.chest_tier || "bronze";
+    showChestReveal({
+      definition_id:({bronze:"field_3h",silver:"circuit_8h",gold:"core_24h",diamond:"diamond_24h"})[tier] || "field_3h",
+      rewards:{...reward, chest_name_tr:`Kademe ${id} Ödülü`},
+    });
+    // Only explicit unopened chests inside the season reward enter inventory.
+    const stocks = [payload.season_chest_delivery, ...(payload.season_chest_deliveries || [])]
+      .filter(item => item?.delivery === "inventory");
+    const host = document.getElementById("chest-reveal-rewards");
+    for (const stock of stocks) {
+      const row = document.createElement("div");
+      row.className = "season-stock-reward";
+      const caption = document.createElement("span");
+      const title = stock.chest?.name_tr || "Sandık";
+      caption.textContent = `${title} · Mağaza stoğuna eklendi`;
+      row.append(createRewardChestButton({tier, title, reward:{chest_is_container:true},
+        note:"Mağazadan açabilirsin."}), caption);
+      host?.appendChild(row);
+    }
   }
 
   async function saveProfileDisplayName() {

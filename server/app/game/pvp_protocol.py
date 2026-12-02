@@ -1,10 +1,12 @@
 from dataclasses import dataclass
+from math import isfinite
 from typing import Any
 
 from .models import BattleCommand
 from .pvp_setup import InitialModulePlacement, PvPSetupPayload
 
 PVP_PROTOCOL_VERSION = 2  # V7 signatures require the matching renderer/client.
+MAX_PROTOCOL_INTEGER = 2**53 - 1  # Exact range shared with JavaScript.
 
 CLIENT_MESSAGE_TYPES = {
     "command",
@@ -72,7 +74,7 @@ def parse_client_envelope(data: dict[str,Any]) -> ClientEnvelope:
     if not isinstance(data,dict):
         raise PvPProtocolError("PvP mesajı nesne olmalıdır.")
     version=data.get("version")
-    if version != PVP_PROTOCOL_VERSION:
+    if type(version) is not int or version != PVP_PROTOCOL_VERSION:
         raise PvPProtocolError("Desteklenmeyen PvP protokol sürümü.")
     message_type=_require_string(data,"type")
     if message_type not in CLIENT_MESSAGE_TYPES:
@@ -94,7 +96,7 @@ def battle_command_from_envelope(envelope: ClientEnvelope) -> tuple[int,BattleCo
     if envelope.message_type!="command":
         raise PvPProtocolError("Mesaj türü `command` olmalıdır.")
     sequence=envelope.payload.get("sequence")
-    if not isinstance(sequence,int) or sequence<=0:
+    if type(sequence) is not int or not 0 < sequence <= MAX_PROTOCOL_INTEGER:
         raise PvPProtocolError("Komut sıra numarası pozitif tam sayı olmalıdır.")
     kind=envelope.payload.get("kind")
     if not isinstance(kind,str) or not kind:
@@ -109,13 +111,23 @@ def battle_command_from_envelope(envelope: ClientEnvelope) -> tuple[int,BattleCo
     )
 
 
+def require_event_cursor(cursor: Any) -> int:
+    if type(cursor) is not int or not 0 <= cursor <= MAX_PROTOCOL_INTEGER:
+        raise PvPProtocolError("Olay imleci negatif olmayan tam sayı olmalıdır.")
+    return cursor
+
+
 def event_ack_cursor_from_envelope(envelope: ClientEnvelope) -> int:
     if envelope.message_type!="ack_events":
         raise PvPProtocolError("Mesaj türü `ack_events` olmalıdır.")
-    cursor=envelope.payload.get("cursor")
-    if not isinstance(cursor,int) or cursor<0:
-        raise PvPProtocolError("Olay imleci negatif olmayan tam sayı olmalıdır.")
-    return cursor
+    return require_event_cursor(envelope.payload.get("cursor"))
+
+
+def heartbeat_timestamp_from_envelope(envelope: ClientEnvelope) -> int | float:
+    value = envelope.payload.get("sent_at_ms")
+    if type(value) not in (int, float) or not 0 <= value <= MAX_PROTOCOL_INTEGER or not isfinite(value):
+        raise PvPProtocolError("Heartbeat `sent_at_ms` sonlu bir zaman değeri olmalıdır.")
+    return value
 
 
 def setup_payload_from_envelope(envelope: ClientEnvelope) -> PvPSetupPayload:
@@ -140,7 +152,7 @@ def setup_payload_from_envelope(envelope: ClientEnvelope) -> PvPSetupPayload:
             raise PvPProtocolError("instance_id zorunludur.")
         if not isinstance(definition_id,str) or not definition_id:
             raise PvPProtocolError("definition_id zorunludur.")
-        if not isinstance(x,int) or not isinstance(y,int):
+        if type(x) is not int or type(y) is not int:
             raise PvPProtocolError("Koordinatlar tam sayı olmalıdır.")
         placements.append(
             InitialModulePlacement(

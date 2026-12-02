@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 import hashlib
 
 from .competition_cycle import competition_cycle, cycle_for_id
-from .competition_control import launch_status, minimum_participants, competition_eligible, first_season_bots, configured_start
+from .competition_control import launch_status, minimum_participants, player_features_eligible, first_season_bots, configured_start
 
 
 TOURNAMENT_WEEKS = 4
@@ -516,7 +516,7 @@ def build_team_tournament_view(
                      min(current, calendar['ends_at'] - timedelta(microseconds=1)))
     launch = launch_status(launch_moment, team=True)
     real_registrations = {
-        key:{**value, "roster":[m for m in value.get("roster", []) if competition_eligible(m.get("player_id"))]}
+        key:{**value, "roster":[m for m in value.get("roster", []) if player_features_eligible(m.get("player_id"))]}
         for key,value in (registrations or {}).items()
         if not str(key).startswith("ai-")
     }

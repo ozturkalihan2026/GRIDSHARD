@@ -1,9 +1,11 @@
 from .pvp_protocol import (
     battle_command_from_envelope,
     event_ack_cursor_from_envelope,
+    heartbeat_timestamp_from_envelope,
     parse_client_envelope,
     protocol_error_envelope,
     ready_value_from_envelope,
+    require_event_cursor,
     server_envelope,
     setup_payload_from_envelope,
 )
@@ -73,16 +75,12 @@ class PvPProtocolHandler:
                     request_id=request_id,
                 ).to_dict()
             if envelope.message_type=="heartbeat":
-                sent_at_ms=envelope.payload.get("sent_at_ms")
-                if not isinstance(sent_at_ms,(int,float)):
-                    raise PvPSessionError(
-                        "Heartbeat `sent_at_ms` sayısal olmalıdır."
-                    )
+                sent_at_ms = heartbeat_timestamp_from_envelope(envelope)
                 cursor = envelope.payload.get("event_cursor")
                 if cursor is not None:
-                    if type(cursor) is not int or cursor < 0:
-                        raise PvPSessionError("Heartbeat olay imleci geçerli bir tam sayı olmalıdır.")
-                    self.service.acknowledge_events(envelope.session_id, authenticated_player_id, cursor)
+                    self.service.acknowledge_events(
+                        envelope.session_id, authenticated_player_id, require_event_cursor(cursor)
+                    )
                 return server_envelope(
                     "heartbeat_ack",
                     {"sent_at_ms":sent_at_ms},

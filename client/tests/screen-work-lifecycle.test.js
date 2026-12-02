@@ -53,6 +53,20 @@ test("late navigation jobs cannot paint a later screen and release their callbac
   vm.runInContext("navigationSettleUntil=360;afterNavigationSettle(task);navigationRevision++;",c);
   jobs[0]();assert.equal(calls,0);assert.equal(vm.runInContext("navigationTasks.size",c),0);
   vm.runInContext("afterNavigationSettle(task)",c);jobs[1]();assert.equal(calls,1);
+  c.document.hidden=true;
+  vm.runInContext("navigationSettleUntil=0;afterNavigationSettle(task)",c);
+  assert.equal(calls,1,"an immediate job also belongs to the visible screen");
+});
+
+test("long navigation sessions keep a bounded back history and the most recent destination", () => {
+  const {RelayAppRouter} = require("../src/relay-client.js");
+  const router = new RelayAppRouter();
+  for (let index = 0; index < 1500; index++) {
+    router.go("shop");
+    router.goMenu();
+  }
+  assert.equal(router.back().screen, "shop");
+  assert.ok(router.history.length < 100);
 });
 
 test("one lifecycle owns normal navigation, menu return and server-driven battle entry",()=>{

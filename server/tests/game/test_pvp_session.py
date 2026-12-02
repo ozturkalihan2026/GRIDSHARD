@@ -40,6 +40,32 @@ def test_join_assigns_two_stable_slots():
     assert session.slots["bob"].slot_index == 1
 
 
+def test_local_command_retry_queues_once_and_only_retains_allowed_payload_fields():
+    service, session = setup_service()
+    service.start("pvp-1")
+    command = BattleCommand("alice", "forfeit_battle", {"extra": [1, 2, 3]})
+    for _ in range(2):
+        service.submit_local_command("pvp-1", "alice", command, "same-request")
+    assert session.engine.pending_command_count == 1
+    service.step("pvp-1")
+    received = [event for event in session.engine.state.events if event.type == "command_received"]
+    assert len(received) == 1
+    assert received[0].data["payload"] == {}
+
+
+def test_finished_board_is_visible_while_terminal_result_is_preparing():
+    service, session = setup_service()
+    service.start("pvp-1")
+    session.engine.finish("test")
+    session.result_delivery_pending = True
+    assert service.snapshot("pvp-1", "alice")["status"] == "finished"
+    assert service.reconnect_payload("pvp-1", "alice")["final_result"] is None
+    with pytest.raises(PvPSessionError):
+        service.final_result_payload("pvp-1", "alice")
+    session.result_delivery_pending = False
+    assert service.final_result_payload("pvp-1", "alice")["status"] == "finished"
+
+
 def test_third_player_is_rejected():
     service, session = setup_service()
 

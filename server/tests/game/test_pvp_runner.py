@@ -1,6 +1,6 @@
 import asyncio
 from app.game.battle_pool import default_battle_pool
-from app.game.models import BattleStatus,ModuleStatus,Position
+from app.game.models import BattleCommand,BattleStatus,ModuleStatus,Position
 from app.game.pvp_runner import PvPTickRunner
 from app.game.pvp_session import PvPSessionService
 from app.game.pvp_websocket import PvPWebSocketAdapter
@@ -82,6 +82,29 @@ def test_run_ticks_advances_engine_without_client_step():
         assert await r.run_ticks("match",5)==5
         assert x.engine.state.tick==before+5
         assert x.engine.state.elapsed_ms==500
+    asyncio.run(scenario())
+
+
+def test_full_command_queue_does_not_stop_ai_match_ticks():
+    async def scenario():
+        service, session = running_service()
+        session.ai_player_ids.add("b")
+        engine = session.engine
+        engine.max_pending_commands = 1
+        engine.enqueue_command(BattleCommand("a", "send_battle_emoji"))
+
+        def ai_turn(engine, player_id, *_):
+            engine.enqueue_command(BattleCommand(player_id, "send_battle_emoji"))
+            return object()
+
+        runner = PvPTickRunner(service, PvPWebSocketAdapter(service), ai_turn=ai_turn)
+        assert await runner.run_single_tick("match")
+        assert engine.state.tick == 1
+        assert "b" not in session.ai_next_decision_at_ms
+        assert await runner.run_single_tick("match")
+        assert engine.state.tick == 2
+        assert runner.stats_for("match").ai_decisions == 1
+
     asyncio.run(scenario())
 
 def test_live_events_broadcast_to_connected_player():

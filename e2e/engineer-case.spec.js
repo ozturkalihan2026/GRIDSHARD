@@ -2,10 +2,10 @@ const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
 
 test.beforeEach(async({page})=>{
-  test.skip(process.env.GRIDSHARD_E2E_FREE_ECONOMY!=='1','Owned isolated future-release fixture only');
   await page.addInitScript(()=>localStorage.setItem('gridshard.tutorial.v1','complete'));
 });
 async function prepare(page) {
+  test.skip(process.env.GRIDSHARD_E2E_FREE_ECONOMY!=='1','Owned isolated future-release fixture only');
   await page.goto('/?e2e=1');await waitForParticipantReady(page,60000);
   const data=await page.evaluate(async()=>{
     const response=await fetch(`/__e2e/free-economy/${GridshardAuth.session.playerId}/engineer`,{method:'POST',headers:{'x-gridshard-e2e':'free-economy-local-only'}});
@@ -131,6 +131,7 @@ test('engineer offline retry keeps same request and choice across reload, double
 });
 
 test('engineer empty progress, failed list and paged older rights remain reachable',async({page},info)=>{
+  test.skip(process.env.GRIDSHARD_E2E_FREE_ECONOMY!=='1','Owned isolated future-release fixture only');
   test.setTimeout(120000);await page.setViewportSize({width:320,height:568});
   await page.goto('/?e2e=1');await waitForParticipantReady(page,60000);
   await page.locator('#lobby-menu-button').click();await page.locator('#lobby-menu [data-open-screen="daily"]').click();
@@ -153,4 +154,29 @@ test('engineer empty progress, failed list and paged older rights remain reachab
   await page.locator('#engineer-case-hub .engineer-secondary').first().click();await expect(page.locator('.engineer-pending')).toHaveCount(2);
   await page.locator('.engineer-pending').last().click();await expect(page.locator('#engineer-case-body .engineer-option')).toHaveCount(3);
   await page.locator('#engineer-case-close').click();await expect(page.locator('.engineer-pending')).toHaveCount(2);
+});
+
+test('engineer case shows the Season 2 opening note until earning opens', async ({page}) => {
+  let open = false;
+  await page.route(/\/reward-choices\?limit=20$/, route => route.fulfill({json:{
+    protocol:'engineer-choice-v1', earning_enabled:open, opens_in_season:open ? null : 2,
+    week:{progress:open ? 3 : 0, target:12, earned:false}, pending:[], next_cursor:null,
+  }}));
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page);
+  const openRewards = async () => {
+    await page.locator('#lobby-menu-button').click();
+    await page.locator('#lobby-menu [data-open-screen="daily"]').click();
+  };
+  await openRewards();
+  const hub = page.locator('#engineer-case-hub');
+  await expect(hub.locator('.engineer-source-closed')).toHaveText('Sezon 2’de açılacak');
+  await page.evaluate(() => GridshardI18n.apply('en'));
+  await expect(hub.locator('.engineer-source-closed')).toHaveText('Opens in Season 2');
+  open = true;
+  await page.reload();
+  await waitForParticipantReady(page);
+  await openRewards();
+  await expect(hub.locator('.engineer-source-closed')).toHaveCount(0);
+  await expect(hub.locator('progress')).toHaveAttribute('value', '3');
 });

@@ -17,6 +17,7 @@
       intro:['Savaşarak kazan. Geliştireceğin modülü sen seç.','Earn it in battle. Choose the module you will improve.'],
       rules:['12 tamamlanmış Dereceli veya Arena maçı · haftada 1 kasa · zafer şartı yok.','12 completed Ranked or Arena matches · 1 case per week · no wins required.'],
       reset:['İlerleme Pazartesi UTC 00.00’da yenilenir. Kazandığın kasalar sende kalır.','Progress resets Monday at 00:00 UTC. Earned cases stay yours.'],
+      openingSeasonTwo:['Sezon 2’de açılacak','Opens in Season 2'],
       closed:['Bu haftanın kazanımı henüz açık değil. Kazandığın eski kasaları seçebilirsin.','Earning is currently closed. You can still choose from previously earned cases.'],
       guarantee:['GARANTİLİ PARÇA · 3 SEÇENEKTEN 1’İ','GUARANTEED PIECES · 1 OF 3 OPTIONS'],
       saved:['Kazandığın kasalar','Your earned cases'],open:['SEÇENEKLERİ GÖR','VIEW OPTIONS'],
@@ -70,7 +71,10 @@
       const progress=listing?.week?.progress||0,target=listing?.week?.target||12;
       const meter=el('progress','engineer-progress');meter.max=target;meter.value=progress;meter.setAttribute('aria-label',t('title'));
       hub.append(el('strong','engineer-progress-copy',`${progress} / ${target}`),meter,el('p','engineer-rules',t('rules')),el('p','engineer-reset',t('reset')));
-      if(listing&&!listing.earning_enabled)hub.append(el('p','engineer-source-closed',t('closed')));
+      if(listing&&!listing.earning_enabled){
+        const status=listing.opens_in_season===2?'openingSeasonTwo':'closed';
+        hub.append(el('p','engineer-source-closed',t(status)));
+      }
       if(listError)hub.append(el('p','engineer-error',t('loadError')),button(t('retry'),()=>load({force:true}),'engineer-secondary'));
       else if(loading&&!listing)hub.append(el('p','',t('loading')));
       if(listing?.pending?.length){
@@ -81,7 +85,9 @@
           row.dataset.entitlement=entry.entitlement_id;
           row.append(el('span','',`${t('title')} · ${entry.period_id}`),el('strong','',t('open')));list.append(row);
         }hub.append(list);
-      }else if(listing&&!listError)hub.append(el('p','engineer-reset',t(listing.week?.earned?'weekDone':'empty')));
+      }else if(listing&&!listError&&(listing.earning_enabled||listing.week?.earned)){
+        hub.append(el('p','engineer-reset',t(listing.week?.earned?'weekDone':'empty')));
+      }
       if(listing?.next_cursor){const more=button(t('more'),loadMore,'engineer-secondary');more.disabled=moreBusy;hub.append(more);}
       if(listing?.week?.earned&&!listing.pending.some(x=>x.entitlement_id===listing.week.entitlement_id))hub.append(button(t('receipt'),()=>open(listing.week.entitlement_id),'engineer-secondary engineer-receipt-link'));
       renderInbox();

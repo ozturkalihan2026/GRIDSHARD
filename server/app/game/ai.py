@@ -6,7 +6,7 @@ from .ai_archetypes import get_ai_archetype
 from .catalog import get_module_definition
 from .composition import deployment_rejection_reason
 from .core_balance import CORE_POWER_FULL_CHARGE
-from .models import ModuleStatus, PlayerBattleState
+from .models import BattleCommand, ModuleStatus, PlayerBattleState
 
 
 # Kart çeşitliliği: ölen kopyalar da sayılır; aynı kartı art arda basmak
@@ -310,7 +310,6 @@ def build_ai_action_plan(
     archetype_id: str = "balanced",
 ) -> AIActionPlan | None:
     from .engine import MAX_ACTIVE_MODULES
-    from .models import BattleCommand
 
     ai_player = engine.state.players[ai_player_id]
     opponent = engine.state.players[opponent_player_id]
@@ -365,3 +364,24 @@ def enqueue_ai_actions(
         engine.enqueue_command(command)
 
     return plan
+
+
+def queue_ai_turn(
+    engine,
+    ai_player_id: str,
+    opponent_player_id: str,
+    archetype_id: str,
+    mistake_rate: float,
+) -> AIActionPlan | None:
+    state = engine.state
+    turn_id = f"{state.battle_id}:{ai_player_id}:{state.tick}"
+    roll = int(hashlib.sha256(turn_id.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+    if roll < mistake_rate:
+        return None
+    if should_use_core_power(state.players[ai_player_id], state.players[opponent_player_id]):
+        engine.enqueue_command(BattleCommand(
+            player_id=ai_player_id,
+            kind="use_core_power",
+            payload={"request_id": f"{state.battle_id}:{ai_player_id}:core:{state.tick}"},
+        ))
+    return enqueue_ai_actions(engine, ai_player_id, opponent_player_id, archetype_id)

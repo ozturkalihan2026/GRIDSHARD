@@ -1,14 +1,13 @@
 from __future__ import annotations
 import asyncio
-import hashlib
 import logging
 import time
 from inspect import isawaitable
 from dataclasses import dataclass
 from typing import Awaitable, Callable
-from .engine import TICK_MS
-from .ai import enqueue_ai_actions, should_use_core_power
-from .models import BattleStatus, BattleCommand
+from .ai import queue_ai_turn
+from .engine import TICK_MS, CommandRejected
+from .models import BattleStatus
 from .pvp_session import PvPSessionService
 from .pvp_websocket import PvPWebSocketAdapter
 
@@ -36,6 +35,7 @@ class PvPTickRunner:
         clock_func: Callable[[], float] = time.monotonic,
         snapshot_every_ticks: int = 10,
         ai_decision_interval_ms: int = 5_000,
+        ai_turn=queue_ai_turn,
         match_finished_callback=None,
         completion_timeout_seconds: float = 5.0,
     ):
@@ -45,6 +45,7 @@ class PvPTickRunner:
         self.clock_func=clock_func
         self.snapshot_every_ticks=snapshot_every_ticks
         self.ai_decision_interval_ms=max(1_000,int(ai_decision_interval_ms))
+        self.ai_turn = ai_turn
         self.match_finished_callback=match_finished_callback
         self.completion_timeout_seconds = max(.01, float(completion_timeout_seconds))
         self.tick_interval_seconds=TICK_MS/1000.0
@@ -130,18 +131,18 @@ class PvPTickRunner:
                 None,
             )
             options = session.ai_profile_options.get(ai_player_id, {})
-            roll = int(hashlib.sha256(f"{session_id}:{ai_player_id}:{session.engine.state.tick}".encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
-            if opponent_player_id is not None and roll >= float(options.get("mistake_rate", 0)):
-                ai = session.engine.state.players[ai_player_id]
-                if should_use_core_power(ai, session.engine.state.players.get(opponent_player_id)):
-                    session.engine.enqueue_command(BattleCommand(player_id=ai_player_id, kind="use_core_power",
-                        payload={"request_id": f"{session_id}:{ai_player_id}:core:{session.engine.state.tick}"}))
-                plan=enqueue_ai_actions(
-                    session.engine,
-                    ai_player_id,
-                    opponent_player_id,
-                    session.ai_archetypes.get(ai_player_id, "balanced"),
-                )
+            if opponent_player_id is not None:
+                try:
+                    plan = self.ai_turn(
+                        session.engine,
+                        ai_player_id,
+                        opponent_player_id,
+                        session.ai_archetypes.get(ai_player_id, "balanced"),
+                        float(options.get("mistake_rate", 0)),
+                    )
+                except CommandRejected:
+                    # The engine drains the queue below; try the AI again on the next tick.
+                    continue
                 if plan is not None:
                     stats.ai_decisions+=1
             session.ai_next_decision_at_ms[ai_player_id]=(

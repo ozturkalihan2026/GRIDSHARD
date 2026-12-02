@@ -86,6 +86,26 @@ def test_ranked_match_cannot_be_deleted_through_local_endpoint(isolated_local_ai
     assert session.session_id in service._sessions
 
 
+@pytest.mark.parametrize(("match_type", "player_id"), [
+    ("ranked_pvp", "owner"), ("local_test", "ai"), ("local_test", "stranger"),
+])
+def test_local_command_and_snapshot_require_a_local_human_slot(isolated_local_ai, match_type, player_id):
+    service, _ = isolated_local_ai
+    session = service.create_session("local-ai-boundary", match_type=match_type)
+    service.join(session.session_id, "owner")
+    service.join(session.session_id, "ai")
+    session.ai_player_ids.add("ai")
+    service.start(session.session_id)
+
+    command = main.LocalAiBattleCommandRequest(player_id=player_id, kind="forfeit_battle", payload={})
+    with pytest.raises(HTTPException) as rejected_command:
+        asyncio.run(main.command_local_ai_session(session.session_id, command))
+    with pytest.raises(HTTPException) as rejected_snapshot:
+        asyncio.run(main.local_ai_session_snapshot(session.session_id, player_id, 0))
+    assert rejected_command.value.status_code == rejected_snapshot.value.status_code == 403
+    assert session.engine.pending_command_count == 0
+
+
 def test_deck_lab_checks_ownership_and_runs_normalized_without_progression(isolated_local_ai, monkeypatch):
     service, runner = isolated_local_ai
     monkeypatch.setenv('GRIDSHARD_S3_ACTIVITY_LOCAL','1')

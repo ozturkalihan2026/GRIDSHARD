@@ -103,3 +103,102 @@ test('queued daily-meta presentation cannot reopen the dialog after an account o
     f.startup[0](); assert.equal(f.get('daily-meta-dialog').shown, 0);
   }
 });
+
+test('a profile read started before a reward claim cannot roll back its receipt', async () => {
+  const {RelayAccountDataLoader, RelayProfileClientState} = require('../src/relay-client.js');
+  const requests = [];
+  const profileState = new RelayProfileClientState();
+  const loader = new RelayAccountDataLoader({
+    playerId:'own', profileState,
+    requestJson:(url, options) => new Promise(resolve => requests.push({url, options, resolve})),
+  });
+  const read = loader.loadProfile();
+  const claim = loader.claimEngagementReward('login', 1, 'login-1');
+  requests[1].resolve({player_id:'own', engagement:{flux_shards:5}});
+  assert.equal((await claim).ok, true);
+  requests[0].resolve({player_id:'own', engagement:{flux_shards:0}});
+  assert.equal((await read).stale, true);
+  assert.equal(profileState.profile.engagement.flux_shards, 5);
+});
+
+test('settings writes run in submission order and a read waits for the newest write', async () => {
+  const {RelayAccountDataLoader, RelaySettingsClientState} = require('../src/relay-client.js');
+  const pending = [];
+  const settingsState = new RelaySettingsClientState();
+  const loader = new RelayAccountDataLoader({
+    playerId:'own', settingsState,
+    requestJson:(_, options) => new Promise(resolve => pending.push({options, resolve})),
+  });
+  const first = loader.saveSettings({language:'en'});
+  const second = loader.saveSettings({language:'tr'});
+  const read = loader.loadSettings();
+  assert.equal(pending.length, 1);
+  pending[0].resolve({player_id:'own', language:'en'});
+  await first;
+  assert.equal(JSON.parse(pending[1].options.body).language, 'tr');
+  pending[1].resolve({player_id:'own', language:'tr'});
+  await second;
+  assert.equal(pending.length, 3);
+  assert.equal(pending[2].options, undefined);
+  pending[2].resolve({player_id:'own', language:'tr'});
+  assert.equal((await read).ok, true);
+});
+
+test('mailbox polling and opening share a read and a late reply cannot open another screen', async () => {
+  let resolve, requests = 0, opens = 0, engineerReads = 0;
+  const dialog = {open:false, showModal() { opens++; this.open = true; }};
+  const context = vm.createContext({
+    participantPlayerId:'own', inboxMutationVersion:0, navigationRevision:0,
+    rewardInboxState:null, inboxDismissBusy:false, inboxClaimBusy:false, engineerChoicesPrimed:false,
+    document:{hidden:false, getElementById:id => id === 'reward-inbox-dialog' ? dialog : null},
+    requestJsonWithDeadline:() => { requests++; return new Promise(done => { resolve = done; }); },
+    engineerChoices:{load:() => { engineerReads++; return new Promise(() => {}); }},
+    renderRewardInbox(){}, releaseAnnouncement:{offer(){}, unavailable(){}}, maybeAutoLaunchAcceptedInvite(){},
+    setRewardInboxTab(){}, preferredRewardInboxTab:() => 'reward', markInboxNoticesSeen(){},
+  });
+  vm.runInContext(between('  let inboxReadFlight = null;', '  // Sezon yolu hücresi'), context);
+  const poll = context.loadRewardInbox({quiet:true});
+  const open = context.loadRewardInbox({open:true});
+  assert.equal(requests, 1);
+  context.navigationRevision++;
+  resolve({messages:[]});
+  await Promise.all([poll, open]);
+  assert.equal(opens, 0);
+  assert.ok(engineerReads > 0);
+  assert.ok(context.rewardInboxState);
+  const visible = context.loadRewardInbox({open:true});
+  resolve({messages:[]});
+  await visible;
+  assert.equal(opens, 1, 'the optional engineer request does not delay the mailbox');
+});
+
+test('a conversation acknowledged after a failed write stays retryable and must be visible', async () => {
+  const seen = [], thread = [{sender_id:'peer', message_id:'m1'}];
+  const context = vm.createContext({
+    participantPlayerId:'own', navigationRevision:0, activeFriendsTab:'messages',
+    activeDirectMessagePeerId:'peer', directMessageLoadSequence:0, directMessagesCache:[],
+    directMessageLoadedPeerId:null, directMessageSeenMarks:new Map(), directMessageSeenPending:new Set(),
+    document:{hidden:false, body:{dataset:{appScreen:'friends'}}},
+    socialState:{}, renderDirectMessageThread(){}, renderFriendsScreen(){}, setFriendsStatus(){},
+    loadSocialView(){}, directMessageConversations:() => [], socialRequestId:() => 'request-id',
+    requestJsonWithDeadline:async (url, options) => {
+      if (!options?.method) return {messages:thread};
+      seen.push(url);
+      if (seen.length === 1) throw new Error('offline');
+      return {};
+    },
+  });
+  vm.runInContext(between('  async function loadDirectMessageThread()', '  async function sendDirectMessage('), context);
+  const closed = context.loadDirectMessageThread();
+  context.navigationRevision++;
+  context.document.body.dataset.appScreen = 'menu';
+  await closed;
+  assert.equal(seen.length, 0);
+  context.document.body.dataset.appScreen = 'friends';
+  await context.loadDirectMessageThread();
+  assert.equal(context.directMessageSeenMarks.has('peer'), false);
+  await context.loadDirectMessageThread();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(seen.length, 2);
+  assert.equal(context.directMessageSeenMarks.get('peer'), 'm1');
+});

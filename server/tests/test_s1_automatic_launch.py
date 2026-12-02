@@ -10,6 +10,7 @@ from app.competition_control import launch_status, first_season_bots
 from app.competition_cycle import weekly_cycle
 from app.cosmetic_releases import CosmeticReleaseRegistry, fingerprint
 from app.player_profile import PlayerProfileService, SEASON_REWARD_TRACK
+from app.player_progression import PlayerProgressionService
 from app.player_data_store import JsonFilePlayerDataRepository, PlayerDataStoreService
 from app.player_statistics import PlayerStatisticsService
 from app.player_settings import PlayerSettingsService
@@ -17,6 +18,7 @@ from app.team_service import TeamService, JsonTeamRepository
 from app.season_competition import build_events_view
 from test_postgres_social_api import social_db  # noqa: F401
 from test_season_entitlements import s1  # noqa: F401
+from test_player_progression import finished_state
 
 
 @pytest.fixture
@@ -92,6 +94,7 @@ def test_s1_registration_distinguishes_account_eligibility_from_calendar(automat
     clock, profiles, _, teams = automatic_s1
     start = clock[0]
     monkeypatch.setenv('GRIDSHARD_OWNER_PLAYER_ID', 's1-admin')
+    monkeypatch.setenv('GRIDSHARD_UNRANKED_PLAYER_IDS', 's1-admin,s1-excluded')
     monkeypatch.setenv('GRIDSHARD_AUTH_REQUIRED', '0')
     teams.create_team('s1-admin', 'Yoneticiler', 's1-admin-team')
     teams.create_team('s1-entrant', 'Devre Birligi', 's1-player-team')
@@ -113,10 +116,10 @@ def test_s1_registration_distinguishes_account_eligibility_from_calendar(automat
     admin = client.get('/events', params={'player_id':'s1-admin'}).json()
     assert admin['weekly_tournament']['registration_open']
     assert admin['team_tournament']['registration_open']
-    assert admin['viewer']['team_owner'] and not admin['viewer']['competition_eligible']
-    assert not admin['viewer']['team_registration_open']
+    assert admin['viewer']['team_owner'] and admin['viewer']['competition_eligible']
+    assert admin['viewer']['team_registration_open'] and not admin['viewer']['ranking_visible']
     for kind in ('weekly', 'team'):
-        blocked = register(kind, 's1-admin', 'unranked-' + kind)
+        blocked = register(kind, 's1-excluded', 'excluded-' + kind)
         assert blocked.status_code == 403
         assert 'Derecesiz hesaplar' in blocked.json()['detail']
 
@@ -130,6 +133,44 @@ def test_s1_registration_distinguishes_account_eligibility_from_calendar(automat
     team = register('team', profile.player_id, 'team-opening')
     assert team.status_code == 200 and team.json()['viewer']['team_registered']
     assert profiles.get_or_create(profile.player_id).circuit_credits == starting_credits - fee
+
+    owner = profiles.get_or_create('s1-admin', display_name='Uç')
+    starting_owner_credits = owner.circuit_credits
+    assert register('weekly', owner.player_id, 'owner-week').json()['viewer']['weekly_registered']
+    assert register('weekly', owner.player_id, 'owner-week-retry').status_code == 200
+    assert owner.circuit_credits == starting_owner_credits - fee
+    owner_team = register('team', owner.player_id, 'owner-team')
+    assert owner_team.status_code == 200
+    assert owner_team.json()['viewer']['team_roster_member']
+    assert owner_team.json()['viewer']['team_registered']
+
+    battle = finished_state(battle_id='owner-arena-win', winner=owner.player_id)
+    battle.players[owner.player_id] = battle.players.pop('a')
+    battle.players[owner.player_id].player_id = owner.player_id
+    battle.account_player_ids = (owner.player_id,)
+    battle.loser_player_id = 'b'
+    battle.match_type = 'arena_ai'
+    PlayerProgressionService(profiles).process_finished_battle(battle, completed_at=clock[0])
+    view = client.get('/events', params={'player_id':owner.player_id}).json()
+    assert view['viewer']['weekly_trophies_earned'] > 0
+    assert owner.player_id not in {row['player_id'] for row in view['weekly_tournament']['standings']}
+    assert owner.player_id not in {row['player_id'] for row in main.get_leaderboards(owner.player_id)['trophies']}
+    assert owner.player_id not in {member['player_id'] for row in view['team_tournament']['standings']
+                                   for member in row['members']}
+    assert owner.login_period_day not in owner.claimed_login_period_days
+
+    clock[0] = start + timedelta(days=4)
+    view = client.get('/events', params={'player_id':owner.player_id}).json()
+    leg = view['viewer']['team_next_leg']
+    assert leg is not None
+    assert register('team', owner.player_id, 'owner-late-team').status_code == 422
+    monkeypatch.setattr(main, '_create_matchmaking_ai_session', lambda *_args, **_kwargs: None)
+    monkeypatch.setattr(main, '_create_unranked_social_session',
+        lambda session_id, *players, **kwargs: {'session_id':session_id, 'players':players, **kwargs})
+    checked_in = client.post(f"/events/team/fixtures/{leg['fixture_id']}/check-in",
+        json={'player_id':owner.player_id, 'request_id':'owner-leg'})
+    assert checked_in.status_code == 200, checked_in.text
+    assert checked_in.json()['battle']['session_id'] == leg['battle_session_id']
 
 
 def test_offline_player_earns_exactly_once_and_unclaimed_road_survives_closing_and_reload(automatic_s1):

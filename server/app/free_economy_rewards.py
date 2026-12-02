@@ -12,7 +12,7 @@ import os
 from pathlib import Path
 
 from . import version
-from .competition_control import competition_eligible
+from .competition_control import player_features_eligible
 from .reward_definitions import catalog, snapshot_contents, seal, fingerprint, _version
 from . import reward_entitlements as rights
 
@@ -184,7 +184,7 @@ def complete_currency(profile,source,period,node,*,moment):
 
 
 def start_daily(profile, day, *, moment, mission_ids):
-    if enabled(moment) and competition_eligible(profile.player_id):
+    if enabled(moment) and player_features_eligible(profile.player_id):
         for node in mission_ids: freeze(profile,'daily_orders',day,node)
 
 
@@ -242,7 +242,7 @@ def grant_mission(profile,row,*,moment):
 def match_currency(profile,state,*,moment,base_credits,premium=False):
     from .store_catalog import BATTLE_PREMIUM_BONUS_PERCENT
     legacy = round(base_credits*(100+BATTLE_PREMIUM_BONUS_PERCENT)/100) if premium else base_credits
-    if (not enabled(moment) or not competition_eligible(profile.player_id)
+    if (not enabled(moment) or not player_features_eligible(profile.player_id)
             or state.match_type not in {'ranked_pvp','arena_ai'}
             or (state.account_player_ids and profile.player_id not in state.account_player_ids)
             or any(word in str(state.finish_reason) for word in ('forfeit','surrender','inactiv'))):

@@ -87,12 +87,15 @@ def test_ineligible_modes_and_login_do_not_progress_new_missions(clock, mode):
     assert not any(r['completed'] for r in missions.view(profile, moment=clock[0], active=True)['seasonal_missions'])
 
 
-def test_excluded_owner_and_prelaunch_profiles_have_no_new_mission_progress(clock, monkeypatch):
+def test_hidden_owner_can_earn_and_claim_missions_while_excluded_and_prelaunch_profiles_cannot(clock, monkeypatch):
     service = PlayerProfileService(now_func=lambda: clock[0])
     monkeypatch.setenv('GRIDSHARD_OWNER_PLAYER_ID', 'owner')
     monkeypatch.setenv('GRIDSHARD_UNRANKED_PLAYER_IDS', 'excluded')
-    for player in ('owner', 'excluded'):
-        assert battle(service, player, player=player).season_mission_state['progress'] == {}
+    for index in range(20):
+        owner = battle(service, f'owner-{index}', player='owner')
+    assert owner.season_mission_state['progress']['completed_battles'] == 20
+    assert claim(service, owner, 'season_battles_20')['season_xp_reward'] == 150
+    assert battle(service, 'excluded', player='excluded').season_mission_state['progress'] == {}
     monkeypatch.setenv('GRIDSHARD_SEASON_STARTS_AT', '2026-12-01T00:00:00Z')
     profile = battle(service, 'closed')
     assert profile.season_mission_state['progress'] == {} and profile.season_xp == 0

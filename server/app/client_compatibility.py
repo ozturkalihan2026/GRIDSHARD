@@ -10,7 +10,7 @@ API_CONTRACT_VERSION = 1
 MINIMUM_CLIENT_VERSION = "2.2.1"
 SUPPORTED_CLIENT_VERSIONS = ("2.2.1", "2.3.0", "2.4.0", "2.5.0")
 SUPPORTED_CLIENT_RELEASE_LINES = ("2.2", "2.3", "2.4", "2.5")
-REVIEWED_FOLLOWUP_CLIENT_VERSIONS = ("2.6.0", "2.7.0")
+REVIEWED_FOLLOWUP_CLIENT_VERSIONS = ("2.6.0", "2.7.0", "2.8.0")
 CAPABILITIES = ("game.v1", "profile.v1", "season.stock.v1", "season.missions.v1", "reward-inbox.open.v1")
 
 

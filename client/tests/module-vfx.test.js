@@ -289,21 +289,37 @@ test("shield shell follows the raised painting stage, survives repeated snapshot
 });
 test("client integration has a single first-ten VFX owner and preserves native audio asset resolution",()=>{
   const app=fs.readFileSync(path.join(__dirname,"../src/app.js"),"utf8"),html=fs.readFileSync(path.join(__dirname,"../index.html"),"utf8");
-  assert.match(app,/queueModuleVfx\(events, snapshot\)/);assert.match(app,/moduleVfx\.receive\(batch.events,batch.snapshot\)/);assert.match(app,/moduleVfx\.clearEffects\(\)/);assert.match(app,/moduleVfx\.reset\(\)/);
+  assert.match(app,/battleVfxQueue\.push\(events, snapshot\)/);assert.match(app,/moduleVfx\.receive\(events, snapshot\)/);assert.match(app,/moduleVfx\.clearEffects\(\)/);assert.match(app,/moduleVfx\.reset\(\)/);
   assert.match(app,/moduleVfx\.attack\(sourceModuleId,targetModuleId,definitionId,kind === "shield"\)/);
   assert.ok(html.indexOf('src="./src/battle/module-vfx.js"')<html.indexOf('src="./src/app.js"'));
   for(const cue of["cooling_air","repair_beam"]){const bytes=fs.readFileSync(path.join(__dirname,`../assets/audio/${cue}.wav`));assert.equal(bytes.toString("ascii",0,4),"RIFF");assert.ok(bytes.length<24000);}
 });
 
 test("one post-presentation microtask coalesces VFX and cannot draw through reset/hidden",()=>{
-  const vm=require("node:vm"),app=fs.readFileSync(path.join(__dirname,"../src/app.js"),"utf8"),microtasks=[],calls=[];
-  const start=app.indexOf("  let pendingModuleVfx = null;"),end=app.indexOf("  const onlineBattlePresentation",start);
-  const context={queueMicrotask:fn=>microtasks.push(fn),battleVisualGeneration:1,battleAnchorBatch:{stale:true},document:{hidden:false},moduleVfx:{receive:(...a)=>calls.push(a),attack:(...a)=>calls.push(a)}};
-  vm.runInNewContext(app.slice(start,end)+"\nthis.enqueue=queueModuleVfx;this.shot=()=>pendingModuleVfx.attacks.push(['a','b','laser',false]);",context);
-  context.enqueue([{type:"first"}],{elapsed_ms:1});context.shot();context.enqueue([{type:"second"}],{elapsed_ms:2});assert.equal(microtasks.length,1);assert.equal(calls.length,0);
-  microtasks.shift()();assert.equal(context.battleAnchorBatch,null);assert.equal(calls[0][0].length,2);assert.equal(calls[0][1].elapsed_ms,2);assert.equal(calls.length,2);
-  context.enqueue([],{elapsed_ms:3});context.battleVisualGeneration++;microtasks.shift()();assert.equal(calls.length,2);
-  context.enqueue([],{elapsed_ms:4});context.document.hidden=true;microtasks.shift()();assert.equal(calls.length,2);
+  const {GridshardBattleVfxQueue} = require("../src/battle/battle-presentation.js");
+  const microtasks = [], calls = [];
+  let hidden = false;
+  const queue = new GridshardBattleVfxQueue({
+    defer:run => microtasks.push(run), hidden:() => hidden,
+    beforeFlush:() => calls.push("invalidate geometry"),
+    receive:(...args) => calls.push(args), attack:(...args) => calls.push(args),
+  });
+  const shot = ["a", "b", "laser", false];
+  assert.equal(queue.queueAttack(...shot), false);
+  queue.push([{type:"first"}], {elapsed_ms:1});
+  assert.equal(queue.queueAttack(...shot), true);
+  queue.push([{type:"second"}], {elapsed_ms:2});
+  assert.equal(microtasks.length, 1);
+  assert.equal(calls.length, 0);
+  microtasks.shift()();
+  assert.deepEqual(calls, ["invalidate geometry", [[{type:"first"}, {type:"second"}], {elapsed_ms:2}], shot]);
+  queue.push([], {elapsed_ms:3});
+  queue.reset();
+  microtasks.shift()();
+  queue.push([], {elapsed_ms:4});
+  hidden = true;
+  microtasks.shift()();
+  assert.equal(calls.length, 3);
 });
 
 test("delayed strikes cannot replay after reset, hide/resume, destruction or a long stall",()=>{

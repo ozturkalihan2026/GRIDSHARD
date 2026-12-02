@@ -44,3 +44,22 @@ def test_reconnect_message_returns_reconnect_state():
 
 def test_error_envelope_is_versioned():
     e=protocol_error_envelope("hata",request_id="x").to_dict(); assert e["version"]==PVP_PROTOCOL_VERSION and e["type"]=="error" and e["request_id"]=="x"
+
+
+@pytest.mark.parametrize("sequence", [True, 1.5, -1, 2**53])
+def test_invalid_sequences_do_not_change_the_command_cursor(sequence):
+    handler, service = running_handler()
+    reply = handler.handle(command_message(sequence=sequence), authenticated_player_id="a")
+    assert reply["type"] == "error"
+    session = service.get_session("match")
+    assert session.slots["a"].last_command_sequence == 0
+    assert session.engine.pending_command_count == 0
+
+
+@pytest.mark.parametrize("timestamp", [True, None, float("inf"), float("nan")])
+def test_heartbeat_rejects_invalid_timestamps(timestamp):
+    handler, _ = running_handler()
+    message = command_message()
+    message.update(type="heartbeat", payload={"sent_at_ms": timestamp})
+    reply = handler.handle(message, authenticated_player_id="a")
+    assert reply["type"] == "error"

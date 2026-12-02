@@ -27,7 +27,16 @@ from . import current_storm_event, daily_challenge, pve_expedition, random_deck_
 from .postgres_reward_entitlements import PostgresRewardEntitlements
 from .reward_entitlements import RewardEntitlementError
 from .reward_definitions import RewardDefinitionError
-from .competition_control import competition_eligible, launch_status, minimum_participants, configured_start, first_season_bots, ranking_eligible
+from .competition_control import (
+    competition_eligible,
+    configured_start,
+    first_season_bots,
+    launch_status,
+    minimum_participants,
+    owner_account,
+    player_features_eligible,
+    ranking_eligible,
+)
 from .competition_cycle import weekly_cycle
 from .client_compatibility import health_release_fields
 from .season_entitlements import additional_chest_count, origin_for as season_premium_origin, reward_for as earned_season_reward
@@ -1517,6 +1526,7 @@ class LocalAiBattleCommandRequest(BaseModel):
     player_id: str
     kind: str
     payload: dict
+    request_id: str | None = Field(default=None, min_length=1, max_length=128)
 
 
 class ProfileNameRequest(BaseModel):
@@ -3282,7 +3292,7 @@ def _leaderboard_profile_rows() -> list[dict]:
 def _team_roster_snapshot(team: dict) -> list[dict]:
     roster = []
     for member_id in team.get("member_ids", []):
-        if not competition_eligible(member_id):
+        if not player_features_eligible(member_id):
             continue
         profile = _team_member_profile(str(member_id))
         roster.append({
@@ -3729,7 +3739,8 @@ def _real_competition_profiles() -> list:
 
 
 def _queue_competition_reward(profile, *, source: str, period_id: str, position: int, prize: dict, team_id: str | None = None, frozen=False) -> bool:
-    if not competition_eligible(profile.player_id):
+    eligible = player_features_eligible if source == "team_tournament" else competition_eligible
+    if not eligible(profile.player_id):
         return False
     message_id = f"{source}:{period_id}:{profile.player_id}"
     if any(receipt.get('message_id') == message_id for receipt in profile.reward_inbox_receipts.values()):
@@ -3818,6 +3829,8 @@ def _close_competition_snapshot(by_player, source, period, rows, base, enough=Tr
             recipients = [] if row['is_bot'] else [row['player_id']]
         for recipient in recipients:
             winner = by_player.get(recipient)
+            if winner is None and source == "team_tournament" and owner_account(recipient):
+                winner = _team_member_profile(recipient)
             if winner is None:
                 continue
             changed = False
@@ -3946,11 +3959,13 @@ def _scheduled_followup_pass(moment=None):
 def _settle_competition_rewards(player_id: str) -> None:
     """Lazily materialize ended season/week/team rewards exactly once."""
     start = configured_start()
-    if not start or datetime.now(timezone.utc) < start or not competition_eligible(player_id):
+    if not start or datetime.now(timezone.utc) < start or not player_features_eligible(player_id):
         return
     with REWARD_INBOX_LOCK:
         profiles = _real_competition_profiles()
         target = next((item for item in profiles if item.player_id == player_id), None)
+        if target is None and owner_account(player_id):
+            target = _team_member_profile(player_id)
         if target is None:
             return
         _settle_first_season_rewards(profiles, datetime.now(timezone.utc))
@@ -3960,7 +3975,7 @@ def _settle_competition_rewards(player_id: str) -> None:
 
         # Monthly general leaderboard: archived final ratings are immutable and
         # therefore safe to settle after rollover.
-        for archive in target.season_archives:
+        for archive in target.season_archives if competition_eligible(player_id) else ():
             period_id = str(archive.get("season_id") or archive.get("id") or "")
             if not period_id or period_id == current_season or period_id == "gridshard_waiting":
                 continue
@@ -4172,15 +4187,20 @@ def _reward_inbox_view(profile) -> dict:
 def mark_reward_inbox_notices_seen(player_id: str, request: InboxNoticeSeenRequest) -> dict:
     if request.player_id != player_id:
         raise HTTPException(status_code=403, detail="Başka bir oyuncu adına işlem yapılamaz.")
-    with REWARD_INBOX_LOCK:
+    with _store_economy_transaction(player_id), REWARD_INBOX_LOCK:
         profile = _team_member_profile(player_id)
         current = [item["notice_id"] for item in _inbox_notices(profile)]
         current.extend(item["notice_id"] for item in mailbox_messages(profile)[1])
         wanted = [value for value in request.notice_ids if value in current] if request.notice_ids else current
-        profile.seen_inbox_notice_ids = tuple(
-            dict.fromkeys((*profile.seen_inbox_notice_ids, *wanted))
-        )
-        persist_player_data(player_id)
+        previous = profile.seen_inbox_notice_ids
+        seen = tuple(dict.fromkeys((*previous, *wanted)))
+        if seen != previous:
+            profile.seen_inbox_notice_ids = seen
+            try:
+                persist_player_data(player_id)
+            except BaseException:
+                profile.seen_inbox_notice_ids = previous
+                raise
         return _reward_inbox_view(profile)
 
 
@@ -4255,7 +4275,7 @@ def claim_reward_inbox_item(player_id: str, message_id: str, request: MetaOperat
         stored = _team_member_profile(player_id)
         # Stage the whole collect/open on an isolated profile, even in local
         # file mode. Validation failure cannot consume mail or grant half a crate.
-        profile = deepcopy(stored) if chest_delivery == 'open' else stored
+        profile = deepcopy(stored)
         replayed = False
         if request.request_id in profile.reward_inbox_receipts:
             receipt = dict(profile.reward_inbox_receipts[request.request_id])
@@ -4291,10 +4311,17 @@ def claim_reward_inbox_item(player_id: str, message_id: str, request: MetaOperat
         # Do not grow the player's economic state with aliases of that receipt.
         if not replayed:
             profile.reward_inbox_receipts[request.request_id] = dict(receipt)
-        if profile is not stored:
-            for name in stored.__dataclass_fields__:
-                setattr(stored, name, getattr(profile, name))
-        persist_player_data(player_id)
+        # The file-backed repository also needs rollback when saving fails.
+        # Staging gives us the original field references without a second copy.
+        previous = {name: getattr(stored, name) for name in stored.__dataclass_fields__}
+        for name in previous:
+            setattr(stored, name, getattr(profile, name))
+        try:
+            persist_player_data(player_id)
+        except BaseException:
+            for name, value in previous.items():
+                setattr(stored, name, value)
+            raise
         result = {**_reward_inbox_view(stored), "receipt": receipt, "profile": stored.to_view(), "replayed": replayed}
         if opened is not None:
             result['opened_receipt'] = opened
@@ -6635,18 +6662,27 @@ def reset_player_module_talents(
 def get_events(player_id: str | None = Query(None)) -> dict:
     """Competition hub plus viewer registration/readiness state."""
     view = _events_view()
+    tournament = view["team_tournament"]
+    standings = tournament.get("standings", [])
+    # Member visibility is applied after scheduling and team scoring so a
+    # hidden individual can still play and contribute to their team.
+    tournament["standings"] = [
+        row if row["is_ai"] else {**row, "members": [
+            member for member in row["members"] if competition_eligible(member["player_id"])
+        ]}
+        for row in standings
+    ]
     if not player_id:
         return view
     profile = _team_member_profile(player_id)
     week_id = str(view["weekly_tournament"]["period"]["id"])
-    tournament = view["team_tournament"]
-    eligible = competition_eligible(player_id)
+    eligible = player_features_eligible(player_id)
     team = team_service.team_for_player(player_id)
     viewer_team_id = str(team.get("team_id") or "") if team else ""
     registered_team_ids = set(tournament.get("registered_team_ids") or [])
     roster_member = any(
         member["player_id"] == player_id
-        for row in tournament.get("standings", [])
+        for row in standings
         if row["team_id"] == viewer_team_id
         for member in row["members"]
     )
@@ -6654,6 +6690,7 @@ def get_events(player_id: str | None = Query(None)) -> dict:
     view["viewer"] = {
         "player_id": player_id,
         "competition_eligible": eligible,
+        "ranking_visible": competition_eligible(player_id),
         "weekly_registered": profile.weekly_tournament_registered_period == week_id,
         "weekly_entry_fee": int(view["weekly_tournament"].get("entry_fee", 0)),
         "weekly_trophies_earned": (
@@ -6682,7 +6719,7 @@ def get_events(player_id: str | None = Query(None)) -> dict:
 @app.post("/events/weekly/register")
 @persistent_operation
 def register_weekly_tournament(request: EventRegistrationOperation) -> dict:
-    if not competition_eligible(request.player_id):
+    if not player_features_eligible(request.player_id):
         raise HTTPException(status_code=403, detail="Derecesiz hesaplar turnuvalara kaydolamaz.")
     now = datetime.now(timezone.utc)
     if not launch_status(now)["active"]:
@@ -6712,7 +6749,7 @@ def register_weekly_tournament(request: EventRegistrationOperation) -> dict:
 @app.post("/events/team/register")
 @persistent_operation
 def register_team_tournament(request: EventRegistrationOperation) -> dict:
-    if not competition_eligible(request.player_id):
+    if not player_features_eligible(request.player_id):
         raise HTTPException(status_code=403, detail="Derecesiz hesaplar turnuvalara kaydolamaz.")
     now = datetime.now(timezone.utc)
     if not launch_status(now, team=True)["active"]:
@@ -6755,7 +6792,7 @@ def check_in_team_tournament_fixture(
     """Oyuncunun bu haftaki sıradaki maç ayağına girer (önce ilk maç, sonra rövanş)."""
     view = get_events(request.player_id)
     tournament = view["team_tournament"]
-    if tournament.get("status") in {"waiting_for_launch", "waiting_for_participants"} or not competition_eligible(request.player_id):
+    if tournament.get("status") in {"waiting_for_launch", "waiting_for_participants"} or not player_features_eligible(request.player_id):
         raise HTTPException(status_code=422, detail="Turnuva kayıt bekliyor.")
     if not view.get("viewer", {}).get("team_registered"):
         raise HTTPException(status_code=422, detail="Takım bu turnuvaya kayıtlı değil.")
@@ -7914,6 +7951,21 @@ async def create_local_ai_session(
         raise
 
 
+LOCAL_AI_MATCH_TYPES = frozenset({
+    "local_test", random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
+})
+
+
+def _require_local_ai_player(session, player_id: str) -> None:
+    if (
+        not session.session_id.startswith("local-ai-")
+        or session.engine.state.match_type not in LOCAL_AI_MATCH_TYPES
+        or player_id not in session.slots
+        or player_id in session.ai_player_ids
+    ):
+        raise HTTPException(status_code=403, detail="Bu yerel oturuma erişemezsiniz.")
+
+
 @app.delete("/local-ai/sessions/{session_id}")
 async def abandon_local_ai_session(
     session_id: str,
@@ -7923,13 +7975,7 @@ async def abandon_local_ai_session(
         session = pvp_service.get_session(session_id)
     except PvPSessionError:
         return {"session_id": session_id, "closed": True}
-    if (not session_id.startswith("local-ai-")
-        or session.engine.state.match_type not in {
-            "local_test", random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
-        }
-        or player_id not in session.slots
-        or player_id in session.ai_player_ids):
-        raise HTTPException(status_code=403, detail="Bu yerel oturumu kapatamazsınız.")
+    _require_local_ai_player(session, player_id)
     if session.engine.state.match_type == pve_expedition.MATCH_TYPE and session.engine.state.status == BattleStatus.FINISHED:
         return {"session_id": session_id, "closed": True}  # Keep pending terminal delivery recoverable.
     await pvp_tick_runner.discard_session(session_id)
@@ -7939,12 +7985,14 @@ async def abandon_local_ai_session(
 @app.post(
     "/local-ai/sessions/{session_id}/commands"
 )
-def command_local_ai_session(
+async def command_local_ai_session(
     session_id: str,
     request: LocalAiBattleCommandRequest,
 ) -> dict:
     try:
-        pvp_service.submit_command(
+        session = pvp_service.get_session(session_id)
+        _require_local_ai_player(session, request.player_id)
+        pvp_service.submit_local_command(
             session_id,
             request.player_id,
             BattleCommand(
@@ -7952,6 +8000,7 @@ def command_local_ai_session(
                 kind=request.kind,
                 payload=request.payload,
             ),
+            request.request_id,
         )
     except PvPSessionError as exc:
         raise HTTPException(
@@ -7968,12 +8017,14 @@ def command_local_ai_session(
 @app.get(
     "/local-ai/sessions/{session_id}/snapshot"
 )
-def local_ai_session_snapshot(
+async def local_ai_session_snapshot(
     session_id: str,
     player_id: str = Query(min_length=1),
     cursor: int = Query(default=0, ge=0),
 ) -> dict:
     try:
+        session = pvp_service.get_session(session_id)
+        _require_local_ai_player(session, player_id)
         return _local_ai_snapshot_envelope(
             session_id,
             player_id,

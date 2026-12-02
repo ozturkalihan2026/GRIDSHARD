@@ -25,7 +25,7 @@ test('current amplifier pulses have a single VFX owner',()=>{
  const vfx=fs.readFileSync(path.join(client,'src/battle/module-vfx.js'),'utf8');
  assert.doesNotMatch(source,/presentSignatureEvent|CYCLE_PULSE_PRESENTATION/);
  assert.match(vfx,/e.type==="amplifier_pulse"/);
- assert.ok(source.includes('moduleVfx.receive(batch.events,batch.snapshot)'));
+ assert.ok(source.includes('moduleVfx.receive(events, snapshot)'));
 });
 
 test('painted devices do not inherit old card glow clocks or duplicate their canvas idle effect',()=>{

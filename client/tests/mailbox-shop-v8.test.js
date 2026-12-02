@@ -79,8 +79,8 @@ test("season stock protocol is explicit and confirmed tier rewards get a reveal"
   assert.ok(source.includes('["tiers", "premium-tiers"].includes(kind) ? "?chest_delivery=stock-v1" : ""'));
   const start = app.indexOf("async function claimEngagementReward");
   assert.ok(start > 0);
-  const handler = app.slice(start, app.indexOf("\n  function ", start));
-  assert.ok(handler.includes("if (isSeasonTrack) showChestOpening("));
+  const handler = app.slice(start, app.indexOf("\n  async function saveProfileDisplayName(", start));
+  assert.match(handler, /isSeasonTrack\s*\? showChestOpening\(/);
   assert.ok(handler.includes('item?.delivery === "inventory"'));
 });
 

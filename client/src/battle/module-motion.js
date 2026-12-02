@@ -7,6 +7,20 @@
   const MOVING = new Set(["laser", "pulse_cannon", "missile_launcher", "repair",  "emp", "shield",  "amplifier", "armor","barrier","arc_cannon","drone_bay","railgun","reflector","virus","plasma_mortar","guardian_dome","quantum_repeater","phase_armor",]);
   MOVING.add('recoil_cannon');
   MOVING.add('ember_launcher');
+  const MOTION_EVENT_TYPES = new Set([
+    "attack_performed", "sabotage_applied", "attack_windup_started",
+    "module_repaired", "damage_reflected", "module_damaged",
+    "amplifier_pulse", "module_contribution",
+  ]);
+  const CONTRIBUTION_WITH_PRIMARY_EVENT = new Set([
+    "laser", "pulse_cannon", "missile_launcher", "repair", "emp", "arc_cannon",
+    "drone_bay", "railgun", "reflector", "virus", "plasma_mortar",
+    "quantum_repeater", "recoil_cannon",
+  ]);
+  const EMPTY_EVENTS = Object.freeze([]);
+  const MOTION_EVENT_MAX_AGE_MS = 500;
+  const LEGACY_WINDUP_MS = 150;
+  const HOME_ANGLES = { ne:-Math.PI/4, nw:-3*Math.PI/4, se:Math.PI/4, sw:3*Math.PI/4 };
   const keyFor = (player, instance) => JSON.stringify([player, instance]);
   const alive = module => module && module.status === "active" && Number(module.hp) > 0
     && module.x != null && module.y != null;
@@ -29,6 +43,7 @@
     reset() {
       if (this.records) this.clear();
       this.session = null;
+      this.snapshot = null;
       this.latest = -Infinity;
       this.records = new Map();
       this.actions = new Map();
@@ -68,21 +83,103 @@
       for (const [key, action] of this.actions) { action.heading=null; this.dirty.add(key); }
       for (const [key, lock] of this.aimLocks) { lock.heading=null; this.dirty.add(key); }
     }
-    receive(events, snapshot, { ownPlayerId, domId }) {
+    receive(events = EMPTY_EVENTS, snapshot, { ownPlayerId, domId }) {
       if (!snapshot?.players) return;
+      events ??= EMPTY_EVENTS;
       if (snapshot.session_id !== this.session) {
         this.reset(); this.session = snapshot.session_id;
       }
       const elapsed = Number(snapshot.elapsed_ms || 0);
       if (elapsed < this.latest) return;
+      let recordsChanged = snapshot !== this.snapshot || elapsed !== this.latest;
+      this.snapshot = snapshot;
       this.latest = elapsed;
-      for (const event of events || []) {
-        if (event.type !== "module_destroyed" || !Number.isFinite(event.at_ms)) continue;
+      let latestEvent = elapsed;
+      for (const event of events) {
+        if (!Number.isFinite(event.at_ms)) continue;
+        latestEvent = Math.max(latestEvent, event.at_ms);
+        if (event.type !== "module_destroyed") continue;
         const data = event.data || {};
         if (!data.player_id || !data.module_id) continue;
         const key = keyFor(data.player_id, data.module_id);
-        this.destroyedAt.set(key, Math.max(this.destroyedAt.get(key) ?? -Infinity, event.at_ms));
+        if (event.at_ms < elapsed || event.at_ms <= (this.destroyedAt.get(key) ?? -Infinity)) continue;
+        this.destroyedAt.set(key, event.at_ms);
+        recordsChanged = true;
       }
+      if (recordsChanged) this.updateRecords(snapshot, elapsed, ownPlayerId, domId);
+      if (this.hidden() || snapshot.status === "finished") { this.clear(); return; }
+      if (!events.length) return;
+      const records = this.records;
+      const chosen = new Map();
+      const now = this.now();
+      for (const event of events) {
+        if (!MOTION_EVENT_TYPES.has(event.type) || !Number.isFinite(event.at_ms)
+          || event.at_ms < latestEvent - MOTION_EVENT_MAX_AGE_MS || !this.remember(event)) continue;
+        const data = event.data || {};
+        let player, sourceId, targetPlayer, targetId, windup = false;
+        switch (event.type) {
+          case "attack_performed":
+            if (["dot","followup","echo"].includes(data.damage_kind)) continue;
+          case "sabotage_applied":
+            player = data.attacker_player_id; sourceId = data.attacker_module_id;
+            targetPlayer = data.target_player_id; targetId = data.target_module_id; break;
+          case "attack_windup_started":
+            player = data.player_id; sourceId = data.module_id;
+            targetPlayer = data.target_player_id || Object.keys(snapshot.players).find(p => p !== player);
+            targetId = data.target_module_id; windup = true; break;
+          case "module_repaired":
+            player = data.player_id; sourceId = data.source_module_id;
+            targetPlayer = data.target_player_id || player;
+            targetId = data.target_module_id || data.module_id; break;
+          case "damage_reflected":
+            player=data.source_player_id; sourceId=data.source_module_id;
+            targetPlayer=data.target_player_id; targetId=data.target_module_id; break;
+          case "module_damaged":
+            player=data.player_id; sourceId=data.module_id;
+            if (!["shield","armor"].includes(records.get(keyFor(player,sourceId))?.definition)) continue;
+            targetPlayer=data.source_player_id; targetId=data.source_module_id; break;
+          case "amplifier_pulse":
+            player = data.player_id; sourceId = data.module_id || data.source_module_id;
+            targetPlayer=data.target_player_id || player;
+            targetId=data.target_module_id || data.charged_module_ids?.[0]; break;
+          case "module_contribution":
+            player = data.source_player_id || data.player_id; sourceId = data.source_module_id;
+            if (CONTRIBUTION_WITH_PRIMARY_EVENT.has(records.get(keyFor(player, sourceId))?.definition)) continue;
+            targetPlayer=data.target_player_id || player;
+            targetId=data.target_module_id;
+            break;
+        }
+        const key = keyFor(player, sourceId), source = records.get(key);
+        if (!source || this.disabled(source)) continue;
+        // Do not replace a targeted support pulse with its targetless cycle event.
+        if (!targetId && MOVING.has(source.definition)) continue;
+        const targetKey = targetId ? keyFor(targetPlayer, targetId) : null;
+        if (targetKey && !records.has(targetKey)) continue;
+        const self = targetKey === key;
+        const duration = Number.isFinite(data.ready_at_ms) ? data.ready_at_ms - event.at_ms
+          : Number.isFinite(data.windup_ms) ? data.windup_ms : LEGACY_WINDUP_MS;
+        const candidate = {
+          target:self ? null : targetKey, windup, noAim:self,
+          aim:windup ? Math.max(0, duration) : 90,
+          start:windup ? now - (latestEvent - event.at_ms) : now,
+          stamp:event.at_ms, heading:null, phase:null,
+        };
+        const lock = MOVING.has(source.definition) && this.aimLocks.get(key);
+        if (lock && lock.target === candidate.target) {
+          candidate.heading = lock.heading; candidate.angle = lock.angle;
+          candidate.targetPoint = lock.targetPoint;
+        }
+        const running = this.actions.get(key);
+        if (running && (running.stamp > candidate.stamp ||
+          (running.stamp === candidate.stamp && !running.windup && windup))) continue;
+        const previous = chosen.get(key);
+
+        // Multi-target support: one action, first real target in this tick.
+        if (!previous || candidate.stamp > previous.stamp || (previous.windup && !windup)) chosen.set(key, candidate);
+      }
+      for (const [key, action] of chosen) { this.actions.set(key, action); this.dirty.add(key); }
+    }
+    updateRecords(snapshot, elapsed, ownPlayerId, domId) {
       const records = new Map();
       for (const [player, state] of Object.entries(snapshot.players)) {
         for (const module of state.modules || []) {
@@ -114,76 +211,11 @@
           this.actions.delete(key); this.dirty.add(key);
         }
       }
-      if (this.hidden() || snapshot.status === "finished") { this.clear(); return; }
-      const latestEvent = Math.max(elapsed, ...(events || []).map(e => Number(e.at_ms) || 0));
-      const chosen = new Map();
-      for (const event of events || []) {
-        if (!Number.isFinite(event.at_ms) || event.at_ms < latestEvent - 500 || !this.remember(event)) continue;
-        const data = event.data || {};
-        let player, sourceId, targetPlayer, targetId, windup = false;
-        switch (event.type) {
-          case "attack_performed":
-            if (["dot","followup","echo"].includes(data.damage_kind)) continue;
-          case "sabotage_applied":
-            player = data.attacker_player_id; sourceId = data.attacker_module_id;
-            targetPlayer = data.target_player_id; targetId = data.target_module_id; break;
-          case "attack_windup_started":
-            player = data.player_id; sourceId = data.module_id;
-            targetPlayer = data.target_player_id || Object.keys(snapshot.players).find(p => p !== player);
-            targetId = data.target_module_id; windup = true; break;
-          case "module_repaired":
-            player = data.player_id; sourceId = data.source_module_id;
-            targetPlayer = data.target_player_id || player;
-            targetId = data.target_module_id || data.module_id; break;
-          case "damage_reflected":
-            player=data.source_player_id; sourceId=data.source_module_id;
-            targetPlayer=data.target_player_id; targetId=data.target_module_id; break;
-          case "module_damaged":
-            player=data.player_id; sourceId=data.module_id;
-            if (!["shield","armor"].includes(records.get(keyFor(player,sourceId))?.definition)) continue;
-            targetPlayer=data.source_player_id; targetId=data.source_module_id; break;
-          case "amplifier_pulse":
-            player = data.player_id; sourceId = data.module_id || data.source_module_id;
-            targetPlayer=data.target_player_id || player;
-            targetId=data.target_module_id || data.charged_module_ids?.[0]; break;
-          case "module_contribution":
-            player = data.source_player_id || data.player_id; sourceId = data.source_module_id;
-            // Contributions for active attackers/support repeat their primary
-            // event. Passive devices may face their real contribution receiver.
-            if (["laser","pulse_cannon","missile_launcher","repair","emp","arc_cannon","drone_bay","railgun","reflector","virus","plasma_mortar","quantum_repeater","recoil_cannon"].includes(records.get(keyFor(player, sourceId))?.definition)) continue;
-            targetPlayer=data.target_player_id || player;
-            targetId=data.target_module_id;
-            break;
-          default: continue;
-        }
-        const key = keyFor(player, sourceId), source = records.get(key);
-        if (!source || this.disabled(source)) continue;
-        // Do not replace a targeted support pulse with its targetless cycle event.
-        if (!targetId && MOVING.has(source.definition)) continue;
-        const targetKey = targetId ? keyFor(targetPlayer, targetId) : null;
-        if (targetKey && !records.has(targetKey)) continue;
-        const self = targetKey === key;
-        const candidate = { target:self ? null : targetKey, windup,
-          aim:windup ? Math.max(100, Math.min(1200, Number(data.ready_at_ms) - event.at_ms || 150)) : 90,
-          start:this.now(), stamp:event.at_ms, heading:null, phase:null };
-        candidate.noAim=self;
-        const lock = MOVING.has(source.definition) && this.aimLocks.get(key);
-        if (lock && lock.target === candidate.target) {
-          candidate.heading = lock.heading; candidate.angle = lock.angle;
-          candidate.targetPoint = lock.targetPoint;
-        }
-        const running=this.actions.get(key);
-        const previous = chosen.get(key) || (null);
-
-        // Multi-target support: one action, first real target in this tick; never
-        // queue simultaneous repairs as sequential extra gameplay actions.
-        if (!previous || candidate.stamp > previous.stamp || (previous.windup && !windup)) chosen.set(key, candidate);
-      }
-      for (const [key, action] of chosen) { this.actions.set(key, action); this.dirty.add(key); }
     }
     tick(time = this.now()) {
       this.geometryDirty = false;
       if (this.hidden()) { this.clear(); return; }
+      const reduced = this.reduced();
       for (const [key, action] of this.actions) {
         const source = this.records.get(key);
         // rAF can carry an earlier timestamp than the event received just before it.
@@ -215,13 +247,16 @@
           action.heading = target ? headingFor(from, to, source.home) : source.home;
           action.angle = action.noAim ? undefined : target && (from.x !== to.x || from.y !== to.y)
             ? Math.atan2(to.y-from.y,to.x-from.x)
-            : ({ne:-Math.PI/4,nw:-3*Math.PI/4,se:Math.PI/4,sw:3*Math.PI/4}[source.home]);
+            : HOME_ANGLES[source.home];
           action.targetPoint = to;
         }
         if (MOVING.has(source.definition) && action.target) {
-          this.aimLocks.set(key, {target:action.target, heading:action.heading, angle:action.angle, targetPoint:action.targetPoint});
+          const lock = this.aimLocks.get(key);
+          if (lock?.target !== action.target || lock.heading !== action.heading ||
+              lock.angle !== action.angle || lock.targetPoint !== action.targetPoint) {
+            this.aimLocks.set(key, {target:action.target, heading:action.heading, angle:action.angle, targetPoint:action.targetPoint});
+          }
         }
-        const reduced = this.reduced();
         // Let the 240ms CSS recoil finish after its first applied work pose.
         // The expiry above still discards a shot that missed its entire window.
         const startRecoil = recoil && !reduced && age >= action.aim && action.recoilStartedAt === undefined;
@@ -237,7 +272,7 @@
           }
         }
       }
-      for (const key of [...this.dirty]) {
+      for (const key of this.dirty) {
         if (this.actions.has(key)) continue;
         const record = this.records.get(key);
         const lock = this.aimLocks.get(key);

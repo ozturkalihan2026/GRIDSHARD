@@ -15,7 +15,7 @@ assert.ok(app.includes("const signature = item.signature_mechanic;"));
 const vfx=fs.readFileSync('./src/battle/core-vfx-v6.js','utf8');
 assert.ok(vfx.includes('receive(events,s)'));
 assert.ok(!app.includes('core_signature_triggered'));
-assert.ok(app.includes('moduleVfx.receive(batch.events,batch.snapshot)'));
+assert.ok(app.includes('moduleVfx.receive(events, snapshot)'));
 
 // Rakip çekirdeğin imza rozeti de çizilir (Anka doğuşu karşı oyun için görünür).
 assert.ok(app.includes("mockEnemyCoreBadges=normalizeSignatureBadges(enemyCore?.signature_badges);"));
