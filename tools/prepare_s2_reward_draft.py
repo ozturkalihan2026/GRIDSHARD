@@ -86,6 +86,13 @@ def build():
     original_budget = {k: sum(p[k] for w in first['resource_weeks'] for p in w['prizes']) for k in budget}
     if budget != original_budget:
         raise ValueError('S2 draft silently changed the resource budget')
+    frozen_hashes = {}
+    for path in sorted(FROZEN.glob('*.json')):
+        payload = path.read_bytes()
+        if path.name == 'manifest.json':
+            # Published payloads were verified byte-for-byte in published_s1_catalog.
+            payload = payload.replace(b'\r\n', b'\n')
+        frozen_hashes[path.name] = sha256(payload).hexdigest()
     return dict(schema_version=1, status='draft', season_id=season, season_number=2,
         operator_approval_required=True, runtime_activation=False,
         starts_at_proposed=start.isoformat().replace('+00:00','Z'),
@@ -96,7 +103,7 @@ def build():
         acceptance=dict(art_and_stock_reviewed=True, general_runtime_profile_ready=False,
             new_module_release_ready=False, economy_and_operator_approved=False,
             final_native_accepted=False, live_ownership_reconciled=False),
-        frozen_s1_sha256={p.name:sha256(p.read_bytes()).hexdigest() for p in sorted(FROZEN.glob('*.json'))},
+        frozen_s1_sha256=frozen_hashes,
         cosmetic_catalog=registry.document)
 
 

@@ -146,7 +146,7 @@
   "frozen_s1_sha256": {
     "cosmetic_releases_v1.json": "a51a14a151da13c9de559d092d84e04161bac539071204471767e18bb5eecdca",
     "first_season_launch_v1.json": "7933a929cdaa6efb7466d2570bad271d8c3e2e6eae6854ad2b41edafea74ade8",
-    "manifest.json": "cbc49589b6840981e7ed5f86af29c5db3b4a4e836818a42cee9bada45fc8642d"
+    "manifest.json": "3454e3a7d6e118a9da4fb3f2222bb654809afd226fd3637a6ddc0e9ffb276de3"
   },
   "cosmetic_catalog": {
     "schema_version": 1,
