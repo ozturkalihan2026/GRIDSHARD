@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from tempfile import TemporaryDirectory
 import unittest
 from pathlib import Path
 
@@ -39,12 +40,13 @@ class RuntimeModeGuardTests(unittest.TestCase):
         self.assertIn("DATABASE_URL zorunludur", result.stderr)
 
     def test_production_rejects_compose_example_database_password(self) -> None:
-        result = self._import_main("production", {
-            "DATABASE_URL": "postgresql://gridshard:gridshard-local-only@postgres:5432/gridshard",
-            "REDIS_URL": "redis://127.0.0.1:6379/0",
-            "GRIDSHARD_AUTH_SIGNING_KEY": "test-only-signing-key-more-than-32-characters",
-            "GRIDSHARD_RUNTIME_DATA_DIR": "D:/dedicated-gridshard-runtime",
-        })
+        with TemporaryDirectory(prefix="gridshard-runtime-guard-") as runtime_dir:
+            result = self._import_main("production", {
+                "DATABASE_URL": "postgresql://gridshard:gridshard-local-only@postgres:5432/gridshard",
+                "REDIS_URL": "redis://127.0.0.1:6379/0",
+                "GRIDSHARD_AUTH_SIGNING_KEY": "test-only-signing-key-more-than-32-characters",
+                "GRIDSHARD_RUNTIME_DATA_DIR": str(Path(runtime_dir).resolve()),
+            })
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("örnek PostgreSQL parolası", result.stderr)
 
