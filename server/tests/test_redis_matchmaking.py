@@ -4,7 +4,7 @@ import pytest
 
 fakeredis = pytest.importorskip("fakeredis.aioredis")
 
-from app.matchmaking import MatchmakingError, RedisMatchmakingService
+from app.matchmaking import TEAM_SUPPLY_MATCH_PREFIX, MatchmakingError, RedisMatchmakingService
 
 
 def run(coroutine):
@@ -130,6 +130,24 @@ def test_only_match_owner_can_mark_session_ready():
             with pytest.raises(MatchmakingError):
                 await node_b.mark_ready(pair)
             assert (await node_a.matched_pair_for("a")).ready is False
+        finally:
+            await redis.aclose()
+
+    run(scenario())
+
+
+def test_team_supply_ai_is_atomic_across_instances_and_skips_the_human_queue():
+    async def scenario():
+        redis, node_a, node_b = services()
+        try:
+            await enqueue(node_a, 'waiting-human', 1000)
+            first, retry = await asyncio.gather(
+                node_a.match_with_ai('supply-player', team_supply=True),
+                node_b.match_with_ai('supply-player', team_supply=True),
+            )
+            assert first.match_id.startswith(TEAM_SUPPLY_MATCH_PREFIX)
+            assert retry == first
+            assert (await node_b.queue_snapshot('waiting-human'))['queued']
         finally:
             await redis.aclose()
 

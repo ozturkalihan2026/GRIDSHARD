@@ -133,12 +133,15 @@ class PvPTickRunner:
             options = session.ai_profile_options.get(ai_player_id, {})
             if opponent_player_id is not None:
                 try:
+                    mistake_rate = options.get("mistake_rate", 0)
+                    if next_decision_at == 0:
+                        mistake_rate = options.get("opening_mistake_rate", mistake_rate)
                     plan = self.ai_turn(
                         session.engine,
                         ai_player_id,
                         opponent_player_id,
                         session.ai_archetypes.get(ai_player_id, "balanced"),
-                        float(options.get("mistake_rate", 0)),
+                        float(mistake_rate),
                     )
                 except CommandRejected:
                     # The engine drains the queue below; try the AI again on the next tick.

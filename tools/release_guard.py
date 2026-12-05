@@ -57,9 +57,9 @@ def main()->None:
     ).read_text(
         encoding="utf-8"
     )
-    from app.client_compatibility import SUPPORTED_CLIENT_VERSIONS
+    from app.client_compatibility import health_release_fields
     client_version = json.loads((ROOT/"package.json").read_text(encoding="utf-8"))["version"]
-    if client_version not in SUPPORTED_CLIENT_VERSIONS:
+    if client_version not in health_release_fields(VERSION)["compatible_client_releases"]:
         fail("İstemci sürümü incelenmiş sunucu uyumluluk listesinde yok.")
     require_prerelease_notice(client_version, CATALOG)
     boot = re.findall(r'id="boot-version"[^>]*data-version="([^"]+)"[^>]*>([^<]*)<', html)

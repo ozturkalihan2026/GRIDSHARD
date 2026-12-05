@@ -108,8 +108,8 @@ def test_random_deck_win_reward_recovers_from_a_pending_postgres_result(social_d
     gateway.player_profile_service._profiles.pop(player, None)
     gateway._drain_pending_battle_results()
     saved = players.load(player).profile
-    assert saved['meta_progression_state']['circuit_credits'] == before['meta_progression_state']['circuit_credits'] + 20
-    assert saved['engagement']['flux_shards'] == before['engagement']['flux_shards'] + 2
+    assert saved['meta_progression_state']['circuit_credits'] == before['meta_progression_state']['circuit_credits'] + 30
+    assert saved['engagement']['flux_shards'] == before['engagement']['flux_shards'] + 3
     assert saved['meta_progression_state']['daily_challenge_state']['random_deck_rewards']['2027-01-25']['battle_id'] == battle_id
     gateway._process_durable_battle_result(battle)
     assert players.load(player).profile == saved
@@ -154,8 +154,61 @@ def test_current_storm_choice_recovers_after_rollback_and_can_only_be_spent_once
     gateway.player_profile_service._profiles.clear()
     assert gateway.claim_current_storm(player, day, request)["receipt"] == receipt
     assert players.load(player).profile["meta_progression_state"]["circuit_credits"] == (
-        before["meta_progression_state"]["circuit_credits"] + 30
+        before["meta_progression_state"]["circuit_credits"] + 45
     )
+
+
+def test_mirror_reward_replays_after_rollback_and_concurrent_claims_pay_once(social_db, monkeypatch):
+    from app import mirror_circuit_event as mirror
+    from app.game.models import BattleState, BattleStatus, PlayerBattleState
+    from app.postgres_battle_results import PostgresBattleResults
+
+    pool, players, _, (owner, _, _) = social_db
+    period = 'gridshard_2027_05_24'
+    battle = BattleState(
+        battle_id=f'{mirror.SESSION_PREFIX}{period}_{uuid4()}', season_id=period, match_type=mirror.MATCH_TYPE,
+        account_player_ids=(owner,), ranked_eligible=False, status=BattleStatus.FINISHED, winner_player_id=owner,
+        loser_player_id='bot', finish_reason='core_destroyed',
+        players={player: PlayerBattleState(player) for player in (owner, 'bot')},
+    )
+    before = deepcopy(players.load(owner).profile)
+    save = gateway.persist_player_data
+
+    def fail_after_save(player):
+        save(player)
+        raise RuntimeError('interrupted Mirror write')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(gateway, 'persist_player_data', fail_after_save)
+        with pytest.raises(RuntimeError, match='interrupted Mirror write'):
+            gateway.process_completed_pvp_battle(battle)
+    assert players.load(owner).profile == before
+    assert any(item.battle_id == battle.battle_id for item in PostgresBattleResults(pool).pending())
+    gateway._drain_pending_battle_results()
+    earned = deepcopy(players.load(owner).profile)
+    balance = gateway.player_profile_service.get_or_create(owner).module_shards.copy()
+    request = gateway.CurrentStormRewardRequest(option_id='defense')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(gateway, 'persist_player_data', fail_after_save)
+        with pytest.raises(RuntimeError, match='interrupted Mirror write'):
+            gateway.claim_mirror_circuit(owner, period, request)
+    assert players.load(owner).profile == earned
+
+    gate = Barrier(2)
+
+    def claim():
+        gate.wait(timeout=5)
+        return gateway.claim_mirror_circuit(owner, period, request)['receipt']
+
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        first, second = list(executor.map(lambda _: claim(), range(2)))
+    assert first == second
+    gateway.player_profile_service._profiles.clear()
+    contents = first['rewards']
+    card = contents['module_definition_id']
+    actual = gateway._team_member_profile(owner).module_shards
+    assert actual == {**balance, card: balance.get(card, 0) + contents['module_shards']}
 
 
 def test_team_supply_replays_one_terminal_contribution_and_pays_once_across_concurrent_claims(team_db, monkeypatch):
@@ -228,10 +281,10 @@ def test_team_supply_replays_one_terminal_contribution_and_pays_once_across_conc
         results = [executor.submit(claim_from_device) for _ in range(2)]
         first_receipt, second_receipt = [result.result(timeout=10) for result in results]
     assert first_receipt == second_receipt
-    assert first_receipt["rewards"] == {"circuit_credits": 80, "flux_shards": 6}
+    assert first_receipt["rewards"] == {"circuit_credits": 120, "flux_shards": 9}
     saved = players.load(owner).profile
-    assert saved["meta_progression_state"]["circuit_credits"] == before["meta_progression_state"]["circuit_credits"] + 80
-    assert saved["engagement"]["flux_shards"] == before["engagement"]["flux_shards"] + 6
+    assert saved["meta_progression_state"]["circuit_credits"] == before["meta_progression_state"]["circuit_credits"] + 120
+    assert saved["engagement"]["flux_shards"] == before["engagement"]["flux_shards"] + 9
     gateway.player_profile_service._profiles.clear()
     assert gateway.get_s5_progress(owner)["team_goal"]["pending"] == []
     assert gateway.claim_team_goal(owner, period)["receipt"] == first_receipt

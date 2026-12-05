@@ -7,156 +7,196 @@
     weaken_line: [["Hattı zayıflat", "Sahadaki savunmalara %20 CAN hasarı"], ["Weaken the line", "20% HP damage to active defenders"]],
   };
 
-  globalThis.createGateDefenseBattleView = (hud, panel, {choose, remove, merge, localize}) => {
+  globalThis.createGateDefenseBattleView = (hud, panel, {choose, remove, merge, mergeFromShelf}) => {
     const fields = ["level", "kills", "breaches"].map(field => hud.querySelector(`[data-gate="${field}"]`));
     const title = panel.querySelector("h3");
     const options = panel.querySelector('[data-gate="offers"]');
     const notice = panel.querySelector('[data-gate="notice"]');
     const arena = hud.closest(".duel-arena");
     const playerBoard = arena.querySelector("#board");
-    const actions = arena.querySelector("#gate-defense-actions");
-    const removal = arena.querySelector("#gate-defense-remove");
-    const merger = arena.querySelector("#gate-defense-merge");
-    const deployment = arena.querySelector("#gate-defense-deployment-level");
-    const mergePanel = arena.querySelector("#gate-defense-merge-panel");
-    const mergePreview = mergePanel.querySelector('[data-gate-merge="preview"]');
-    const mergeStatus = mergePanel.querySelector('[data-gate-merge="status"]');
-    const mergeCancel = mergePanel.querySelector('[data-gate-merge="cancel"]');
-    const mergeConfirm = mergePanel.querySelector('[data-gate-merge="confirm"]');
+    const defenseBoard = arena.querySelector("#enemy-board");
+    const shelf = document.getElementById("module-shelf");
+    const removalZone = arena.querySelector("#gate-defense-removal-zone");
+    const dragStatus = arena.querySelector("#gate-defense-drag-status");
     let current = null;
     let owner = null;
+    let defense = null;
     let finished = false;
     let language = "";
     let signature = "";
     let busy = false;
-    let action = null;
+    let drag = null;
     let actionPending = false;
-    let picked = [];
-    let mergeFailed = false;
+    let actionRevision = 0;
+    let suppressClick = false;
+    let hoverCell = null;
+    let statusTimer = null;
+    let units = new Map();
     let replacementKey = null;
     let replacementCell = null;
 
     const text = (tr, en) => language.startsWith("en") ? en : tr;
     const setText = (node, value) => { if (node.textContent !== value) node.textContent = value; };
     const canAct = () => current && !finished && !current.offers.length;
-    const compatible = (first, second) => first.instance_id !== second.instance_id
-      && first.definition_id === second.definition_id && first.level === second.level;
 
-    function renderActions() {
-      const units = new Map((owner?.modules || []).filter(unit => unit.category === "saldırı"
-        && unit.status === "active" && unit.hp > 0).map(unit => [unit.instance_id, unit]));
-      const mergeable = [...units.values()].filter(unit => current?.merge_costs?.[unit.level]);
-      picked = picked.filter(id => units.has(id));
-      const first = units.get(picked[0]);
-      const matching = new Set(mergeable.filter(unit => first ? compatible(first, unit)
-        : mergeable.some(other => compatible(other, unit))).map(unit => unit.instance_id));
-      if (first && !matching.size) picked = [];
-      const preview = picked.length === 2 && first && matching.has(picked[1]);
-      const cost = preview ? current.merge_costs[first.level] : 0;
+    function showStatus(message) {
+      clearTimeout(statusTimer);
+      dragStatus.hidden = !message;
+      setText(dragStatus, message);
+      if (message) statusTimer = setTimeout(() => showStatus(""), 1800);
+    }
 
-      actions.hidden = !current || finished || Boolean(current.offers.length);
-      deployment.hidden = !(current?.deployment_level > 1);
-      if (!deployment.hidden) setText(deployment, text(`Yeni kartlar Sv.${current.deployment_level}`,
-        `New cards Lv.${current.deployment_level}`));
-      removal.disabled = actionPending || !canAct();
-      merger.disabled = actionPending || !canAct() || (!matching.size && action !== "merge");
-      merger.title = text("Aynı tür ve seviyede iki saldırı modülü gerekir.", "Two attack modules of the same type and level are required.");
-      removal.setAttribute("aria-pressed", String(action === "remove"));
-      merger.setAttribute("aria-pressed", String(action === "merge"));
-      arena.classList.toggle("gate-defense-removing", action === "remove");
-      setText(removal, action === "remove" ? text("Sökülecek modülü seç", "Select a module to remove")
-        : current?.replacement_cell ? text("Yerine bir kart seç", "Pick a replacement card")
-          : text("Modül sök", "Remove module"));
-      setText(merger, action === "merge"
-        ? text("Eş modülü seç", "Select a matching module") : text("Birleştir", "Merge"));
-      mergePanel.hidden = action !== "merge" || !preview;
-      if (!mergePanel.hidden) {
-        const name = localize(first.name_tr);
-        setText(mergePanel.querySelector("h3"), text("Modülleri birleştir", "Merge modules"));
-        setText(mergePreview, text(`${name} · Sv. ${first.level} → ${first.level + 1} · ${cost} Akım`,
-          `${name} · Lv. ${first.level} → ${first.level + 1} · ${cost} Current`));
-        setText(mergeCancel, text("Vazgeç", "Cancel"));
-        setText(mergeConfirm, text("Onayla", "Confirm"));
-        mergeCancel.disabled = actionPending;
-        mergeConfirm.disabled = actionPending || owner.current < cost;
-        mergeStatus.hidden = !mergeFailed && owner.current >= cost;
-        setText(mergeStatus, mergeFailed ? text("Birleştirme tamamlanamadı. Tekrar dene.", "Could not merge. Try again.")
-          : text("Yeterli Akım bekleniyor.", "Waiting for enough Current."));
+    function clearHover() {
+      hoverCell?.classList.remove("gate-defense-drop-ready", "gate-defense-drop-blocked");
+      hoverCell = null;
+      removalZone.classList.remove("is-targeted");
+    }
+
+    function endDrag() {
+      if (!drag) return;
+      drag.ghost?.remove();
+      drag = null;
+      removalZone.hidden = true;
+      clearHover();
+    }
+
+    function matching(source, target) {
+      return target && source.id !== target.instance_id && target.definition_id === source.definition
+        && target.level === source.level && target.level < current.max_merge_level;
+    }
+
+    function dropTarget(event) {
+      const hit = document.elementFromPoint(event.clientX, event.clientY);
+      const cell = hit?.closest(".board-cell");
+      const target = cell && playerBoard.contains(cell) ? units.get(cell.querySelector(".module-card")?.dataset.moduleId) : null;
+      return {cell, target, removing: drag.id && removalZone.contains(hit)};
+    }
+
+    document.addEventListener("pointerdown", event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      suppressClick = false;
+      if (!canAct() || actionPending || drag) return;
+      const card = event.target.closest(".module-card");
+      if (!card) return;
+      const unit = playerBoard.contains(card) && units.get(card.dataset.moduleId);
+      const shelfDefinition = shelf.contains(card) ? card.dataset.gateDefinition : null;
+      if (!unit && !shelfDefinition) return;
+      drag = {
+        pointer: event.pointerId, x: event.clientX, y: event.clientY,
+        id: unit?.instance_id, definition: unit?.definition_id || shelfDefinition,
+        level: unit?.level ?? 1,
+        capture: unit ? playerBoard : shelf,
+        art: card.querySelector(".module-icon img, img")?.cloneNode(false),
+      };
+    });
+
+    document.addEventListener("pointermove", event => {
+      if (drag?.pointer !== event.pointerId) return;
+      if (!drag.ghost) {
+        if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 8) return;
+        suppressClick = true;
+        drag.capture.setPointerCapture(event.pointerId);
+        drag.ghost = document.createElement("div");
+        drag.ghost.className = "gate-defense-drag-ghost";
+        drag.ghost.setAttribute("aria-hidden", "true");
+        if (drag.art) drag.ghost.append(drag.art);
+        const level = document.createElement("span");
+        setText(level, text("Sv.", "Lv.") + drag.level);
+        drag.ghost.append(level);
+        document.body.append(drag.ghost);
+        removalZone.hidden = !drag.id;
+        showStatus("");
       }
-      for (const card of playerBoard.querySelectorAll(".module-card[data-module-id]")) {
+      drag.ghost.style.left = event.clientX + "px";
+      drag.ghost.style.top = event.clientY + "px";
+      const {cell, target, removing} = dropTarget(event);
+      clearHover();
+      removalZone.classList.toggle("is-targeted", Boolean(removing));
+      if (matching(drag, target)) {
+        hoverCell = cell;
+        const affordable = owner.current >= target.current_cost;
+        cell.classList.add(affordable ? "gate-defense-drop-ready" : "gate-defense-drop-blocked");
+      }
+    });
+
+    document.addEventListener("pointerup", async event => {
+      if (drag?.pointer !== event.pointerId) return;
+      const source = drag;
+      const {target, removing} = source.ghost ? dropTarget(event) : {};
+      endDrag();
+      if (!source.ghost || !canAct()) return;
+      let send;
+      if (removing) {
+        send = () => remove(source.id);
+      } else if (target && target.instance_id !== source.id) {
+        if (!matching(source, target)) {
+          showStatus(text("Modüllerin türü ve seviyesi aynı olmalı.", "Match two modules of the same type and level."));
+          return;
+        }
+        const cost = target.current_cost;
+        if (owner.current < cost) {
+          showStatus(text("Birleştirmek için " + cost + " Akım gerekli.", "Merging requires " + cost + " Current."));
+          return;
+        }
+        send = source.id ? () => merge(target.instance_id, source.id, source.level)
+          : () => mergeFromShelf(target.instance_id, source.definition, source.level);
+      }
+      if (!send) return;
+      const revision = actionRevision;
+      actionPending = true;
+      const accepted = await send();
+      if (revision !== actionRevision) return;
+      actionPending = false;
+      if (!accepted && canAct()) showStatus(text("İşlem tamamlanamadı. Tekrar dene.", "Could not complete the action. Try again."));
+    });
+
+    document.addEventListener("pointercancel", event => {
+      if (drag?.pointer === event.pointerId) endDrag();
+    });
+    document.addEventListener("click", event => {
+      if (!suppressClick || !event.detail) return;
+      suppressClick = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+
+    function showUpgrade(cell) {
+      if (!cell || document.hidden) return;
+      cell.querySelector(".gate-defense-upgrade-arrow")?.remove();
+      const arrow = document.createElement("span");
+      arrow.className = "gate-defense-upgrade-arrow";
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.textContent = "↑";
+      arrow.addEventListener("animationend", () => arrow.remove(), {once:true});
+      cell.append(arrow);
+    }
+
+    function defenseUnits(side) {
+      return new Map((side?.modules || []).filter(unit => unit.definition_id !== "core"
+        && unit.status === "active" && unit.hp > 0).map(unit => [`enemy-${unit.instance_id}`, unit]));
+    }
+
+    function renderModules(board, boardUnits, previousUnits) {
+      for (const card of board.querySelectorAll(".module-card[data-module-id]")) {
         const id = card.dataset.moduleId;
-        const unit = units.get(id);
-        card.classList.toggle("gate-defense-merge-target", action === "merge" && matching.has(id));
-        card.classList.toggle("gate-defense-merge-selected", picked.includes(id));
+        const unit = boardUnits.get(id);
+        card.classList.toggle("gate-defense-board-card", Boolean(unit));
         let badge = card.querySelector(".gate-defense-module-level");
-        if (unit && unit.level > 1) {
+        if (unit?.level >= 1) {
           if (!badge) {
             badge = document.createElement("span");
             badge.className = "gate-defense-module-level";
             card.appendChild(badge);
           }
           badge.dataset.level = unit.level;
-          setText(badge, text(`Sv.${unit.level}`, `Lv.${unit.level}`));
+          setText(badge, text("Sv.", "Lv.") + unit.level);
+          badge.setAttribute("aria-label", text("Seviye ", "Level ") + unit.level);
         } else badge?.remove();
+        if (previousUnits?.has(id) && unit?.level > previousUnits.get(id).level && !finished) {
+          showUpgrade(card.closest(".board-cell"));
+        }
       }
     }
-
-    function selectAction(next) {
-      action = action === next ? null : next;
-      picked = [];
-      mergeFailed = false;
-      renderActions();
-    }
-    removal.addEventListener("click", () => selectAction("remove"));
-    merger.addEventListener("click", () => selectAction("merge"));
-    mergeCancel.addEventListener("click", () => {
-      selectAction(null);
-      merger.focus({preventScroll:true});
-    });
-    mergeConfirm.addEventListener("click", async () => {
-      if (mergeConfirm.disabled || picked.length !== 2 || !canAct()) return;
-      const [first, second] = picked;
-      const level = owner.modules.find(unit => unit.instance_id === first)?.level;
-      actionPending = true;
-      mergeFailed = false;
-      renderActions();
-      const accepted = await merge(first, second, level);
-      if (accepted) {
-        action = null;
-        picked = [];
-      } else {
-        mergeFailed = true;
-      }
-      actionPending = false;
-      renderActions();
-      if (accepted && !actions.hidden) merger.focus({preventScroll:true});
-    });
-
-    async function selectCell(event) {
-      if (!action || actionPending || !canAct()) return;
-      if (event.type === "keydown" && !["Enter", " "].includes(event.key)) return;
-      const cell = event.target.closest(".board-cell");
-      const card = cell?.querySelector(".module-card");
-      const instanceId = card?.dataset.moduleId;
-      if (!cell || cell.classList.contains("core-cell")) return;
-      if (!instanceId) return;
-      event.preventDefault();
-      event.stopPropagation();
-      if (action === "merge") {
-        if (picked.includes(instanceId)) picked = [];
-        else if (card.classList.contains("gate-defense-merge-target")) picked = [...picked.slice(0, 1), instanceId];
-        renderActions();
-        if (!mergePanel.hidden) (mergeConfirm.disabled ? mergeCancel : mergeConfirm).focus({preventScroll:true});
-        return;
-      }
-      actionPending = true;
-      renderActions();
-      if (await remove(instanceId)) action = null;
-      actionPending = false;
-      renderActions();
-    }
-    playerBoard.addEventListener("click", selectCell, true);
-    playerBoard.addEventListener("keydown", selectCell, true);
 
     options.addEventListener("click", async event => {
       const button = event.target.closest("button[data-boost]");
@@ -175,18 +215,36 @@
     });
 
     return {
-      render(state, player, battleFinished = false) {
+      isDragging: () => Boolean(drag),
+      render(state, player, battleFinished = false, opponent = null) {
+        if (!state && !current) return;
         const nextLanguage = document.documentElement.lang;
-        if (state === current && player === owner && battleFinished === finished && language === nextLanguage) return;
+        if (state && state === current && player === owner && opponent === defense
+          && battleFinished === finished && language === nextLanguage) {
+          renderModules(playerBoard, units);
+          renderModules(defenseBoard, defenseUnits(defense));
+          return;
+        }
+        const previousUnits = units;
         language = nextLanguage;
         current = state;
         owner = player;
+        defense = opponent;
         finished = battleFinished;
+        units = new Map((owner?.modules || []).filter(unit => unit.category === "saldırı"
+          && unit.status === "active" && unit.hp > 0).map(unit => [unit.instance_id, unit]));
         if (!canAct()) {
-          action = null;
-          picked = [];
+          endDrag();
+          showStatus("");
         }
-        renderActions();
+        if (!state) {
+          actionRevision += 1;
+          actionPending = false;
+          for (const arrow of playerBoard.querySelectorAll(".gate-defense-upgrade-arrow")) arrow.remove();
+        }
+        setText(removalZone, text("Sökmek için buraya bırak", "Drop here to remove"));
+        renderModules(playerBoard, units, previousUnits);
+        renderModules(defenseBoard, defenseUnits(defense));
         const nextKey = state?.replacement_cell?.join(",") || null;
         if (nextKey !== replacementKey || (replacementCell && !replacementCell.isConnected)) {
           replacementCell?.classList.remove("gate-defense-replacement");
@@ -200,7 +258,7 @@
         arena.classList.toggle("gate-defense-arena", Boolean(state));
         if (state) {
           const values = [
-            `${english ? "Level" : "Seviye"} ${state.level}`,
+            `${english ? "Stage" : "Aşama"} ${state.level}`,
             `${english ? "Kills" : "İmha"} ${state.kills}/${state.next_threshold}`,
             `${english ? "Breaches" : "İhlal"} ${state.breaches}/${state.breach_limit}`,
           ];

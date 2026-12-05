@@ -162,10 +162,7 @@
   );
   let focusedPoolModuleId =
     "laser-1";
-  const collapsedPoolCategories = {
-    global:new Set(),
-    selected:new Set(),
-  };
+  const collapsedPoolCategories = new Set();
   let battlePoolPresets = withStarterBattlePoolPresets([]);
   let activeBattlePoolPresetName = STARTER_BATTLE_POOL_PRESET.name;
   let activeBattlePoolPresetBaseline = [];
@@ -717,6 +714,7 @@
     { id:"season_third", nameTr:"Sezon Üçüncülüğü", shortNameTr:"3. Kupa", glyph:"🏆", tone:"bronze" },
   ]);
   const PROFILE_BADGES = Object.freeze([
+    { id:"gate_keeper", nameTr:"Kapı Nöbetçisi", shortNameTr:"Kapı Nöbetçisi", glyph:"⛨", tone:"gold" },
     { id:"season_champion", nameTr:"Şampiyon Rozeti", shortNameTr:"Şampiyon", glyph:"✦", tone:"gold" },
     { id:"season_second", nameTr:"İkincilik Rozeti", shortNameTr:"İkinci", glyph:"✦", tone:"silver" },
     { id:"season_third", nameTr:"Üçüncülük Rozeti", shortNameTr:"Üçüncü", glyph:"✦", tone:"bronze" },
@@ -1072,7 +1070,7 @@
     }
   }
 
-  function openAppScreen(screen, { keepSubTab=false }={}) {
+  function openAppScreen(screen, { keepSubTab=false, teamSupply=false }={}) {
     const previousScreen = appRouter.currentScreen;
     const result = appRouter.go(screen);
     if (!result.ok) {
@@ -1106,6 +1104,7 @@
 
     if (screen === "play") {
       // Beta.26: Oyna doğrudan tek çevrimiçi hazırlık ekranını açar.
+      teamSupplyArenaPreparation = teamSupply;
       prepareOnlineMatch();
     }
 
@@ -1126,10 +1125,11 @@
         loadMetaProgression({ afterSettle:true });
       }
       if (["shop", "rewards"].includes(screen)) void loadStoreState();
-      if (screen === "events" || screen === "profile") void refreshSeasonFiveProgress();
+      if (screen === "profile") void refreshSeasonFiveProgress();
       if (screen === "team") {
         activeTeamTab = "profile";
         loadTeamView();
+        void refreshSeasonFiveProgress();
       }
       if (screen === "friends") {
         renderFriendsScreen();
@@ -1142,12 +1142,9 @@
         renderEventSubpages();
         renderEventsHub();
         loadEventsView();
-        if (screen === "events") {
-          void expeditionView?.refresh();
-          void refreshGateDefensePilot();
-          void refreshCurrentStorm();
-        }
       }
+    } else if (screen.startsWith("activity-")) {
+      void loadActivityPage(screen);
     } else if (
       screen === "statistics"
     ) {
@@ -1899,6 +1896,7 @@
   });
   // Değer anahtarı → simge ve renk tonu.
   const STAT_ICONS = Object.freeze({
+    threshold_shield_hp: ["guard", "gold"],
     healing_received_multiplier:["hp", "green"],
 "windup_ms":["cycle", "blue"],"kept_reduction":["damage", "red"],"every_hits":["target", "gold"],"charged_damage":["damage", "red"],"shots":["damage", "red"],"spacing_ms":["cycle", "blue"],"block_ratio":["guard", "blue"],"reduction":["guard", "blue"],"reflect_ratio":["guard", "cyan"],"guard_ratio":["guard", "blue"],"phase_ms":["cycle", "violet"],"shield_hp":["guard", "blue"],"core_shield_hp":["core", "gold"],"duration_ms":["cycle", "blue"],"heal":["hp", "green"],"shot_bonus":["damage", "green"],"interval_penalty":["cycle", "violet"],"next_interval_reduction":["cycle", "green"],"secondary_1":["damage", "red"],"secondary_2":["damage", "red"],"recovery_ms":["guard", "blue"],
 "followup_ratio":["damage","red"],"followup_delay_ms":["cycle","red"],"dot_per_tick_ratio":["damage","violet"],"dot_ticks":["cycle","violet"],"dot_step_ms":["cycle","violet"],"echo_per_target_ratio":["damage","violet"],"echo_total_ratio":["damage","violet"],"shield_strip_ratio":["guard","red"],"absorb_ratio":["guard","blue"],"heal_conversion_ratio":["hp","green"],"ally_shield_total":["guard","blue"],"ally_shield_duration_ms":["cycle","blue"],"healing_received_penalty":["hp","violet"],"cleanse_control_guard_ms":["guard","green"],"cleanse_control_duration_reduction":["cycle","green"],
@@ -2290,6 +2288,12 @@
       swatch.className = "reward-preview-swatch";
       const [from, to] = background?.colors || ["#153b58", "#176b72"];
       swatch.style.background = `linear-gradient(135deg,${from},${to})`;
+      if (background?.asset?.path) {
+        const art = document.createElement("img");
+        art.src = `./${background.asset.path}`;
+        art.alt = "";
+        swatch.append(art);
+      }
       entries.push({ visual:swatch, label:`Profil Çubuğu · ${background?.nameTr || "Arka plan"}`, amount:"×1" });
     }
     for (const [key, definitions, fallbackGlyph] of [
@@ -2328,6 +2332,24 @@
       entries.push({ visual, label:`Takım İsim Rengi · ${color.nameTr}`, amount:"×1" });
     }
     return entries;
+  }
+
+  function createEventRewardVisuals(rewards) {
+    const visuals = document.createElement("span");
+    visuals.className = "event-reward-visuals";
+    for (const {visual, label, amount} of rewardPreviewEntries(rewards)) {
+      const item = document.createElement("span");
+      item.className = "event-reward-item";
+      item.title = `${localizedUiText(label)} ${amount}`;
+      item.setAttribute("role", "img");
+      item.setAttribute("aria-label", item.title);
+      visual.setAttribute("aria-hidden", "true");
+      const quantity = document.createElement("strong");
+      quantity.textContent = amount;
+      item.append(visual, quantity);
+      visuals.append(item);
+    }
+    return visuals;
   }
 
   let rewardPreviewState = null;
@@ -6650,6 +6672,8 @@
       const detail = document.createElement("small");
       detail.textContent = localizedUiText(note);
       identity.append(title, detail);
+      const visuals = createEventRewardVisuals({ ...prize, chest_is_container:true });
+      if (visuals.childElementCount) identity.append(visuals);
       item.append(position, identity);
       appendTournamentPrizeChest(item, [prize], prize.position, note);
       host.appendChild(item);
@@ -7049,18 +7073,78 @@
     renderDailyMetaCard();
     const weekly = eventsState.weekly_tournament || {};
     const team = eventsState.team_tournament || {};
-    const weeklyLinkName = document.getElementById("weekly-event-link-name");
-    const weeklyLinkPeriod = document.getElementById("weekly-event-link-period");
-    const teamLinkName = document.getElementById("team-event-link-name");
-    const teamLinkPeriod = document.getElementById("team-event-link-period");
-    if (weeklyLinkName) weeklyLinkName.textContent = weekly.name_tr || "Haftalık Devre Turnuvası";
-    if (weeklyLinkPeriod) weeklyLinkPeriod.textContent = competitionStatusLabel(weekly);
-    if (teamLinkName) teamLinkName.textContent = team.name_tr || "Takımlar Arası Turnuva";
-    if (teamLinkPeriod) teamLinkPeriod.textContent = String(team.status || "").startsWith("waiting_for_") ? competitionStatusLabel(team) : `${Number(team.week || 1)}. hafta · ${competitionStatusLabel(team)}`;
+    const dates = new Intl.DateTimeFormat(uiLocale(), {
+      day:"numeric", month:"short", year:"numeric", timeZone:"Europe/Istanbul",
+    });
+    const serverNow = Date.parse(eventsState.activity_calendar?.server_time) || Date.now();
+    for (const [type, tournament, fallback] of [
+      ["weekly", weekly, "Haftalık Devre Turnuvası"], ["team", team, "Takımlar Arası Turnuva"],
+    ]) {
+      const title = document.getElementById(`${type}-event-link-name`);
+      const status = document.getElementById(`${type}-event-link-status`);
+      const period = document.getElementById(`${type}-event-link-period`);
+      const waiting = tournament.status === "waiting_for_launch";
+      const closed = waiting || tournament.status === "finished";
+      const registrationEnd = Date.parse(tournament.calendar?.registration_closes_at);
+      const canRegister = tournament.registration_open && (!Number.isFinite(registrationEnd) || serverNow < registrationEnd);
+      title.textContent = localizedUiText(tournament.name_tr || fallback);
+      title.closest(".tournament-tile").dataset.activityState = closed ? "closed" : "active";
+      status.textContent = localizedUiText(waiting ? "Başlangıç bekleniyor" : closed ? "Kapalı"
+        : canRegister ? "Turnuva kaydı açık"
+        : tournament.status === "waiting_for_participants" ? "Katılımcı bekleniyor" : "Turnuva sürüyor");
+      const start = Date.parse(tournament.period?.starts_at);
+      const end = Date.parse(tournament.period?.ends_at);
+      const launch = Date.parse(tournament.starts_at);
+      period.textContent = waiting
+        ? (Number.isFinite(launch) ? dates.format(launch) : localizedUiText("Sonraki tarih açıklanacak"))
+        : formatActivityDateRange(dates, start, end) || localizedUiText("Sonraki tarih açıklanacak");
+    }
+    if (eventsState.activity_calendar) renderActivityCalendar(eventsState.activity_calendar, dates);
+  }
+
+  function formatActivityDateRange(dates, start, end) {
+    if (!Number.isFinite(start) || !Number.isFinite(end) || start > end) return "";
+    return dates.formatRange?.(start, end) || `${dates.format(start)} – ${dates.format(end)}`;
+  }
+
+  let activityCalendarTimer = null;
+  function renderActivityCalendar(calendar, dates) {
+    const boundaries = [];
+    for (const tile of document.querySelectorAll("#events-screen .activity-directory .activity-tile")) {
+      const button = tile.querySelector("button");
+      const screen = button.dataset.openScreen.slice("activity-".length);
+      const id = screen === "expedition" ? "circuit-expedition" : screen;
+      const entry = calendar.entries?.[id];
+      const preview = (id === "current-storm" && currentStormPreview)
+        || (id === "mirror-circuit" && mirrorCircuitPreview);
+      const active = preview || entry?.active;
+      tile.dataset.activityState = active ? "active" : "closed";
+      const status = tile.querySelector(".activity-schedule > span");
+      status.textContent = localizedUiText(preview || entry?.test ? "Testte açık"
+        : active ? "Şu anda açık" : entry?.planned ? "Planlanan" : "Kapalı");
+      const window = tile.querySelector(".activity-schedule-window");
+      const start = Date.parse(entry?.starts_at);
+      const end = Date.parse(entry?.ends_at);
+      window.textContent = formatActivityDateRange(dates, start, end)
+        || localizedUiText(active ? "Test döneminde açık" : "Sonraki tarih açıklanacak");
+      const boundary = Date.parse(entry?.refresh_at);
+      if (Number.isFinite(boundary)) boundaries.push(boundary);
+      button.disabled = !active && !entry?.details_available;
+      button.textContent = localizedUiText(!active && entry?.details_available
+        ? (id === "random-deck" ? "Deste Denemesi" : "Etkinlik Ayrıntıları") : "Etkinliğe Katıl");
+    }
+    clearTimeout(activityCalendarTimer);
+    const remaining = Math.min(...boundaries) - Date.parse(calendar.server_time);
+    if (Number.isFinite(remaining) && remaining > 0) {
+      activityCalendarTimer = setTimeout(() => {
+        if (appRouter.currentScreen === "events" && !document.hidden) void loadEventsView();
+      }, Math.min(remaining + 120, 2_147_483_647));
+    }
   }
 
   const activityHost = document.getElementById("s3-activity-card");
   const activityView = activityHost && globalThis.createS3ActivityView?.(activityHost, {
+    rewardVisuals: createEventRewardVisuals,
     playerId: () => participantPlayerId,
     request: (path, options) => requestJsonWithDeadline(path, {cache:"no-store", ...options}, 8000),
     onMatch: randomDeck => {
@@ -7074,6 +7158,7 @@
   });
   const expeditionHost = document.getElementById("s4-expedition-card");
   const expeditionView = expeditionHost && globalThis.createExpeditionView?.(expeditionHost, {
+    rewardVisuals: createEventRewardVisuals,
     playerId: () => participantPlayerId,
     request: (path, options) => requestJsonWithDeadline(path, {cache:"no-store", ...options}, 8000),
     onReward: () => {
@@ -7085,40 +7170,166 @@
       void startLocalPlayableMatch({expedition});
     },
   });
+  const mirrorCircuitHost = document.getElementById("mirror-circuit-card");
+  const mirrorCircuitResult = document.getElementById("mirror-circuit-result");
+  const mirrorCircuitPreview = ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname)
+    && new URLSearchParams(globalThis.location.search).get("mirrorCircuit") === "1";
+  const mirrorCircuitView = mirrorCircuitHost && globalThis.createMirrorCircuitView?.(mirrorCircuitHost, {
+    rewardVisuals: createEventRewardVisuals,
+    playerId: () => participantPlayerId,
+    request: (path, options) => requestJsonWithDeadline(path, {cache:"no-store", ...options}, 8000),
+    preview: mirrorCircuitPreview,
+    onBattle: () => {
+      openAppScreen("play");
+      void startLocalPlayableMatch({mirrorCircuit:true});
+    },
+    onReward: () => {
+      void accountDataLoader.loadProfile();
+      void loadMetaProgression();
+    },
+  });
   const gateDefenseHost = document.getElementById("gate-defense-pilot-card");
   const gateDefenseEntry = gateDefenseHost?.querySelector("button");
-  const gateDefensePilot = gateDefenseHost && ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname)
-    && new URLSearchParams(globalThis.location.search).get("gateDefense") === "1";
+  const gateDailyHost = document.getElementById("gate-daily-card");
+  const gateDailyEntry = gateDailyHost?.querySelector("button");
   const gateDefensePath = "/local-ai/gate-defense";
-  const gateDefenseView = gateDefensePilot ? globalThis.createGateDefenseBattleView?.(
+  let gateRefreshTimer;
+  const gateDefenseView = gateDefenseHost ? globalThis.createGateDefenseBattleView?.(
     document.getElementById("gate-defense-hud"), document.getElementById("gate-defense-choice"), {
       choose: (boost, level) => sendLocalServerCommand({kind:"gate_boost", payload:{boost, level}}),
       remove: instance_id => sendLocalServerCommand({kind:"gate_remove", payload:{instance_id}}),
       merge: (first_id, second_id, level) => sendLocalServerCommand({kind:"gate_merge", payload:{first_id, second_id, level}}),
-      localize: localizedUiText,
+      mergeFromShelf: (target_id, definition_id, level) => sendLocalServerCommand({
+        kind:"gate_merge_from_shelf", payload:{target_id, definition_id, level},
+      }),
     }
   ) : null;
   gateDefenseEntry?.addEventListener("click", () => {
-    if (!gateDefensePilot || gateDefenseHost.hidden) return;
+    if (gateDefenseHost.hidden || gateDefenseEntry.hidden || gateDefenseEntry.disabled) return;
     openAppScreen("play");
     void startLocalPlayableMatch({gateDefense:true});
   });
-  async function refreshGateDefensePilot() {
-    if (!gateDefensePilot) return;
-    const state = await requestJsonWithDeadline(`${gateDefensePath}/`, {cache:"no-store"}, 3000).catch(() => null);
+  gateDailyEntry?.addEventListener("click", () => {
+    if (gateDailyHost.hidden || gateDailyEntry.hidden || gateDailyEntry.disabled) return;
+    openAppScreen("play");
+    void startLocalPlayableMatch({gateDefense:true, gateDaily:true});
+  });
+
+  function renderGateDaily(state, english) {
+    if (!gateDailyHost) return;
+    const daily = state.daily;
+    const resuming = state.can_resume && state.running_daily;
+    gateDailyHost.hidden = !(daily?.available || daily?.previous || resuming || daily?.rows.length);
+    if (gateDailyHost.hidden) return;
+    gateDailyEntry.hidden = !(daily.available || resuming);
+    gateDailyEntry.disabled = state.can_resume && !resuming;
+    gateDailyEntry.textContent = localizedUiText(resuming ? "Koşuya Dön" : "Sıralamalı koşuya gir");
+    const signature = JSON.stringify([participantPlayerId, english, daily]);
+    if (gateDailyHost.dataset.standings === signature) return;
+    gateDailyHost.dataset.standings = signature;
+    const date = new Intl.DateTimeFormat(english ? "en" : "tr-TR", {
+      day:"numeric", month:"long", timeZone:"Europe/Istanbul",
+    });
+    const dayName = day => date.format(new Date(`${day}T00:00:00Z`));
+    const periods = gateDailyHost.querySelector("[data-gate-daily-period]");
+    periods.textContent = daily.available
+      ? `${dayName(daily.day)} · ${english ? "Closes 03:00 TRT" : "Kapanış 03.00 TRT"}`
+      : localizedUiText("Günün Koşusu kapalı.");
+    const position = gateDailyHost.querySelector("[data-gate-daily-position]");
+    position.textContent = daily.your_position
+      ? (english ? `Your rank ${daily.your_position}` : `Sıran ${daily.your_position}`)
+      : daily.ranked_eligible === false ? localizedUiText("Bu hesap sıralama dışında oynar.") : "";
+    position.hidden = !position.textContent;
+    const seconds = new Intl.NumberFormat(english ? "en" : "tr-TR", {maximumFractionDigits:1});
+    const renderRows = (list, rows) => list.replaceChildren(...rows.map(row => {
+      const item = document.createElement("li");
+      item.className = "leaderboard-row";
+      item.classList.toggle("is-current-player", row.you);
+      item.dataset.position = String(row.position);
+      const rank = document.createElement("span");
+      rank.className = "leaderboard-rank";
+      rank.textContent = row.position;
+      const name = document.createElement("strong");
+      name.textContent = row.display_name;
+      const score = document.createElement("span");
+      score.textContent = english ? `${seconds.format(row.elapsed_ms / 1000)}s · ${row.kills} kills`
+        : `${seconds.format(row.elapsed_ms / 1000)} sn · ${row.kills} imha`;
+      item.append(rank, name, score);
+      return item;
+    }));
+    renderRows(gateDailyHost.querySelector("[data-gate-daily-rows]"), daily.rows);
+    gateDailyHost.querySelector("[data-gate-daily-current]").hidden = !daily.available && !daily.rows.length;
+    gateDailyHost.querySelector("[data-gate-daily-empty]").hidden = daily.rows.length > 0;
+    const previous = gateDailyHost.querySelector("[data-gate-daily-previous]");
+    previous.hidden = !daily.previous?.rows.length;
+    if (!previous.hidden) {
+      previous.querySelector("summary").textContent = localizedUiText("Son kapanan gün") + " · " + dayName(daily.previous.day);
+      renderRows(previous.querySelector("ol"), daily.previous.rows);
+    }
+    gateDailyHost.querySelector("[data-gate-daily-prizes]").replaceChildren(...daily.prizes.map(prize => {
+      const item = document.createElement("li");
+      item.append(english ? `Rank ${prize.position}` : `${prize.position}. sıra`, createEventRewardVisuals(prize.reward));
+      return item;
+    }));
+  }
+
+  async function refreshGateDefense() {
+    if (!gateDefenseHost) return;
+    clearTimeout(gateRefreshTimer);
+    const owner = participantPlayerId;
+    const state = await requestJsonWithDeadline(`${gateDefensePath}/?player_id=${encodeURIComponent(owner)}`, {cache:"no-store"}, 6000).catch(() => null);
+    if (appRouter.currentScreen === "activity-gate-defense") {
+      gateRefreshTimer = setTimeout(() => {
+        if (appRouter.currentScreen === "activity-gate-defense") void refreshGateDefense();
+      }, 30_000);
+    }
+    if (!state || owner !== participantPlayerId) return;
     const english = document.documentElement.lang.startsWith("en");
-    gateDefenseHost.querySelector('[data-gate-entry="title"]').textContent = english ? "Gate Defense" : "Kapı Savunması";
-    gateDefenseHost.querySelector('[data-gate-entry="objective"]').textContent = english
-      ? "Use the test deck to stop defenses before they reach the gate. Pick a boost every five kills."
-      : "Test destenle savunma modüllerini kapıya ulaşmadan durdur. Her beş imhada bir güçlendirme seç.";
-    gateDefenseEntry.textContent = english ? "Enter test battle" : "Test savaşına gir";
-    gateDefenseHost.hidden = state?.available !== true;
+    const resuming = state.can_resume && !state.running_daily;
+    gateDefenseEntry.textContent = localizedUiText(resuming ? "Koşuya Dön" : "Savaşa gir");
+    gateDefenseEntry.hidden = !(state.available || resuming);
+    gateDefenseEntry.disabled = state.can_resume && !resuming;
+    renderGateDaily(state, english);
+    const reward = gateDefenseHost.querySelector("[data-gate-defense-reward]");
+    const heading = reward.querySelector("h3");
+    const note = reward.querySelector(":scope > p");
+    const milestones = state.milestones || [{
+      metric:"kills", target:state.required_kills, reward:state.reward, rewarded:state.rewarded,
+    }];
+    reward.replaceChildren(heading, note, ...milestones.map(milestone => {
+      const row = document.createElement("div");
+      const title = document.createElement("h4");
+      title.textContent = milestone.metric === "seconds"
+        ? (english ? `Survive ${milestone.target} seconds` : `${milestone.target} saniye dayan`)
+        : (english ? `${milestone.target} kills` : `${milestone.target} imha`);
+      row.append(title, createEventRewardVisuals(milestone.reward));
+      if (milestone.rewarded) {
+        const claimed = document.createElement("p");
+        claimed.textContent = localizedUiText("Ödül alındı");
+        row.append(claimed);
+      }
+      return row;
+    }));
+    const best = gateDefenseHost.querySelector("[data-gate-defense-best]");
+    best.hidden = !state.best;
+    if (state.best) {
+      const longest = Math.floor((state.longest_ms ?? state.best.elapsed_ms) / 1000);
+      best.textContent = english ? `Personal best · ${state.best.kills} kills · ${longest}s survived`
+        : `Rekorun · ${state.best.kills} imha · ${longest} sn dayanma`;
+    }
+    gateDefenseHost.hidden = !(state.available || resuming || state.best);
   }
   const currentStormCard = document.getElementById("current-storm-preview-card");
   const currentStormHud = document.getElementById("current-storm-hud");
+  const currentStormTitle = currentStormHud?.querySelector("strong");
+  const currentStormDetail = currentStormHud?.querySelector("span");
+  const currentStormArena = document.getElementById("duel-arena");
+  const currentStormWaves = document.querySelectorAll("[data-storm-side]");
+  const mirrorCircuitHud = document.getElementById("mirror-circuit-hud");
   const currentStormEntry = currentStormCard?.querySelector("button");
   const currentStormRewards = currentStormCard?.querySelector("[data-storm-rewards]");
-  const currentStormStatus = currentStormCard?.querySelector("[data-storm-status]");
+  const currentStormResult = document.getElementById("current-storm-result");
+  const fixedEventResult = document.getElementById("fixed-event-result");
   const currentStormPreview = currentStormCard && ["localhost", "127.0.0.1"].includes(globalThis.location?.hostname)
     && new URLSearchParams(globalThis.location.search).get("currentStorm") === "1";
   currentStormEntry?.addEventListener("click", () => {
@@ -7126,11 +7337,62 @@
     openAppScreen("play");
     void startLocalPlayableMatch({currentStorm:true});
   });
+  function renderStormReward(panel, right, owner) {
+    panel.replaceChildren();
+    panel.hidden = false;
+    const english = document.documentElement.lang.startsWith("en");
+    const heading = document.createElement("h3");
+    heading.textContent = right.receipt
+      ? (english ? "Reward claimed" : "Ödül teslim edildi")
+      : (english ? "First win reward" : "İlk galibiyet ödülü");
+    panel.appendChild(heading);
+    if (right.receipt) {
+      panel.appendChild(createEventRewardVisuals(right.receipt.rewards));
+      return;
+    }
+
+    const row = document.createElement("div");
+    row.className = "expedition-actions event-reward-choices";
+    const status = document.createElement("p");
+    status.setAttribute("role", "status");
+    for (const {option_id, contents} of right.options) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "event-register-button event-reward-choice";
+      const label = contents.circuit_credits
+        ? `${contents.circuit_credits} ${english ? "Circuit Credits" : "Devre Kredisi"}`
+        : `${contents.flux_shards} ${english ? "Flux" : "Akı"}`;
+      button.setAttribute("aria-label", label);
+      button.title = label;
+      button.appendChild(createEventRewardVisuals(contents));
+      button.addEventListener("click", async () => {
+        if (owner !== participantPlayerId) return;
+        for (const control of row.children) control.disabled = true;
+        status.textContent = "";
+        try {
+          const {receipt} = await requestJsonWithDeadline(
+            `/profile/${encodeURIComponent(owner)}/current-storm/rewards/${encodeURIComponent(right.day)}`,
+            {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({option_id})}, 6000
+          );
+          if (owner !== participantPlayerId) return;
+          void accountDataLoader.loadProfile();
+          if (row.isConnected) renderStormReward(panel, {...right, receipt}, owner);
+          if (appRouter.currentScreen === "activity-current-storm") await loadActivityPage("activity-current-storm");
+        } catch (error) {
+          if (owner !== participantPlayerId || !row.isConnected) return;
+          status.textContent = error instanceof Error ? error.message : String(error);
+          for (const control of row.children) control.disabled = false;
+        }
+      });
+      row.appendChild(button);
+    }
+    panel.append(row, status);
+  }
+
   async function refreshCurrentStorm() {
     if (!currentStormCard) return;
     currentStormCard.hidden = true;
     currentStormRewards.replaceChildren();
-    currentStormStatus.textContent = "";
     const playerId = participantPlayerId;
     const path = `/profile/${encodeURIComponent(playerId)}/current-storm`;
     const payload = await requestJsonWithDeadline(`${path}${currentStormPreview ? "?preview=true" : ""}`, {cache:"no-store"}, 6000).catch(() => null);
@@ -7139,50 +7401,26 @@
     const english = document.documentElement.lang === "en";
     const pulse = event.pulse_ms / 1000;
     const warning = event.warning_ms / 1000;
-    currentStormCard.querySelector("h2").textContent = english ? "Current Storm" : "Akım Fırtınası";
-    currentStormCard.querySelector("p").textContent = english
+    currentStormCard.querySelector("[data-storm-rule]").textContent = english
       ? `${event.wave_count} storm waves. A warning appears ${warning}s before each wave. Both sides gain 1 extra Current every ${pulse}s during it.`
       : `${event.wave_count} fırtına dalgası. Her dalgadan ${warning} sn önce uyarı gelir. İki taraf da dalgada ${pulse} sn’de bir 1 ek Akım kazanır.`;
     currentStormEntry.textContent = event.preview ? (english ? "Enter test battle" : "Test savaşına gir")
       : (english ? "Enter battle" : "Savaşa gir");
     currentStormEntry.hidden = !event.can_start;
-    const rewardLabel = option => option.option_id === "credits"
-      ? `${option.contents.circuit_credits} ${english ? "Circuit Credits" : "Devre Kredisi"}`
-      : `${option.contents.flux_shards} ${english ? "Flux" : "Akı"}`;
     if (!event.preview && event.can_start && !event.today_earned) {
       const label = document.createElement("p");
-      label.textContent = `${english ? "First win today" : "Günün ilk galibiyeti"} · ${event.options.map(rewardLabel).join(english ? " or " : " veya ")}`;
+      label.append(english ? "First win today" : "Günün ilk galibiyeti");
+      event.options.forEach(({contents}, index) => {
+        if (index) label.append(english ? " or " : " veya ");
+        label.appendChild(createEventRewardVisuals(contents));
+      });
       currentStormRewards.appendChild(label);
     }
     for (const right of event.pending) {
-      const row = document.createElement("div");
-      row.className = "expedition-actions";
-      row.setAttribute("aria-label", right.day);
-      for (const option of right.options) {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "event-register-button";
-        button.textContent = rewardLabel(option);
-        button.addEventListener("click", async () => {
-          if (playerId !== participantPlayerId) return;
-          const buttons = row.querySelectorAll("button");
-          for (const control of buttons) control.disabled = true;
-          try {
-            await requestJsonWithDeadline(`${path}/rewards/${encodeURIComponent(right.day)}`, {
-              method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({option_id:option.option_id}),
-            }, 6000);
-            if (playerId !== participantPlayerId) return;
-            void accountDataLoader.loadProfile();
-            await refreshCurrentStorm();
-          } catch (error) {
-            if (playerId !== participantPlayerId) return;
-            currentStormStatus.textContent = error instanceof Error ? error.message : String(error);
-            for (const control of buttons) control.disabled = false;
-          }
-        });
-        row.appendChild(button);
-      }
-      currentStormRewards.appendChild(row);
+      const panel = document.createElement("section");
+      panel.setAttribute("aria-label", right.day);
+      currentStormRewards.appendChild(panel);
+      renderStormReward(panel, right, playerId);
     }
     currentStormCard.hidden = false;
   }
@@ -7193,25 +7431,57 @@
       ? localServerState.snapshot : null;
     const storm = snapshot?.current_storm?.phase === "ended" ? null : snapshot?.current_storm;
     if (currentStormHud.hidden !== !storm) currentStormHud.hidden = !storm;
-    if (!storm) return;
+    if (mirrorCircuitHud) {
+      const mirror = snapshot?.match_type === "mirror_circuit";
+      if (mirrorCircuitHud.hidden === mirror) mirrorCircuitHud.hidden = !mirror;
+    }
+    if (!storm) {
+      if (currentStormArena.dataset.stormPhase) delete currentStormArena.dataset.stormPhase;
+      return;
+    }
     const seconds = Math.ceil(storm.remaining_ms / 1000);
     const pulse = storm.pulse_ms / 1000;
     const english = document.documentElement.lang === "en";
-    const text = storm.phase === "active"
+    const title = storm.phase === "active"
+      ? (english ? "Both sides gain Current" : "İki taraf da ek Akım alıyor")
+      : (english ? "Current Storm" : "Akım Fırtınası");
+    const detail = storm.phase === "active"
       ? (english ? `+1 Current every ${pulse}s · ${seconds}s` : `${pulse} sn’de +1 Akım · ${seconds} sn`)
       : (english ? `Storm in ${seconds}s` : `Fırtınaya ${seconds} sn`);
     if (currentStormHud.dataset.phase !== storm.phase) currentStormHud.dataset.phase = storm.phase;
-    if (currentStormHud.textContent !== text) currentStormHud.textContent = text;
+    if (currentStormArena.dataset.stormPhase !== storm.phase) currentStormArena.dataset.stormPhase = storm.phase;
+    if (currentStormTitle.textContent !== title) currentStormTitle.textContent = title;
+    if (currentStormDetail.textContent !== detail) currentStormDetail.textContent = detail;
   }
+
+  function showCurrentStormPulse(snapshot, grants) {
+    const opponent = Object.keys(snapshot.players).find(id => id !== participantPlayerId);
+    for (const wave of currentStormWaves) {
+      const id = wave.dataset.stormSide === "player" ? participantPlayerId : opponent;
+      const pulse = document.createElement("span");
+      pulse.className = "current-storm-pulse";
+      const label = document.createElement("strong");
+      label.textContent = localizedUiText(grants[id] ? "+1 Akım" : "Akım dolu");
+      pulse.append(label);
+      pulse.addEventListener("animationend", event => {
+        if (event.target === pulse) pulse.remove();
+      });
+      wave.replaceChildren(pulse);
+    }
+  }
+  let seasonFiveRead = 0;
+  const seasonFiveClaims = new Set();
+
   async function refreshSeasonFiveProgress() {
+    const revision = ++seasonFiveRead;
+    const screen = appRouter.currentScreen;
     const teamCard = document.getElementById("team-shared-goal-card");
     const masteryCard = document.getElementById("repair-mastery-card");
     if (!teamCard || !masteryCard) return;
-    teamCard.hidden = masteryCard.hidden = true;
     const owner = participantPlayerId;
     const path = `/profile/${encodeURIComponent(owner)}/s5-progress`;
     const data = await requestJsonWithDeadline(path, {cache:"no-store"}, 6000).catch(() => null);
-    if (owner !== participantPlayerId || !data) return;
+    if (owner !== participantPlayerId || appRouter.currentScreen !== screen || revision !== seasonFiveRead || !data) return;
     const english = document.documentElement.lang === "en";
     const team = data.team_goal;
     const mastery = data.mastery;
@@ -7221,30 +7491,89 @@
       parent.appendChild(item);
       return item;
     }
-    function claim(parent, endpoint, reward) {
-      const button = add(parent, "button", english
-        ? `Claim · ${reward.circuit_credits} Credits + ${reward.flux_shards} Flux`
-        : `Topla · ${reward.circuit_credits} Kredi + ${reward.flux_shards} Akı`);
+    function claim(parent, endpoint, reward, teamReward=false) {
+      const button = add(parent, "button", teamReward ? localizedUiText("Ödülü Al") : english ? "Claim" : "Topla");
       button.className = "event-register-button";
+      if (teamReward) button.classList.add("team-supply-claim");
       button.type = "button";
+      if (reward) button.appendChild(createEventRewardVisuals(reward));
+      const claimKey = `${owner}:${endpoint}`;
+      button.disabled = seasonFiveClaims.has(claimKey);
       button.addEventListener("click", async () => {
-        if (owner !== participantPlayerId) return;
+        if (owner !== participantPlayerId || seasonFiveClaims.has(claimKey)) return;
         button.disabled = true;
+        seasonFiveClaims.add(claimKey);
         try {
           await requestJsonWithDeadline(`${path}/${endpoint}`, {method:"POST"}, 6000);
-          if (owner !== participantPlayerId) return;
-          void accountDataLoader.loadProfile();
-          await refreshSeasonFiveProgress();
         } catch (error) {
-          if (owner !== participantPlayerId) return;
-          add(parent, "p", error instanceof Error ? error.message : String(error)).setAttribute("role", "status");
-          button.disabled = false;
+          if (owner === participantPlayerId) {
+            add(parent, "p", error instanceof Error ? error.message : String(error)).setAttribute("role", "status");
+            button.disabled = false;
+          }
+          return;
+        } finally {
+          seasonFiveClaims.delete(claimKey);
         }
+        if (owner !== participantPlayerId) return;
+        button.textContent = localizedUiText("Ödül alındı");
+        void accountDataLoader.loadProfile();
+        if (teamReward) {
+          void loadMetaProgression();
+          if (appRouter.currentScreen === "team") setTeamActionStatus(localizedUiText("Takım İkmali ödülü alındı."), "success");
+        }
+        await refreshSeasonFiveProgress();
       });
     }
-    if (team?.current || team?.pending?.length) {
+    function renderTeamSupplySummary(host, goal) {
+      if (!host) return;
+      host.hidden = !(goal || team?.pending?.length);
+      if (host.hidden) return;
+      const snapshot = JSON.stringify([owner, english, goal, team.pending, team.reward]);
+      if (host.dataset.supplySnapshot === snapshot) return;
+      host.dataset.supplySnapshot = snapshot;
+      host.replaceChildren();
+      const heading = add(host, "h3", localizedUiText("Takım İkmali"));
+      heading.id = `${host.id}-title`;
+      host.setAttribute("aria-labelledby", heading.id);
+      if (goal) {
+        const tally = add(host, "div", "");
+        tally.className = "team-supply-tally";
+        add(tally, "strong", localizedUiText("Takım Hedefi"));
+        add(tally, "span", `${goal.total} / ${goal.target}`);
+        const meter = add(host, "progress", "");
+        meter.max = goal.target;
+        meter.value = goal.total;
+        meter.setAttribute("aria-label", localizedUiText("Takım Hedefi"));
+        add(host, "p", english ? `Your contribution ${goal.personal} / ${goal.personal_required}`
+          : `Katkın ${goal.personal} / ${goal.personal_required}`);
+        if (goal.locked_to_previous_team) {
+          add(host, "p", localizedUiText("Bu sezonki katkın önceki takımına bağlı."));
+        }
+        if (goal.claimed) {
+          add(host, "p", localizedUiText("Ödül alındı")).className = "team-supply-claimed";
+        } else if (goal.completed && !goal.personal) {
+          add(host, "p", localizedUiText("Takım hedefi tamamlandı. Ödülü almak için bir katkı yap."));
+        }
+      }
+      const reward = add(host, "div", "");
+      reward.className = "team-supply-reward";
+      add(reward, "span", localizedUiText("Takım hedefi ödülü"));
+      reward.appendChild(createEventRewardVisuals(team.reward));
+      for (const period of team.pending || []) claim(host, `team-goal/${encodeURIComponent(period)}`, null, true);
+      if (goal && !goal.locked_to_previous_team && !goal.claimed && !team.pending?.length) {
+        const link = add(host, "button", localizedUiText("Etkinliğe Git"));
+        link.type = "button";
+        link.className = "event-register-button";
+        link.addEventListener("click", () => openAppScreen("activity-team-supply"));
+      }
+    }
+    if (screen === "team") {
+      renderTeamSupplySummary(document.getElementById("team-supply-home-card"), team?.current);
+      renderTeamSupplySummary(document.getElementById("team-supply-lobby-card"), null);
+    }
+    if (screen === "activity-team-supply") teamCard.hidden = true;
+    if (screen === "activity-team-supply" && (team?.current || team?.pending?.length)) {
       teamCard.replaceChildren();
-      add(teamCard, "h2", english ? "Team Supply" : "Takım İkmali");
       if (team.current) {
         const goal = team.current;
         add(teamCard, "p", english ? `Team ${goal.total}/${goal.target} · Your contribution ${goal.personal}/${goal.personal_required}`
@@ -7252,11 +7581,37 @@
         add(teamCard, "p", goal.locked_to_previous_team
           ? (english ? "Your contribution is tied to your previous team this season." : "Bu sezonki katkın önceki takımına bağlı.")
           : (english ? "Win an AI Arena or Current Storm battle for one contribution a day." : "AI Arena veya Akım Fırtınası galibiyeti günde bir katkı sağlar."));
+        add(teamCard, "p", english ? "Team goal reward" : "Takım hedefi ödülü")
+          .appendChild(createEventRewardVisuals(team.reward));
+        if (!goal.locked_to_previous_team) {
+          add(teamCard, "h3", localizedUiText("Savaş Destesi"));
+          const deck = add(teamCard, "ul", "");
+          deck.className = "team-supply-deck";
+          for (const id of selectedBattlePoolDefinitionIds()) {
+            const module = moduleDefinitions.find(candidate => candidate.definitionId === id);
+            if (!module) continue;
+            const item = add(deck, "li", "");
+            const name = localizedUiText(module.nameTr);
+            mountModuleEmblem(item, module);
+            item.title = name;
+            add(item, "span", name);
+          }
+          const arena = add(teamCard, "button", english ? "Go to Arena" : "Arena’ya Git");
+          arena.className = "event-register-button";
+          arena.type = "button";
+          arena.addEventListener("click", () => openAppScreen("play", {teamSupply:true}));
+        }
       }
-      for (const period of team.pending) claim(teamCard, `team-goal/${encodeURIComponent(period)}`, team.reward);
+      if (team.pending?.length) {
+        const link = add(teamCard, "button", localizedUiText("Ödül İçin Takım Sayfasına Git"));
+        link.type = "button";
+        link.className = "event-register-button";
+        link.addEventListener("click", () => openAppScreen("team"));
+      }
       teamCard.hidden = false;
     }
-    if (mastery) {
+    if (screen === "profile") masteryCard.hidden = !mastery;
+    if (screen === "profile" && mastery) {
       masteryCard.replaceChildren();
       const heading = add(masteryCard, "div", "");
       heading.className = "profile-section-heading";
@@ -7272,6 +7627,32 @@
       masteryCard.hidden = false;
     }
   }
+
+  const activityPageLoaders = {
+    "activity-mirror-circuit": () => mirrorCircuitView?.refresh(),
+    "activity-current-storm": refreshCurrentStorm,
+    "activity-random-deck": () => activityView?.refresh(),
+    "activity-expedition": () => expeditionView?.refresh(),
+    "activity-gate-defense": refreshGateDefense,
+    "activity-team-supply": refreshSeasonFiveProgress,
+  };
+
+  async function loadActivityPage(screen) {
+    const panel = document.querySelector(`[data-screen-panel="${screen}"]`);
+    const status = panel?.querySelector(".activity-availability");
+    const load = activityPageLoaders[screen];
+    const controls = panel?.querySelector(".activity-controls");
+    if (!status || !controls || !load) return;
+    const revision = navigationRevision;
+    controls.hidden = true;
+    status.hidden = false;
+    status.textContent = localizedUiText("Etkinlik bilgileri yükleniyor…");
+    await load();
+    if (revision !== navigationRevision) return;
+    status.hidden = !controls.hidden;
+    status.textContent = status.hidden ? "" : localizedUiText("Etkinliğe şu anda erişilemiyor.");
+  }
+
   const eventViewReads = createViewReadOwner(() => eventsState);
   async function loadEventsView() {
     const ticket = eventViewReads.begin();
@@ -7284,8 +7665,7 @@
       if (!eventViewReads.commit(ticket, () => { eventsState = payload; })) return {ok:false, stale:true};
       for (const status of statuses) status.textContent = "";
       renderEventsHub();
-      if (document.body.dataset.appScreen === "events") void activityView?.refresh();
-      loadDailyMetaState({ present:false });
+      void loadDailyMetaState();
       return { ok:true, state:eventsState };
     } catch (error) {
       if (!eventViewReads.isCurrent(ticket)) return {ok:false, stale:true};
@@ -7346,11 +7726,11 @@
     const description = document.getElementById("daily-meta-description");
     const card = document.getElementById("daily-meta-card");
     const selected = dailyMetaState?.selected ? dailyMetaState.meta : null;
-    if (name) name.textContent = selected?.meta_name_tr || "Henüz belirlenmedi";
+    if (name) name.textContent = selected?.meta_name_tr || localizedUiText("Henüz belirlenmedi");
     if (description) {
       description.textContent = selected
-        ? (selected.description_tr || "Günlük meta etkin.")
-        : "Meta çarkını çevirerek bugünkü oyun planını belirle.";
+        ? (selected.description_tr || localizedUiText("Günlük meta etkin."))
+        : localizedUiText("Meta çarkını çevirerek bugünkü oyun planını belirle.");
     }
     const effect = document.getElementById("daily-meta-effect");
     if (effect) {
@@ -7543,6 +7923,7 @@
       );
       setTeamActionStatus("");
       renderTeamHub();
+      if (appRouter.currentScreen === "team") void refreshSeasonFiveProgress();
       accountDataLoader.loadProfile().then(renderProfileSummary);
       if (teamState?.application_pending) {
         setTeamActionStatus("Başvurun takım yöneticisinin onayına gönderildi.", "success");
@@ -8582,10 +8963,14 @@
     if (!document.hidden) {
       // Data may have arrived while hidden. Repaint only the resumed surface.
       const screen = document.body.dataset.appScreen;
-      if (screen === "team") metaHubDirtySections.add("team");
+      if (screen === "team") {
+        metaHubDirtySections.add("team");
+        void refreshSeasonFiveProgress();
+      }
       scheduleMetaHubFlush();
       if (screen === "friends") renderFriendsScreen();
-      else if (["events", "weekly-event", "team-event"].includes(screen)) renderEventsHub();
+      else if (screen === "events") void loadEventsView();
+      else if (["weekly-event", "team-event"].includes(screen)) renderEventsHub();
     }
   });
 
@@ -9610,6 +9995,11 @@
     }
     const gateResult = document.getElementById("gate-defense-result");
     if (gateResult) gateResult.hidden = true;
+    for (const panel of [mirrorCircuitResult, currentStormResult, fixedEventResult]) {
+      if (!panel) continue;
+      panel.hidden = true;
+      panel.replaceChildren();
+    }
     const analysis = document.getElementById("battle-analysis-summary");
     if (analysis) analysis.hidden = true;
     const scoreboard = document.getElementById("post-match-scoreboard");
@@ -10191,7 +10581,7 @@
   // bildirdiği ve kurulumda gönderilen eğitim destesidir.
   function battleDeckInstanceIds() {
     const local = activePlayMode === "local" ? localServerState.snapshot : null;
-    if (["random_deck_event", "pve_expedition", "gate_defense_prototype"].includes(local?.match_type)) {
+    if (["random_deck_event", "pve_expedition", "gate_defense", "mirror_circuit"].includes(local?.match_type)) {
       return definitionIdsToInstanceIds(local.players?.[participantPlayerId]?.battle_pool_ids);
     }
     const tutorialDeck = activePlayMode === "online" ? onlinePlay.tutorialDeckIds : null;
@@ -10384,7 +10774,7 @@
         },
     });
 
-  async function startRealOnlineMatch() {
+  async function startRealOnlineMatch({teamSupply=false} = {}) {
     trackMatchmakingStart();
 
     const result =
@@ -10394,8 +10784,7 @@
         initialModules:
           buildInitialOnlineSetup(),
         // İlk oyun deneyimi: sunucudan yönetmenli ilk savaş istenir.
-        tutorial:
-          onboardingWantsDirectedBattle(),
+        ...(teamSupply ? {teamSupply:true} : {tutorial:onboardingWantsDirectedBattle()}),
       });
 
     if (result.cancelled) return result;
@@ -11086,6 +11475,7 @@
   }
 
   let activePlayMode = "idle";
+  let teamSupplyArenaPreparation = false;
   const AI_ARCHETYPE_UI = Object.freeze({
     aggressive:{
       name_tr:"Saldırgan", name_en:"Aggressive",
@@ -11158,6 +11548,7 @@
 
   let localBattleStarted = false;
   let localBattleFinished = false;
+  let localDeckLab = false;
   let localBattleMetrics = null;
   let localServerSessionId = null;
   let localServerSyncTimer = null;
@@ -12471,6 +12862,11 @@
     for (const event of events || []) {
       const data=event.data || {};
 
+      if (event?.type === "current_storm_pulse" && snapshot.status === "running") {
+        showCurrentStormPulse(snapshot, data.grants || {});
+        continue;
+      }
+
       if (event?.type === "impact_guard_ready" || event?.type === "impact_guard_blocked") {
         const blocked = event.type === "impact_guard_blocked";
         const english = document.documentElement.lang.startsWith("en");
@@ -13115,8 +13511,11 @@
     if (snapshot.match_type === "current_storm" && activeMatchModeEl) {
       activeMatchModeEl.textContent = document.documentElement.lang === "en" ? "Current Storm" : "Akım Fırtınası";
     }
+    if (snapshot.match_type === "mirror_circuit" && activeMatchModeEl) {
+      activeMatchModeEl.textContent = document.documentElement.lang.startsWith("en") ? "Mirror Circuit" : "Ayna Devre";
+    }
     if (snapshot.gate_defense && activeMatchModeEl) {
-      activeMatchModeEl.textContent = document.documentElement.lang.startsWith("en") ? "Gate Defense" : "Kapı Savunması";
+      activeMatchModeEl.textContent = localizedUiText(snapshot.gate_defense.daily_day ? "Günün Koşusu" : "Kapı Savunması");
     }
 
     localServerAuthoritative=true;
@@ -13146,7 +13545,7 @@
       snapshot.status
       === "finished"
       && !localBattleFinished
-      && !(["random_deck_event", "pve_expedition", "current_storm"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
+      && !(["random_deck_event", "pve_expedition", "current_storm", "mirror_circuit"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
     ) {
       localServerFinalResult = {
         ...snapshot,
@@ -13196,7 +13595,7 @@
     }
   }
 
-  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, currentStorm=false} = {}) {
+  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false} = {}) {
     stopLocalServerPolling();
     const generation = localServerRequests.generation;
     try {
@@ -13217,7 +13616,9 @@
               selectedAiArchetype,
             deck_lab:deckLab,
             random_deck:randomDeck,
+            ...(gateDefense ? {gate_daily:gateDaily} : {}),
             ...(currentStorm ? {current_storm:true} : {}),
+            ...(mirrorCircuit ? {mirror_circuit:true} : {}),
             ...(expedition ? {expedition} : {}),
             initial_modules:
               buildInitialOnlineSetup().map((module) => ({
@@ -13236,7 +13637,7 @@
       }
       if (!payload?.session_id) return false;
       if (!localServerRequests.isCurrent(generation)) {
-        if (!expedition) void closeLocalServerSession(payload.session_id);
+        if (!expedition && !gateDefense) void closeLocalServerSession(payload.session_id);
         return false;
       }
 
@@ -13724,14 +14125,15 @@
     };
   }
 
-  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, currentStorm=false} = {}) {
+  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false} = {}) {
     setActivePlayMode(
       "local"
     );
     resetLocalBattleState();
+    localDeckLab = deckLab;
     renderPlayModeUi();
     const connected =
-      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, currentStorm});
+      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, gateDaily, currentStorm, mirrorCircuit});
     if (!connected) {
       // Savaş yalnız sunucu BattleEngine'inde çalışır; bağlantı yoksa maç açılmaz.
       prepareLocalMatch();
@@ -13973,18 +14375,28 @@
       { waitForCoreExplosion }
     );
 
+    if (mirrorCircuitResult && localServerFinalResult?.mirror_reward) {
+      mirrorCircuitView?.renderReward(mirrorCircuitResult, localServerFinalResult.mirror_reward, participantPlayerId);
+    }
+    if (currentStormResult && localServerFinalResult?.storm_reward) {
+      renderStormReward(currentStormResult, localServerFinalResult.storm_reward, participantPlayerId);
+    }
+    const fixedReward = localServerFinalResult?.event_reward?.contents;
+    if (fixedEventResult && fixedReward) {
+      const heading = document.createElement("h3");
+      heading.textContent = localServerFinalResult?.gate_defense
+        ? (document.documentElement.lang.startsWith("en") ? "Event reward" : "Etkinlik ödülü")
+        : localizedUiText("İlk galibiyet ödülü");
+      fixedEventResult.replaceChildren(heading, createEventRewardVisuals(fixedReward));
+      fixedEventResult.hidden = false;
+    }
+
     if (battleResultSummaryEl) {
       battleResultSummaryEl.hidden =
         false;
       battleResultSummaryEl.textContent = localizedUiText(
         resultCopy.summary
       );
-      const reward = localServerFinalResult?.event_reward?.contents;
-      if (reward) {
-        battleResultSummaryEl.textContent += document.documentElement.lang.startsWith("en")
-          ? ` First win reward: +${reward.circuit_credits} Circuit Credits and +${reward.flux_shards} Flux.`
-          : ` İlk galibiyet ödülü olarak ${reward.circuit_credits} Devre Kredisi ve ${reward.flux_shards} Akı kazandın.`;
-      }
       const checkpoint = localServerFinalResult?.expedition_result;
       if (checkpoint) {
         const english = document.documentElement.lang.startsWith("en");
@@ -13997,9 +14409,10 @@
       const gate = localServerFinalResult?.gate_defense;
       if (gate) {
         const english = document.documentElement.lang.startsWith("en");
+        const duration = Math.floor((localServerFinalResult.finished_at_ms ?? localServerFinalResult.elapsed_ms ?? 0) / 1000);
         const scores = english
-          ? `Level ${gate.level} · ${gate.kills} kills · ${gate.breaches}/${gate.breach_limit} breaches`
-          : `Seviye ${gate.level} · ${gate.kills} imha · ${gate.breaches}/${gate.breach_limit} ihlal`;
+          ? `${duration}s survived · Level ${gate.level} · ${gate.kills} kills · ${gate.breaches}/${gate.breach_limit} breaches`
+          : `${duration} sn dayanma · Seviye ${gate.level} · ${gate.kills} imha · ${gate.breaches}/${gate.breach_limit} ihlal`;
         battleResultSummaryEl.textContent = finishReason === "gate_breach_limit"
           ? `${finishReasonLabel(finishReason)}. ${scores}` : scores;
         const title = finishReason === "gate_breach_limit" ? finishReasonLabel(finishReason)
@@ -16425,7 +16838,6 @@
     category,
     title,
     {
-      scope="global",
       count=0,
     }={}
   ) {
@@ -16437,20 +16849,15 @@
       "pool-category-group";
     section.dataset.category =
       category;
-    section.dataset.scope =
-      scope;
-    const collapsed =
-      collapsedPoolCategories[scope]
-      || collapsedPoolCategories.global;
     section.open =
-      !collapsed.has(category);
+      !collapsedPoolCategories.has(category);
     section.addEventListener(
       "toggle",
       () => {
         if (section.open) {
-          collapsed.delete(category);
+          collapsedPoolCategories.delete(category);
         } else {
-          collapsed.add(category);
+          collapsedPoolCategories.add(category);
         }
       }
     );
@@ -16588,7 +16995,6 @@
             category
           ),
           {
-            scope:"global",
             count:modules.length,
           }
         );
@@ -16789,22 +17195,6 @@
               )
           );
 
-      if (!selectedModules.length) {
-        continue;
-      }
-
-      const group =
-        createPoolCategoryGroup(
-          category,
-          poolCategoryLabel(
-            category
-          ),
-          {
-            scope:"selected",
-            count:selectedModules.length,
-          }
-        );
-
       for (
         const module
         of selectedModules
@@ -16910,14 +17300,10 @@
             renderBattlePoolSelection();
           }
         );
-        group.list.appendChild(
+        poolSelectedEl.appendChild(
           chip
         );
       }
-
-      poolSelectedEl.appendChild(
-        group.section
-      );
     }
 
     poolCountEl.textContent =
@@ -17807,6 +18193,8 @@
       renderFriendsScreen,
       () => socialState && renderDirectMessageInbox(),
       renderEventsHub,
+      renderDailyMetaCard,
+      () => appRouter.currentScreen.startsWith("activity-") && void loadActivityPage(appRouter.currentScreen),
       () => dailyMetaState && renderDailyMetaDialog(),
       renderRewardInbox,
       () => leaderboardPayload && renderLeaderboard(),
@@ -19968,6 +20356,10 @@
     try {
       socialPollTick += 1;
       const requests = [];
+      if (document.body.dataset.appScreen === "team" && activeTeamTab === "profile"
+          && socialPollTick % 3 === 0 && !seasonFiveClaims.size) {
+        requests.push(refreshSeasonFiveProgress());
+      }
       // Açık sohbet her turda tazelenir; karşı tarafın mesajı birkaç saniyede görünür.
       if (
         activeDirectMessagePeerId
@@ -20816,14 +21208,16 @@
     return true;
   }
 
-  function createDeckModuleCard(module, enabled, compositionRejection = null) {
+  function createDeckModuleCard(module, enabled, compositionRejection = null, gateDefinition = null) {
     const card = document.createElement("button");
     card.type = "button";
     card.className = "module-card deck-module-card";
     card.dataset.moduleId = module.instanceId;
+    card.dataset.definitionId = module.definitionId || clientDefinitionId(module.instanceId);
     card.dataset.category = module.category || "";
-    card.disabled = !enabled;
-    card.setAttribute("aria-disabled", String(!enabled));
+    card.disabled = !enabled && !gateDefinition;
+    card.setAttribute("aria-disabled", String(card.disabled));
+    if (gateDefinition) card.dataset.gateDefinition = gateDefinition;
     card.title = enabled
       ? `${module.nameTr} · ${module.currentCost} Akım · Tıkla, sistem yerleştirsin`
       : compositionRejection || `${module.nameTr} · ${module.currentCost} Akım · Yetersiz Akım veya devre dolu`;
@@ -20845,18 +21239,31 @@
     currentBadge.className = "current-cost-badge";
     currentBadge.textContent = `ϟ ${module.currentCost}`;
     card.appendChild(currentBadge);
-    card.addEventListener("click", () => deployDeckModule(module));
+    if (enabled) card.addEventListener("click", () => deployDeckModule(module));
     return card;
   }
 
   function renderShelf() {
     const placement = modulePlacementSlotState();
     const deckModules = battleDeckInstanceIds().map(id => client.modules.get(id)).filter(Boolean);
+    const snapshot = activePlayMode === "local" && !localBattleFinished ? localServerState.snapshot : null;
+    const gate = snapshot?.gate_defense;
+    if (gate && !gate.offers.length && gateDefenseView?.isDragging()) return;
+    const gateTargets = new Set();
+    if (gate && !gate.offers.length) {
+      for (const unit of snapshot.players[participantPlayerId]?.modules || []) {
+        if (unit.status === "active" && unit.hp > 0 && unit.level === 1) {
+          gateTargets.add(unit.definition_id);
+        }
+      }
+    }
     const costFor = m => Number(m.currentCost);
     const signature = JSON.stringify([
       placement.ready,
       client.circuitCredits,
       deckModules.map(m => m.instanceId),
+      gate ? document.documentElement.lang : "",
+      [...gateTargets],
       [...client.modules.values()]
         .filter((module) => module.status === "active" && Number(module.hp || 0) > 0)
         .map((module) => [
@@ -20867,7 +21274,7 @@
     if (signature === renderedShelfSignature) return;
     renderedShelfSignature = signature;
     shelf.replaceChildren();
-    const anyAffordable = placement.ready && deckModules.some(
+    const anyAffordable = gateTargets.size > 0 || placement.ready && deckModules.some(
       (module) => costFor(module) <= client.circuitCredits
         && !deploymentCompositionRejection(module)
     );
@@ -20877,16 +21284,28 @@
       const cost = costFor(module);
       const compositionRejection = deploymentCompositionRejection(module);
       const enabled = placement.ready && client.circuitCredits >= cost && !compositionRejection;
-      const card = createDeckModuleCard(module, enabled, compositionRejection);
+      const definition = module.definitionId || clientDefinitionId(module.instanceId);
+      const mergeAvailable = gateTargets.has(definition);
+      const card = createDeckModuleCard(module, enabled, compositionRejection, mergeAvailable ? definition : null);
+      if (gate) {
+        const level = document.createElement("span");
+        level.className = "gate-defense-module-level";
+        level.dataset.level = "1";
+        level.textContent = document.documentElement.lang.startsWith("en") ? "Lv.1" : "Sv.1";
+        card.append(level);
+      }
       // Akımı yeten kart aktif, yetmeyen ya da yerleşemeyen kart pasif görünür.
       card.dataset.affordable = String(client.circuitCredits >= cost);
       card.dataset.playable = String(enabled);
       if (enabled && cost !== module.currentCost) {
         card.title = `${module.nameTr} · ${cost} Akım · Tıkla, sistem yerleştirsin`;
       }
+      if (mergeAvailable) {
+        card.title = localizedUiText("Birleştirmek için devredeki eş modülün üstüne sürükle.");
+      }
       const badge = card.querySelector(".current-cost-badge");
       if (badge) badge.textContent = `ϟ ${cost}`;
-      if (!enabled) card.classList.add("locked", "placement-locked");
+      if (card.disabled) card.classList.add("locked", "placement-locked");
       shelf.appendChild(card);
     }
     fitBattleShelfNames();
@@ -21521,7 +21940,8 @@
     renderCurrentStormHud();
     if (gateDefenseView) {
       const snapshot = activePlayMode === "local" && appRouter.currentScreen === "play" ? localServerState.snapshot : null;
-      gateDefenseView.render(snapshot?.gate_defense, snapshot?.players?.[participantPlayerId], localBattleFinished);
+      const enemy = Object.values(snapshot?.players || {}).find(player => player.player_id !== participantPlayerId);
+      gateDefenseView.render(snapshot?.gate_defense, snapshot?.players?.[participantPlayerId], localBattleFinished, enemy);
     }
   }
 
@@ -21726,7 +22146,7 @@
           kind === "matchmaking"
           || kind === "setup_ready"
         ) {
-          await startRealOnlineMatch();
+          await startRealOnlineMatch({teamSupply:teamSupplyArenaPreparation});
         }
       }
     );
@@ -21998,7 +22418,7 @@
     );
   }
 
-  function returnHomeAfterMatch() {
+  function returnHomeAfterMatch(activityScreen = null) {
     // Sunum sıfırlaması ilerleme sonucunu da temizlediği için önce alınır.
     const progression = progressionState.viewModel();
     postMatchSync.clear();
@@ -22007,23 +22427,35 @@
     onlinePlay.reset();
     resetBattleResultPresentation();
     gateDefenseView?.render(null);
-    returnToMainMenu();
+    if (activityScreen) openAppScreen(activityScreen);
+    else returnToMainMenu();
     renderPlayModeUi();
     void loadSocialView();
     void loadTeamView();
     void presentRoadNewsEarnedInMatch(progression);
   }
 
+  const activityResultScreens = {
+    pve_expedition: "activity-expedition",
+    gate_defense: "activity-gate-defense",
+    current_storm: "activity-current-storm",
+    mirror_circuit: "activity-mirror-circuit",
+    random_deck_event: "activity-random-deck",
+  };
   document.getElementById("post-match-continue")?.addEventListener(
     "click",
     (event) => {
-      if (["pve_expedition", "gate_defense_prototype", "current_storm"].includes(activeFinalBattleResult()?.match_type)) {
-        returnHomeAfterMatch();
-        openAppScreen("events");
+      const matchType = activeFinalBattleResult()?.match_type;
+      const resultScreen = activityResultScreens[matchType];
+      if (resultScreen && matchType !== "random_deck_event") {
+        returnHomeAfterMatch(resultScreen);
         return;
       }
       if (event.currentTarget.dataset.postMatchStage === "rewards") {
-        returnHomeAfterMatch();
+        const practiceScreen = matchType === "local_test" && localDeckLab ? "activity-random-deck" : null;
+        const supplyScreen = activePlayMode === "online" && pvpState.sessionId?.startsWith("local-ai-match-supply-")
+          ? "activity-team-supply" : null;
+        returnHomeAfterMatch(resultScreen || practiceScreen || supplyScreen);
         return;
       }
       renderPostMatchRewards();
@@ -22097,7 +22529,7 @@
         localizedUiText("İptal Et");
 
       const result =
-        await startRealOnlineMatch();
+        await startRealOnlineMatch({teamSupply:teamSupplyArenaPreparation});
 
       const stillMatching = result.ok && isOnlineMatchmakingCancelable(onlinePlay.status);
       poolConfirmEl.dataset.matchmaking =

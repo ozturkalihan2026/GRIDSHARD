@@ -15,18 +15,52 @@ Arka plan görevi, oyuncu çevrimdışı olsa da kapanış sıralamasını kesin
 
 Sezon başlangıcı, yayınlanmış sezon tarihi ile önceki sezonun kapanış kaydını birlikte kontrol eder. İlk sezon oynanırken yüklenen 2.7.0'da S2, S3 ve S4 sezon mesajları kendi kapanış sırasını bekler. 2.8.0 adayında S5 duyurusu S4 ödüllerinin teslim kaydı ile açılır. Uygulama sürüm notu ayrı bir kayıttır.
 
-| Etkinlik | İlk pencere | Dönüş penceresi |
+## 2.9.0 etkinlik takvimi
+
+Tablo Etkinlikler bölümünün altı kartını kapsar. Turnuvalar, Günlük Meta ve sürekli ilerleme özellikleri sayıya dahil edilmez. Bütün başlangıç ve bitişler Türkiye saatiyle 03.00’dır. Başlangıç anı dahildir. Bitiş anında yeni giriş kapanır.
+
+| Sezon | Etkinlik | Açılış | Kapanış | Durum |
+| --- | --- | --- | --- | --- |
+| S1 | Rastgele Deste | 8 Aralık 2026 | 15 Aralık 2026 | Takvime bağlı |
+| S1 | Devre Seferi | 15 Aralık 2026 | 22 Aralık 2026 | Takvime bağlı |
+| S2 | Akım Fırtınası | 11 Ocak 2027 | 18 Ocak 2027 | Takvime bağlı |
+| S2 | Rastgele Deste | 25 Ocak 2027 | 1 Şubat 2027 | Takvime bağlı |
+| S3 | Rastgele Deste | 8 Şubat 2027 | 15 Şubat 2027 | Takvime bağlı |
+| S3 | Devre Seferi | 22 Şubat 2027 | 1 Mart 2027 | Takvime bağlı |
+| S4 | Devre Seferi | 15 Mart 2027 | 22 Mart 2027 | Takvime bağlı |
+| S4 | Akım Fırtınası | 29 Mart 2027 | 5 Nisan 2027 | Takvime bağlı |
+| S5 | Takım İkmali | 19 Nisan 2027 | 17 Mayıs 2027 | Sezon boyunca |
+| S5 | Akım Fırtınası | 19 Nisan 2027 | 26 Nisan 2027 | Takvime bağlı |
+| S5 | Rastgele Deste | 3 Mayıs 2027 | 10 Mayıs 2027 | Takvime bağlı |
+| S6 | Ayna Devre | 24 Mayıs 2027 | 31 Mayıs 2027 | Takvime bağlı |
+| S6 | Kapı Savunması | 31 Mayıs 2027 | 7 Haziran 2027 | Takvime bağlı |
+| S6 | Devre Seferi | 7 Haziran 2027 | 14 Haziran 2027 | Takvime bağlı |
+
+| Sezon | Hazır etkinlik sayısı | Aynı anda en fazla |
 | --- | --- | --- |
-| Rastgele Deste | S3 ilk hafta, 8–15 Şubat 2027 | S5 üçüncü hafta, 3–10 Mayıs 2027 |
-| Devre Seferi | S4 ilk hafta, 15–22 Mart 2027 | S6 üçüncü hafta, 7–14 Haziran 2027 |
-| Akım Fırtınası | S5 ilk hafta, 19–26 Nisan 2027 | S7 ilk hafta |
-| Ayna Devre | S6 ilk hafta, 24–31 Mayıs 2027 | S8 ilk hafta |
-| Kapı Savunması | S6 ikinci hafta, 31 Mayıs–7 Haziran 2027 | S8 ikinci hafta |
+| S1–S4 | Sezon başına 2 | 1 |
+| S5 | 3 | 2 |
+| S6 | 3 | 1 |
+
+S5’te 19–26 Nisan arasında Takım İkmali ile Akım Fırtınası, 3–10 Mayıs arasında Takım İkmali ile Rastgele Deste birlikte açıktır. 26 Nisan–3 Mayıs ve 10–17 Mayıs aralığında yalnız Takım İkmali açıktır. S6’da Ayna Devre, Kapı Savunması ve Devre Seferi ardışık haftalarda açılır. S1–S4 pencereleri, güncel sunucu takviminin ilgili haftalarda devrede olmasına bağlıdır.
+
+Tablodaki etkinlik pencerelerinin dışında ve sezon geçiş aralarında yeni etkinlik girişi kapalıdır. S7’nin ilk haftası Akım Fırtınası’na, S8’in ilk ve ikinci haftaları Ayna Devre ile Kapı Savunması’na ayrıldı. Kesin dönüş tarihleri ilgili sezonun takvimi yayımlandığında kartta görünür.
 
 Sunucu etkinliği onaylı sezon numarası ve haftasından hesaplar. Bir haftanın sonunda yeni girişler kapanır. Başlamış savaşlar, sefer kayıtları ve elde edilmiş ödüller korunur. Rastgele Deste'nin bir galibiyet ödülü hakkı UTC gününe bağlıdır. Devre Seferi'nin ilk ve tekrar ödül kayıtları korunur. Yeni ödül havuzu ilgili yayın planında bütçelenir.
 
-Akım Fırtınası, Ayna Devre ve Kapı Savunması'nın haftaları ayrıldı. Kapı Savunması'nın canlı kabulünde koleksiyondan deste seçimi, beklenen zorluk, bağlantı sonrası devam, sıralama ve ödül teslimi var. Hazır etkinlikler onaylı sezon takvimine göre açılır. S7 ve S8 tekrarları sezon haftasına bağlandı. Kesin tarihler bu sezonların yayın takvimi hazırlanırken düşer.
+### 2.9.0 etkinlik ödülleri
 
-Her yeni etkinliğin sürüm planında ilk haftası ve dönüş sezonu bulunur. Takvim aracı ilk haftayı sürüm briefiyle karşılaştırır. Aynı hafta tek etkinlik ayrılır. Mevcut plan her etkinliğin ilk açılışından sonra bir sezon ara veriyor. Etkinlik kurallarını, ödül bütçesini ve mobil kabulü tamamlayınca takvim kaydı hazır durumuna alınır.
+| Etkinlik | Kazanma koşulu | Ödül |
+| --- | --- | --- |
+| Rastgele Deste | Günün ilk galibiyeti | 30 Devre Kredisi ve 3 Akı |
+| Akım Fırtınası | Günün ilk galibiyeti | 45 Devre Kredisi veya 5 Akı |
+| Ayna Devre | Pencerenin ilk galibiyeti | Seçilen rol için nadirliğe göre modül parçası, yaygın modülde 15 |
+| Devre Seferi | İlk final, tekrar ve bonus durak hedefleri | İlk finalde nadirliğe göre 30/15/6/3 parça, tekrarda 30 ve bonusta 60 Devre Kredisi |
+| Takım İkmali | Takım hedefi ve kişisel katkı | Takım sayfasından 120 Devre Kredisi ve 9 Akı |
+| Kapı Savunması | Haftada birer kez 10 imha, 60 ve 90 aktif saniye | Sırasıyla 60 kredi ve 6 Akı, 45 kredi ve 4 Akı, 75 kredi ve 6 Akı |
 
-[Takvim verisi](release_calendar_v1.json) · [Haftalık slotlar](../../server/data/weekly_events_v1.json) · [S4 hazırlığı](../../tools/prepare_s4_candidate.py) · [S5 hazırlığı](../../tools/prepare_s5_candidate.py)
+Kazanılmış ödül hakları kayıtlı içerikleriyle teslim edilir.
+
+Sürüm planlarında ayrılan etkinlik haftaları korunur. Ek pencereler aynı etkinliği başka sezonlarda oynatabilir. Haftalık pencereler kendi aralarında çakışmaz. Sezon boyunca süren Takım İkmali bir haftalık etkinlikle birlikte çalışabilir.
+
+[Takvim verisi](release_calendar_v1.json) · [Haftalık slotlar](../../server/data/weekly_events_v1.json) · [S4 hazırlığı](../../tools/prepare_s4_candidate.py) · [S5 hazırlığı](../../tools/prepare_s5_candidate.py) · [S6 hazırlığı](../../tools/prepare_s6_candidate.py) · [S7–S8 pilot önerileri](post-290-liveops-plan.md)

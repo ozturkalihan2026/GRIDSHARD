@@ -2,7 +2,9 @@
 
 2.8.0 üretim kaynakları temel alındı. Web ve sunucu 2.8.1’e geçirildi. Geçiş sırasında açık maç ve soket kalmadığı doğrulandı, PostgreSQL ve çalışma zamanı yedeği alındı. Geçişten sonra dış HTTPS, PostgreSQL, Redis ve 2.8.0 istemci uyumluluğu doğrulandı.
 
-Android sürüm kodu 22. İmzalı paket, Türkçe ve İngilizce notlarla Google Play Üretim kanalına tam dağıtım için gönderildi. Son kontrolde inceleme sürüyordu. Play Console yerel hata ayıklama sembolleri için bir uyarı gösterdi. Desteklenen cihaz tablosunda fark görülmedi.
+Android sürüm kodu 22. İmzalı paket, Türkçe ve İngilizce notlarla Google Play Üretim kanalına tam dağıtım için gönderildi. Play Console yerel hata ayıklama sembolleri için bir uyarı gösterdi. Desteklenen cihaz tablosunda fark görülmedi.
+
+3 Aralık 2026’da kullanıcı Google Play güncellemesini fiziksel Android cihazda doğruladı. Hesap, deste ve bakiye korundu. Maç ödülü bir kez işlendi ve Mühendis Sandığı kartında “Sezon 2’de açılacak” bilgisi görüldü.
 
 ## Oyuncuya yansıyan düzeltmeler
 

@@ -37,6 +37,7 @@
   <link rel="stylesheet" href="./src/liveops-cosmetics-v1.css" />
   <link rel="stylesheet" href="./src/cosmetic-collection-v1.css" />
   <link rel="stylesheet" href="./src/battle-platform-v17.css" />
+  <link rel="stylesheet" href="./src/liveops/battle-events.css" />
   <link rel="stylesheet" href="./src/navigation-back-v1.css" />
   <link rel="stylesheet" href="./src/startup-loading.css" />
   <link rel="stylesheet" href="./src/release-announcement.css" />
@@ -727,6 +728,7 @@
       <!-- Takımı olmayan oyuncu: ilk sekme mevcut takımların listesi (yeri
            olan takımın karşısında BAŞVUR), ikinci sekme takım oluşturma. -->
       <section id="team-onboarding" class="team-onboarding" hidden>
+        <article id="team-supply-lobby-card" class="team-supply-summary" hidden></article>
         <nav class="friends-tabs team-lobby-tabs" aria-label="Takım bölümleri">
           <button type="button" data-team-lobby-tab="list" class="is-active" aria-pressed="true">TAKIMLAR</button>
           <button type="button" data-team-lobby-tab="create" aria-pressed="false">TAKIM OLUŞTUR</button>
@@ -763,6 +765,7 @@
                 <button type="button" data-team-management-tab="members">ÜYE YÖNETİMİ<i id="team-application-badge" class="team-application-badge" hidden></i></button>
               </nav>
             </header>
+            <article id="team-supply-home-card" class="team-supply-summary" hidden></article>
             <section class="team-profile-statistics">
               <div class="public-profile-section-heading team-stats-heading"><h3 data-ui-icon="bars:gold">Takım İstatistikleri</h3></div>
               <div class="team-profile-stat-grid public-profile-stat-grid">
@@ -849,17 +852,110 @@
         <p id="daily-meta-description">Meta çarkını çevirerek bugünkü oyun planını belirle.</p>
         <span id="daily-meta-effect" class="daily-meta-effect" hidden></span>
       </header>
-      <article id="s3-activity-card" class="tournament-panel event-overview-card s3-activity-card" hidden>
+      <h2 id="event-directory-heading" class="event-directory-heading">Turnuvalar</h2>
+      <nav class="event-directory" aria-labelledby="event-directory-heading">
+        <article class="activity-tile tournament-tile tournament-weekly" aria-labelledby="weekly-event-link-name">
+          <span class="event-hub-emblem" data-event-emblem="trophy" aria-hidden="true"></span>
+          <h3 id="weekly-event-link-name">Haftalık Devre Turnuvası</h3>
+          <div class="activity-schedule"><span id="weekly-event-link-status"></span><span id="weekly-event-link-period">Her hafta yenilenir</span></div>
+          <button type="button" data-open-screen="weekly-event" aria-describedby="weekly-event-link-name">Turnuva Ayrıntıları</button>
+        </article>
+        <article class="activity-tile tournament-tile tournament-team" aria-labelledby="team-event-link-name">
+          <span class="event-hub-emblem" data-event-emblem="banner" aria-hidden="true"></span>
+          <h3 id="team-event-link-name">Takımlar Arası Turnuva</h3>
+          <div class="activity-schedule"><span id="team-event-link-status"></span><span id="team-event-link-period">4 haftada bir yenilenir</span></div>
+          <button type="button" data-open-screen="team-event" aria-describedby="team-event-link-name">Turnuva Ayrıntıları</button>
+        </article>
+      </nav>
+      <p id="event-action-status" class="mobile-action-status" role="status" aria-live="polite"></p>
+      <h2 id="activity-directory-heading" class="event-directory-heading">Etkinlikler</h2>
+      <div class="activity-directory" aria-labelledby="activity-directory-heading">
+        <article class="activity-tile activity-mirror" aria-labelledby="activity-mirror-link-name">
+          <h3 id="activity-mirror-link-name">Ayna Devre</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-mirror-circuit" aria-describedby="activity-mirror-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-storm" aria-labelledby="activity-storm-link-name">
+          <h3 id="activity-storm-link-name">Akım Fırtınası</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-current-storm" aria-describedby="activity-storm-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-random" aria-labelledby="activity-random-link-name">
+          <h3 id="activity-random-link-name">Rastgele Deste</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-random-deck" aria-describedby="activity-random-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-expedition" aria-labelledby="activity-expedition-link-name">
+          <h3 id="activity-expedition-link-name">Devre Seferi</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-expedition" aria-describedby="activity-expedition-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-gate" aria-labelledby="activity-gate-link-name">
+          <h3 id="activity-gate-link-name">Kapı Savunması</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-gate-defense" aria-describedby="activity-gate-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-supply" aria-labelledby="activity-supply-link-name">
+          <h3 id="activity-supply-link-name">Takım İkmali</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-team-supply" aria-describedby="activity-supply-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-mirror" data-screen-panel="activity-mirror-circuit" aria-labelledby="activity-mirror-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-mirror-title">Ayna Devre</h2>
+        <p>Rakibinle aynı altı modülü aynı seviyede kullan.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article id="mirror-circuit-card" class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p data-mirror-rule></p>
+        <button data-mirror-start type="button" class="event-register-button"></button>
+        <div data-mirror-rewards class="expedition-rewards"></div>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-storm" data-screen-panel="activity-current-storm" aria-labelledby="activity-storm-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-storm-title">Akım Fırtınası</h2>
+        <p>Fırtına dalgaları iki tarafa da ek Akım kazandırır.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article id="current-storm-preview-card" class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p data-storm-rule></p>
+        <button type="button" class="event-register-button">Test savaşına gir</button>
+        <div data-storm-rewards class="expedition-rewards"></div>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-random" data-screen-panel="activity-random-deck" aria-labelledby="activity-random-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-random-title">Rastgele Deste</h2>
+        <p>Dengeli bir rastgele desteyle AI rakibinin çekirdeğini yık. Modüller eşit seviyede, giriş ücretsiz.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article id="s3-activity-card" class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p data-activity="closed" hidden>Rastgele Deste şu anda kapalı. Ödülsüz deste denemesi açık.</p>
         <div data-activity="event" hidden>
-          <h2 data-activity="title">Rastgele Deste</h2>
-          <p data-activity="description"></p>
           <p data-activity="reward"></p>
           <button type="button" data-activity="start" class="event-register-button">Rastgele desteyle savaş</button>
         </div>
         <button type="button" data-activity="lab" class="event-register-button">Ödülsüz deste dene</button>
       </article>
-      <article id="s4-expedition-card" class="tournament-panel event-overview-card s3-activity-card expedition-card" hidden>
-        <h2 data-expedition="title">Devre Seferi</h2>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-expedition" data-screen-panel="activity-expedition" aria-labelledby="activity-expedition-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-expedition-title">Devre Seferi</h2>
+        <p>Çekirdeğini koruyarak üç durağı tamamla ve bonus rotayı aç.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article id="s4-expedition-card" class="tournament-panel event-overview-card s3-activity-card expedition-card activity-controls" hidden>
         <p data-expedition="progress"></p>
         <ol data-expedition="nodes" class="expedition-route"></ol>
         <p data-expedition="objective"></p>
@@ -867,31 +963,57 @@
         <div data-expedition="actions" class="expedition-actions"></div>
         <section data-expedition="rewards" class="expedition-rewards" aria-label="Sefer ödülleri" hidden></section>
       </article>
-      <article id="gate-defense-pilot-card" class="tournament-panel event-overview-card s3-activity-card" hidden>
-        <h2 data-gate-entry="title">Kapı Savunması</h2>
-        <p data-gate-entry="objective">Test destenle savunma modüllerini kapıya ulaşmadan durdur. Her beş imhada bir güçlendirme seç.</p>
-        <button type="button" class="event-register-button">Test savaşına gir</button>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-gate" data-screen-panel="activity-gate-defense" aria-labelledby="activity-gate-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-gate-title">Kapı Savunması</h2>
+        <p>Kapıya ilerleyen savunmaları durdur. Her 20 saniyede bir güçlendirme seç.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article id="gate-daily-card" class="tournament-panel event-overview-card s3-activity-card activity-controls" aria-labelledby="gate-daily-title" hidden>
+        <h3 id="gate-daily-title">Günün Koşusu</h3>
+        <p>Bugün herkes aynı deste ve savunma dizisiyle oynar. En uzun dayananlar sıralamaya girer.</p>
+        <p data-gate-daily-period></p>
+        <button type="button" class="event-register-button">Sıralamalı koşuya gir</button>
+        <p data-gate-daily-position></p>
+        <details data-gate-daily-current open>
+          <summary>Günlük sıralama</summary>
+          <p data-gate-daily-empty>Bugün henüz tamamlanan koşu yok.</p>
+          <ol class="gate-daily-standings" data-gate-daily-rows></ol>
+        </details>
+        <details data-gate-daily-previous hidden>
+          <summary>Son kapanan gün</summary>
+          <ol class="gate-daily-standings"></ol>
+        </details>
+        <details>
+          <summary>Sıralama Ödülleri</summary>
+          <p>Gün kapanınca ödüller Mesaj Kutusu’na gelir.</p>
+          <ol data-gate-daily-prizes></ol>
+        </details>
       </article>
-      <article id="current-storm-preview-card" class="tournament-panel event-overview-card s3-activity-card" hidden>
-        <h2>Akım Fırtınası</h2>
-        <p>İki fırtına dalgasında her iki taraf da 5 saniyede bir ek Akım kazanır.</p>
-        <button type="button" class="event-register-button">Test savaşına gir</button>
-        <div data-storm-rewards class="expedition-rewards"></div>
-        <p data-storm-status role="status"></p>
+      <article id="gate-defense-pilot-card" class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p data-gate-defense-best hidden></p>
+        <p>Her 2 saniyede bir savunmalar ilerler ve mevcut savunma seviyesinde rastgele bir modül gelir. Seviye her 5 imhada artar.</p>
+        <p>Her maç altı rastgele Sv.1 saldırı modülüyle başlarsın. Devrede birleştirme, modülün rafta yazan Akım bedeli kadardır.</p>
+        <p>Aynı tür ve seviyedeki modülleri raftan veya devreden birbirinin üstüne sürükle. Sökmek için devredeki modülü söküm alanına sürükle.</p>
+        <button type="button" class="event-register-button">Savaşa gir</button>
+        <section data-gate-defense-reward class="expedition-rewards" aria-labelledby="gate-defense-reward-title">
+          <h3 id="gate-defense-reward-title">Ödül Eşikleri</h3>
+          <p>Her eşik koşu bitince etkinlik haftasında bir kez ödül verir.</p>
+        </section>
       </article>
-      <article id="team-shared-goal-card" class="tournament-panel event-overview-card s3-activity-card" hidden></article>
-      <h2 id="event-directory-heading" class="event-directory-heading">Turnuvalar</h2>
-      <nav class="event-directory" aria-labelledby="event-directory-heading">
-        <button type="button" data-open-screen="weekly-event">
-          <span class="event-hub-emblem" data-event-emblem="trophy" aria-hidden="true"></span>
-          <strong id="weekly-event-link-name">Haftalık Devre Turnuvası</strong><small id="weekly-event-link-period">Her pazartesi yenilenir</small><i aria-hidden="true">→</i>
-        </button>
-        <button type="button" data-open-screen="team-event">
-          <span class="event-hub-emblem" data-event-emblem="banner" aria-hidden="true"></span>
-          <strong id="team-event-link-name">Takımlar Arası Turnuva</strong><small id="team-event-link-period">4 haftada bir yenilenir</small><i aria-hidden="true">→</i>
-        </button>
-      </nav>
-      <p id="event-action-status" class="mobile-action-status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-supply" data-screen-panel="activity-team-supply" aria-labelledby="activity-supply-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-supply-title">Takım İkmali</h2>
+        <p>Galibiyetlerinle takımının ortak ikmal hedefine katkıda bulun.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article id="team-shared-goal-card" class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden></article>
     </section>
 
     <section id="weekly-event-screen" class="mobile-hub-screen events-screen event-detail-screen" data-screen-panel="weekly-event" hidden>
@@ -1812,26 +1934,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
       </dialog>
 
       <div class="battle-pool-builder">
-        <section class="initial-circuit-picker" aria-labelledby="initial-circuit-title">
-          <section class="initial-strategy-panel">
-            <div class="initial-circuit-heading">
-              <span class="initial-circuit-kicker">BAŞLANGIÇ STRATEJİNİ SEÇ</span>
-              <strong id="initial-circuit-title">Başlangıç Devresi · 1 Sabit</strong>
-            </div>
-            <div class="initial-fixed-modules" aria-label="Sabit başlangıç modülleri">
-              <span>Çekirdek · sabit enerji kaynağı</span>
-            </div>
-            <span id="initial-module-status" role="status">Çekirdek sabit başlar; diğer modülleri sistem uygun boş hücrelere otomatik yerleştirir</span>
-          </section>
-          <section class="initial-preset-panel" aria-label="Sık kullanılan hazır havuzlar">
-            <button id="battle-pool-preset-open" type="button" class="preset-manager-open">Hazır Havuzları Yönet</button>
-            <div class="initial-preset-heading">
-              <strong>En Çok Kullanılanlar</strong>
-              <span>İlk 3 kayıtlı havuz</span>
-            </div>
-            <div id="initial-preset-shortcuts" class="initial-preset-shortcuts"></div>
-          </section>
-        </section>
+        <aside class="battle-pool-selected-panel">
+          <div class="selected-pool-heading"><h3>Seçilen Deste</h3><strong id="battle-pool-count">0 / 6</strong></div>
+          <p>6 farklı kart seç. Savaşta her kartı birden fazla kez üretebilirsin.</p>
+          <div id="battle-pool-selected" class="battle-pool-selected" aria-label="Seçilen Savaş Havuzu"></div>
+        </aside>
 
         <aside class="battle-pool-catalog-panel">
           <h3>Global Modüller</h3>
@@ -1885,11 +1992,26 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           </p>
         </article>
 
-        <aside class="battle-pool-selected-panel">
-          <div class="selected-pool-heading"><h3>Seçilen Deste</h3><strong id="battle-pool-count">0 / 6</strong></div>
-          <p>6 farklı kart seç. Savaşta her kartı birden fazla kez üretebilirsin.</p>
-          <div id="battle-pool-selected" class="battle-pool-selected" aria-label="Seçilen Savaş Havuzu"></div>
-        </aside>
+        <section class="initial-circuit-picker" aria-labelledby="initial-circuit-title">
+          <section class="initial-strategy-panel">
+            <div class="initial-circuit-heading">
+              <span class="initial-circuit-kicker">BAŞLANGIÇ STRATEJİNİ SEÇ</span>
+              <strong id="initial-circuit-title">Başlangıç Devresi · 1 Sabit</strong>
+            </div>
+            <div class="initial-fixed-modules" aria-label="Sabit başlangıç modülleri">
+              <span>Çekirdek · sabit enerji kaynağı</span>
+            </div>
+            <span id="initial-module-status" role="status">Çekirdek sabit başlar; diğer modülleri sistem uygun boş hücrelere otomatik yerleştirir</span>
+          </section>
+          <section class="initial-preset-panel" aria-label="Sık kullanılan hazır havuzlar">
+            <button id="battle-pool-preset-open" type="button" class="preset-manager-open">Hazır Havuzları Yönet</button>
+            <div class="initial-preset-heading">
+              <strong>En Çok Kullanılanlar</strong>
+              <span>İlk 3 kayıtlı havuz</span>
+            </div>
+            <div id="initial-preset-shortcuts" class="initial-preset-shortcuts"></div>
+          </section>
+        </section>
       </div>
 
       <div class="battle-pool-actions">
@@ -1956,24 +2078,16 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <section class="duel-side duel-enemy-side">
             <div class="circuit-terrain" aria-hidden="true"><span class="circuit-rim-point" data-circuit-rim="bottom"></span></div>
             <div id="enemy-board" class="board enemy-board" aria-label="Rakip Savaş Alanı"></div>
+            <div class="current-storm-wave" data-storm-side="enemy" aria-hidden="true"></div>
           </section>
 
           <div class="duel-vs" aria-hidden="true">VS</div>
-          <div id="current-storm-hud" class="current-storm-hud" hidden></div>
-          <div id="gate-defense-actions" class="gate-defense-actions" hidden>
-            <button id="gate-defense-remove" type="button" aria-pressed="false">Modül sök</button>
-            <button id="gate-defense-merge" type="button" aria-pressed="false">Birleştir</button>
-            <span id="gate-defense-deployment-level" hidden></span>
+          <div id="current-storm-hud" class="current-storm-hud" hidden><strong></strong><span></span></div>
+          <div id="mirror-circuit-hud" class="mirror-circuit-hud" hidden>Ayna Devre · İki tarafta aynı 6 modül</div>
+          <div class="gate-defense-tray">
+            <p id="gate-defense-drag-status" role="status" hidden></p>
+            <div id="gate-defense-removal-zone" hidden>Sökmek için buraya bırak</div>
           </div>
-          <section id="gate-defense-merge-panel" class="gate-defense-choice" aria-labelledby="gate-defense-merge-title" hidden>
-            <h3 id="gate-defense-merge-title">Modülleri birleştir</h3>
-            <p data-gate-merge="preview"></p>
-            <p data-gate-merge="status" role="status" hidden></p>
-            <div class="gate-defense-offers">
-              <button type="button" data-gate-merge="cancel">Vazgeç</button>
-              <button type="button" data-gate-merge="confirm">Onayla</button>
-            </div>
-          </section>
 
           <section id="gate-defense-choice" class="gate-defense-choice" aria-labelledby="gate-defense-choice-title" hidden>
             <h3 id="gate-defense-choice-title">Güçlendirme seç</h3>
@@ -1984,6 +2098,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <section class="duel-side duel-player-side">
             <div class="circuit-terrain" aria-hidden="true"><span class="circuit-rim-point" data-circuit-rim="top"></span></div>
             <div id="board" class="board" aria-label="Oyuncu Savaş Alanı"></div>
+            <div class="current-storm-wave" data-storm-side="player" aria-hidden="true"></div>
           </section>
           <div class="duel-side-heading duel-player-identity">
             <span id="player-board-status" class="board-vitals" hidden>Çekirdek 450/450</span>
@@ -2025,6 +2140,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
         <h3 id="gate-defense-result-title"></h3>
         <p id="gate-defense-result-scores"></p>
       </section>
+      <section id="mirror-circuit-result" class="expedition-rewards" aria-live="polite" hidden></section>
+      <section id="current-storm-result" class="expedition-rewards" aria-live="polite" hidden></section>
+      <section id="fixed-event-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <section id="post-match-scoreboard" class="post-match-scoreboard" aria-label="Oyuncuların modül hasarı" hidden></section>
       <details id="post-match-analysis" class="post-match-analysis" hidden>
         <summary>Savaş Analizini Aç</summary>
@@ -2138,6 +2256,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/battle/ember-launcher-art-data.js"></script>
   <script src="./src/battle/impact-guard-art-data.js"></script>
   <script src="./src/battle/recovery-beacon-art-data.js"></script>
+  <script src="./src/battle/threshold-shield-art-data.js"></script>
   <script src="./src/liveops/event-view.js"></script>
   <script src="./src/liveops/gate-defense-view.js"></script>
   <script src="./src/module-device-art.js"></script>

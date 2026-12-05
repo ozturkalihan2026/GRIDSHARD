@@ -37,6 +37,8 @@ def test_storm_pulse_grants_the_same_bonus_to_both_sides_without_restarting_rege
         assert storm_player.circuit_credits == arena_player.circuit_credits + 1
         assert storm_player.total_circuit_credits_earned == arena_player.total_circuit_credits_earned + 1
         assert storm_player.current_regen_remainder_ms == arena_player.current_regen_remainder_ms
+    pulses = [event.data["grants"] for event in engine.state.events if event.type == "current_storm_pulse"]
+    assert pulses == [{"alpha": 1, "beta": 1}]
 
 
 def test_storm_and_ordinary_income_share_the_same_cap():
@@ -50,6 +52,7 @@ def test_storm_and_ordinary_income_share_the_same_cap():
     engine._apply_passive_circuit_credit_income()
     assert player.circuit_credits == cap
     assert player.total_circuit_credits_earned == before + 1
+    assert engine.state.events[-1].data["grants"] == {"alpha": 0}
 
 
 @pytest.mark.parametrize(("strict", "preview"), [(False, "0"), (True, "1")])

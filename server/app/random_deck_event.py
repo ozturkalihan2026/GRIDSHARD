@@ -10,7 +10,7 @@ from .weekly_event_calendar import open_now
 
 MATCH_TYPE = 'random_deck_event'
 SESSION_PREFIX = 'local-ai-random-'
-REWARD = {'circuit_credits': 20, 'flux_shards': 2}
+REWARD = {'circuit_credits': 30, 'flux_shards': 3}
 PILOT_START = date(2027, 1, 25)
 PILOT_END = PILOT_START + timedelta(days=7)
 
@@ -32,7 +32,8 @@ def draw_deck(moment, rng=None):
 
 def status(profile, moment):
     day = moment.astimezone(timezone.utc).date().isoformat()
-    return {'reward': dict(REWARD), 'rewarded': day in _receipts(profile)}
+    receipt = _receipts(profile).get(day)
+    return {'reward': dict(receipt['contents'] if receipt else REWARD), 'rewarded': bool(receipt)}
 
 
 def _receipts(profile):

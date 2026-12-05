@@ -1,3 +1,20 @@
+# 4 Aralık 2026 — güncel 2.9.0 (23) yayın adayı
+
+Son telefon düzeltmeleri ve Eşik Siperi’nin yeni atlası imzalı 2.9.0
+adayına alındı. Kaynak doğrulaması, 14 HTTP uyumluluk senaryosu, Android
+Chromium Ayna Devre provası ve izole PostgreSQL yedek/geri yükleme testleri
+geçti. Play üzerinden fiziksel güncelleme ve canlı dağıtım kabulü açık.
+[Sürüm kanıtı](docs/planning/release-2.9.0-evidence.md)
+
+# 3 Aralık 2026 — 2.9.0 (23) aday paketi
+
+Geliştirme `main` üzerinde. Ayna Devre eşit deste, tek ilk galibiyet hakkı,
+kapanış sonrası teslim ve mobil sonuç ekranıyla çalışıyor. S6’ya Eşik Siperi,
+altı oyuncu görünümü ve üç takım öğesi eklendi. İmzalı Android adayı ve
+sunucu kaynak paketi için [sürüm kanıtı](docs/planning/release-2.9.0-evidence.md).
+Canlı yayın ve fiziksel Play güncelleme kabulü açık. Sonraki içerikler için
+[S7–S8 etkinlik planı](docs/planning/post-290-liveops-plan.md) hazır.
+
 # 1 Aralık 2026 — 2.8.0 kapanışı ve 2.9.0 devri
 
 `5b8e57dd` dalından imzalı 2.8.0 (21) AAB yeniden üretildi. Dosya

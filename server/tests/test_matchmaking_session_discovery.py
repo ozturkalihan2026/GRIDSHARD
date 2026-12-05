@@ -2,6 +2,7 @@ from fastapi.testclient import TestClient
 from types import SimpleNamespace
 import pytest
 from app import main as gateway
+from app.team_service import InMemoryTeamRepository, TeamService
 
 from app.main import (
     app,
@@ -68,6 +69,33 @@ def test_first_player_can_discover_match_after_second_joins():
         == second.json()["session_id"]
     )
     assert set(body["players"]) == {"a", "b"}
+
+
+def test_team_supply_starts_an_ai_arena_without_entering_the_human_queue(monkeypatch):
+    reset()
+    teams = TeamService(repository=InMemoryTeamRepository())
+    monkeypatch.setattr(gateway, 'team_service', teams)
+    monkeypatch.setattr(gateway.team_shared_goal, 'active_period', lambda _: None)
+    client.post('/matchmaking/join', json={'player_id': 'waiting-human'})
+    request = {'player_id': 'supply-player', 'team_supply': True}
+    assert client.post('/matchmaking/join', json=request).status_code == 409
+    monkeypatch.setattr(gateway.team_shared_goal, 'active_period', lambda _: 'supply-season')
+    assert client.post('/matchmaking/join', json=request).status_code == 409
+    team = teams.create_team('supply-player', 'İkmal Ekibi', 'supply-team')
+    response = client.post('/matchmaking/join', json=request)
+    assert response.status_code == 200, response.text
+    match = response.json()
+    assert match['opponent_type'] == 'ai'
+    assert match['session_id'].startswith(gateway.TEAM_SUPPLY_MATCH_PREFIX)
+    session = pvp_service.get_session(match['session_id'])
+    opponent, = session.ai_player_ids
+    assert session.engine.state.match_type == 'arena_ai'
+    assert session.engine.state.ranked_eligible and not session.engine.state.normalized
+    assert session.engine.state.player_team_ids['supply-player'] == team['team_id']
+    assert session.ai_next_decision_at_ms[opponent] == 0
+    assert session.ai_profile_options[opponent]['opening_mistake_rate'] == 0
+    assert matchmaking_service.queued('waiting-human')
+    assert client.post('/matchmaking/join', json=request).json()['session_id'] == match['session_id']
 
 
 def test_matched_player_rejoin_returns_same_session():

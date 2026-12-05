@@ -1067,9 +1067,9 @@
       "scope_freezes_on": "2027-04-05",
       "tests_start_on": "2027-04-08",
       "target_release_on": "2027-04-12",
-      "content": "Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı.",
-      "required": "Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir.",
-      "optional": "Draft pilotu için rakip sayısı, bekleme süresi ve bağlantı kabulü ayrı değerlendirilir. Kapı Savunması için S6 ikinci hafta, 31 Mayıs–7 Haziran 2027 ayrıldı. Canlı kabulü geçince etkinleşir. Devre Seferi üçüncü hafta, 7–14 Haziran 2027 döneminde döner.",
+      "content": "Ayna Devre etkinliği, Eşik Siperi ve altıncı sezon ödül setleri. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı.",
+      "required": "Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Eşik Siperi Arena 10’da ücretsiz ve kalıcı açılır.",
+      "optional": "Draft pilotu için rakip sayısı, bekleme süresi ve bağlantı kabulü ayrı değerlendirilir. Kapı Savunması S6 ikinci haftasında, 31 Mayıs–7 Haziran 2027 arasında açılır. Devre Seferi üçüncü hafta, 7–14 Haziran 2027 döneminde döner.",
       "excluded": "Kalıcı draft kuyruğu, BO3 ve 2v2.",
       "work_items": [
         "ANALYT-02",
@@ -1084,7 +1084,7 @@
         "starts_on": "2027-05-24",
         "ends_on": "2027-06-21",
         "starts_at_utc": "00:00",
-        "module": "Yeni modül konsepti 1 Mart tasarım kontrolünde belirlenecek; hazır olmadan sezon açılmaz",
+        "module": "Eşik Siperi, Arena 10’da 3.650 zirve kupasında ücretsiz ve kalıcı açılır",
         "start_mode": "automatic",
         "requires_previous_season_closeout": true
       },
@@ -1150,7 +1150,7 @@
             "COS-09"
           ],
           "steps": [
-            "S6 modül adını/mekaniğini mevcut takvime uygun olarak 1 Mart tasarım kontrolünde seç: katalogdaki boş rol, anlaşılır karşı oyun, motor maliyeti ve ücretsiz erişim üzerinden aday brieflerini karşılaştır. Önceki dört modülün yalnız ad/renk değişimi olmasın.",
+            "Eşik Siperi’nin yarı CAN eşiği, tek kalkan yükü ve EMP ile karşı oyununu doğrula.",
             "Seçilen brief için tetik/hedef/tavan/süre/arena, runtime, 16 yön/görsel/VFX/ses ve denge/ücretsiz edinimi tamamla; adı belirlenmemiş konsepti hazır modül diye kaydetme.",
             "S6 için yeni üç oyuncu çerçeve/zemin çifti ve aktif takım takvimine gereken setleri üret; S5 veya mağaza tasarımını tekrar tahsis etme."
           ],
@@ -1168,7 +1168,7 @@
           ],
           "steps": [
             "5 Nisan kapsam kapanışında Ayna Devre ve S6 içerik kabulünü raporla. Draft’ın katılım ve bağlantı ölçümünü ayrı kaydet.",
-            "12 Nisan paket hedefini gerçek servis, eski istemci, CI/cihaz/AAB ve hak koruyan kapatmayla doğrula; 19 Nisan S6 açılışı için bir hafta gözlem yap.",
+            "12 Nisan paket hedefini gerçek servis, eski istemci, CI/cihaz/AAB ve hak koruyan kapatmayla doğrula; 24 Mayıs S6 açılışı öncesi gözlem yap.",
             "Pilot sonrası karar dosyasına Ayna Devre maç süresini, tekrar oynanmayı ve ödül maliyetini yaz. Draft ölçümleri yapılırsa bekleme ve kopma verisini de ayrı kaydet."
           ],
           "acceptance": [

@@ -111,6 +111,7 @@ class PvPSession:
     finished_at: float | None = None
     combat_starts_at: float = 0.0
     result_delivery_pending: bool = False
+    polling_only: bool = False
     ai_player_ids: set[str] = field(default_factory=set)
     ai_next_decision_at_ms: dict[str, int] = field(default_factory=dict)
     ai_archetypes: dict[str, str] = field(default_factory=dict)
@@ -881,7 +882,7 @@ class PvPSessionService:
             elif status == BattleStatus.WAITING:
                 should_expire = now - session.last_activity_at >= self.waiting_ttl_seconds
             else:
-                any_connected = any(slot.connected for slot in session.slots.values())
+                any_connected = not session.polling_only and any(slot.connected for slot in session.slots.values())
                 should_expire = (
                     not any_connected
                     and now - session.last_activity_at >= self.disconnected_ttl_seconds

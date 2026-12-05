@@ -52,7 +52,7 @@ Bu bölüm takvim JSON'undan üretilir; hedef tarihler otomatik yayın kararı d
 | **[2.6.0](planning/releases/2.6.0.md)** | 22.12.2026–11.01.2027 | 11.01.2027 | **18.01.2027** | 08.02.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Rastgele Deste pilotu ve günlük ilk galibiyet ödülü, ödülsüz deste denemesi, Kor Fırlatıcı ve üçüncü sezon için 6 yeni oyuncu kozmetiği. | tahmin |
 | **[2.7.0](planning/releases/2.7.0.md)** | 19.01.2027–08.02.2027 | 08.02.2027 | **15.02.2027** | 15.03.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Üç duraklı Devre Seferi PvE etkinliği, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü. | tahmin |
 | **[2.8.0](planning/releases/2.8.0.md)** | 16.02.2027–08.03.2027 | 08.03.2027 | **15.03.2027** | 19.04.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Akım Fırtınası etkinliği. Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi. | tahmin |
-| **[2.9.0](planning/releases/2.9.0.md)** | 16.03.2027–05.04.2027 | 05.04.2027 | **12.04.2027** | 24.05.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı. | koşullu |
+| **[2.9.0](planning/releases/2.9.0.md)** | 16.03.2027–05.04.2027 | 05.04.2027 | **12.04.2027** | 24.05.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Ayna Devre etkinliği, Eşik Siperi ve altıncı sezon ödül setleri. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı. | koşullu |
 
 | Sezon | Başlangıç — bitiş (bitiş hariç) | Modül planı |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Bu bölüm takvim JSON'undan üretilir; hedef tarihler otomatik yayın kararı d
 | S3 | 08.02.2027–08.03.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Kor Fırlatıcı |
 | S4 | 15.03.2027–12.04.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Darbe Muhafızı — ayrıntılı üretim eforu 4 Ocak kontrolünde yeniden tahmin edilecek |
 | S5 | 19.04.2027–17.05.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Toparlanma Feneri — ayrıntılı üretim eforu 4 Ocak kontrolünde yeniden tahmin edilecek |
-| S6 | 24.05.2027–21.06.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Yeni modül konsepti 1 Mart tasarım kontrolünde belirlenecek; hazır olmadan sezon açılmaz |
+| S6 | 24.05.2027–21.06.2027, 03.00 TR (önceki sezonun ödül dağıtımı tamamlandıktan sonra otomatik açılış) | Eşik Siperi, Arena 10’da 3.650 zirve kupasında ücretsiz ve kalıcı açılır |
 
 ### Paket başına yeni etkinlik
 

@@ -28,6 +28,7 @@ PRIMARY={
  'last_bastion':('core_shield_hp','Çekirdek kalkanı','Core shield'), 'repair':('heal','Onarım','Repair'),
  'impact_guard':('impact_guard_ratio','Darbe koruması','Impact protection'),
  'recovery_beacon':('repair','İkmal onarımı','Supply repair'),
+ 'threshold_shield':('threshold_shield_hp','Eşik kalkanı','Threshold shield'),
  'amplifier':('shot_bonus','Atış bonusu','Shot bonus'), 'emp':('duration_ms','Kesinti süresi','Interruption duration'),
  'virus':('interval_penalty','Yavaşlatma','Slow'), 'speed_relay':('next_interval_reduction','Hız yükü','Haste charge'),
 }
@@ -59,6 +60,16 @@ if 'recovery_beacon' in MODULE_SPECS:
                'Pulse repairs up to 48 HP. Maximum HP is reduced by 8%.', set={'repair':48}, multiply={'hp':.92}),
         option('Koruyucu Kafes', 'Protective Cage', 'Azami CAN %12 artar.',
                'Maximum HP increases by 12%.', multiply={'hp':1.12}),
+    )
+
+
+if 'threshold_shield' in MODULE_SPECS:
+    SPECIALIZATIONS['threshold_shield'] = (
+        option('Yoğun Plaka', 'Dense Plate', 'Kalkan 62 CAN olur. Azami CAN %8 azalır.',
+               'The shield gains 62 HP. Maximum HP is reduced by 8%.',
+               set={'threshold_shield_hp': 62}, multiply={'hp': .92}),
+        option('Bölmeli İskelet', 'Segmented Chassis', 'Azami CAN %12 artar.',
+               'Maximum HP increases by 12%.', multiply={'hp': 1.12}),
     )
 
 

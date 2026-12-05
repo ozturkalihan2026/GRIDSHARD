@@ -79,6 +79,7 @@ test('resuming social and event pages paints only that current surface', () => {
   const visible = [];
   f.context.renderFriendsScreen = () => visible.push('friends');
   f.context.renderEventsHub = () => visible.push('events');
+  f.context.refreshSeasonFiveProgress = () => visible.push('team-supply');
   for (const screen of ['friends','team-event','play']) {
     f.context.document.body.dataset.appScreen = screen;
     f.context.appRouter.currentScreen = screen;
@@ -90,6 +91,7 @@ test('resuming social and event pages paints only that current surface', () => {
   f.context.appRouter.currentScreen = 'team';
   f.events.visibilitychange(); f.drain();
   assert.deepEqual(f.paints, ['TeamHub'], 'a team reply arriving while hidden is painted on resume');
+  assert.deepEqual(visible, ['friends','events','team-supply']);
 });
 
 test('closed inbox polls update notification counts without constructing message cards', () => {

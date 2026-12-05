@@ -82,6 +82,7 @@ function compressedAudioReplacements(source, scripts, environment) {
   const emberEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='ember_launcher'));
   const impactGuardEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='impact_guard'));
   const recoveryBeaconEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recovery_beacon'));
+  const thresholdShieldEnabled=Boolean(context.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='threshold_shield'));
   const runtime = context.GRIDSHARD_AUDIO_ENCODINGS;
   if (runtime?.version !== manifest.version
       || JSON.stringify(Object.keys(runtime.formats || {}).sort()) !== JSON.stringify([...formats].sort())) {
@@ -95,6 +96,7 @@ function compressedAudioReplacements(source, scripts, environment) {
     if(name.startsWith('candidates-v1/ember_launcher-')&&!emberEnabled)continue;
     if(name.startsWith('candidates-v1/impact_guard-')&&!impactGuardEnabled)continue;
     if(name.startsWith('candidates-v1/recovery_beacon-')&&!recoveryBeaconEnabled)continue;
+    if(name.startsWith('candidates-v1/threshold_shield-')&&!thresholdShieldEnabled)continue;
     const wav = path.join(audioRoot, `${name}.wav`);
     if (!fs.existsSync(wav)) throw new Error(`Türevi listelenen sesin kanonik WAV dosyası yok: ${name}.wav`);
     if (digest(fs.readFileSync(wav)) !== entry.sha256) {
@@ -124,6 +126,7 @@ function runtimeAssets(source, html, scripts, omittedWav) {
   const emberEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='ember_launcher'));
   const impactGuardEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='impact_guard'));
   const recoveryBeaconEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recovery_beacon'));
+  const thresholdShieldEnabled=Boolean(moduleContext.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='threshold_shield'));
   const add = (raw) => {
     const relative = String(raw).split(/[?#]/, 1)[0].replace(/^\.\//, "");
     if (!/^assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+$/.test(relative)
@@ -140,6 +143,7 @@ function runtimeAssets(source, html, scripts, omittedWav) {
     if(!emberEnabled && /^assets\/(?:ui\/module-candidates-v1\/ember_launcher|audio\/(?:mobile\/)?candidates-v1\/ember_launcher)/.test(relative))return;
     if(!impactGuardEnabled && /^assets\/(?:ui\/module-candidates-v1\/impact_guard|audio\/(?:mobile\/)?candidates-v1\/impact_guard)/.test(relative))return;
     if(!recoveryBeaconEnabled && /^assets\/(?:ui\/module-candidates-v1\/recovery_beacon|audio\/(?:mobile\/)?candidates-v1\/recovery_beacon)/.test(relative))return;
+    if(!thresholdShieldEnabled && /^assets\/(?:ui\/module-candidates-v1\/threshold_shield|audio\/(?:mobile\/)?candidates-v1\/threshold_shield)/.test(relative))return;
     let component = source;
     for (const part of relative.split("/")) {
       component = path.join(component, part);
@@ -181,6 +185,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
       vm.runInContext(readText(sourceFile(source,'./src/battle/impact-guard-art-data.js')),context,{timeout:1000});
     if(scripts.includes('./src/battle/recovery-beacon-art-data.js'))
       vm.runInContext(readText(sourceFile(source,'./src/battle/recovery-beacon-art-data.js')),context,{timeout:1000});
+    if(scripts.includes('./src/battle/threshold-shield-art-data.js'))
+      vm.runInContext(readText(sourceFile(source,'./src/battle/threshold-shield-art-data.js')),context,{timeout:1000});
     const pending=[context.GridshardModuleLayerData];
     while(pending.length){const item=pending.pop();if(!item||typeof item!=="object")continue;
       for(const [key,value]of Object.entries(item)){

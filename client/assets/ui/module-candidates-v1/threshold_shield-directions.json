@@ -1,0 +1,102 @@
+{
+  "module_id": "threshold_shield",
+  "source_sha256": "91c1f6245738bc90f74b834a8e69edff793f668bb1c8abbd0afaf83f84d056bb",
+  "frames": [
+    {
+      "id": "y00",
+      "angle_deg": 0.0,
+      "file": "threshold_shield-y00.webp",
+      "sha256": "24d9b278db0c74630c3908b087cf05b767756cddf7ea414bdafeb522db62b675"
+    },
+    {
+      "id": "y01",
+      "angle_deg": 22.5,
+      "file": "threshold_shield-y01.webp",
+      "sha256": "3fefd814a9f90999cc7e4f42ad125686388e57cece360e84ab134aeb9e731751"
+    },
+    {
+      "id": "y02",
+      "angle_deg": 45.0,
+      "file": "threshold_shield-y02.webp",
+      "sha256": "cfc88ac884ad43062ed8c6b9ea8d841633fdc37a4586b823dc946daaaf88e0fb"
+    },
+    {
+      "id": "y03",
+      "angle_deg": 67.5,
+      "file": "threshold_shield-y03.webp",
+      "sha256": "9f03d698625150b38ffabb4a0d6ad50ea0e9ff639371a9115920b209ca71645e"
+    },
+    {
+      "id": "y04",
+      "angle_deg": 90.0,
+      "file": "threshold_shield-y04.webp",
+      "sha256": "4eabd4f23c11106bdbdd10bb356f41b97cdee0964b4e1d4ff2cbc74bcd075dc8"
+    },
+    {
+      "id": "y05",
+      "angle_deg": 112.5,
+      "file": "threshold_shield-y05.webp",
+      "sha256": "a8e54c2c57b4802aa1d8c0b4a1b4c4a78c97902d029ec020232db5a5ba3fa29c"
+    },
+    {
+      "id": "y06",
+      "angle_deg": 135.0,
+      "file": "threshold_shield-y06.webp",
+      "sha256": "f1b8f32d3c280ed3fe453510ca26da163fbacf96206c144ca6c588e9d8cef5f6"
+    },
+    {
+      "id": "y07",
+      "angle_deg": 157.5,
+      "file": "threshold_shield-y07.webp",
+      "sha256": "5aadcd853d54f24fc94f83f7d7dc9fa239ee39fcade8d1c909b61853fe36e9e7"
+    },
+    {
+      "id": "y08",
+      "angle_deg": 180.0,
+      "file": "threshold_shield-y08.webp",
+      "sha256": "79d215679c337eb114307abe418dd5c9617aa8e34879fe5e41d0f949e79486cb"
+    },
+    {
+      "id": "y09",
+      "angle_deg": 202.5,
+      "file": "threshold_shield-y09.webp",
+      "sha256": "d877e421854a6df7e7bd5c0db1d1df49ffdc8a654762d9b319c4efd10d9bac54"
+    },
+    {
+      "id": "y10",
+      "angle_deg": 225.0,
+      "file": "threshold_shield-y10.webp",
+      "sha256": "cd82a477cff0a998eefb60889ce7ca8953d88425edbe9773dee7e831bb914196"
+    },
+    {
+      "id": "y11",
+      "angle_deg": 247.5,
+      "file": "threshold_shield-y11.webp",
+      "sha256": "1262c7c5c6d622efd5f805eab0f8393a2df7ee6e082e1287aa1f5cc6fa092962"
+    },
+    {
+      "id": "y12",
+      "angle_deg": 270.0,
+      "file": "threshold_shield-y12.webp",
+      "sha256": "b988f8eb35a5c4d8bfd302d2e4bdb52bc0f3b0a1709a8bed70446030bebf9641"
+    },
+    {
+      "id": "y13",
+      "angle_deg": 292.5,
+      "file": "threshold_shield-y13.webp",
+      "sha256": "1ab44a50a77c3017f732e8e3aabe21a38cf916946c3c4f007ca264e595a0ab28"
+    },
+    {
+      "id": "y14",
+      "angle_deg": 315.0,
+      "file": "threshold_shield-y14.webp",
+      "sha256": "ae07d8b110476381e6b1c793b40fdbabc91dcef53628d35ea62dc20d8d98881b"
+    },
+    {
+      "id": "y15",
+      "angle_deg": 337.5,
+      "file": "threshold_shield-y15.webp",
+      "sha256": "12e2a4fd8e63c3bfb3d70dd002b58f21afbec99230e741e9eee4aa31bd857424"
+    }
+  ]
+}

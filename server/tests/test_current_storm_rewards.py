@@ -27,14 +27,18 @@ def test_only_first_admitted_win_per_day_earns_a_choice_that_survives_closure(mo
     right = storm.settle(profile, battle, close, persist)
     assert right["day"] == day and right["receipt"] is None
     assert storm.settle(profile, battle, close, persist) == right
-    assert storm.settle(profile, victory(profile.player_id, day), close, persist) is None
+    other_battle = victory(profile.player_id, day)
+    assert storm.settle(profile, other_battle, close, persist) is None
+    assert storm.reward_for_battle(profile, battle.battle_id) == right
+    assert storm.reward_for_battle(profile, other_battle.battle_id) is None
     assert storm.status(profile, close)["pending"] == [right]
     assert not storm.status(profile, close)["can_start"]
 
     old = profile.circuit_credits
     receipt = storm.claim(profile, day, "credits", close + timedelta(seconds=1), persist)
-    assert profile.circuit_credits == old + 30
+    assert profile.circuit_credits == old + 45
     assert storm.claim(profile, day, "credits", close, persist) == receipt
+    assert storm.reward_for_battle(profile, battle.battle_id)["receipt"] == receipt
     with pytest.raises(ValueError, match="başka"):
         storm.claim(profile, day, "flux", close, persist)
     assert storm.status(profile, close) is None
@@ -54,5 +58,5 @@ def test_failed_claim_rolls_back_wallet_and_choice():
     with pytest.raises(OSError):
         storm.claim(profile, day, "flux", now, fail)
     assert profile.flux_shards == old_flux
-    assert storm.claim(profile, day, "flux", now, lambda: None)["rewards"] == {"flux_shards": 3}
-    assert profile.flux_shards == old_flux + 3
+    assert storm.claim(profile, day, "flux", now, lambda: None)["rewards"] == {"flux_shards": 5}
+    assert profile.flux_shards == old_flux + 5

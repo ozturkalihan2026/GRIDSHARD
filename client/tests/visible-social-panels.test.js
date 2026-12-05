@@ -19,7 +19,7 @@ function fixture(screen) {
     replaceChildren(...items) { this.resets++; this.children = items; },
     append(...items) { this.children.push(...items); },
     appendChild(item) { this.children.push(item); return item; },
-    addEventListener() {}, setAttribute() {}, querySelector() { return null; }, querySelectorAll() { return []; },
+    addEventListener() {}, setAttribute() {}, closest() { return this; }, querySelector() { return null; }, querySelectorAll() { return []; },
     get options() { return this.children; }});
   const get = id => { if (!nodes.has(id)) nodes.set(id, node()); return nodes.get(id); };
   const context = vm.createContext({
@@ -35,7 +35,8 @@ function fixture(screen) {
     createTeamProfileLink:() => node(), createTeamMemberRow:() => node(),
     teamState:{joined:true, is_owner:true, members:[{player_id:'peer'}], messages:[{text:'Hello'}], online_opponents:[]},
     presetMessageText:m => m.text, teamDescriptionText:() => '', boundedWinRatePercent:() => 0,
-    uiLocale:() => 'tr-TR', eventDateLabel:() => 'date', competitionStatusLabel:() => 'date', TEAM_TOURNAMENT_PHASE_TR:{},
+    uiLocale:() => 'tr-TR', localizedUiText:text => text,
+    eventDateLabel:() => 'date', competitionStatusLabel:() => 'date', TEAM_TOURNAMENT_PHASE_TR:{},
     eventsState:{weekly_tournament:{standings:[{position:1,player_id:'peer'}]},
       team_tournament:{standings:[{position:1,team_id:'team'}]},viewer:{}},
     sendTeamMessage() {}, recentBattleInviteTargets:new Set(), autoLaunchedBattleSessions:new Set(),

@@ -84,7 +84,7 @@ def test_three_main_battles_bonus_and_first_clear_survive_profile_reload(checkpo
     assert (profile.circuit_credits, profile.flux_shards, profile.rating, profile.season_xp) == original_wallet
     final, bonus = progress['rewards']
     assert final['node_id'] == expedition.FINAL_ID and len(final['options']) == 3
-    assert bonus['node_id'] == expedition.BONUS_ID and bonus['contents'] == {'circuit_credits': 40}
+    assert bonus['node_id'] == expedition.BONUS_ID and bonus['contents'] == {'circuit_credits': 60}
     assert final['status'] == bonus['status'] == 'pending'
     restarted = expedition.start(profile, now=expedition.PILOT_OPENS, restart_from=run_id, persist=persist)
     assert restarted['run']['id'] != run_id and restarted['next_node'] == expedition.ENCOUNTERS[0].id
@@ -117,7 +117,7 @@ def test_three_main_battles_bonus_and_first_clear_survive_profile_reload(checkpo
     for node_id in (expedition.REPEAT_ID, expedition.BONUS_ID):
         delivery = expedition.claim_reward(profile, node_id, None, now=when, persist=persist)
         assert expedition.claim_reward(profile, node_id, None, now=when, persist=persist) == delivery
-    assert profile.circuit_credits == original_wallet[0] + 60
+    assert profile.circuit_credits == original_wallet[0] + 90
     profiles._profiles.clear()
     store.load_player(OWNER)
     profile = profiles.get(OWNER)

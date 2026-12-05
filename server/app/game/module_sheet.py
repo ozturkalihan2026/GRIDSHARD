@@ -18,6 +18,7 @@ LABELS={
  'duration_ms':('Etki süresi','Effect duration','seconds'),
  'heal':('Onarım','Repair','hp'),
  'repair':('İkmal darbesi','Supply pulse','hp'),
+ 'threshold_shield_hp':('Eşik kalkanı','Threshold shield','hp'),
  'shot_bonus':('Atış güçlendirme','Shot bonus','percent'),
  'interval_penalty':('Yavaşlatma','Slow','percent'),
  'next_interval_reduction':('Bekleme kısaltma','Cooldown reduction','percent'),
@@ -67,6 +68,9 @@ def module_specials(definition,stats):
         elif key=='repair':
             from .recovery_beacon import REPAIR_LIMIT
             value=min(REPAIR_LIMIT,round(value,2))
+        elif key=='threshold_shield_hp':
+            from .threshold_shield import SHIELD_LIMIT
+            value=min(SHIELD_LIMIT,int(value))
         elif unit in {'hp','damage'}:value=round(value*stats['effect_multiplier'],2)
         result.append({'key':key,'label_tr':tr,'label_en':en,'value':value,'unit':unit})
     return result

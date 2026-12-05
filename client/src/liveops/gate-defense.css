@@ -6,7 +6,7 @@
   gap:4px;
   padding-inline:5px;
 }
-.gate-defense-hud[hidden], .gate-defense-choice[hidden], .gate-defense-actions[hidden] { display:none; }
+.gate-defense-hud[hidden], .gate-defense-choice[hidden], .gate-defense-tray > [hidden] { display:none; }
 #gate-defense-hud span {
   width:auto;
   background:#102942;
@@ -48,58 +48,131 @@
   to { translate:0 0; }
 }
 .gate-defense-arena .duel-vs { visibility:hidden; }
-.gate-defense-actions {
+.gate-defense-tray {
   position:absolute;
   z-index:8;
   inset:50% auto auto 50%;
   translate:-50% -50%;
   display:grid;
-  grid-template-columns:repeat(2,max-content);
   justify-items:center;
-  gap:5px;
-  max-width:calc(100% - 16px);
+  width:min(260px, calc(100% - 16px));
+  pointer-events:none;
 }
-.gate-defense-actions button {
-  min-height:32px;
-  padding:4px 10px;
-  border:1px solid #9a7542;
+.gate-defense-tray > * { grid-area:1 / 1; }
+#gate-defense-removal-zone,
+#gate-defense-drag-status {
+  margin:0;
+  padding:7px 12px;
+  border:1px solid #e69377;
   border-radius:8px;
-  background:linear-gradient(#263a50,#10243b);
-  color:#ffe19b;
+  background:#311b21;
+  color:#ffdfd4;
   font-size:.76rem;
   font-weight:800;
+  text-align:center;
 }
-.gate-defense-actions button[aria-pressed="true"] { border-color:#f6bd66; }
-.gate-defense-actions button:disabled { opacity:.48; }
-#gate-defense-deployment-level {
-  grid-column:1 / -1;
-  color:#a7d9ed;
-  font-size:.66rem;
-  font-weight:800;
+#gate-defense-removal-zone:not([hidden]) {
+  display:grid;
+  place-items:center;
+  min-height:44px;
+  border-style:dashed;
+  pointer-events:auto;
 }
-.gate-defense-arena .gate-defense-merge-target { outline:1px solid #79e7d2; outline-offset:-1px; }
-.gate-defense-arena .gate-defense-merge-selected { outline:2px solid #ffd68c; outline-offset:-2px; }
+#gate-defense-removal-zone.is-targeted { background:#7c3029; border-style:solid; }
+.gate-defense-board-card, .deck-module-card[data-gate-definition] { touch-action:none; cursor:grab; }
+.gate-defense-drag-ghost {
+  position:fixed;
+  z-index:100;
+  translate:-50% -80%;
+  display:grid;
+  place-items:center;
+  width:44px;
+  min-height:36px;
+  border:1px solid #90dfcc;
+  border-radius:8px;
+  background:#102b42ee;
+  box-shadow:0 3px 10px #0009;
+  color:#f0ffff;
+  font-size:.64rem;
+  pointer-events:none;
+}
+.gate-defense-drag-ghost img { width:32px; height:28px; object-fit:contain; }
+.gate-defense-arena #board .gate-defense-drop-ready { outline:2px solid #8effb7; outline-offset:-2px; }
+.gate-defense-arena #board .gate-defense-drop-blocked { outline:2px solid #ffc08b; outline-offset:-2px; }
+.gate-defense-upgrade-arrow {
+  position:absolute;
+  z-index:12;
+  inset:50% 0 auto;
+  color:#89ff9e;
+  font:950 clamp(20px, 7vw, 40px)/1 system-ui, sans-serif;
+  text-shadow:0 0 6px #14724a, 0 2px 3px #041b13;
+  text-align:center;
+  pointer-events:none;
+  animation:gate-defense-upgrade 650ms ease-out both;
+}
+@keyframes gate-defense-upgrade {
+  from { translate:0 -30%; opacity:1; }
+  67% { opacity:1; }
+  to { translate:0 -115%; opacity:0; }
+}
 .gate-defense-module-level {
   position:absolute;
   z-index:8;
   inset:1px auto auto 1px;
-  padding:1px 2px;
-  border-radius:3px;
-  background:#123451;
-  color:#ffe19b;
-  font-size:.52rem;
+  padding:2px 3px;
+  border-radius:4px;
+  background:#071a2a;
+  outline:1px solid #77c6dc;
+  color:#dbf8ff;
+  font-size:clamp(.53rem, 2vw, .72rem);
   font-weight:800;
   line-height:1;
   pointer-events:none;
 }
-#gate-defense-merge-panel .gate-defense-offers { margin-top:8px; }
-.gate-defense-removing #board .board-cell[data-occupied="true"]:not(.core-cell),
+.gate-defense-arena #enemy-board .gate-defense-module-level {
+  outline-color:#d5975e;
+  color:#ffe0a6;
+}
+[data-gate-defense-reward] h4 {
+  margin:0;
+  color:#ffe39c;
+  font-size:.8rem;
+}
+#gate-daily-card details {
+  padding-block:8px;
+  border-top:1px solid #35576e;
+}
+#gate-daily-card summary { cursor:pointer; color:#ffe19b; }
+#gate-daily-card ol { margin:8px 0 0; padding:0; list-style:none; }
+.gate-daily-standings { display:grid; gap:5px; }
+.gate-daily-standings .leaderboard-row {
+  min-height:40px;
+  grid-template-columns:26px minmax(0,1fr) auto;
+  gap:7px;
+  font-size:.72rem;
+}
+.gate-daily-standings .leaderboard-row strong {
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.gate-daily-standings .leaderboard-rank { width:24px; height:24px; }
+.gate-daily-standings .leaderboard-row .leaderboard-rank { color:#fff0a2; background:#233a51; }
+.gate-daily-standings [data-position="1"] .leaderboard-rank { color:#1a202c; background:#ffe16e; }
+.gate-daily-standings [data-position="2"] .leaderboard-rank { color:#172231; background:#c8d7e6; }
+.gate-daily-standings [data-position="3"] .leaderboard-rank { color:#241a18; background:#d79a65; }
+[data-gate-daily-prizes] li { display:flex; align-items:center; gap:8px; font-size:.75rem; }
 .gate-defense-arena #board .gate-defense-replacement {
   outline:2px solid #ffd68c;
   outline-offset:-2px;
 }
 @media (prefers-reduced-motion: reduce) {
   .gate-defense-arena #enemy-board .board-cell > .module-card { animation:none; }
+  .gate-defense-upgrade-arrow { animation:gate-defense-upgrade-reduced 650ms linear both; }
+}
+@keyframes gate-defense-upgrade-reduced {
+  from, 67% { translate:0 -50%; opacity:1; }
+  to { translate:0 -50%; opacity:0; }
 }
 .gate-defense-choice {
   position:absolute;

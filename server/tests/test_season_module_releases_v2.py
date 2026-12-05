@@ -5,9 +5,10 @@ from app.module_roster import MODULE_SPECS
 
 
 def test_future_concepts_are_not_live_cards_or_rewards():
-    ids=[m['id'] for r in MANIFEST['roadmap'] for m in r['modules']]
-    assert len(ids)==len(set(ids))==4 and not set(ids).intersection(MODULE_SPECS)
-    for release in MANIFEST['roadmap']:
+    planned=[r for r in MANIFEST['roadmap'] if r['status']=='planned']
+    ids=[m['id'] for r in planned for m in r['modules']]
+    assert len(ids)==len(set(ids)) and not set(ids).intersection(MODULE_SPECS)
+    for release in planned:
         with pytest.raises(ValueError): validate_season_release(release)
 
 

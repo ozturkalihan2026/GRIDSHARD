@@ -77,8 +77,8 @@ FINAL_ID = ENCOUNTERS[-2].id
 BONUS_ID = ENCOUNTERS[-1].id
 REPEAT_ID = 'core_vault_repeat'
 REWARD_NODES = (FINAL_ID, REPEAT_ID, BONUS_ID)
-SHARDS_BY_RARITY = {'common': 20, 'rare': 10, 'epic': 4, 'legendary': 2}
-FIXED_CREDITS = {REPEAT_ID: 20, BONUS_ID: 40}
+SHARDS_BY_RARITY = {'common': 30, 'rare': 15, 'epic': 6, 'legendary': 3}
+FIXED_CREDITS = {REPEAT_ID: 30, BONUS_ID: 60}
 ROUTES = ('repair', 'reinforcement')
 
 
@@ -143,7 +143,7 @@ def _reward_record(profile, node_id, completed_at, season_id):
     else:
         payload = {'circuit_credits': FIXED_CREDITS[node_id]}
         kind = 'fixed'
-    definition = seal(identity=identity, revision=1, kind=kind,
+    definition = seal(identity=identity, revision=2, kind=kind,
                       payload=payload, minimum_server_version='2.7.0')
     return entitlements.create(player_id=profile.player_id, source=MATCH_TYPE, period_id=season_id,
                                node_id=node_id, definition_snapshot=definition, earned_at=completed_at)

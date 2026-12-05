@@ -434,6 +434,8 @@
           this.signature("cleanser",sourceId,targetId);this.cue("cleanser",this.anchor(sourceId)?.center);
         }else if(e.type==="core_effect_applied"&&source.definition_id==="buffer_shield"&&Number(d.value)>0&&alive(target)){
           this.dome(targetId,650);this.signature("buffer_shield",sourceId,targetId);this.cue("buffer_shield",this.anchor(sourceId)?.center);
+        }else if(e.type==="core_effect_applied"&&source.definition_id==="threshold_shield"&&Number(d.value)>0){
+          this.dome(sourceId,650);this.signature("threshold_shield",sourceId,sourceId);this.cue("threshold_shield",this.anchor(sourceId)?.center);
         }else if(e.type==="module_signature_triggered"&&source.definition_id==="phase_armor"&&d.active){
           this.signature("phase_armor",sourceId,sourceId);this.cue("phase_armor",this.anchor(sourceId)?.center);
         }else if(e.type==="sabotage_applied"&&source.definition_id==="emp"&&Number(d.duration_ms)>0&&alive(target)){

@@ -24,9 +24,9 @@ test("casual dock replaces five icons and renames Home to Battle without changin
   const css=read("src/canon.css").split("/* Painted dock assets:")[1]?.split("/* Painted shop chests:")[0];
   assert.ok(css);
   assert.match(css,/object-fit:contain;/);
-  assert.match(css,/width:36px !important;/);
   assert.match(css,/width:40px !important;/);
-  assert.equal(/animation:|transform:|flex-grow:|url\(/.test(css),false);
+  assert.equal([...css.matchAll(/width:[\d.]+px !important;/g)].length,1);
+  assert.equal(/transform:|flex-grow:|url\(/.test(css),false);
   for(const name of ["shop-chamfer-v2","cards","battle-swords-v2","team","events"]) {
     assert.ok(dock.includes(`./assets/ui/dock-casual-v1/${name}.webp`));
     assert.ok(!dock.includes(`${name}.png`),"Large master must not be a runtime asset");

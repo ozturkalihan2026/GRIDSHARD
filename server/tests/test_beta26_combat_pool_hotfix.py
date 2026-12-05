@@ -30,8 +30,8 @@ def test_pool_categories_plus_minus_and_save_recovery_are_wired():
     css = client.get("/src/styles.css").text
 
     assert re.search(r'document\.createElement\(\s*"details"', source)
-    assert 'scope:"global"' in source
-    assert 'scope:"selected"' in source
+    assert re.search(r'poolSelectionEl\.appendChild\(\s*group\.section\s*\)', source)
+    assert re.search(r'poolSelectedEl\.appendChild\(\s*chip\s*\)', source)
     assert re.search(r'selected\s*\?\s*"✓"\s*:\s*"\+"', source)
     assert 'removeMark.textContent=' in source
     assert 'removeMark.textContent="−"' in source

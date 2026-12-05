@@ -37,6 +37,7 @@ MODULE_COPY_EN={
  'ember_launcher':('Direct fire and short burn','An HP hit applies a three-second burn. The next hit refreshes it.'),
  'impact_guard':('Hit-charged protection','Four hostile HP hits arm a guard that blocks 55% of the next eligible hit, up to 44 HP.'),
  'recovery_beacon':('Loss-triggered repair','When an enemy destroys an ally module, restores HP to one wounded allied module. Caps at 48 HP per pulse.'),
+ 'threshold_shield':('Half-HP shield','After surviving a hostile hit that first takes it to half HP, gains a personal shield for four seconds.'),
 }
 
 

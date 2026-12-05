@@ -1,0 +1,77 @@
+.vertical-circuit-arena:has(:is(.current-storm-hud,.mirror-circuit-hud):not([hidden])) .duel-vs { visibility:hidden; }
+:is(.current-storm-hud,.mirror-circuit-hud):not([hidden]) {
+  position:absolute;
+  z-index:5;
+  top:var(--circuit-vs-offset,50%);
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:max-content;
+  max-width:calc(100% - 16px);
+  padding:3px 12px;
+  border:1px solid #60879b;
+  border-radius:14px;
+  background:#0e2639;
+  color:#edffff;
+  font:700 13px/1.2 var(--gs-font-copy);
+  text-align:center;
+  pointer-events:none;
+}
+.current-storm-hud[data-phase="warning"] { border-color:#e6ad61; color:#ffdfa0; }
+.current-storm-hud[data-phase="active"] {
+  border-color:#7fefff;
+  background:#102745;
+  color:#d8fdff;
+  box-shadow:0 0 16px #47caf684;
+}
+.current-storm-hud > span { display:block; font-size:.86em; }
+.mirror-circuit-hud { border-color:#c6a8fa !important; color:#f1e3ff !important; }
+.current-storm-wave {
+  position:absolute;
+  z-index:5;
+  inset:0;
+  display:none;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+}
+[data-storm-phase="warning"] .current-storm-wave {
+  display:block;
+  box-shadow:inset 0 0 0 2px #f9c96f, inset 0 0 24px #d69d4060;
+}
+[data-storm-phase="active"] .current-storm-wave {
+  display:block;
+  box-shadow:inset 0 0 0 2px #96f6ff, inset 0 0 32px #3cb2ff91;
+}
+.current-storm-pulse {
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  animation:current-storm-pulse 1300ms ease-out both;
+}
+.current-storm-pulse::before {
+  position:absolute;
+  inset:-40% 0 auto;
+  height:38%;
+  background:linear-gradient(180deg,transparent,#6e71fa70 38%,#b6fcffba 70%,transparent);
+  animation:current-storm-wave 520ms ease-out both;
+  content:"";
+}
+.current-storm-pulse strong {
+  z-index:1;
+  padding:4px 10px;
+  border:1px solid #8eeeff;
+  border-radius:7px;
+  background:#0d2947;
+  box-shadow:0 0 16px #48dcffc4;
+  color:#d5fcff;
+  font:850 .9rem/1.2 var(--gs-font-copy);
+}
+@keyframes current-storm-wave { to { top:115%; } }
+@keyframes current-storm-pulse {
+  from, 70% { opacity:1; }
+  to { opacity:0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .current-storm-pulse::before { display:none; }
+}

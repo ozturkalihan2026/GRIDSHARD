@@ -1,15 +1,24 @@
 {
   "schema_version": 1,
+  "season_windows": [
+    {"event": "team-supply", "season": 5, "status": "ready"}
+  ],
   "windows": [
+    {"event": "random-deck", "season": 1, "week": 3, "status": "ready"},
+    {"event": "circuit-expedition", "season": 1, "week": 4, "status": "ready"},
+    {"event": "current-storm", "season": 2, "week": 2, "status": "ready"},
+    {"event": "random-deck", "season": 2, "week": 4, "status": "ready"},
     {"event": "random-deck", "season": 3, "week": 1, "status": "ready"},
+    {"event": "circuit-expedition", "season": 3, "week": 3, "status": "ready"},
     {"event": "circuit-expedition", "season": 4, "week": 1, "status": "ready"},
+    {"event": "current-storm", "season": 4, "week": 3, "status": "ready"},
     {"event": "current-storm", "season": 5, "week": 1, "status": "ready"},
     {"event": "random-deck", "season": 5, "week": 3, "status": "ready"},
-    {"event": "mirror-circuit", "season": 6, "week": 1, "status": "planned"},
-    {"event": "gate-defense", "season": 6, "week": 2, "status": "planned"},
+    {"event": "mirror-circuit", "season": 6, "week": 1, "status": "ready"},
+    {"event": "gate-defense", "season": 6, "week": 2, "status": "ready"},
     {"event": "circuit-expedition", "season": 6, "week": 3, "status": "ready"},
     {"event": "current-storm", "season": 7, "week": 1, "status": "ready"},
-    {"event": "mirror-circuit", "season": 8, "week": 1, "status": "planned"},
-    {"event": "gate-defense", "season": 8, "week": 2, "status": "planned"}
+    {"event": "mirror-circuit", "season": 8, "week": 1, "status": "ready"},
+    {"event": "gate-defense", "season": 8, "week": 2, "status": "ready"}
   ]
 }

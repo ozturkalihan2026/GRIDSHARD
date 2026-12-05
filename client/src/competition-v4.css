@@ -56,12 +56,6 @@
 }
 :root body[data-app-screen] :is(#weekly-event-screen,#team-event-screen) .event-detail-header h2 { font-size:16px; line-height:1.25; white-space:normal; }
 :root body[data-app-screen] :is(#weekly-event-screen,#team-event-screen) .event-detail-header small { font:600 12px "Rajdhani",sans-serif; color:#ffe291; }
-:root body[data-app-screen] #events-screen .event-directory > button {
-  min-height:84px; border:1px solid #426c92 !important; border-radius:8px !important;
-  background:var(--gs2-surface) !important; box-shadow:var(--gs2-surface-shadow) !important;
-}
-:root body[data-app-screen] #events-screen .event-directory > button > strong { font-size:15px; line-height:1.3; }
-:root body[data-app-screen] #events-screen .event-directory > button > small { color:#c6d8e8; font:600 12px "Rajdhani",sans-serif; }
 :root body[data-app-screen] :is(#weekly-event-screen,#team-event-screen) .tournament-panel {
   padding:12px; border:1px solid #315278 !important; border-radius:8px !important;
   background:var(--gs2-surface) !important; box-shadow:var(--gs2-surface-shadow) !important;

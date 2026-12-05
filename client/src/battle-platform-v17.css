@@ -99,26 +99,6 @@
   transform:translate(-50%,-50%); pointer-events:none;
   top:var(--circuit-vs-offset,0px);
 }
-.vertical-circuit-arena:has(.current-storm-hud:not([hidden])) .duel-vs { visibility:hidden; }
-.current-storm-hud:not([hidden]) {
-  position:absolute;
-  z-index:5;
-  top:var(--circuit-vs-offset,50%);
-  left:50%;
-  transform:translate(-50%,-50%);
-  width:max-content;
-  max-width:calc(100% - 16px);
-  padding:3px 12px;
-  border:1px solid #60879b;
-  border-radius:14px;
-  background:#0e2639;
-  color:#edffff;
-  font:700 13px/1.2 var(--gs-font-copy);
-  text-align:center;
-  pointer-events:none;
-}
-.current-storm-hud[data-phase="warning"] { border-color:#e6ad61; color:#ffdfa0; }
-.current-storm-hud[data-phase="active"] { border-color:#65e2cf; color:#b3fff2; }
 :root body[data-app-screen="play"] .battle-floating-feedback:is(.heal,.defense,.shield,.core-action)::before {
   content:"";
   display:inline-block;

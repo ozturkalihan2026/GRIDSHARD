@@ -36,11 +36,11 @@ def chassis():
     yield (.42, .25, 1.43, .54, .36, 1.65), (100, 162, 197)
 
 
-def render(index):
+def render(index, model=chassis):
     angle = radians(index * 22.5 + 22.5)
     cx, sx = cos(angle), sin(angle)
     polygons = []
-    for box, color in chassis():
+    for box, color in model():
         x, y, z, x1, y1, z1 = box
         vertices = [(a * cx - b * sx, a * sx + b * cx, c)
                     for c in (z, z1) for a, b in ((x, y), (x1, y), (x1, y1), (x, y1))]

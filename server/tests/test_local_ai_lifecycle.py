@@ -1,4 +1,5 @@
 import asyncio
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -6,6 +7,7 @@ from fastapi import HTTPException
 
 from app import main
 from app.game.battle_pool import default_battle_pool
+from app.game.catalog import get_module_definition
 from app.game.pvp_runner import PvPTickRunner
 from app.game.pvp_session import PvPSessionService
 
@@ -128,3 +130,59 @@ def test_deck_lab_checks_ownership_and_runs_normalized_without_progression(isola
     with pytest.raises(HTTPException) as error:
         asyncio.run(main.create_local_ai_session(invalid))
     assert error.value.status_code == 422 and not service._sessions
+
+
+@pytest.mark.parametrize(('strict', 'preview'), [(False, '0'), (True, '1')])
+def test_mirror_circuit_is_closed_by_default_and_in_production(isolated_local_ai, monkeypatch, strict, preview):
+    service, _ = isolated_local_ai
+    main.player_profile_service.now = lambda: datetime(2026, 12, 3, tzinfo=timezone.utc)
+    monkeypatch.setattr(main, 'RUNTIME_STRICT', strict)
+    monkeypatch.setenv('GRIDSHARD_MIRROR_CIRCUIT_PREVIEW', preview)
+    request = main.LocalAiBattleStartRequest(player_id='owner', battle_pool_ids=[], mirror_circuit=True)
+
+    with pytest.raises(HTTPException) as closed:
+        asyncio.run(main.create_local_ai_session(request))
+    assert closed.value.status_code == 404
+    assert not service._sessions
+
+
+def test_mirror_circuit_starts_a_real_match_with_one_shared_deck(isolated_local_ai, monkeypatch):
+    service, runner = isolated_local_ai
+    monkeypatch.setattr(main, 'RUNTIME_STRICT', False)
+    monkeypatch.setenv('GRIDSHARD_MIRROR_CIRCUIT_PREVIEW', '1')
+    monkeypatch.setattr(main.player_profile_service, 'now', lambda: datetime(2027, 5, 24, tzinfo=timezone.utc),
+                        raising=False)
+    request = main.LocalAiBattleStartRequest(
+        player_id='owner', battle_pool_ids=['ignored'], mirror_circuit=True, ai_archetype='aggressive',
+    )
+
+    async def play():
+        response = await main.create_local_ai_session(request)
+        session_id = response['session_id']
+        try:
+            assert response['ai_archetype'] == 'balanced'
+            snapshot = response['snapshot']
+            assert snapshot['status'] == 'running' and snapshot['normalized'] and not snapshot['ranked_eligible']
+            session = service.get_session(session_id)
+            state = session.engine.state
+            ai, = session.ai_player_ids
+            player, opponent = state.players['owner'], state.players[ai]
+            deck = player.battle_pool.module_definition_ids
+            assert deck == opponent.battle_pool.module_definition_ids and len(set(deck)) == 6
+            roles = [get_module_definition(card).combat_class for card in deck]
+            assert all(roles.count(role) == 2 for role in ('saldırı', 'savunma', 'taktik'))
+            assert state.player_upgrade_levels == state.player_daily_meta_ids == {}
+            assert player.core_level == opponent.core_level == 1
+
+            core, = opponent.modules.values()
+            session.engine.apply_damage(ai, core.instance_id, core.hp)
+            session.engine.step()
+            finished = main._local_ai_snapshot_envelope(session_id, 'owner')['snapshot']
+            assert finished['status'] == 'finished' and finished['winner_player_id'] == 'owner'
+        finally:
+            await runner.discard_session(session_id)
+
+    with pytest.raises(HTTPException) as mixed:
+        asyncio.run(main.create_local_ai_session(request.model_copy(update={'random_deck': True})))
+    assert mixed.value.status_code == 422
+    asyncio.run(play())

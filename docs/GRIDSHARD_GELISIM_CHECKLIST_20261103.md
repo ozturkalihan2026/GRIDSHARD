@@ -2,7 +2,7 @@
 
 **Tarih: 3 Kasım 2026 · Proje: mağaza, ödül, içerik ve yaşayan oyun**
 
-Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **80 iş** vardır: **6 yapılacak**, **45 dalda hazır; canlıda yok**, **13 çalışılıyor**, **9 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
+Bu dosya araştırmayı uygulanabilir işlere böler. Toplam **80 iş** vardır: **2 yapılacak**, **47 dalda hazır; canlıda yok**, **15 çalışılıyor**, **9 kanıtla tamamlandı**, **7 ölçüme bağlı ileri aşama**. Dalda hazır iş canlıda yayımlanmış sayılmaz. Yeni mağaza, seçim kasası ve modlar henüz uygulanmadı.
 
 **Son plan güncellemesi: 2026-11-29.** Takvim → sürüm briefi → görev → dosya/kanıt bağlantıları korunur. Kayıtlı sunucu 2.5.2, Android code18. Mağaza yayını ayrıca doğrulanacak. Aktif geliştirme 2.8.0; yayın hedefi 2027-03-15. Yayın teyidi açık cihaz/ses kabulü veya checklist görevlerini kendiliğinden kapatmaz. Bu rapor canlı sorgu yapmaz; kaynak kayıt ve checkpoint okunur.
 
@@ -79,7 +79,7 @@ R1/R2/R3 bir takvim günü veya kesin sürüm sözü değildir. Tek geliştirici
 | **[2.6.0](planning/releases/2.6.0.md) — Günlük deney ve ikinci yeni modül** | 2027-01-18 | Rastgele Deste pilotu ve günlük ilk galibiyet ödülü, ödülsüz deste denemesi, Kor Fırlatıcı ve üçüncü sezon için 6 yeni oyuncu kozmetiği. | Dereceli maçta kiralık güç, PvE seferi ve ayrı kalıcı PvP kuyruğu. | RELEASE-03: Gerçek maç, ilk ve tekrar galibiyet, UTC gün değişimi, tekil ödül makbuzu, kaynak bütçesi ve modül karşı oyunu. |
 | **[2.7.0](planning/releases/2.7.0.md) — PvE Seferi** | 2027-02-15 | Üç duraklı Devre Seferi PvE etkinliği, ara kayıt ve bir bonus yan rota; dördüncü sezon için 6 yeni oyuncu kozmetiği; Darbe Muhafızı hedefi. En az bir yeni menü ve iki özgün sefer savaş bestesi; gizem, keşif gerilimi ve cesaret. Koleksiyon kimliğiyle rock/elektro çeşitliliği; sonraki hip-hop/pop setleri için özgün eskiz ve ayrı kapasite kabulü. | Takım boss'u ve gerçek zamanlı 2v2. | RELEASE-04: Koşu kurtarma, ilk/tekrar ödülü, yan rota tek teslimi; yeni modül için çalışma kodu/görsel/denge/ücretsiz edinim. CARD-03 taslak brief'i hazır modül sayılmaz. İlk üç takım seti tüketildiyse yeni takım seti de üretilir; oyuncu stoğu buna yetmiş sayılmaz. AUDIO-04 kabulü ve ön duyuru standardı sürüm kapısındadır. |
 | **[2.8.0](planning/releases/2.8.0.md) — Takım ortak hedefi ve ustalık** | 2027-03-15 | Akım Fırtınası etkinliği. Takım ortak hedefi ve kişisel ikmal hakkı; ilk küçük ustalık hattı; beşinci sezon için yeni ödül setleri ve Toparlanma Feneri hedefi. | Oyuncular arası ticaret, hediye zinciri ve parayla oy hakkı. | RELEASE-05: Üyelik/katkı tavanı/tek teslim, küçük takım erişimi, yeni sezon modülü ve özgün stok. Akım Fırtınası için eşzamanlı kural, uyarı okunurluğu ve tekil etkinlik ödülü. |
-| **[2.9.0](planning/releases/2.9.0.md) — Ayna Devre ve S6 içerikleri** | 2027-04-12 | Ayna Devre etkinliği, altıncı sezon ödül ve modül hazırlığı. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı. | Kalıcı draft kuyruğu, BO3 ve 2v2. | RELEASE-06: Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Modül brief’i 1 Mart kontrolüne kadar kesinleşir. |
+| **[2.9.0](planning/releases/2.9.0.md) — Ayna Devre ve S6 içerikleri** | 2027-04-12 | Ayna Devre etkinliği, Eşik Siperi ve altıncı sezon ödül setleri. Aktif rakip verisi uygunsa eşit seviyeli Draft için sınırlı pilot hazırlığı. | Kalıcı draft kuyruğu, BO3 ve 2v2. | RELEASE-06: Ayna Devre için aynı deste ve eşit seviye, adil yapay zekâ, mobil savaş ve tekil ödül. Altıncı sezon için yeni modül ve özgün stok. Eşik Siperi Arena 10’da ücretsiz ve kalıcı açılır. |
 
 Tarihlerin hedef/tahmin/koşullu ayrımı ödül portföyü ve sürüm takviminde tanımlıdır. Tarih gelmesi kendiliğinden yayın kararı değildir. Her pakette ortak tamamlanma kapısı uygulanır. Hazır olmayan özellik kapalı kalır; eski ödülü tekrar vererek takvim doldurulmaz.
 
@@ -988,8 +988,8 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 
 <a id="live-14"></a>
 
-- [ ] **LIVE-14 — Ayna Devre etkinliğini geliştir**
-  - Durum: Yapılacak. Öncelik: P1; rol: Oyun tasarımı / savaş motoru / QA; efor: M.
+- [x] **LIVE-14 — Ayna Devre etkinliğini geliştir**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Oyun tasarımı / savaş motoru / QA; efor: M.
   - Önkoşullar: LIVE-12.
   - Mevcut bağlar: `server/app/game/engine.py`, `client/src/liveops/event-view.js`.
   - Yeni teslim önerisi: `docs/planning/event-formats-and-pilot.md`.
@@ -997,6 +997,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: Oyuncu ve Dengeli AI aynı modül kimliklerine ve seviyelere sahiptir. Karşı tarafta farklı açılışlar test edilir.
   - Kabul 2: Etkinlik gerçek mobil maç açar. İlk galibiyetin rol parçası ödülü sonuç ekranında tek makbuzla doğrulanır.
   - Kabul 3: Ayna Devre sezon başında AI ile açılabilir. Gerçek rakipli pilot için ayrı katılım ve bağlantı ölçümü gerekir.
+  - Geçmiş hazırlık kanıtı: `server/tests/test_mirror_circuit_event.py`, `e2e/mirror-circuit.spec.js`.
 
 <a id="cos-07"></a>
 
@@ -1050,13 +1051,14 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 <a id="card-06"></a>
 
 - [ ] **CARD-06 — S6 yeni modülü için çalışma kodu ve sezon teslimini tamamla**
-  - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: L.
+  - Durum: Çalışılıyor. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: L.
   - Önkoşullar: CARD-05.
   - Mevcut bağlar: `server/app/module_roster.py`, `server/app/game/engine.py`, `server/data/season_module_releases_v2.json`, `server/app/season_module_releases.py`, `client/src/battle/module-vfx.js`, `client/src/gridshard-audio.js`.
   - Yeni teslim önerisi: `docs/planning/card-06-release.md`.
   - Sürüm briefleri: [2.9.0](planning/releases/2.9.0.md).
   - Kabul 1: S6 yeni modülü: tetik, hedef, tavan, süre, karşı oyun ve sayısal denge raporu hazırlanır; mekanik runtime testleri, 16 yön/görsel/VFX/ses, aktif katalog, arena ve ücretsiz edinim tamamlanır.
   - Kabul 2: S6 konsepti 1 Mart kontrolünde seçilir; S4/S5 manifestteki mevcut mekanik briefini kullanır. CARD-03 araştırma notu veya planned JSON kaydı gerçek teslim değildir; sezon açılışı hazır modülü doğrular.
+  - Geçmiş hazırlık kanıtı: `docs/planning/card-06-release.md`, `server/tests/game/test_threshold_shield.py`.
 
 <a id="release-04"></a>
 
@@ -1086,7 +1088,7 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
 <a id="release-06"></a>
 
 - [ ] **RELEASE-06 — 2.9.0 paket ve sezon kapısını doğrula**
-  - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
+  - Durum: Çalışılıyor. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: M.
   - Önkoşullar: RELEASE-05, LIVE-14, ANALYT-02, CARD-06, COS-09.
   - Mevcut bağlar: `.github/workflows/quality.yml`, `tools/release_guard.py`, `tools/package_release.py`, `server/data/game_updates.json`, `docs/MOBILE_RELEASE_RUNBOOK.md`.
   - Yeni teslim önerisi: `docs/planning/release-2.9.0-evidence.md`.
@@ -1094,17 +1096,19 @@ Yayın öncesinde karar dosyasına yazılacaklar: yeni teklif miktarı/fiyatı v
   - Kabul 1: Sürüme bağlı bütün zorunlu alt paketler, modül, özgün oyuncu/takım stoğu ve ekonomi kararı ayrı kanıt alır; opsiyonel özellik zorunlu kapı sayılmaz.
   - Kabul 2: CI, TR/EN mobil, gerçek cihaz, eski istemci, yedek/restore, hak koruyan kapatma ve imzalı AAB kabulü sonrası paket yayımlanır. Bir hafta gözlem sonrası sezon ayrı açılır.
   - Kabul 3: Ayna Devre pilotu AI ile açılabilir. Draft kararı ayrı ölçümle alınır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/release-2.9.0-evidence.md`.
 
 <a id="cos-09"></a>
 
-- [ ] **COS-09 — S6 için altı oyuncu öğesi ve gerekli takım stoğunu üret**
-  - Durum: Yapılacak. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: L.
+- [x] **COS-09 — S6 için altı oyuncu öğesi ve gerekli takım stoğunu üret**
+  - Durum: Dalda hazır; canlıda yok. Öncelik: P1; rol: Geliştirme / tasarım / QA; efor: L.
   - Önkoşullar: COS-08.
   - Mevcut bağlar: `server/data/cosmetic_releases_v1.json`, `server/app/liveops_content.py`, `tools/prepare_liveops_rewards.py`, `client/src/liveops-cosmetic-catalog.js`.
   - Yeni teslim önerisi: `docs/planning/season-6-art-manifest.md`.
   - Sürüm briefleri: [2.9.0](planning/releases/2.9.0.md).
   - Kabul 1: S6 için ayrı altı oyuncu öğesi ve aktif takım dönemleri gerektiriyorsa üç özgün takım öğesi hazırlanır; stok gerçek takvimle ölçülür.
   - Kabul 2: S5 öğeleri tekrar edilmez; her öğenin tasarım kimliği, TR/EN, renderer/sahiplik ve mobil kabul kanıtı vardır.
+  - Geçmiş hazırlık kanıtı: `docs/planning/season-6-art-manifest.md`, `server/tests/test_cosmetic_releases.py`.
 
 ## 8. Ortak tamamlanma tanımı
 

@@ -111,8 +111,8 @@ def validate(document):
         slots.setdefault(entry['event'], []).append(key)
     for identity, first in first_event_slots.items():
         reserved = sorted(slots.get(identity, ()))
-        if not reserved or reserved[0] != first:
-            raise ValueError('New events need a matching launch week: ' + identity)
+        if first not in reserved:
+            raise ValueError('Events need the week reserved in their release plan: ' + identity)
     for identity, reserved in slots.items():
         if len({season for season, _ in reserved}) < 2:
             raise ValueError('Every scheduled event needs a return season: ' + identity)

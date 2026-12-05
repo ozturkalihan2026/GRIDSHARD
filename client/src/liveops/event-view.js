@@ -1,6 +1,6 @@
 (function(root) {
   "use strict";
-  root.createS3ActivityView = function(host, {playerId, request, onMatch}) {
+  root.createS3ActivityView = function(host, {playerId, request, onMatch, rewardVisuals}) {
     const field = key => host.querySelector('[data-activity="' + key + '"]');
     const text = (tr, en) => document.documentElement.lang.startsWith("en") ? en : tr;
     let generation = 0;
@@ -19,18 +19,14 @@
 
       const event = state.random_deck;
       field("event").hidden = !event;
+      field("closed").hidden = Boolean(event);
       field("lab").textContent = text("Ödülsüz deste dene", "Practice deck without rewards");
       if (!event) return;
-      field("title").textContent = text("Rastgele Deste", "Random Deck");
-      field("description").textContent = text(
-        "Dengeli bir rastgele desteyle AI rakibinin çekirdeğini yık. Modüller eşit seviyede, giriş ücretsiz.",
-        "Destroy the AI core with a balanced random deck. Modules are level-matched and entry is free."
+      field("reward").replaceChildren(
+        event.rewarded ? text("Bugünün galibiyet ödülü alındı.", "Today's win reward has been earned.")
+          : text("İlk galibiyet", "First win"),
+        rewardVisuals(event.reward),
       );
-      const {circuit_credits: credits, flux_shards: flux} = event.reward;
-      field("reward").textContent = event.rewarded
-        ? text("Bugünün galibiyet ödülü alındı.", "Today's win reward has been earned.")
-        : text("İlk galibiyet · " + credits + " Devre Kredisi ve " + flux + " Akı",
-               "First win · " + credits + " Circuit Credits and " + flux + " Flux");
       field("start").textContent = text("Rastgele desteyle savaş", "Battle with a random deck");
     }
 
@@ -39,7 +35,7 @@
     return {refresh};
   };
 
-  root.createExpeditionView = function(host, {playerId, request, onBattle, onReward}) {
+  root.createExpeditionView = function(host, {playerId, request, onBattle, onReward, rewardVisuals}) {
     const field = key => host.querySelector(`[data-expedition="${key}"]`);
     const isEnglish = () => document.documentElement.lang.startsWith("en");
     const text = (tr, en) => isEnglish() ? en : tr;
@@ -86,28 +82,30 @@
         const creditLabel = amount => text(`${amount} Devre Kredisi`, `${amount} Circuit Credits`);
         if (reward.status === "claimed") {
           const detail = document.createElement("p");
-          const option = reward.options?.find(value => value.option_id === reward.receipt.option_id);
-          const delivered = option ? optionLabel(option) : creditLabel(reward.receipt.rewards.circuit_credits);
-          detail.textContent = text(`Alındı · ${delivered}`, `Claimed · ${delivered}`);
+          detail.append(text("Alındı", "Claimed"), rewardVisuals(reward.receipt.rewards));
           section.append(detail);
         } else if (reward.options) {
           const options = document.createElement("div");
-          options.className = "expedition-reward-options";
+          options.className = "expedition-reward-options event-reward-choices";
           for (const option of reward.options) {
             const node = actionButton(options, optionLabel(option), () => {
               selectedOption = option.option_id;
               for (const choice of options.children) choice.setAttribute("aria-pressed", String(choice === node));
               confirm.disabled = false;
             });
-            node.className = "expedition-reward-option";
+            node.className = "expedition-reward-option event-reward-choice";
             node.setAttribute("aria-pressed", String(selectedOption === option.option_id));
+            node.setAttribute("aria-label", optionLabel(option));
+            node.replaceChildren(rewardVisuals(option.contents));
           }
           section.append(options);
           const confirm = actionButton(section, text("Seçimi onayla", "Confirm reward"),
             () => claim(reward, selectedOption), !reward.options.some(option => option.option_id === selectedOption));
         } else {
           const amount = creditLabel(reward.contents.circuit_credits);
-          actionButton(section, text(`${amount} al`, `Claim ${amount}`), () => claim(reward));
+          const button = actionButton(section, text(`${amount} al`, `Claim ${amount}`), () => claim(reward));
+          button.setAttribute("aria-label", button.textContent);
+          button.replaceChildren(text("Al", "Claim"), rewardVisuals(reward.contents));
         }
         host.append(section);
       }
@@ -120,7 +118,6 @@
       const current = state.nodes.find(node => node.id === state.next_node);
       const progress = state.nodes.filter(node => node.cleared && !node.bonus).length;
       const count = state.nodes.filter(node => !node.bonus).length;
-      field("title").textContent = text("Devre Seferi", "Circuit Expedition");
       const hp = `${run?.core_hp ?? state.core_max_hp}/${state.core_max_hp}`;
       field("progress").textContent = text(`${progress}/${count} ana durak · Çekirdek ${hp} CAN`,
         `${progress}/${count} main encounters · Core ${hp} HP`);
@@ -214,5 +211,102 @@
     }
 
     return {refresh};
+  };
+  root.createMirrorCircuitView = function(host, {playerId, request, preview, onBattle, onReward, rewardVisuals}) {
+    const english = () => document.documentElement.lang.startsWith("en");
+    const text = (tr, en) => english() ? en : tr;
+    const path = owner => `/profile/${encodeURIComponent(owner)}/mirror-circuit`;
+    const start = host.querySelector("[data-mirror-start]");
+    const container = host.querySelector("[data-mirror-rewards]");
+    let revision = 0;
+
+    start.addEventListener("click", () => {
+      if (!host.hidden && !start.hidden) onBattle();
+    });
+
+    function renderReward(section, reward, owner) {
+      section.replaceChildren();
+      section.hidden = !reward || owner !== playerId();
+      if (section.hidden) return;
+      const label = option => {
+        const role = english() ? option.name_en : option.name_tr;
+        const name = english() && option.module_name_en && option.module_name_en !== option.module_definition_id
+          ? option.module_name_en
+          : english() ? root.GridshardI18n?.translateText(option.module_name_tr, "en") || option.module_name_tr : option.module_name_tr;
+        return `${role} · ${name} ×${option.module_shards}`;
+      };
+      const heading = document.createElement("h3");
+      section.append(heading);
+      if (reward.receipt) {
+        heading.textContent = text("Ödül teslim edildi", "Reward claimed");
+        const option = reward.options.find(item => item.option_id === reward.receipt.option_id);
+        if (option) {
+          const detail = document.createElement("p");
+          detail.append(rewardVisuals(reward.receipt.rewards || option));
+          section.append(detail);
+        }
+        return;
+      }
+      heading.textContent = text("İlk galibiyet ödülü", "First win reward");
+      const actions = document.createElement("div");
+      actions.className = "expedition-actions event-reward-choices";
+      const status = document.createElement("p");
+      status.setAttribute("role", "status");
+      for (const option of reward.options) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "event-register-button event-reward-choice";
+        button.setAttribute("aria-label", label(option));
+        button.title = label(option);
+        button.append(text(option.name_tr, option.name_en), rewardVisuals(option));
+        button.addEventListener("click", async () => {
+          if (owner !== playerId()) return;
+          for (const choice of actions.children) choice.disabled = true;
+          status.textContent = "";
+          try {
+            const {receipt} = await request(`${path(owner)}/rewards/${encodeURIComponent(reward.period_id)}`, {
+              method: "POST", headers: {"content-type": "application/json"},
+              body: JSON.stringify({option_id: option.option_id}),
+            });
+            if (owner !== playerId() || !actions.isConnected) return;
+            renderReward(section, {...reward, receipt}, owner);
+            onReward();
+          } catch (_error) {
+            if (owner !== playerId() || !actions.isConnected) return;
+            status.textContent = text("Ödül doğrulanamadı. Tekrar dene.", "Couldn't verify the reward. Try again.");
+            for (const choice of actions.children) choice.disabled = false;
+          }
+        });
+        actions.append(button);
+      }
+      section.append(actions, status);
+    }
+
+    async function refresh() {
+      const owner = playerId();
+      const ticket = ++revision;
+      host.hidden = true;
+      if (!owner) return;
+      const payload = await request(path(owner) + (preview ? "?preview=true" : "")).catch(() => null);
+      if (ticket !== revision || owner !== playerId() || !payload?.event) return;
+      const event = payload.event;
+      host.querySelector("[data-mirror-rule]").textContent = event.preview
+        ? text("Test savaşı ödülsüzdür.", "Test battles carry no rewards.")
+        : text("İlk galibiyetinde bir rolün modül parçalarını seç.",
+               "Choose one role's module shards after your first win.");
+      start.hidden = !event.can_start;
+      start.textContent = event.preview ? text("Test savaşına gir", "Enter test battle") : text("Savaşa gir", "Enter battle");
+      container.replaceChildren();
+      const rewards = [...event.pending];
+      if (event.current?.receipt) rewards.push(event.current);
+      for (const reward of rewards) {
+        const section = document.createElement("section");
+        container.append(section);
+        renderReward(section, reward, owner);
+      }
+      host.hidden = false;
+    }
+
+    return {refresh, renderReward};
   };
 })(globalThis);

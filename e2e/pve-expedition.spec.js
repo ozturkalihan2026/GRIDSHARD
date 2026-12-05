@@ -13,10 +13,16 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
     await expect(page.locator('body')).toHaveAttribute('data-app-screen', screen);
   };
   await page.setViewportSize({width:320,height:700});
-  await navigate('events');
+  async function openExpedition() {
+    await navigate('events');
+    await expect(page.locator('button[data-open-screen="activity-expedition"]')).toBeEnabled();
+    await navigate('activity-expedition');
+  }
+  const detail = page.locator('[data-screen-panel="activity-expedition"]');
+  await openExpedition();
   await expect(page.locator('#gate-defense-pilot-card')).toBeHidden();
   await expect(card).toBeVisible();
-  await expect(card.getByRole('heading', {name:'Devre Seferi'})).toBeVisible();
+  await expect(detail.getByRole('heading', {name:'Devre Seferi'})).toBeVisible();
   await expect(card.getByRole('listitem')).toHaveCount(4);
   expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
   await card.getByRole('button', {name:'Sefere başla'}).click();
@@ -38,7 +44,7 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
     expect(forced.ok()).toBe(true);
     await expect(page.locator('#battle-result-summary')).toContainText(summary);
     await page.locator('#post-match-continue').click();
-    await expect(page.locator('body')).toHaveAttribute('data-app-screen', 'events');
+    await expect(page.locator('body')).toHaveAttribute('data-app-screen', 'activity-expedition');
   }
   const first = await enter('Karşılaşmaya gir');
   expect(first.snapshot.match_type).toBe('pve_expedition');
@@ -60,7 +66,7 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
 
   await page.reload();
   await waitForParticipantReady(page);
-  await navigate('events');
+  await openExpedition();
   const resumed = await enter('Karşılaşmaya dön');
   expect(resumed.session_id).toBe(first.session_id);
 
@@ -72,8 +78,8 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   await page.setViewportSize({width:393,height:852});
   await page.evaluate(() => GridshardI18n.apply('en'));
   await navigate('modules');
-  await navigate('events');
-  await expect(card.getByRole('heading', {name:'Circuit Expedition'})).toBeVisible();
+  await openExpedition();
+  await expect(detail.getByRole('heading', {name:'Circuit Expedition'})).toBeVisible();
   await expect(card.locator('[aria-current="step"]')).toContainText('Pressure Line');
   expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
   await card.getByRole('button', {name:'Add Barrier'}).click();
@@ -91,9 +97,10 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   await page.setViewportSize({width:320,height:700});
   await page.evaluate(() => GridshardI18n.apply('tr'));
   await navigate('modules');
-  await navigate('events');
+  await openExpedition();
   const choices = card.locator('.expedition-reward-options button');
   await expect(choices).toHaveCount(3);
+  await expect(choices.locator('img.module-emblem')).toHaveCount(3);
   const confirmation = card.getByRole('button', {name:'Seçimi onayla'});
   await expect(confirmation).toBeDisabled();
   await choices.first().click();
@@ -102,11 +109,12 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   await card.locator('[data-expedition="rewards"]').screenshot({path:info.outputPath('expedition-reward-320-tr.png')});
   const collectionRefresh = page.waitForResponse(response => response.url().endsWith('/meta-progression') && response.ok());
   await confirmation.click();
-  await expect(card.locator('[data-expedition="rewards"]')).toContainText('Alındı ·');
+  await expect(card.locator('[data-expedition="rewards"]')).toContainText('Alındı');
+  await expect(card.locator('[data-expedition="rewards"] .event-reward-visuals img.module-emblem')).toBeVisible();
   await collectionRefresh;
 
   const bonus = await enter('Karşılaşmaya gir');
   await clearEncounter(bonus.session_id, 'Sefer ödülün Etkinlikler ekranında hazır.');
-  await card.getByRole('button', {name:'40 Devre Kredisi al'}).click();
-  await expect(card.locator('[data-expedition="rewards"]')).toContainText('Alındı · 40 Devre Kredisi');
+  await card.getByRole('button', {name:'60 Devre Kredisi al'}).click();
+  await expect(card.locator('[data-expedition="rewards"]').getByRole('img', {name:'Devre Kredisi +60'})).toBeVisible();
 });

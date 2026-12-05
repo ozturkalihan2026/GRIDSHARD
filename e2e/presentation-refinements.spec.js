@@ -152,18 +152,18 @@ test("kupa seçimi, günlük meta ve tüm modül çizimleri mevcut arayüze bağ
   await picker.click(); await page.keyboard.press("Escape");
   await expect(page.locator("#team-create-min-trophies")).toHaveValue("300");
   await page.locator('[data-shell-screen="events"]').click();
+  const eventCards = await page.locator(".event-directory .tournament-tile").evaluateAll(cards => cards.map(card => {
+    const c=card.getBoundingClientRect(), icon=card.querySelector(".event-hub-emblem").getBoundingClientRect();
+    const title=card.querySelector("h3").getBoundingClientRect(), action=card.querySelector("button").getBoundingClientRect();
+    return { fits:icon.right<c.right && title.right<=icon.left && action.right<=icon.left,
+      background:getComputedStyle(card).backgroundImage };
+  }));
+  expect(eventCards.every(card=>card.fits)).toBe(true);
+  expect(eventCards[0].background).toContain("event-circuit-podium.svg");
+  expect(eventCards[1].background).toContain("event-team-banners.svg");
   const metaWheel = page.locator('#daily-meta-card [data-event-emblem="wheel"] > img.event-painted-wheel');
   await expect(metaWheel).toBeVisible();
   await expect.poll(() => metaWheel.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
-  const eventCards = await page.locator(".event-directory > button").evaluateAll(cards => cards.map(card => {
-    const c=card.getBoundingClientRect(), icon=card.querySelector(".event-hub-emblem").getBoundingClientRect();
-    const title=card.querySelector("strong").getBoundingClientRect(), subtitle=card.querySelector("small").getBoundingClientRect();
-    return { centred:Math.abs((title.top+subtitle.bottom)/2-(icon.top+icon.bottom)/2)<3,
-      fits:subtitle.right<c.right && title.left>icon.right, background:getComputedStyle(card).backgroundImage };
-  }));
-  expect(eventCards.every(card=>card.centred && card.fits)).toBe(true);
-  expect(eventCards[0].background).toContain("event-circuit-podium.svg");
-  expect(eventCards[1].background).toContain("event-team-banners.svg");
   await page.screenshot({path:info.outputPath("daily-meta-physical.png")});
   await page.locator('[data-shell-screen="modules"]').click();
   await expect(page.locator(".module-deck-editor > .mobile-section-heading")).toHaveCSS("border-left-width","0px");

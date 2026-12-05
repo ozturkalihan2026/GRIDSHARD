@@ -31,6 +31,8 @@
 
 Draft Arenası, gerçek oyuncu sayısı, eşleşme süresi ve bağlantı kalitesine bağlı ayrı bir pilot kararı olarak izlenir. Ayna Devre’nin AI pilotu kendi kabul koşullarına sahiptir.
 
+S7 ve S8 için örnek oyunların etkinlik takvimleri, ödül türleri ve GRIDSHARD’a önerilen pilot sırası planlandı. [2.9.0 sonrası etkinlik ve ödül planı](post-290-liveops-plan.md)
+
 Kapı Savunması ve 2’ye 2 Ortak Devre adaylarının kuralları, sıralaması, ödülleri ve prototip sırası ayrı planda yer alır. [Savaş ekranında oynanan etkinlikler](battle-screen-events.md)
 
 ## 2.8.0 yerel deneme · Akım Fırtınası

@@ -41,7 +41,49 @@ def test_small_team_can_complete_and_former_member_keeps_one_personal_reward(mon
     credits = pilot.circuit_credits
     receipt = goals.claim(service, pilot, PERIOD, end, lambda: None)
     assert goals.claim(service, pilot, PERIOD, end, lambda: None) == receipt
-    assert pilot.circuit_credits == credits + 80
+    assert pilot.circuit_credits == credits + 120
+
+
+def test_completed_goal_pays_each_contributor_once_including_single_contribution(monkeypatch):
+    monkeypatch.setattr(goals, 'active_period', lambda when: PERIOD if when < START + timedelta(days=28) else None)
+    service = TeamService(InMemoryTeamRepository())
+    team = service.create_team(OWNER, 'İkmal Birliği', 'supply-team')['team_id']
+    one, helper, idle = 'single-contribution', 'helper', 'idle-member'
+    for member in (one, helper, idle):
+        service.join_team(member, team, f'apply-{member}')
+        service.review_application(team_id=team, owner_id=OWNER, applicant_id=member, accept=True, request_id=f'approve-{member}')
+
+    profiles = {member: PlayerProfile(player_id=member, display_name=member) for member in (OWNER, one, helper, idle)}
+
+    def win(member, day):
+        battle = SimpleNamespace(status=BattleStatus.FINISHED, season_id=PERIOD, match_type='arena_ai',
+                                 winner_player_id=member, finish_reason='core_destroyed', is_draw=False,
+                                 account_player_ids=(member,), player_team_ids={member: team}, battle_id=f'{member}-{day}')
+        assert goals.record(service, battle, START + timedelta(days=day))
+
+    win(one, 0)
+    assert not goals.view(service, profiles[one], START)['current']['completed']
+    with pytest.raises(ValueError):
+        goals.claim(service, profiles[one], PERIOD, START, lambda: None)
+    for day in range(7):
+        win(OWNER, day)
+    for day in range(3):
+        win(helper, day)
+    now = START + timedelta(days=6)
+    current = goals.view(service, profiles[one], now)['current']
+    assert current['completed'] and current['total'] == current['target'] == 11
+    assert current['personal'] == current['personal_required'] == 1
+    with pytest.raises(ValueError):
+        goals.claim(service, profiles[idle], PERIOD, now, lambda: None)
+    for member in (OWNER, one, helper):
+        profile = profiles[member]
+        assert goals.view(service, profile, now)['pending'] == [PERIOD]
+        credit, flux = profile.circuit_credits, profile.flux_shards
+        first = goals.claim(service, profile, PERIOD, now, lambda: None)
+        assert goals.claim(service, profile, PERIOD, now, lambda: None) == first
+        assert (profile.circuit_credits, profile.flux_shards) == (credit + 120, flux + 9)
+        view = goals.view(service, profile, now)
+        assert not view['pending'] and view['current']['claimed']
 
 
 def test_mastery_requires_real_repair_rescue_and_shield_defense(monkeypatch):

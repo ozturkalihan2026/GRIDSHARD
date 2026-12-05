@@ -1,6 +1,46 @@
 const {test, expect} = require("@playwright/test");
 const {waitForParticipantReady} = require("./ui-helpers");
 
+test("Takım İkmali Arena hazırlığında modüller ve Savaş düğmesi ekrana sığar", async ({page}, info) => {
+  test.skip(process.env.GRIDSHARD_E2E_ALL_CONTENT !== "1", "Yerel tüm etkinlikler sunucusu gerekli");
+  await page.addInitScript(() => localStorage.setItem("gridshard.tutorial.v1", "complete"));
+  await page.setViewportSize({width:1440,height:1050});
+  await page.goto("/");
+  await waitForParticipantReady(page);
+  await page.locator('button[data-shell-screen="events"]').click();
+  await page.locator('#events-screen [data-open-screen="activity-team-supply"]').click();
+  const supply = page.locator('[data-screen-panel="activity-team-supply"]');
+  await supply.getByRole("button", {name:"Arena’ya Git"}).click();
+  await expect(page.locator('body')).toHaveAttribute('data-app-screen', 'play');
+  const setup = page.locator('#battle-pool-panel');
+  const builder = setup.locator('.battle-pool-builder');
+  const confirm = setup.getByRole('button', {name:'Savaş', exact:true});
+  await expect(setup.locator('#battle-pool-count')).toHaveText('6 / 6');
+  await expect(setup.locator('#battle-pool-selected > .pool-module-card')).toHaveCount(6);
+  for (const width of [1440, 600, 393, 320]) {
+    await page.setViewportSize({width,height:width > 600 ? 1050 : 760});
+    await expect(confirm).toBeInViewport();
+    expect(await builder.evaluate(node => {
+      const bounds = node.getBoundingClientRect();
+      const panels = [...node.children];
+      const boxes = panels.map(panel => panel.getBoundingClientRect());
+      const fit = boxes.every((rect, index) => {
+        return rect.left >= bounds.left - 1 && rect.right <= bounds.right + 1 && panels[index].scrollWidth <= panels[index].clientWidth + 1;
+      });
+      const overlaps = boxes.some((a, index) => boxes.slice(index + 1).some(b =>
+        Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
+        Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1));
+      node.scrollTop = node.scrollHeight;
+      const canScroll = node.scrollTop > 0;
+      node.scrollTop = 0;
+      return {fit, overlaps, scrollable:canScroll || node.scrollHeight <= node.clientHeight + 1};
+    })).toEqual({fit:true, overlaps:false, scrollable:true});
+    expect((await confirm.boundingBox()).width).toBeGreaterThan(Math.min(width, 480) * .75);
+    await expect(setup.locator('#battle-pool-selection .pool-module-card').first()).toBeVisible();
+    if (width === 1440 || width === 393) await setup.screenshot({path:info.outputPath(`team-supply-arena-${width}.png`)});
+  }
+});
+
 test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({page}, testInfo) => {
   test.setTimeout(120000);
   const errors=[];
@@ -48,9 +88,6 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
         x:dockBox.x,y:top,width:dockBox.width,height:dockBox.height+dockBox.y-top}});
     }
   }
-  const metaWheel = page.locator('#events-screen [data-event-emblem="wheel"] > img.event-painted-wheel');
-  await expect(metaWheel).toBeVisible();
-  await expect.poll(() => metaWheel.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
   const eventTrophy=page.locator('#events-screen [data-event-emblem="trophy"] > img');
   await expect.poll(()=>eventTrophy.evaluate(icon=>icon.complete && icon.naturalWidth>0)).toBe(true);
   await expect(page.locator('#events-screen [data-event-emblem="banner"] > [data-ui-art="team-tournament"]')).toHaveCount(1);
@@ -59,30 +96,52 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
     return box.width>=55 && box.height>=55 && box.left>=parent.left && box.right<=parent.right;
   }));
   expect(events).toEqual([true,true]);
-  await expect(page.locator("#daily-meta-heading")).toHaveText("Günlük Meta");
   await expect(page.locator("#events-screen .event-directory")).toHaveAccessibleName("Turnuvalar");
+  const metaCard = page.locator("#events-screen #daily-meta-card");
+  await expect(metaCard).toBeVisible();
+  await expect(metaCard.getByRole("button")).toHaveCount(0);
+  expect(await metaCard.evaluate(card => card === card.parentElement.firstElementChild)).toBe(true);
+  const tiles = page.locator(".activity-directory .activity-tile");
+  await expect(tiles).toHaveCount(6);
+  await expect(tiles.first().locator(".activity-schedule-window")).not.toBeEmpty();
+  const cards = await tiles.evaluateAll(items => items.map(item => {
+    const button = item.querySelector("button");
+    return {
+      title: item.querySelector("h3").textContent,
+      screen: button.dataset.openScreen,
+      art: getComputedStyle(item, "::after").backgroundImage,
+      belowTournaments: item.getBoundingClientRect().top >= document.querySelector(".event-directory").getBoundingClientRect().bottom,
+      date: item.querySelector(".activity-schedule-window").textContent,
+      hasSingleAction: item.querySelectorAll("button").length === 1,
+      enabled: !button.disabled,
+    };
+  }));
+  expect(new Set(cards.map(card => card.art)).size).toBe(6);
+  expect(cards.every(card => card.belowTournaments && card.hasSingleAction && card.date)).toBe(true);
+  for (const {title, screen} of cards.filter(card => card.enabled)) {
+    await page.locator(`#events-screen [data-open-screen="${screen}"]`).click();
+    const detail = page.locator(`[data-screen-panel="${screen}"]`);
+    await expect(detail.getByRole("heading", {name:title, exact:true})).toBeVisible();
+    await expect(detail.locator(".activity-hero p")).not.toBeEmpty();
+    await expect(page.locator('[data-shell-screen="events"]')).toHaveAttribute("aria-current", "page");
+    await detail.getByRole("button", {name:"Etkinliklere Dön"}).click();
+  }
+  const metaWheel = metaCard.locator('[data-event-emblem="wheel"] > img.event-painted-wheel');
+  await expect(metaWheel).toBeVisible();
+  await expect.poll(() => metaWheel.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(page.locator("#event-action-status")).toBeEmpty();
   await page.evaluate(()=>__visualAudit.meta({selected:true,meta:{meta_name_tr:"Çekirdek Metası",
     description_tr:"Çekirdek bugün daha yüksek dayanıklılıkla savaşa girer.",effect_tr:"Çekirdek CAN +%10",accent:"#ffe06d"}}));
   await expect(page.locator("#daily-meta-name")).toHaveText("Çekirdek Metası");
   await expect(page.locator("#daily-meta-effect")).toBeVisible();
-  const metaLayout = await page.evaluate(()=>{
-    const meta=document.getElementById("daily-meta-card"), tournament=document.querySelector(".event-directory button");
-    return {separate:!meta.closest(".event-directory") && !meta.classList.contains("events-hero"),
-      height:meta.getBoundingClientRect().height, tournamentHeight:tournament.getBoundingClientRect().height,
-      iconWidth:meta.querySelector(".event-hub-emblem").getBoundingClientRect().width,
-      padding:getComputedStyle(meta).paddingTop};
-  });
-  expect(metaLayout.separate).toBe(true);
-  expect(metaLayout.iconWidth,JSON.stringify(metaLayout)).toBeCloseTo(64,0);
-  // Copy line heights are fractional on Android. A 0.3px rounding difference
-  // must not reject an otherwise equally compact, untruncated card.
-  expect(metaLayout.height,JSON.stringify(metaLayout)).toBeLessThanOrEqual(metaLayout.tournamentHeight + 1);
-  await page.screenshot({path:testInfo.outputPath("events-meta-separated.png")});
+  await page.screenshot({path:testInfo.outputPath("events-daily-meta.png")});
   await page.evaluate(()=>GridshardI18n.apply("en"));
-  await expect(page.locator("#daily-meta-heading")).toHaveText("Daily Meta");
+  await expect(metaCard.getByRole("heading", {name:"Daily Meta", exact:true})).toBeVisible();
+  await expect(tiles.locator("button")).toHaveCount(6);
   await expect(page.locator("#events-screen .event-directory")).toHaveAccessibleName("Tournaments");
   await page.evaluate(()=>GridshardI18n.apply("tr"));
-  const tournamentBackgrounds=await page.locator("#events-screen .event-directory button").evaluateAll(buttons=>buttons.map(button=>getComputedStyle(button).backgroundImage));
+  const tournamentCards = page.locator("#events-screen .tournament-tile");
+  const tournamentBackgrounds=await tournamentCards.evaluateAll(cards=>cards.map(card=>getComputedStyle(card).backgroundImage));
   // Distinct tournament scenery remains subordinate to the readable copy.
   expect(tournamentBackgrounds).toHaveLength(2);
   expect(tournamentBackgrounds[0]).not.toBe(tournamentBackgrounds[1]);
@@ -90,11 +149,21 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
   const originalViewport=page.viewportSize();
   await page.setViewportSize({width:320,height:700});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
-  const narrowCards=await page.locator("#events-screen .event-directory button").evaluateAll(buttons=>buttons.every(button=>{
-    const outer=button.getBoundingClientRect(), title=button.querySelector("strong").getBoundingClientRect();
-    return title.left>=outer.left && title.right<=outer.right && outer.right<=innerWidth+1;
+  const narrowCards=await tournamentCards.evaluateAll(cards=>cards.every(card=>{
+    const outer=card.getBoundingClientRect(), title=card.querySelector("h3").getBoundingClientRect();
+    const emblem=card.querySelector(".event-hub-emblem").getBoundingClientRect();
+    const button=card.querySelector("button").getBoundingClientRect();
+    return title.left>=outer.left && title.right<=emblem.left && button.right<=emblem.left && outer.right<=innerWidth+1;
   }));
   expect(narrowCards).toBe(true);
+  for (const screen of ["weekly-event", "team-event"]) {
+    const button = tournamentCards.locator(`[data-open-screen="${screen}"]`);
+    await expect(button).toHaveText("Turnuva Ayrıntıları");
+    await button.click();
+    const detail = page.locator(`[data-screen-panel="${screen}"]`);
+    await expect(detail.getByRole("heading", {level:2})).toBeVisible();
+    await detail.getByRole("button", {name:"Etkinlik listesine dön"}).click();
+  }
   await page.setViewportSize(originalViewport);
   expect(await page.locator("#events-screen").evaluate(element=>getComputedStyle(element).scrollbarWidth)).toBe("none");
 
@@ -153,4 +222,37 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
   await page.screenshot({path:testInfo.outputPath("team-profile.png")});
   await page.evaluate(()=>document.getElementById("team-profile-dialog").close());
   expect(errors).toEqual([]);
+});
+
+test("etkinlik kartı kapanışta sıradaki tarih aralığına geçer", async ({page}) => {
+  await page.addInitScript(() => localStorage.setItem("gridshard.tutorial.v1", "complete"));
+  await page.setViewportSize({width:320,height:700});
+  await page.goto("/?e2e=1", {waitUntil:"domcontentloaded"});
+  await waitForParticipantReady(page);
+  let reads = 0;
+  await page.route("**/events?player_id=*", async route => {
+    const response = await route.fetch();
+    const payload = await response.json();
+    const first = ++reads === 1;
+    payload.activity_calendar = {
+      server_time:first ? "2027-04-25T23:59:55Z" : "2027-04-26T00:00:00Z",
+      entries: {
+        "current-storm": first
+          ? {active:true, starts_at:"2027-04-19T00:00:00Z", ends_at:"2027-04-26T00:00:00Z", refresh_at:"2027-04-26T00:00:00Z"}
+          : {active:false, starts_at:"2027-06-28T00:00:00Z", ends_at:"2027-07-05T00:00:00Z", refresh_at:"2027-06-28T00:00:00Z"},
+      },
+    };
+    await route.fulfill({response, json:payload});
+  });
+  await page.locator("[data-shell-screen='events']").click();
+  const card = page.locator(".activity-tile.activity-storm");
+  const button = card.getByRole("button", {name:"Etkinliğe Katıl"});
+  const date = card.locator(".activity-schedule-window");
+  await expect(card).toHaveAttribute("data-activity-state", "active");
+  await expect(button).toBeEnabled();
+  await expect(date).toContainText(/19.*26/);
+  await expect(card).toHaveAttribute("data-activity-state", "closed", {timeout:12_000});
+  await expect(button).toBeDisabled();
+  await expect(date).toContainText(/28.*5/);
+  expect(reads).toBeGreaterThanOrEqual(2);
 });

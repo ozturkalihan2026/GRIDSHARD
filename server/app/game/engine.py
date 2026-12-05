@@ -368,20 +368,27 @@ class BattleEngine:
             self.state.match_type == current_storm.MATCH_TYPE
             and current_storm.bonus_due(self.state.elapsed_ms + TICK_MS)
         )
+        storm_grants = {}
         for player in self.state.players.values():
             if player.circuit_credits >= self.circuit_credit_config.maximum_current:
                 player.current_regen_remainder_ms = 0
+                if storm_bonus:
+                    storm_grants[player.player_id] = 0
                 continue
             player.current_regen_remainder_ms += TICK_MS
             interval = self._current_regen_interval_ms(player.player_id)
             amount, player.current_regen_remainder_ms = divmod(player.current_regen_remainder_ms, interval)
             granted = min(amount + storm_bonus, self.circuit_credit_config.maximum_current - player.circuit_credits)
+            if storm_bonus:
+                storm_grants[player.player_id] = granted - min(amount, granted)
             player.circuit_credits += granted
             player.total_circuit_credits_earned += granted
             # Reaching the cap discards both combat banks.
             if player.circuit_credits>=self.circuit_credit_config.maximum_current:
                 from .pressure_current import clear_combat_progress
                 clear_combat_progress(player)
+        if storm_bonus:
+            self._emit("current_storm_pulse", {"grants": storm_grants})
 
     def _current_regen_interval_ms(self, player_id: str) -> int:
         """Akım yenilenme aralığı; Akım Desteği metası üretimi hızlandırır."""
@@ -841,6 +848,13 @@ class BattleEngine:
             key=lambda item: (item.y, item.x),
         )
 
+    def _deployment_position(self, player_id, module, candidates):
+        return automatic_deployment_position(
+            battle_id=self.state.battle_id, player_id=player_id,
+            definition_id=module.definition.id, instance_id=module.instance_id,
+            tick=self.state.tick, candidates=candidates,
+        )
+
     def _cmd_deploy_module(self, player_id: str, payload: dict) -> None:
         """Create a fresh deck-card instance and place it server-authoritatively."""
         self._ensure_active_capacity_for_new_module(player_id)
@@ -868,11 +882,7 @@ class BattleEngine:
                 "Bu kart için uygun ve boş bir hücre bulunamadı."
             )
 
-        position = automatic_deployment_position(
-            battle_id=self.state.battle_id, player_id=player_id,
-            definition_id=definition_id, instance_id=instance_id,
-            tick=self.state.tick, candidates=candidates,
-        )
+        position = self._deployment_position(player_id, module, candidates)
         try:
             self._spend_circuit_credits(
                 player_id,

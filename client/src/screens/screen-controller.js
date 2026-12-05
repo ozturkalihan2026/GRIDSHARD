@@ -9,6 +9,12 @@
     events: "Etkinlik",
     "weekly-event": "Haftalık Etkinlik",
     "team-event": "Takım Etkinliği",
+    "activity-mirror-circuit": "Ayna Devre",
+    "activity-current-storm": "Akım Fırtınası",
+    "activity-random-deck": "Rastgele Deste",
+    "activity-expedition": "Devre Seferi",
+    "activity-gate-defense": "Kapı Savunması",
+    "activity-team-supply": "Takım İkmali",
     play: "Oyna",
     profile: "Profil",
     avatar: "Avatar",
@@ -32,7 +38,7 @@
       const current = this.router.currentScreen;
       const shellCurrent = ["avatar", "daily", "daily-rewards", "daily-missions", "rewards", "statistics"].includes(current)
         ? "profile"
-        : ["weekly-event", "team-event"].includes(current)
+        : (["weekly-event", "team-event"].includes(current) || current.startsWith("activity-"))
           ? "events"
           : current;
       this.document.body.dataset.appScreen = current;

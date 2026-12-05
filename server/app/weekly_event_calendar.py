@@ -4,12 +4,13 @@ from pathlib import Path
 import json
 import re
 
-from .competition_control import released_season_content
+from .competition_control import configured_start, launch_status, released_season_content
 from .game.current_storm import MATCH_TYPE as STORM
 from .liveops_calendar import load_calendar, utc
 from .liveops_control import paused
 
-EVENT_IDS = {'random_deck_event': 'random-deck', 'pve_expedition': 'circuit-expedition', STORM: 'current-storm'}
+EVENT_IDS = {'random_deck_event': 'random-deck', 'pve_expedition': 'circuit-expedition',
+             STORM: 'current-storm', 'mirror_circuit': 'mirror-circuit', 'gate_defense': 'gate-defense'}
 PATH = Path(__file__).resolve().parents[1] / 'data/weekly_events_v1.json'
 WEEK = timedelta(days=7)
 
@@ -21,7 +22,7 @@ def load_slots(document):
     for row in document['windows']:
         season, week, identity, status = row['season'], row['week'], row['event'], row['status']
         key = season, week
-        if (type(season) is not int or season < 2 or type(week) is not int or not 1 <= week <= 4
+        if (type(season) is not int or season < 1 or type(week) is not int or not 1 <= week <= 4
                 or not isinstance(identity, str) or not re.fullmatch(r'[a-z][a-z0-9-]{1,62}', identity)
                 or status not in {'ready', 'planned'} or key in slots
                 or (status == 'ready' and identity not in EVENT_IDS.values())):
@@ -30,7 +31,21 @@ def load_slots(document):
     return slots
 
 
-SLOTS = load_slots(json.loads(PATH.read_text(encoding='utf-8')))
+def load_season_windows(document):
+    windows = {}
+    for row in document.get('season_windows', []):
+        season, event_id, status = row['season'], row['event'], row['status']
+        key = season, event_id
+        if (type(season) is not int or season < 2 or event_id != 'team-supply'
+                or status not in {'ready', 'planned'} or key in windows):
+            raise ValueError('Invalid or conflicting season-wide event window')
+        windows[key] = status
+    return windows
+
+
+DOCUMENT = json.loads(PATH.read_text(encoding='utf-8'))
+SLOTS = load_slots(DOCUMENT)
+SEASON_WINDOWS = load_season_windows(DOCUMENT)
 
 
 def open_now(kind, moment, *, local_window=None):
@@ -47,27 +62,73 @@ def current_period(kind, moment):
     expected = EVENT_IDS.get(kind)
     if expected is None:
         return None
-    for period in load_calendar().periods.values():
+    return active_activity_period(expected, moment)
+
+
+def activity_periods():
+    from .first_season_profile import PROFILE
+
+    followups = tuple(load_calendar().periods.values())
+    if PROFILE['status'] != 'published':
+        return followups
+    start = utc(PROFILE['starts_at'])
+    first = {'id': PROFILE['season_id'], 'season_number': 1, 'status': PROFILE['status'],
+             'starts_at': PROFILE['starts_at'], 'ends_at': (start + 4 * WEEK).isoformat()}
+    return (first, *followups)
+
+
+def _period_content_released(period, moment):
+    if period['season_number'] != 1:
+        return released_season_content(period['id'], moment)
+    start = utc(period['starts_at'])
+    return configured_start() == start and start <= moment and launch_status(start)['active']
+
+
+def activity_occurrences(event_id, periods):
+    for period in periods:
         if period['status'] != 'published':
             continue
         start, end = utc(period['starts_at']), utc(period['ends_at'])
-        if start <= moment < end:
-            week = (moment - start) // WEEK + 1
-            if (SLOTS.get((period['season_number'], week)) == (expected, 'ready')
-                    and released_season_content(period['id'], moment)):
-                return period
-            break
-    return None
+        number = period['season_number']
+        season_status = SEASON_WINDOWS.get((number, event_id))
+        if season_status:
+            yield period, start, end, season_status
+        for week in range(1, 5):
+            slot = SLOTS.get((number, week))
+            if slot and slot[0] == event_id:
+                window_start = start + (week - 1) * WEEK
+                if window_start < end:
+                    yield period, window_start, min(window_start + WEEK, end), slot[1]
+
+
+def active_activity_period(event_id, moment):
+    occurrences = activity_occurrences(event_id, activity_periods())
+    return next((period for period, start, end, status in occurrences
+                 if status == 'ready' and start <= moment < end
+                 and _period_content_released(period, moment)), None)
+
+
+def activity_window(event_id, moment, periods, *, active):
+    """Return the active or next dated occurrence without opening an unready slot."""
+    windows = [(start, end, status) for _, start, end, status in activity_occurrences(event_id, periods)]
+    current = next(((start, end, status) for start, end, status in windows if start <= moment < end), None)
+    upcoming = min(((start, end, status) for start, end, status in windows if start > moment), default=None)
+    window = (current or upcoming) if active else (
+        current if current and current[2] == 'planned' else upcoming or current
+    )
+    return {
+        'active': active,
+        'starts_at': window[0].isoformat() if window else None,
+        'ends_at': window[1].isoformat() if window else None,
+        'planned': bool(window and window[2] == 'planned'),
+        'refresh_at': (current[1] if current else upcoming[0]).isoformat() if current or upcoming else None,
+    }
 
 
 def introduced(kind, moment):
     numbers = [season for (season, _), slot in SLOTS.items() if slot == (EVENT_IDS.get(kind), 'ready')]
     if not numbers:
         return False
-    first = min(numbers)
-    for period in load_calendar().periods.values():
-        if period['season_number'] == first:
-            if period['status'] == 'retired':
-                return utc(period['ends_at']) <= moment
-            return released_season_content(period['id'], moment)
-    return False
+    return any((period['status'] == 'retired' and utc(period['ends_at']) <= moment)
+               or (period['status'] == 'published' and _period_content_released(period, moment))
+               for period in activity_periods() if period['season_number'] in numbers)

@@ -30,6 +30,11 @@
       "season_offset": 4,
       "status": "planned",
       "modules": [{"id": "recovery_beacon", "name_tr": "Toparlanma Feneri", "category": "taktik", "job": "Bir dost yok olduğunda tek bir yaralı dostu onarır.", "feedback": "Yıkılan modülden yaralı dosta giden tek onarım darbesi.", "counterplay": "Dost kaybı olmadan etkisizdir; korunarak uzun süre ayakta tutulan devrelere karşı fırsatı azdır.", "arena_unlock": 9}]
+    },
+    {
+      "season_offset": 5,
+      "status": "planned",
+      "modules": [{"id": "threshold_shield", "name_tr": "Eşik Siperi", "category": "savunma", "job": "Hayatta kaldığı ilk yarı CAN eşiği geçişinde kendine dört saniyelik kalkan verir.", "feedback": "Dört saniyelik sarı kalkan halkası ve özgün kapanma sesi.", "counterplay": "Öldürücü vuruş ve eşiği geçerken uygulanan EMP kalkanı önler.", "arena_unlock": 10, "acquisition": {"kind": "arena_peak", "starting_level": 1, "permanent": true, "circuit_credits_cost": 0, "flux_cost": 0}}]
     }
   ]
 }

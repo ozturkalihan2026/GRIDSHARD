@@ -1,6 +1,7 @@
 const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
-const pairs=Object.fromEntries(['magnetic_bridge','copper_weave','broken_ring','reactor_shutter','prism_cradle','turbine_gear'].map(key=>[key,[key+'_frame',key+'_background']]));
+const pairs=Object.fromEntries(['magnetic_bridge','copper_weave','broken_ring','reactor_shutter','prism_cradle','turbine_gear',
+  'mirror_hinge','quartz_iris','signal_bridge'].map(key=>[key,[key+'_frame',key+'_background']]));
 test.beforeEach(async({page})=>{
   test.skip(process.env.GRIDSHARD_E2E_SEASON_COSMETICS!=='1','Isolated owned season art fixture only');
   await page.addInitScript(()=>localStorage.setItem('gridshard.tutorial.v1','complete'));
@@ -79,19 +80,26 @@ test('random deck event starts real combat and keeps owned deck practice', async
   test.skip(process.env.GRIDSHARD_E2E_RANDOM_DECK !== '1', 'Isolated S3 clock fixture only');
   await page.goto('/?e2e=1');
   await waitForParticipantReady(page,60000);
-  await navigate(page,'events');
+  async function openRandomDeck() {
+    await navigate(page,'events');
+    await expect(page.locator('button[data-open-screen="activity-random-deck"]')).toBeEnabled();
+    await navigate(page,'activity-random-deck');
+  }
+  await openRandomDeck();
+  const detail = page.locator('[data-screen-panel="activity-random-deck"]');
   const card = page.locator('#s3-activity-card');
   await expect(card).toBeVisible();
   for (const [width, lang] of [[320,'tr'],[393,'en']]) {
     await page.setViewportSize({width,height:852});
     await page.evaluate(language=>GridshardI18n.apply(language), lang);
     await navigate(page,'modules');
-    await navigate(page,'events');
-    await expect(card.locator('[data-activity="title"]')).toHaveText(lang==='tr'?'Rastgele Deste':'Random Deck');
+    await openRandomDeck();
+    await expect(detail.getByRole('heading', {name:lang==='tr'?'Rastgele Deste':'Random Deck'})).toBeVisible();
     expect(await card.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
   }
   await expect(card).not.toContainText('Shield Window');
-  await expect(card.locator('[data-activity="reward"]')).toContainText('20 Circuit Credits and 2 Flux');
+  await expect(card.locator('[data-activity="reward"] [data-token="credit"]')).toBeVisible();
+  await expect(card.locator('[data-activity="reward"] [data-token="flux"]')).toBeVisible();
   const started = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions') && response.request().method()==='POST');
   await card.getByRole('button',{name:'Battle with a random deck'}).click();
   const battle = await started;
@@ -123,7 +131,7 @@ test('random deck event starts real combat and keeps owned deck practice', async
       .some(unit => unit.status === 'active' && unit.hp < unit.max_hp);
   }, {sessionId, playerId:setup.player_id}), {timeout:15_000}).toBe(true);
 
-  await navigate(page,'events');
+  await openRandomDeck();
   await expect(card).toBeVisible();
   const lab = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions') && response.request().method()==='POST');
   await card.getByRole('button',{name:'Practice deck without rewards'}).click();

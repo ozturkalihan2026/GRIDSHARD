@@ -54,7 +54,7 @@ def test_only_first_authoritative_win_gets_persisted_daily_reward():
     match.battle_id = event.SESSION_PREFIX + '2027-01-25_two'
     assert event.settle(profile, match, fail) is None
     assert (profile.circuit_credits, profile.flux_shards, profile.rating, profile.season_xp) == (
-        opening_balance[0] + 20, opening_balance[1] + 2, *opening_balance[2:])
+        opening_balance[0] + 30, opening_balance[1] + 3, *opening_balance[2:])
 
 
 def test_real_session_draws_server_deck_and_leaves_ranked_progression_out(monkeypatch):

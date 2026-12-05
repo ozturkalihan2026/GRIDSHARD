@@ -254,12 +254,53 @@ def storm_latch_background():
         + path('M0 211H96L118 230H522L544 211H640V240H0Z','url(#iron)'),True)
 
 
+def mirror_hinge_frame():
+    return svg(path('M8 20H45L53 30L29 39L18 57H8Z M120 20H83L75 30L99 39L110 57H120Z','url(#iron)')
+        + path('M9 64L25 54L32 62L25 82L42 107L63 119L53 125L23 111L9 88Z M119 64L103 54L96 62L103 82L86 107L65 119L75 125L105 111L119 88Z','url(#enamel)')
+        + path('M52 19L64 11L76 19L64 28Z M55 109L64 104L73 109L64 115Z','#bdc8fd') + rivet(20,35) + rivet(108,35))
+
+
+def mirror_hinge_background():
+    return svg('<rect width="640" height="240" rx="19" fill="url(#ground)"/>'
+        + path('M0 8L153 36L216 104L163 132L81 88L0 73Z M640 8L487 36L424 104L477 132L559 88L640 73Z','url(#iron)')
+        + path('M0 152L119 138L186 167L218 223H0Z M640 152L521 138L454 167L422 223H640Z','url(#enamel)')
+        + path('M230 192L320 130L410 192L320 228Z','none','#8f9cd7',6),True)
+
+
+def quartz_iris_frame():
+    return svg(path('M32 7L63 2L99 9L117 31L105 39L89 22L64 18L39 23L21 46L10 38Z','url(#slate)')
+        + path('M16 53L31 41L38 47L28 60L23 84L44 113L36 125L14 104L7 78Z M112 51L98 41L90 49L104 62L108 83L85 113L92 125L114 105L122 78Z','url(#copper)')
+        + path('M43 111L57 98L65 102L72 98L85 111L75 125H50Z','url(#iron)') + rivet(38,17) + rivet(94,19))
+
+
+def quartz_iris_background():
+    return svg('<rect width="640" height="240" rx="19" fill="url(#ground)"/>'
+        + path('M0 23H99L155 54L122 103L50 130L0 112Z M640 23H541L485 54L518 103L590 130L640 112Z','url(#copper)')
+        + path('M0 139L82 143L146 177L204 184L247 218H0Z M640 139L558 143L494 177L436 184L393 218H640Z','url(#slate)')
+        + path('M73 200L91 170L112 185L129 213L113 229H88Z M567 200L549 170L528 185L511 213L527 229H552Z','#e3aeb3'),True)
+
+
+def signal_bridge_frame():
+    return svg(path('M4 92L17 94L23 111H105L111 94L124 92L122 116L113 125H15L6 116Z','url(#slate)')
+        + path('M7 26L22 14H44L48 26L29 33L27 79L15 89L9 69Z M121 26L106 14H84L80 26L99 33L101 79L113 89L119 69Z','url(#gold)')
+        + path('M43 13L55 6H74L86 13L77 23H51Z M35 105L42 96H86L93 105Z','url(#iron)')
+        + path('M19 40V66 M109 40V66','none','#b5ed9c',5) + rivet(51,117) + rivet(77,117))
+
+
+def signal_bridge_background():
+    return svg('<rect width="640" height="240" rx="19" fill="url(#ground)"/>'
+        + path('M0 215H84L122 177H183L216 216H424L457 177H518L556 215H640V240H0Z','url(#iron)')
+        + path('M28 161V63L53 38H119L149 68V100L119 124H75V164Z M612 161V63L587 38H521L491 68V100L521 124H565V164Z','url(#gold)')
+        + path('M48 148V87L76 59H109 M592 148V87L564 59H531 M138 212H196 M444 212H502','none','#b5ed9c',8),True)
+
+
 ART = {f.__name__: f for f in (magnetic_bridge_frame, magnetic_bridge_background,
     copper_weave_frame, copper_weave_background, broken_ring_frame, broken_ring_background,
     reactor_shutter_frame, reactor_shutter_background, prism_cradle_frame, prism_cradle_background,
     turbine_gear_frame, turbine_gear_background, ceramic_bastion_frame, ceramic_bastion_background,
     cable_arch_frame, cable_arch_background, crystal_clamp_frame, crystal_clamp_background,
-    relay_crown_frame, relay_crown_background, coil_spine_frame, coil_spine_background, storm_latch_frame, storm_latch_background)}
+    relay_crown_frame, relay_crown_background, coil_spine_frame, coil_spine_background, storm_latch_frame, storm_latch_background,
+    mirror_hinge_frame, mirror_hinge_background, quartz_iris_frame, quartz_iris_background, signal_bridge_frame, signal_bridge_background)}
 
 
 def main():

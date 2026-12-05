@@ -2193,7 +2193,6 @@ body[data-app-screen="rewards"] .season-reward-card > .season-reward-prize {
   .daily-meta-wheel.is-spinning,
   .daily-meta-wheel.is-spinning .daily-meta-wheel-labels span > b { transition:none; }
 }
-.event-directory { margin-top:10px;display:grid;gap:9px; }
 .s3-activity-card {
   margin-top: 10px;
   padding: 14px;
@@ -2226,12 +2225,6 @@ body[data-app-screen="rewards"] .season-reward-card > .season-reward-prize {
 .expedition-reward-option { padding:5px 8px; border:1px solid #557f9c; border-radius:7px; background:#163751; color:#eefbff; font-size:.75rem; font-weight:700; }
 .expedition-reward-option[aria-pressed="true"] { background:#1d5059; }
 .expedition-rewards button[aria-pressed="true"] { outline:2px solid #85e4d4; outline-offset:-2px; }
-.event-directory button { position:relative;min-height:88px;padding:13px 42px 13px 14px;display:grid;align-content:center;gap:5px;border:1px solid rgba(79,196,202,.34);border-radius:14px;color:#f4f9ff;background:linear-gradient(135deg,#153c58,#091b31);text-align:left;box-shadow:inset 0 1px rgba(255,255,255,.04); }
-.event-directory button:hover,.event-directory button:focus-visible { border-color:#69e6d4;background:linear-gradient(135deg,#194760,#0c253b); }
-.event-directory button > span { color:#62ead8;font:800 .46rem var(--gs-font-display);letter-spacing:.1em; }
-.event-directory button > strong { padding-inline:3px;color:#f7fbff;font:900 .78rem var(--gs-font-display); }
-.event-directory button > small { color:#9eb3c6;font-size:.47rem; }
-.event-directory button > i { position:absolute;right:15px;top:50%;color:#ffe079;font:900 1.1rem var(--gs-font-display);transform:translateY(-50%); }
 .event-detail-screen { height:100%;padding:0 0 84px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden; }
 .event-detail-screen[hidden] { display:none; }
 .event-detail-header { padding:12px;display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:10px;border-bottom:1px solid rgba(88,221,213,.22);background:linear-gradient(180deg,#123a59,#0a2139); }
@@ -8977,30 +8970,6 @@ body[data-graphics="dusuk"] .cost-chip-icon.is-token { filter:none !important; }
   background:var(--gs3-slab) !important;
   box-shadow:var(--gs3-slab-shadow) !important;
 }
-.event-directory { gap:16px !important;margin-top:16px !important; }
-.event-directory button {
-  border:1.5px solid #ffd45e !important;
-  border-radius:12px !important;
-  background:var(--gs3-slab) !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(3,10,24,.3),0 0 0 1px var(--gs3-ink),0 2px 0 1px #a5660a,0 6px 14px rgba(1,8,22,.3) !important;
-  transition:transform .08s ease;
-}
-.event-directory button:nth-child(2) { border-color:#ff9bd4 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.15),inset 0 -1px 0 rgba(3,10,24,.3),0 0 0 1px var(--gs3-ink),0 2px 0 1px #8f2468,0 6px 14px rgba(1,8,22,.3) !important; }
-.event-directory button:active { transform:translateY(3px); }
-.event-directory button > strong { color:#ffffff !important;text-shadow:0 1px 0 rgba(3,10,24,.5); }
-.event-directory button > small { color:#cfe3f5 !important;font-size:.54rem !important; }
-.event-directory button > i {
-  width:30px;
-  height:30px;
-  display:grid;
-  place-items:center;
-  right:11px !important;
-  border-radius:8px;
-  color:#4a2504 !important;
-  background:linear-gradient(180deg,#fbd26f,#f0ad35);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.31),0 0 0 1px var(--gs3-ink),0 2px 0 1px #a85e0a;
-  font-style:normal;
-}
 
 /* --- Profil -------------------------------------------------------------------------- */
 .profile-summary-panel > .profile-identity-card {
@@ -10373,7 +10342,6 @@ body[data-app-screen="menu"] #home-active-deck .unified-module-tile {
 .shop-chest-action .cost-chip > b { font-size:.6rem !important; }
 .paid-product-card strong { font-size:.6rem !important; }
 #daily-meta-name { font-size:.9rem !important; }
-.event-directory > button > strong { font-size:.66rem !important; }
 .season-zero-progress-summary .season-track-label,
 #season-tier-label { font-size:.8rem !important; }
 .season-zero-progress-summary .season-progress-meta small { font-size:.6rem !important; }
@@ -10639,7 +10607,7 @@ body:not([data-app-screen="play"]) .friends-hero h3,
   letter-spacing:.01em !important;
   text-shadow:none !important;
 }
-body:not([data-app-screen="play"]) :is(.daily-refresh-copy,.friends-hero > small,.event-directory button > small),
+body:not([data-app-screen="play"]) :is(.daily-refresh-copy,.friends-hero > small),
 .shop-screen .shop-section > .mobile-section-heading > small,
 .shop-screen #shop-action-status,
 .shop-screen .paid-product-card small,
@@ -10734,7 +10702,6 @@ body:not([data-app-screen="play"]) :is(.daily-refresh-copy,.friends-hero > small
 .reward-inbox-dialog .reward-inbox-card { box-shadow:var(--gs-polish-shadow) !important; }
 body:not([data-app-screen="play"]) .dropdown-menu > button.has-ui-icon,
 body:not([data-app-screen="play"]) .reward-back-link,
-body:not([data-app-screen="play"]) .event-directory > button > strong,
 body:not([data-app-screen="play"]) .settings-summary-panel :is(label,button:not(.account-player-id)),
 body:not([data-app-screen="play"]) .reward-inbox-tabs button {
   font-size:var(--gs-polish-copy) !important;
@@ -10817,7 +10784,7 @@ body:not([data-app-screen="play"]) .reward-inbox-tabs button {
 .core-detail-dialog .core-detail-art.is-emblem::before { opacity:.16; }
 #module-detail-dialog .module-detail-art.has-module-emblem .module-emblem,
 .core-detail-dialog .core-detail-art.is-emblem .core-emblem-set { filter:none !important; }
-body:not([data-app-screen="play"]) :is(.collection-module-tile,.core-collection-tile,.events-hero,.event-directory button,.rewards-hub-links button,.profile-identity-card) {
+body:not([data-app-screen="play"]) :is(.collection-module-tile,.core-collection-tile,.events-hero,.rewards-hub-links button,.profile-identity-card) {
   box-shadow:var(--gs-polish-shadow) !important;
   border-width:1px !important;
 }
@@ -11118,21 +11085,16 @@ body:not([data-app-screen="play"]) :is(#main-menu-panel,.mobile-hub-screen,#team
     var(--gs-pattern-circuit),
     linear-gradient(180deg,#0d2845,#091c34 58%,#061226) !important;
 }
-/* Tournament emblems stay prominent; daily gameplay conditions are a separate well. */
-#events-screen .event-directory button {
-  position:relative;
-  display:grid !important;
-  grid-template-columns:clamp(60px,16vw,82px) minmax(0,1fr) !important;
-  column-gap:14px !important;
-  row-gap:6px !important;
-  align-content:center;
-  min-height:126px !important;
-  padding:16px 46px 16px 16px !important;
-  border-width:1.5px !important;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 0 0 1px #040e20,0 3px 0 #071529 !important;
+#events-screen .event-directory-heading {
+  margin:24px 2px 0;
+  color:#e1ecf6;
+  font:800 .65rem/1.4 var(--gs-font-display);
+  letter-spacing:.08em;
+  text-transform:uppercase;
 }
+
 #events-screen .daily-meta-card {
-  display:grid !important;
+  display:grid;
   grid-template-columns:38px minmax(0,1fr);
   gap:5px 12px;
   min-height:0;
@@ -11142,10 +11104,10 @@ body:not([data-app-screen="play"]) :is(#main-menu-panel,.mobile-hub-screen,#team
   border-radius:10px;
   background:#081b2e;
   box-shadow:inset 0 0 0 1px rgba(127,171,199,.18);
+  text-align:start;
 }
+#events-screen .daily-meta-card > :not(.event-hub-emblem) { margin:0; grid-column:2; }
 #events-screen .daily-meta-card > h2 {
-  grid-column:2;
-  margin:0;
   color:#9bb9ce;
   font:700 .55rem/1.3 var(--gs-font-display);
   letter-spacing:.08em;
@@ -11154,35 +11116,286 @@ body:not([data-app-screen="play"]) :is(#main-menu-panel,.mobile-hub-screen,#team
 #events-screen .daily-meta-card > strong { font:800 .8rem/1.3 var(--gs-font-display); }
 #events-screen .daily-meta-card > .event-hub-emblem { grid-row:1 / span 4; }
 #events-screen .daily-meta-effect { font-size:.5rem; padding:4px 8px; }
-#events-screen .event-directory-heading {
-  margin:24px 2px 0;
-  color:#e1ecf6;
-  font:800 .65rem/1.4 var(--gs-font-display);
-  letter-spacing:.08em;
-  text-transform:uppercase;
+#event-action-status:empty { display:none; }
+
+.activity-directory,
+.event-directory {
+  display:grid;
+  gap:12px;
+  margin-top:10px;
 }
-#events-screen .event-directory { margin-top:10px !important; }
-#events-screen .event-directory button[data-open-screen="weekly-event"] {
+.activity-mirror {
+  --activity-accent:#dcb4ff;
+  --activity-fill:#3d275f;
+  --activity-art:url("../assets/ui/modules-physical-v3/buffer_shield.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/mirror_hinge_background.svg");
+}
+.activity-storm {
+  --activity-accent:#9cd7ff;
+  --activity-fill:#1a4a7a;
+  --activity-art:url("../assets/ui/modules-physical-v3/speed_relay.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/storm_latch_background.svg");
+}
+.activity-random {
+  --activity-accent:#ffb9d4;
+  --activity-fill:#612d51;
+  --activity-art:url("../assets/ui/dock-casual-v1/cards.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/quartz_iris_background.svg");
+}
+.activity-expedition {
+  --activity-accent:#89e9c5;
+  --activity-fill:#1b554d;
+  --activity-art:url("../assets/ui/modules-physical-v3/shield_breaker.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/signal_bridge_background.svg");
+}
+.activity-gate {
+  --activity-accent:#ffb08d;
+  --activity-fill:#6c3a31;
+  --activity-art:url("../assets/ui/modules-physical-v3/last_bastion.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/cable_arch_background.svg");
+}
+.activity-supply {
+  --activity-accent:#acde9f;
+  --activity-fill:#32513e;
+  --activity-art:url("../assets/ui/dock-casual-v1/team.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/ceramic_bastion_background.svg");
+}
+.tournament-weekly {
+  --activity-accent:#fcd37b;
+  --activity-fill:#4e3c27;
+  --activity-pattern:url("../assets/ui/event-circuit-podium.svg");
+}
+.tournament-team {
+  --activity-accent:#dbbbff;
+  --activity-fill:#493568;
+  --activity-pattern:url("../assets/ui/event-team-banners.svg");
+}
+.activity-tile,
+.activity-hero {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  align-content:center;
+  gap:10px;
+  padding:14px 36% 14px 16px;
+  overflow:hidden;
+  border:1px solid var(--activity-accent);
+  border-radius:14px;
   background:
-    radial-gradient(ellipse at 9% 30%,rgba(255,205,92,.18),transparent 64%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='%23ffdc84' stroke-opacity='.055' stroke-width='1.4'%3E%3Cpath d='M132 14h24v22h24v48h-24v22h-24M108 14h24M108 36h48M108 84h48M108 106h24M180 60h36'/%3E%3Ccircle cx='218' cy='60' r='8'/%3E%3C/g%3E%3C/svg%3E") right center / auto 100% no-repeat,
-    linear-gradient(120deg,#25435b,#183550 60%,#122a43) !important;
+    linear-gradient(90deg,#08182a 6%,#101e32 41%,transparent 78%),
+    var(--activity-pattern) center right / cover no-repeat,
+    var(--activity-fill);
+  box-shadow:inset 0 1px 0 #ffffff16,0 3px 0 #071729;
+  text-align:start;
 }
-#events-screen .event-directory button[data-open-screen="team-event"] {
-  background:
-    radial-gradient(ellipse at 9% 30%,rgba(185,126,245,.19),transparent 64%),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='120' viewBox='0 0 240 120'%3E%3Cg fill='none' stroke='%23d3b2ff' stroke-opacity='.055' stroke-width='1.4'%3E%3Cpath d='M155 12h52v58l-26 34-26-34ZM165 22h32v45l-16 23-16-23Z'/%3E%3Cpath d='m140 30-15 30 15 30m81-60 15 30-15 30'/%3E%3C/g%3E%3C/svg%3E") right center / auto 100% no-repeat,
-    linear-gradient(120deg,#303953,#20314f 60%,#18283f) !important;
+.activity-tile::before,
+.activity-hero::before {
+  position:absolute;
+  z-index:-1;
+  inset:0 0 0 57%;
+  background:radial-gradient(ellipse at center,var(--activity-fill),transparent 71%);
+  content:"";
 }
-#events-screen :is(.daily-meta-card,.event-directory button) > :is(strong,p,small,.daily-meta-effect) {
-  grid-column:2;
-  min-width:0;
-  margin:0 !important;
+.activity-tile::after,
+.activity-hero::after {
+  position:absolute;
+  z-index:-1;
+  inset:4px 3% 4px 64%;
+  background:var(--activity-art) center / contain no-repeat;
+  filter:drop-shadow(0 4px 7px #071322);
+  content:"";
+}
+.activity-tile { min-height:148px; }
+.activity-schedule {
+  display:grid;
+  justify-items:start;
+  gap:4px;
+  color:#d3e3f2;
+  font:700 .68rem/1.3 var(--gs-font-copy);
+}
+.activity-schedule > span:first-child:not(:empty) {
+  padding:2px 7px;
+  border:1px solid #49657b;
+  border-radius:12px;
+  background:#142a3e;
+  color:#c3d5e3;
+}
+.activity-tile[data-activity-state="active"] .activity-schedule > span:first-child {
+  border-color:#489d85;
+  background:#103c38;
+  color:#b2ffe2;
+}
+.activity-tile[data-activity-state="closed"] {
+  border-color:#566b83;
+}
+.activity-tile[data-activity-state="closed"]::after {
+  opacity:.52;
+  filter:grayscale(.62) drop-shadow(0 4px 7px #071322);
+}
+.activity-tile > button:disabled {
+  border-color:#516478;
+  background:#122637;
+  color:#a8bbcb;
+  cursor:default;
+}
+.activity-hero { min-height:142px; margin:0 0 14px; }
+.activity-tile h3,
+.activity-hero h2 {
+  margin:0;
+  color:#f4f8ff;
+  font:850 clamp(.91rem,4.4vw,1.25rem)/1.15 var(--gs-font-display);
   overflow-wrap:anywhere;
-  text-align:left;
+  text-shadow:0 2px 4px #071322;
 }
-#events-screen .event-directory button > strong { grid-row:1; }
-#events-screen .event-directory button > small { grid-row:2; }
+.activity-hero p {
+  margin:0;
+  color:#dae7f6;
+  font-size:.78rem;
+  line-height:1.4;
+  text-shadow:0 1px 3px #071322;
+}
+.activity-tile > button,
+.activity-screen .activity-back {
+  min-height:44px;
+  justify-self:start;
+  width:fit-content;
+  padding:0 12px;
+  border:1px solid var(--activity-accent);
+  border-radius:8px;
+  color:var(--activity-accent);
+  background:#0a1b2e;
+  font:800 .72rem/1.25 var(--gs-font-display);
+  cursor:pointer;
+}
+.activity-tile > button:hover:not(:disabled),
+.activity-screen .activity-back:hover {
+  background:#20364c;
+}
+.activity-tile > button:focus-visible,
+.activity-screen .activity-back:focus-visible {
+  outline:2px solid #fff;
+  outline-offset:3px;
+}
+.activity-screen .activity-back { margin-bottom:10px; }
+.activity-screen .activity-availability {
+  margin:12px 0;
+  color:#d3e4f6;
+  font-size:.8rem;
+}
+.activity-screen .activity-controls {
+  text-align:start;
+}
+.activity-screen .activity-controls p {
+  font-size:.78rem;
+  line-height:1.45;
+}
+.activity-screen .event-register-button { min-height:44px; }
+.event-reward-visuals {
+  display:inline-flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin-inline:3px;
+  vertical-align:middle;
+}
+.event-reward-item {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:2px 5px;
+  color:#f4f8ff;
+}
+:root body[data-app-screen] .event-reward-item > :is(.resource-symbol,.reward-preview-avatar,.reward-preview-honor,.reward-preview-swatch,.reward-preview-team-emblem,.reward-preview-team-frame,.reward-preview-team-color) {
+  width:30px;
+  height:30px;
+}
+.reward-preview-swatch > img { display:block; width:100%; height:100%; object-fit:cover; border-radius:inherit; }
+.event-reward-item > strong { font:800 .77rem/1 var(--gs-font-copy); white-space:nowrap; }
+.event-reward-choices {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(78px,100%),1fr));
+  gap:6px;
+}
+.expedition-rewards .event-reward-choice {
+  display:grid;
+  place-items:center;
+  gap:3px;
+  width:100%;
+  min-height:68px;
+  padding:6px 4px;
+  border:1px solid #557f9c;
+  border-radius:8px;
+  background:#122e48;
+  color:#eff8ff;
+  font:800 .68rem/1.2 var(--gs-font-copy);
+}
+.expedition-rewards .event-reward-choice:hover,
+.expedition-rewards .event-reward-choice[aria-pressed="true"] { background:#1f4e60; }
+:root body[data-app-screen] .event-reward-choice .event-reward-item > .resource-symbol {
+  width:40px;
+  height:40px;
+}
+.expedition-rewards [role="status"]:empty { display:none; }
+.team-supply-summary:not([hidden]) {
+  display:grid;
+  gap:8px;
+  min-width:0;
+  margin:0 0 12px;
+  padding:14px;
+  border:1px solid #408472;
+  border-radius:12px;
+  background:linear-gradient(135deg,#173e43,#10263a 70%);
+  color:#d7e9f4;
+  font:700 .82rem/1.35 var(--gs-font-copy);
+}
+.team-supply-summary :is(h3,p) { margin:0; }
+.team-supply-summary h3 { color:#c3ffe5; font:800 .89rem/1.3 var(--gs-font-display); }
+.team-supply-tally, .team-supply-reward {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+.team-supply-summary progress {
+  width:100%;
+  height:10px;
+  appearance:none;
+  overflow:hidden;
+  border:0;
+  border-radius:8px;
+  background:#091d2d;
+  accent-color:#79dbb5;
+}
+.team-supply-summary progress::-webkit-progress-bar { background:#091d2d; }
+.team-supply-summary progress::-webkit-progress-value { background:linear-gradient(90deg,#37a38f,#a5e58f); }
+.team-supply-summary progress::-moz-progress-bar { background:linear-gradient(90deg,#37a38f,#a5e58f); }
+.team-supply-summary .event-register-button { min-height:44px; justify-self:start; }
+.team-supply-summary .team-supply-claim { justify-self:stretch; }
+.team-supply-claimed { color:#a6efc2; }
+.team-supply-deck {
+  display:grid;
+  grid-template-columns:repeat(6, minmax(0,1fr));
+  gap:4px;
+  margin:6px 0 12px;
+  padding:0;
+  list-style:none;
+}
+.team-supply-deck > li {
+  min-width:0;
+  padding:3px 2px;
+  border:1px solid #547968;
+  border-radius:6px;
+  background:#0d2336;
+  color:#d6e8ed;
+  font-size:.48rem;
+  line-height:1.15;
+  text-align:center;
+  overflow-wrap:anywhere;
+}
+.team-supply-deck .module-emblem { width:100%; height:32px; object-fit:contain; }
+.team-supply-deck > li > span:last-child { display:block; }
 #events-screen .daily-meta-effect { justify-self:start; }
 .event-hub-emblem {
   --honor-color:#ffd45e;
@@ -11195,6 +11408,26 @@ body:not([data-app-screen="play"]) :is(#main-menu-panel,.mobile-hub-screen,#team
   pointer-events:none;
 }
 .event-hub-emblem > svg { display:block;width:100%;height:100%;overflow:visible; }
+.tournament-tile::after { content:none; }
+.tournament-tile > .event-hub-emblem {
+  position:absolute;
+  grid-area:auto;
+  z-index:-1;
+  inset-block:0;
+  inset-inline-end:3%;
+  width:31%;
+  min-width:55px;
+  height:100%;
+  display:grid;
+  place-items:center;
+  filter:drop-shadow(0 5px 7px #071322);
+}
+.tournament-tile > .event-hub-emblem > :is(img,svg) {
+  width:100%;
+  max-height:120px;
+  object-fit:contain;
+}
+.tournament-tile[data-activity-state="closed"] > .event-hub-emblem { opacity:.65; }
 .event-hub-emblem .eb-outline { stroke:#061226;stroke-width:1.7;stroke-linejoin:round; }
 .event-hub-emblem .eb-steel { fill:#8cacc7; }
 .event-hub-emblem .eb-dark { fill:#102b49; }
@@ -11339,8 +11572,8 @@ body:not([data-app-screen="play"]) #app-bottom-dock .menu-action .lobby-dock-ico
 body:not([data-app-screen="play"]) #app-bottom-dock .menu-action .lobby-dock-icon.dock-painted-emblem {
   display:block;
   flex:none;
-  width:36px !important;
-  height:36px !important;
+  width:40px !important;
+  height:40px !important;
   padding:0 !important;
   border:0;
   border-radius:0;
@@ -11351,8 +11584,7 @@ body:not([data-app-screen="play"]) #app-bottom-dock .menu-action .lobby-dock-ico
   pointer-events:none;
 }
 body:not([data-app-screen="play"]) #app-bottom-dock .menu-action.is-active .lobby-dock-icon.dock-painted-emblem {
-  width:40px !important;
-  height:40px !important;
+  animation:none;
 }
 
 /* Painted shop chests: fill the slot owned by shop-rewards-v6.css. */

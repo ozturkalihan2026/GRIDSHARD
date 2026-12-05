@@ -131,6 +131,9 @@ def main() -> None:
     if os.environ.get('GRIDSHARD_E2E_S5_ACCEPTANCE') == '1':
         from s5_browser_fixture import install
         install()
+    if os.environ.get('GRIDSHARD_E2E_S6_ACCEPTANCE') == '1':
+        from s6_browser_fixture import install
+        install()
     if os.environ.get('GRIDSHARD_E2E_GATE_DEFENSE') == '1':
         from gate_defense_browser_fixture import install
         install()

@@ -12,10 +12,10 @@ from .weekly_event_calendar import open_now
 SESSION_PREFIX = "local-ai-storm-"
 STATE_KEY = "current_storm_rewards"
 NODE = "first_win"
-REWARD = seal(identity="current_storm.first_win", revision=1, kind="choice", minimum_server_version="2.8.0",
+REWARD = seal(identity="current_storm.first_win", revision=2, kind="choice", minimum_server_version="2.8.0",
               payload={"options": [
-                  {"option_id": "credits", "contents": {"circuit_credits": 30}},
-                  {"option_id": "flux", "contents": {"flux_shards": 3}},
+                  {"option_id": "credits", "contents": {"circuit_credits": 45}},
+                  {"option_id": "flux", "contents": {"flux_shards": 5}},
               ]})
 
 
@@ -46,6 +46,11 @@ def _view(profile, day, item):
     receipt = item.get("receipt")
     return {"day": day, "options": record["definition_snapshot"]["payload"]["options"],
             "receipt": entitlements.validate_receipt(record, receipt) if receipt else None}
+
+def reward_for_battle(profile, battle_id):
+    day = admitted_day(battle_id)
+    item = _items(profile).get(day)
+    return _view(profile, day, item) if item and item["battle_id"] == battle_id else None
 
 
 def status(profile, now, *, preview=False):

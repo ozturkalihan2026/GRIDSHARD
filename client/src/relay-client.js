@@ -882,6 +882,12 @@
     EVENTS: "events",
     WEEKLY_EVENT: "weekly-event",
     TEAM_EVENT: "team-event",
+    ACTIVITY_MIRROR_CIRCUIT: "activity-mirror-circuit",
+    ACTIVITY_CURRENT_STORM: "activity-current-storm",
+    ACTIVITY_RANDOM_DECK: "activity-random-deck",
+    ACTIVITY_EXPEDITION: "activity-expedition",
+    ACTIVITY_GATE_DEFENSE: "activity-gate-defense",
+    ACTIVITY_TEAM_SUPPLY: "activity-team-supply",
     PLAY: "play",
     PROFILE: "profile",
     AVATAR: "avatar",
@@ -1844,6 +1850,7 @@
       battlePoolIds,
       initialModules,
       tutorial = false,
+      teamSupply = false,
     }) {
       if (
         !Array.isArray(battlePoolIds)
@@ -1905,6 +1912,7 @@
                 // İlk oyun deneyimi: yönetmenli ilk savaş isteği.
                 // tutorial_script: bu istemcinin tanıdığı sahne sürümü (Kalkan dersi).
                 ...(tutorial ? { tutorial: true, tutorial_script: 5 } : {}),
+                ...(teamSupply ? { team_supply: true } : {}),
               }),
             }
           );

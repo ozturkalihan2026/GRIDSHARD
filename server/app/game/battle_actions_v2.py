@@ -125,6 +125,9 @@ def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,i
         credit_received_damage(e,side,u,source_player_id,source_module_id,applied)
     e._emit('module_damaged',{'player_id':side,'module_id':uid,'damage':applied,'attempted_damage':amount,
         'hp':u.hp,'source_player_id':source_player_id,'source_module_id':source_module_id})
+    if applied and source_player_id in e.state.players and source_player_id != side and u.definition.id == 'threshold_shield':
+        from .threshold_shield import after_enemy_damage
+        after_enemy_damage(e, side, u, applied)
     if u.hp==0:
         position=u.position;u.status=ModuleStatus.DESTROYED
         debris=None

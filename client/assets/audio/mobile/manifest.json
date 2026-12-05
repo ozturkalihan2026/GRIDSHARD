@@ -389,6 +389,14 @@
       "m4a_bytes": 3736,
       "m4a_sha256": "b9c197e9adbb23d40153ff24088ae60d7dc1be208ca02adcd46de4b209ef6fcc"
     },
+    "candidates-v1/threshold_shield-close": {
+      "sha256": "4cbb4eeb7271db3e71013dc1f10abd3e5b59bf1b45bf65c38e9e03d2306f8ad9",
+      "wav_bytes": 14156,
+      "ogg_bytes": 5062,
+      "ogg_sha256": "6808f2813b51428370712d839520f8b867afc13b25749a07694377e75e263afc",
+      "m4a_bytes": 3238,
+      "m4a_sha256": "c1da05f80faad75d0e1ddd2a039234863fdd156aa0f46c7d1299982d0b12b4fd"
+    },
     "cooling_air": {
       "sha256": "823d49e85a5d3f3100ede2742a2cf58f4bb582fb5f3045d1296eb288fc693782",
       "wav_bytes": 20330,

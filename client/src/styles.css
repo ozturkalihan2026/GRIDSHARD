@@ -8660,3 +8660,91 @@ body[data-app-screen="play"]:not([data-local-status="battle"]):not([data-online-
   .app-bottom-dock .menu-action-title,
   .app-bottom-dock .lobby-dock-icon { transition:none !important; }
 }
+
+/* The preparation shell stays phone-width even in a wide desktop window. */
+body[data-app-screen="play"] #battle-pool-panel:not([hidden]) {
+  container:arena-setup / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:minmax(0,1fr) auto;
+  gap:8px;
+  overflow:hidden;
+  scrollbar-gutter:auto;
+}
+
+#battle-pool-panel .battle-pool-builder {
+  display:grid;
+  align-content:start;
+  align-items:start;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"deck" "catalog" "detail" "setup";
+  grid-auto-rows:max-content;
+  gap:8px;
+  margin:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+
+#battle-pool-panel .battle-pool-selected-panel { grid-area:deck; }
+#battle-pool-panel .battle-pool-catalog-panel { grid-area:catalog; }
+#battle-pool-panel .battle-pool-detail-panel { grid-area:detail; }
+#battle-pool-panel .initial-circuit-picker { grid-area:setup; }
+
+#battle-pool-panel :is(.battle-pool-selected-panel,.battle-pool-catalog-panel,.battle-pool-detail-panel,.initial-strategy-panel,.initial-preset-panel) {
+  max-height:none;
+  min-width:0;
+  padding:10px;
+  overflow:hidden;
+}
+
+#battle-pool-panel .initial-circuit-picker {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));
+  align-items:stretch;
+  margin:0;
+  padding:0;
+  gap:8px;
+  overflow:visible;
+}
+
+#battle-pool-panel .battle-pool-selected {
+  grid-template-columns:repeat(auto-fit,minmax(min(124px,100%),1fr));
+}
+
+#battle-pool-panel :is(.battle-pool-selected,.battle-pool-selection) {
+  display:grid;
+  flex:none;
+  height:auto;
+}
+
+#battle-pool-panel .battle-pool-selection {
+  max-height:clamp(210px,36dvh,360px);
+  overscroll-behavior:contain;
+}
+
+#battle-pool-panel .battle-pool-actions {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  grid-column:1;
+  grid-row:2;
+  position:static;
+  min-width:0;
+  padding:6px;
+}
+
+#battle-pool-panel #battle-pool-confirm {
+  width:min(100%,440px);
+  min-height:44px;
+}
+
+@container arena-setup (min-width:500px) {
+  #battle-pool-panel .battle-pool-builder {
+    grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);
+    grid-template-areas:"deck catalog" "detail catalog" "setup setup";
+  }
+
+  #battle-pool-panel .battle-pool-selection .pool-category-list {
+    grid-template-columns:minmax(0,1fr);
+  }
+}

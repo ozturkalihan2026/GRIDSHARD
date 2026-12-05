@@ -11,6 +11,7 @@ BASE_RATING_WINDOW = 100
 RATING_WINDOW_EXPANSION = 50
 EXPANSION_INTERVAL_SECONDS = 8
 MAX_RATING_WINDOW = 250
+TEAM_SUPPLY_MATCH_PREFIX = "local-ai-match-supply-"
 
 
 @dataclass(slots=True)
@@ -202,22 +203,25 @@ class MatchmakingService:
     def match_with_ai(
         self,
         player_id: str,
+        *,
+        team_supply: bool = False,
     ) -> MatchmakingPair:
         """Gateway bekleme penceresi sonunda aynı kademe AI rakibi oluşturur."""
-        if player_id not in self._queue:
-            existing = self.matched_pair_for(player_id)
-            if existing is not None:
-                return existing
+        existing = self.matched_pair_for(player_id)
+        if existing is not None:
+            return existing
+        if player_id not in self._queue and not team_supply:
             raise MatchmakingError(
                 "Oyuncu AI eşleştirmesi için kuyrukta değil."
             )
 
-        source = self._queue.pop(player_id)
-        match_id = f"local-ai-match-{uuid4().hex}"
+        self._queue.pop(player_id, None)
+        prefix = TEAM_SUPPLY_MATCH_PREFIX if team_supply else "local-ai-match-"
+        match_id = f"{prefix}{uuid4().hex}"
         ai_player_id = f"{match_id}-opponent"
         pair = MatchmakingPair(
             match_id=match_id,
-            player_a_id=source.player_id,
+            player_a_id=player_id,
             player_b_id=ai_player_id,
             rating_difference=0,
             matched_at=self.now_func(),
@@ -561,7 +565,7 @@ if existing_match_id then
 end
 
 local source_raw = redis.call('HGET', KEYS[2], player_id)
-if not source_raw then
+if not source_raw and ARGV[7] ~= '1' then
     return {'missing'}
 end
 
@@ -783,8 +787,9 @@ class RedisMatchmakingService:
             raise MatchmakingError("Oyuncu eşleştirme kuyruğunda değil.")
         return None
 
-    async def match_with_ai(self, player_id: str) -> MatchmakingPair:
-        match_id = f"local-ai-match-{uuid4().hex}"
+    async def match_with_ai(self, player_id: str, *, team_supply: bool = False) -> MatchmakingPair:
+        prefix = TEAM_SUPPLY_MATCH_PREFIX if team_supply else "local-ai-match-"
+        match_id = f"{prefix}{uuid4().hex}"
         result = await self._eval(
             _REDIS_MATCH_WITH_AI_LUA,
             player_id,
@@ -793,6 +798,7 @@ class RedisMatchmakingService:
             self.instance_id,
             self.websocket_base_url,
             self.match_ttl_ms,
+            '1' if team_supply else '0',
         )
         if result[0] == "matched":
             return self._pair_from_raw(result[1])

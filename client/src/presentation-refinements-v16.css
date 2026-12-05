@@ -122,27 +122,6 @@ body[data-graphics="dusuk"] .module-device-rig[data-destroyed="true"] .module-la
   :root body[data-app-screen] #daily-meta-card > strong { font-size:14px; }
   :root body[data-app-screen] #daily-meta-card > p { font-size:13px; line-height:1.25; }
 }
-/* Two text rows form one centred block. The old three-row emblem span left
-   an empty implicit row below the title and shifted the copy upwards. */
-:root body[data-app-screen] #events-screen .event-directory > button {
-  grid-template-columns:76px minmax(0,1fr) !important;
-  grid-template-rows:1fr 1fr; align-content:stretch;
-  min-height:112px !important; padding:14px 48px 14px 16px !important; row-gap:5px !important;
-}
-:root body[data-app-screen] #events-screen .event-directory > button > .event-hub-emblem { grid-row:1 / span 2; width:76px; height:76px; align-self:center; }
-:root body[data-app-screen] #events-screen .event-directory > button > strong { align-self:end; }
-:root body[data-app-screen] #events-screen .event-directory > button > small { align-self:start; }
-:root body[data-app-screen] #events-screen .event-directory > button[data-open-screen="weekly-event"] {
-  background:linear-gradient(90deg,#173955f5 0%,#183d58e0 48%,#15385255),url("../assets/ui/event-circuit-podium.svg") right center / auto 100% no-repeat,linear-gradient(120deg,#245371,#17324c) !important;
-}
-:root body[data-app-screen] #events-screen .event-directory > button[data-open-screen="team-event"] {
-  background:linear-gradient(90deg,#242f52f5 0%,#2a3454df 48%,#26314c55),url("../assets/ui/event-team-banners.svg") right center / auto 100% no-repeat,linear-gradient(120deg,#443e6a,#1e314e) !important;
-}
-@media(max-width:380px) {
-  :root body[data-app-screen] #events-screen .event-directory > button { grid-template-columns:60px minmax(0,1fr) !important; column-gap:10px !important; padding-left:10px !important; }
-  :root body[data-app-screen] #events-screen .event-directory > button > .event-hub-emblem { width:60px; height:64px; }
-}
-
 .team-trophy-select { position:relative; min-width:0; }
 :root body[data-app-screen] .team-trophy-select :is([role="combobox"],.team-trophy-option) {
   display:flex; align-items:center; gap:8px; width:100%; min-height:44px;
