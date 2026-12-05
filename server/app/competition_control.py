@@ -66,8 +66,7 @@ def launch_status(moment=None, *, team=False):
         ready = settled and content_ready(current, datetime.fromisoformat(followup['starts_at']))
         return {'active': ready, 'status': 'active' if ready else 'waiting_for_content',
                 'starts_at': starts_at, 'season_number': followup['season_number']}
-    # A finite launch is an explicit operations setting. After S1, remain in
-    # intermission until the operator prepares the separately approved S2.
+    # A future date may be visible while the next release awaits approval.
     cycles = int(os.environ.get('GRIDSHARD_SEASON_AUTO_CYCLES', '0'))
     if cycles < 0:
         raise ValueError('GRIDSHARD_SEASON_AUTO_CYCLES cannot be negative')
@@ -77,12 +76,8 @@ def launch_status(moment=None, *, team=False):
     if season and (cycles or is_reviewed_first) and current >= season + timedelta(days=28 * (1 if is_reviewed_first else cycles)):
         from .liveops_calendar import load_calendar
 
-        next_period = min((p for p in load_calendar().periods.values()
-                           if p['status'] == 'published' and datetime.fromisoformat(p['starts_at']) > current),
-                          key=lambda p: p['starts_at'], default=None)
-        next_start = next_period['team_starts_at' if team else 'starts_at'] if next_period else ''
         return {'active': False, 'status': 'waiting_for_content',
-                'starts_at': next_start,
+                'starts_at': load_calendar().upcoming_start(current),
                 'intermission': True}
     if active and season:
         from .first_season_profile import content_ready

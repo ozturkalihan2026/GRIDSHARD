@@ -1231,5 +1231,5 @@
       }
     }
   ],
-  "season_intermission_policy": "S1 sonrası 13, sonraki geçişlerde 7 gün sezon arası. Kapanış ödülleri hesaba işlendiğinde sunucu sıradaki sezonun Sistem mesajını gösterir. Sezon ve turnuvalar belirtilen tarihte, önceki ödül teslimi doğrulandıysa otomatik başlar. Tüm sınırlar Türkiye saatiyle 03.00."
+  "season_intermission_policy": "S1 sonrası 13 gün, S2–S5 kapanışları sonrası 7 gün, S6 sonrası 14 gün sezon arası. S6 21 Haziran 2027’de kapanır. S7, S6 ödül teslimi doğrulanıp S7 içeriği onaylandığında 5 Temmuz 2027’de açılır. Kapanış ödülleri hesaba işlendiğinde sunucu sıradaki sezonun Sistem mesajını gösterir. Tüm sınırlar Türkiye saatiyle 03.00."
 }

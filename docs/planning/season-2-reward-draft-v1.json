@@ -190,6 +190,66 @@
         "id": "broken_ring",
         "name_tr": "Kırık Halka",
         "name_en": "Broken Ring"
+      },
+      {
+        "id": "ceramic_bastion",
+        "name_tr": "Seramik Siper",
+        "name_en": "Ceramic Bastion"
+      },
+      {
+        "id": "cable_arch",
+        "name_tr": "Kablo Kemeri",
+        "name_en": "Cable Arch"
+      },
+      {
+        "id": "crystal_clamp",
+        "name_tr": "Kristal Kıskaç",
+        "name_en": "Crystal Clamp"
+      },
+      {
+        "id": "expedition_interlock",
+        "name_tr": "Sefer Halkası",
+        "name_en": "Expedition Interlock"
+      },
+      {
+        "id": "relay_crown",
+        "name_tr": "Röle Tacı",
+        "name_en": "Relay Crown"
+      },
+      {
+        "id": "coil_spine",
+        "name_tr": "Bobin Omurgası",
+        "name_en": "Coil Spine"
+      },
+      {
+        "id": "storm_latch",
+        "name_tr": "Fırtına Kilidi",
+        "name_en": "Storm Latch"
+      },
+      {
+        "id": "supply_ward",
+        "name_tr": "İkmal Kalkanı",
+        "name_en": "Supply Ward"
+      },
+      {
+        "id": "mirror_hinge",
+        "name_tr": "Ayna Menteşesi",
+        "name_en": "Mirror Hinge"
+      },
+      {
+        "id": "quartz_iris",
+        "name_tr": "Kuvars İrisi",
+        "name_en": "Quartz Iris"
+      },
+      {
+        "id": "signal_bridge",
+        "name_tr": "Sinyal Köprüsü",
+        "name_en": "Signal Bridge"
+      },
+      {
+        "id": "twin_trace",
+        "name_tr": "Çift İz",
+        "name_en": "Twin Trace"
       }
     ],
     "require_fresh_from": {
@@ -601,6 +661,585 @@
             "sha256": "3da695e49cb0f7a3665a8c12f68cbf444c6ecc75a78712914fe0d60932bb181d"
           }
         }
+      },
+      {
+        "id": "ceramic_bastion_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Seramik Siper Çerçevesi",
+        "name_en": "Ceramic Bastion Frame",
+        "theme": "ceramic_bastion",
+        "design_id": "ceramic_bastion_frame_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#c8e3ec",
+          "accent": "#203a51",
+          "pattern": "ceramic_bastion_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/ceramic_bastion_frame.svg",
+            "sha256": "c5cf39d7d7f2fc316db5dae72e769dad724df9217d4635745fe3b63e45df6596"
+          }
+        },
+        "planned_period": [
+          "season_road",
+          "gridshard_2027_03_15"
+        ]
+      },
+      {
+        "id": "ceramic_bastion_background",
+        "field": "profile_background_id",
+        "name_tr": "Seramik Siper Zemini",
+        "name_en": "Ceramic Bastion Background",
+        "theme": "ceramic_bastion",
+        "design_id": "ceramic_bastion_background_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#c8e3ec",
+          "accent": "#203a51",
+          "pattern": "ceramic_bastion_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/ceramic_bastion_background.svg",
+            "sha256": "b34e3ad672236ee6592aefa6f9fd951cd3a61f417c30ce7f85afa7182d4648ce"
+          }
+        },
+        "planned_period": [
+          "season_road",
+          "gridshard_2027_03_15"
+        ]
+      },
+      {
+        "id": "cable_arch_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Kablo Kemeri Çerçevesi",
+        "name_en": "Cable Arch Frame",
+        "theme": "cable_arch",
+        "design_id": "cable_arch_frame_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#7ecbc7",
+          "accent": "#143b4c",
+          "pattern": "cable_arch_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/cable_arch_frame.svg",
+            "sha256": "5101990580b8efdcd72f8f9bcf58b6107d86b5a188ebbb30f6e073b7d1a35217"
+          }
+        },
+        "planned_period": [
+          "season_leaderboard",
+          "gridshard_2027_03_15"
+        ]
+      },
+      {
+        "id": "cable_arch_background",
+        "field": "profile_background_id",
+        "name_tr": "Kablo Kemeri Zemini",
+        "name_en": "Cable Arch Background",
+        "theme": "cable_arch",
+        "design_id": "cable_arch_background_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#7ecbc7",
+          "accent": "#143b4c",
+          "pattern": "cable_arch_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/cable_arch_background.svg",
+            "sha256": "2ee828f9efaf1a0a1d3c1167892f613b97786d3d2816504c8dc0a1f3e4494418"
+          }
+        },
+        "planned_period": [
+          "season_leaderboard",
+          "gridshard_2027_03_15"
+        ]
+      },
+      {
+        "id": "crystal_clamp_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Kristal Kıskaç Çerçevesi",
+        "name_en": "Crystal Clamp Frame",
+        "theme": "crystal_clamp",
+        "design_id": "crystal_clamp_frame_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#96e6dc",
+          "accent": "#25475c",
+          "pattern": "crystal_clamp_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/crystal_clamp_frame.svg",
+            "sha256": "a7e9e8782dd81ebe7388dda44c71f037abed22abe4cedfb553ae5c22e4a8dab6"
+          }
+        },
+        "planned_period": [
+          "weekly_tournament",
+          "2027-W14"
+        ]
+      },
+      {
+        "id": "crystal_clamp_background",
+        "field": "profile_background_id",
+        "name_tr": "Kristal Kıskaç Zemini",
+        "name_en": "Crystal Clamp Background",
+        "theme": "crystal_clamp",
+        "design_id": "crystal_clamp_background_v1",
+        "status": "approved",
+        "inventory_pool": "competition",
+        "look": {
+          "color": "#96e6dc",
+          "accent": "#25475c",
+          "pattern": "crystal_clamp_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/crystal_clamp_background.svg",
+            "sha256": "502493433a1e2482f970a72d18eba81cda4fe92d83ad9eea18c9ada28e37438c"
+          }
+        },
+        "planned_period": [
+          "weekly_tournament",
+          "2027-W14"
+        ]
+      },
+      {
+        "id": "expedition_interlock_sigil",
+        "field": "team_emblem_id",
+        "name_tr": "Sefer Halkası Arması",
+        "name_en": "Expedition Interlock Emblem",
+        "theme": "expedition_interlock",
+        "design_id": "expedition_interlock_sigil_v1",
+        "status": "approved",
+        "look": {
+          "color": "#e4b874",
+          "accent": "#1a4659",
+          "pattern": "interlock",
+          "path": "M2 7 9 2 15 5 12 8 9 6 5 9 5 15 9 18 12 16 15 19 9 22 2 17Z M13 5 17 2 22 7 22 17 17 22 13 19 16 16 17 18 19 15 19 9 17 6 16 8Z"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-03-15"
+        ]
+      },
+      {
+        "id": "expedition_interlock_team_frame",
+        "field": "team_frame_id",
+        "name_tr": "Sefer Halkası Takım Çerçevesi",
+        "name_en": "Expedition Interlock Team Frame",
+        "theme": "expedition_interlock",
+        "design_id": "expedition_interlock_team_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#e4b874",
+          "accent": "#1a4659",
+          "pattern": "interlock"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-03-15"
+        ]
+      },
+      {
+        "id": "expedition_interlock_team_name",
+        "field": "team_name_color_id",
+        "name_tr": "Sefer Halkası İsim Rengi",
+        "name_en": "Expedition Interlock Name Color",
+        "theme": "expedition_interlock",
+        "design_id": "expedition_interlock_team_name_v1",
+        "status": "approved",
+        "look": {
+          "color": "#e4b874",
+          "accent": "#1a4659",
+          "pattern": "interlock"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-03-15"
+        ]
+      },
+      {
+        "id": "relay_crown_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Röle Tacı Çerçevesi",
+        "name_en": "Relay Crown Frame",
+        "theme": "relay_crown",
+        "design_id": "relay_crown_frame_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#f0c977",
+          "accent": "#19334b",
+          "pattern": "relay_crown_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/relay_crown_frame.svg",
+            "sha256": "7c1fef91f3dcfef3ab1297b385d0a0852cec7d123fb6edb6c2069f1bcf595704"
+          }
+        },
+        "planned_period": [
+          "season_road",
+          "gridshard_2027_04_19"
+        ]
+      },
+      {
+        "id": "relay_crown_background",
+        "field": "profile_background_id",
+        "name_tr": "Röle Tacı Zemini",
+        "name_en": "Relay Crown Background",
+        "theme": "relay_crown",
+        "design_id": "relay_crown_background_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#f0c977",
+          "accent": "#19334b",
+          "pattern": "relay_crown_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/relay_crown_background.svg",
+            "sha256": "bcac618b80a087116ba2f232e0c50fcc27947bd6a2783d3d7e9191b97a5647cc"
+          }
+        },
+        "planned_period": [
+          "season_road",
+          "gridshard_2027_04_19"
+        ]
+      },
+      {
+        "id": "coil_spine_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Bobin Omurgası Çerçevesi",
+        "name_en": "Coil Spine Frame",
+        "theme": "coil_spine",
+        "design_id": "coil_spine_frame_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#daab87",
+          "accent": "#253a53",
+          "pattern": "coil_spine_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/coil_spine_frame.svg",
+            "sha256": "b59233d78f1d78ca10901f9f387cfd7fac4d3d5d9db1e557ba7145fb987ebc72"
+          }
+        },
+        "planned_period": [
+          "season_leaderboard",
+          "gridshard_2027_04_19"
+        ]
+      },
+      {
+        "id": "coil_spine_background",
+        "field": "profile_background_id",
+        "name_tr": "Bobin Omurgası Zemini",
+        "name_en": "Coil Spine Background",
+        "theme": "coil_spine",
+        "design_id": "coil_spine_background_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#daab87",
+          "accent": "#253a53",
+          "pattern": "coil_spine_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/coil_spine_background.svg",
+            "sha256": "e873b6169739d4593a57319593b64a61ae23201dcc2ffe348b221d1c8bf2d879"
+          }
+        },
+        "planned_period": [
+          "season_leaderboard",
+          "gridshard_2027_04_19"
+        ]
+      },
+      {
+        "id": "storm_latch_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Fırtına Kilidi Çerçevesi",
+        "name_en": "Storm Latch Frame",
+        "theme": "storm_latch",
+        "design_id": "storm_latch_frame_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#8be2ce",
+          "accent": "#163b4b",
+          "pattern": "storm_latch_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/storm_latch_frame.svg",
+            "sha256": "6ca9840f2c446fde3a52603d73d84a558456a2f2f31a9a82ef0c5c37440d5c3e"
+          }
+        },
+        "planned_period": [
+          "weekly_tournament",
+          "2027-W19"
+        ]
+      },
+      {
+        "id": "storm_latch_background",
+        "field": "profile_background_id",
+        "name_tr": "Fırtına Kilidi Zemini",
+        "name_en": "Storm Latch Background",
+        "theme": "storm_latch",
+        "design_id": "storm_latch_background_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#8be2ce",
+          "accent": "#163b4b",
+          "pattern": "storm_latch_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/storm_latch_background.svg",
+            "sha256": "b898b39c64f2fbd0605b02f0adc218f3f98b90dcee869e35d2ec5d29d100fb23"
+          }
+        },
+        "planned_period": [
+          "weekly_tournament",
+          "2027-W19"
+        ]
+      },
+      {
+        "id": "supply_ward_sigil",
+        "field": "team_emblem_id",
+        "name_tr": "İkmal Kalkanı Arması",
+        "name_en": "Supply Ward Emblem",
+        "theme": "supply_ward",
+        "design_id": "supply_ward_sigil_v1",
+        "status": "approved",
+        "look": {
+          "color": "#9ce0af",
+          "accent": "#324c3f",
+          "pattern": "supply",
+          "path": "M3 5 12 2 21 5 19 16 12 22 5 16Z M10 7H14V10H17V14H14V17H10V14H7V10H10Z"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-04-19"
+        ]
+      },
+      {
+        "id": "supply_ward_team_frame",
+        "field": "team_frame_id",
+        "name_tr": "İkmal Kalkanı Takım Çerçevesi",
+        "name_en": "Supply Ward Team Frame",
+        "theme": "supply_ward",
+        "design_id": "supply_ward_team_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#9ce0af",
+          "accent": "#324c3f",
+          "pattern": "supply"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-04-19"
+        ]
+      },
+      {
+        "id": "supply_ward_team_name",
+        "field": "team_name_color_id",
+        "name_tr": "İkmal Kalkanı İsim Rengi",
+        "name_en": "Supply Ward Name Color",
+        "theme": "supply_ward",
+        "design_id": "supply_ward_team_name_v1",
+        "status": "approved",
+        "look": {
+          "color": "#9ce0af",
+          "accent": "#324c3f",
+          "pattern": "supply"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-04-19"
+        ]
+      },
+      {
+        "id": "mirror_hinge_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Ayna Menteşesi Çerçevesi",
+        "name_en": "Mirror Hinge Frame",
+        "theme": "mirror_hinge",
+        "design_id": "mirror_hinge_frame_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#bdc8fd",
+          "accent": "#19405a",
+          "pattern": "mirror_hinge_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/mirror_hinge_frame.svg",
+            "sha256": "6f815ffba75d8d77f3ffe5650b2d3becead362c2a29a9340691022b98da9494b"
+          }
+        },
+        "planned_period": [
+          "season_road",
+          "gridshard_2027_05_24"
+        ]
+      },
+      {
+        "id": "mirror_hinge_background",
+        "field": "profile_background_id",
+        "name_tr": "Ayna Menteşesi Zemini",
+        "name_en": "Mirror Hinge Background",
+        "theme": "mirror_hinge",
+        "design_id": "mirror_hinge_background_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#bdc8fd",
+          "accent": "#19405a",
+          "pattern": "mirror_hinge_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/mirror_hinge_background.svg",
+            "sha256": "98f7b0cb1544f4a7404b13619ba7db86babb202785f048cdec5a5dc0d1b5dd5d"
+          }
+        },
+        "planned_period": [
+          "season_road",
+          "gridshard_2027_05_24"
+        ]
+      },
+      {
+        "id": "quartz_iris_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Kuvars İrisi Çerçevesi",
+        "name_en": "Quartz Iris Frame",
+        "theme": "quartz_iris",
+        "design_id": "quartz_iris_frame_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#e3aeb3",
+          "accent": "#34455c",
+          "pattern": "quartz_iris_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/quartz_iris_frame.svg",
+            "sha256": "e8d3d3ea115dff5908080bacfb3856e649dfe9db88e215926882d1efb6552f03"
+          }
+        },
+        "planned_period": [
+          "season_leaderboard",
+          "gridshard_2027_05_24"
+        ]
+      },
+      {
+        "id": "quartz_iris_background",
+        "field": "profile_background_id",
+        "name_tr": "Kuvars İrisi Zemini",
+        "name_en": "Quartz Iris Background",
+        "theme": "quartz_iris",
+        "design_id": "quartz_iris_background_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#e3aeb3",
+          "accent": "#34455c",
+          "pattern": "quartz_iris_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/quartz_iris_background.svg",
+            "sha256": "121ad2539e0a1fa45377869b5d0853402e7542141c9ce742f774f3de3f997ef2"
+          }
+        },
+        "planned_period": [
+          "season_leaderboard",
+          "gridshard_2027_05_24"
+        ]
+      },
+      {
+        "id": "signal_bridge_frame",
+        "field": "avatar_frame_id",
+        "name_tr": "Sinyal Köprüsü Çerçevesi",
+        "name_en": "Signal Bridge Frame",
+        "theme": "signal_bridge",
+        "design_id": "signal_bridge_frame_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#b5ed9c",
+          "accent": "#36524d",
+          "pattern": "signal_bridge_frame",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/signal_bridge_frame.svg",
+            "sha256": "15470986a9da8cc2808cfe209eee44aaf939cee38358a19498e4b92b155d5e7a"
+          }
+        },
+        "planned_period": [
+          "weekly_tournament",
+          "2027-W24"
+        ]
+      },
+      {
+        "id": "signal_bridge_background",
+        "field": "profile_background_id",
+        "name_tr": "Sinyal Köprüsü Zemini",
+        "name_en": "Signal Bridge Background",
+        "theme": "signal_bridge",
+        "design_id": "signal_bridge_background_v1",
+        "inventory_pool": "competition",
+        "status": "approved",
+        "look": {
+          "color": "#b5ed9c",
+          "accent": "#36524d",
+          "pattern": "signal_bridge_background",
+          "asset": {
+            "path": "assets/ui/cosmetics-season-v1/signal_bridge_background.svg",
+            "sha256": "5c59ff9fbc550b551aedd055db8f88a2b737b21fcfd8b0d141258dc2313b037a"
+          }
+        },
+        "planned_period": [
+          "weekly_tournament",
+          "2027-W24"
+        ]
+      },
+      {
+        "id": "twin_trace_sigil",
+        "field": "team_emblem_id",
+        "name_tr": "Çift İz Arması",
+        "name_en": "Twin Trace Emblem",
+        "theme": "twin_trace",
+        "design_id": "twin_trace_sigil_v1",
+        "status": "approved",
+        "look": {
+          "color": "#dfc8ff",
+          "accent": "#3a335c",
+          "pattern": "twin_trace",
+          "path": "M2 6H9L15 12L9 18H2L8 12Z M15 3H22L16 9L13 6Z M16 15L22 21H15L13 18Z"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-05-24"
+        ]
+      },
+      {
+        "id": "twin_trace_team_frame",
+        "field": "team_frame_id",
+        "name_tr": "Çift İz Takım Çerçevesi",
+        "name_en": "Twin Trace Team Frame",
+        "theme": "twin_trace",
+        "design_id": "twin_trace_team_frame_v1",
+        "status": "approved",
+        "look": {
+          "color": "#dfc8ff",
+          "accent": "#3a335c",
+          "pattern": "twin_trace"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-05-24"
+        ]
+      },
+      {
+        "id": "twin_trace_team_name",
+        "field": "team_name_color_id",
+        "name_tr": "Çift İz İsim Rengi",
+        "name_en": "Twin Trace Name Color",
+        "theme": "twin_trace",
+        "design_id": "twin_trace_team_name_v1",
+        "status": "approved",
+        "look": {
+          "color": "#dfc8ff",
+          "accent": "#3a335c",
+          "pattern": "twin_trace"
+        },
+        "planned_period": [
+          "team_tournament",
+          "2027-05-24"
+        ]
       }
     ],
     "releases": [

@@ -14,7 +14,7 @@ from tempfile import TemporaryDirectory
 from app.arena_canon import ARENA_MINIMUM_RATING_BY_INDEX, reward_shards_for_rarity
 from app.cosmetic_releases import CosmeticReleaseRegistry, REGISTRY, S6_ART_THEMES
 from app.game.threshold_shield import definition
-from app.liveops_calendar import BUDGET_SOURCES, expected_sources, propose, seal
+from app.liveops_calendar import BUDGET_SOURCES, LiveopsCalendar, expected_sources, propose, seal
 from app.module_roster import MODULE_SPECS
 from app.release_announcements import validate as validate_announcements
 from package_release import ROOT, release_files
@@ -120,6 +120,8 @@ def stage_calendar(destination, catalog):
     row = propose(dict(season_id=SEASON, season_number=6, planned_module_id=definition().id,
                        starts_at_proposed=iso(START), ends_at_proposed=iso(END), cosmetic_catalog=catalog))
     calendar['periods'] = [*periods, seal(dict(row, status='published', minimum_server_version=VERSION, budget_sources=budget))]
+    calendar['next_season'] = read_json(ROOT / 'server/data/liveops_calendar_v1.json')['next_season']
+    LiveopsCalendar(calendar)
     write_document(calendar_path, calendar)
 
 
@@ -141,6 +143,11 @@ def stage_notices(destination):
     write_document(preview_path, validate_announcements(previews))
 
     updates = read_json(data / 'game_updates.json')
+    known_dates = {row['version']: row['release_date'] for row in read_json(ROOT / 'server/data/game_updates.json')
+                   if row.get('release_date')}
+    for row in updates:
+        if not row.get('release_date') and row['version'] in known_dates:
+            row['release_date'] = known_dates[row['version']]
     updates.append(dict(version=VERSION, release_date=release_on, publish_at=iso(RELEASE_DATE),
         body_tr='Etkinlik sayfaları ve Akım Fırtınası göstergeleri güncellendi. Ayna Devre, Eşik Siperi ve ödül setleri Sezon 6 takvimiyle açılır.',
         body_en='Updated event pages and Current Storm indicators. Mirror Circuit, Threshold Bulwark and reward sets open on the Season 6 schedule.'))
@@ -255,6 +262,17 @@ for moment in sorted(moments):
 assert maximum == 2
 print(f'S1–S6 activity calendar: {len(moments)} clock checks, '
       f'{sum(len(entries) for entries in windows.values())} windows, at least two distinct ready events in each season')
+
+s7_opening = midnight('2027-07-05')
+assert s7_opening - last_day == timedelta(days=14)
+for day in range(14):
+    moment = last_day + timedelta(days=day)
+    for team in (False, True):
+        waiting = control.launch_status(moment, team=team)
+        assert waiting['intermission'] and not waiting['active'] and utc(waiting['starts_at']) == s7_opening
+    assert not any(check(moment) for check in admission.values())
+assert not control.launch_status(s7_opening)['active']
+print('S6–S7: 14 closed days; 5 July UTC midnight advertised pending S7 content approval')
 """
 
 

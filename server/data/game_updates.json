@@ -30,6 +30,7 @@
   },
   {
     "version": "2.5.0",
+    "release_date": "2026-11-24",
     "body_tr": "• Uzun savaşlarda tahta ve savaş saati güncellemelerinin akışı iyileştirildi.\n• Android paketinden reklam ve gerçek para ödeme bileşenleri çıkarıldı.\n• S1, 24 Kasım 2026 saat 03.00’te başlar ve 22 Aralık 2026 saat 03.00’te sona erer. Saatler Türkiye saatidir. Yeni modül, ödüller, mağaza teklifleri ve müzikler sonraki sezonun onaylı açılışında etkinleşir.",
     "body_en": "• Improved board and battle clock updates in long matches.\n• Removed ad and real-money payment components from the Android package.\n• S1 starts November 24, 2026 at 03:00 and ends December 22, 2026 at 03:00 Türkiye time. The new module, rewards, shop offers and music unlock with the approved follow-up season."
   }

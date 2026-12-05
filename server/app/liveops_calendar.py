@@ -57,7 +57,8 @@ def propose(draft):
 
 class LiveopsCalendar:
     def __init__(self,document):
-        if set(document)!={'schema_version','periods'} or document['schema_version']!=1 or not isinstance(document['periods'],list):
+        if (set(document) - {'next_season'} != {'schema_version', 'periods'}
+                or document['schema_version'] != 1 or not isinstance(document['periods'], list)):
             raise ValueError('Invalid finite calendar')
         self.periods={};numbers=set();windows=[]
         for p in document['periods']:
@@ -74,6 +75,34 @@ class LiveopsCalendar:
             if p['free_economy_revision']!=1 or set(p['resource_budget'])!={'circuit_credits','flux_shards','module_shards'} or any(type(x)is not int or x<0 for x in p['resource_budget'].values()):raise ValueError('Missing reviewed budget')
             if any(start<old_end and end>old_start for old_start,old_end in windows):raise ValueError('Overlapping periods')
             windows.append((start,end));numbers.add(p['season_number']);self.periods[p['id']]=deepcopy(p)
+
+        self.next_season = deepcopy(document.get('next_season'))
+        if self.next_season is not None:
+            planned = self.next_season
+            if (not isinstance(planned, dict) or set(planned) != {'number', 'starts_at', 'intermission_days'}
+                    or type(planned['number']) is not int or planned['number'] < 3
+                    or not isinstance(planned['starts_at'], str)
+                    or type(planned['intermission_days']) is not int or not 7 <= planned['intermission_days'] <= 14):
+                raise ValueError('Invalid next season plan')
+            start = utc(planned['starts_at'])
+            if start != start.replace(hour=0, minute=0, second=0, microsecond=0):
+                raise ValueError('Planned season opening must be at midnight UTC')
+            previous = next((p for p in self.periods.values() if p['season_number'] == planned['number'] - 1), None)
+            scheduled = next((p for p in self.periods.values() if p['season_number'] == planned['number']), None)
+            if ((previous and start - utc(previous['ends_at']) != timedelta(days=planned['intermission_days']))
+                    or (scheduled and utc(scheduled['starts_at']) != start)):
+                raise ValueError('Planned season date differs from the approved intermission')
+
+    def upcoming_start(self, moment):
+        starts = [p['starts_at'] for p in self.periods.values()
+                  if p['status'] == 'published' and utc(p['starts_at']) > moment]
+        planned = self.next_season
+        if planned and moment < utc(planned['starts_at']) and any(
+            p['season_number'] == planned['number'] - 1 and p['status'] == 'published'
+            and utc(p['ends_at']) <= moment for p in self.periods.values()
+        ):
+            starts.append(planned['starts_at'])
+        return min(starts, key=utc, default='')
 
     def ready(self,identity,*,registry,runtime_specs,module_manifest,economy_policy,server_version):
         p=self.periods.get(identity)

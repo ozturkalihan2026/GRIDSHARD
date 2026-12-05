@@ -59,8 +59,8 @@ def test_real_deploy_and_attack_damage_a_moving_defense(run):
     assert 0 < target.hp < target.definition.max_hp
     laser = next(unit for unit in run.player.modules.values() if unit.definition.id == 'laser')
     assert run.player.circuit_credits == run.circuit_credit_config.starting_credits - laser.definition.current_cost + 1
-    assert any(event.type == 'module_placed' and event.data['player_id'] == PLAYER
-               for event in run.state.events)
+    assert any(battle_event.type == 'module_placed' and battle_event.data['player_id'] == PLAYER
+               for battle_event in run.state.events)
 
 
 def test_route_snakes_through_fourteen_cells_before_the_upper_left_gate(run):

@@ -8,6 +8,10 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from tools.recoil_counterplay_review import ROOT,OUTPUT,SOURCES,matrix,ledger,picks
 
 
+def source_hashes():
+    return {p:hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in SOURCES}
+
+
 def summarize(report):
     rows=report['matches'];groups={}
     for axis in sorted({r['case']['axis'] for r in rows}):
@@ -24,8 +28,7 @@ def validate(report):
         raise ValueError('AI diagnostics cannot approve a release or claim human win rates')
     rows=report['matches']
     if [r['case'] for r in rows]!=matrix():raise ValueError('Incomplete balance matrix')
-    expected={p:hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest() for p in SOURCES}
-    if report['source_hashes']!=expected:raise ValueError('Balance review sources changed')
+    if report['source_hashes']!=source_hashes():raise ValueError('Balance review sources changed')
     pairs={}
     for row in rows:
         case=row['case']

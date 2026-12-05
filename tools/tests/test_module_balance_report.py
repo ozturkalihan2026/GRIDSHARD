@@ -3,9 +3,11 @@ import json
 import pytest
 from tools.report_module_balance import OUTPUT,validate,summarize
 
+pytestmark = pytest.mark.usefixtures('archived_module_balance_sources')
+
 def report():return json.loads(OUTPUT.read_text(encoding='utf-8'))
 
-def test_durable_arena_level_matrix_and_separation_are_current():
+def test_durable_arena_level_matrix_and_separation_are_intact():
     d=report();validate(d)
     assert len(d['matches'])==36 and d['manual_pvp_status']=='no_data'
     assert {r['arena'] for r in d['summary']}=={3,6,9}

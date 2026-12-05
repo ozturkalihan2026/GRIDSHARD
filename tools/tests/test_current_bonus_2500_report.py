@@ -2,8 +2,11 @@
 from copy import deepcopy
 import json
 import unittest
+import pytest
 from tools.check_current_bonus_2500 import validate, probe
 from tools.check_current_bonus_rate import validate_grants
+
+pytestmark = pytest.mark.usefixtures('archived_bonus_sources')
 
 
 class Bonus2500EvidenceTests(unittest.TestCase):

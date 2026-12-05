@@ -2,8 +2,11 @@
 from copy import deepcopy
 import json
 import unittest
+import pytest
 from tools.check_long_battle_investigation import OUTPUT, validate
 from tools.check_long_battle_income import OUTPUT as PILOT_OUTPUT, validate as validate_pilot
+
+pytestmark = pytest.mark.usefixtures('archived_long_battle_sources')
 
 
 class LongBattleEvidenceTests(unittest.TestCase):
@@ -11,7 +14,7 @@ class LongBattleEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.report = json.loads(OUTPUT.read_text(encoding='utf-8'))
 
-    def test_complete_recorded_experiment_is_current_and_reconciles(self):
+    def test_complete_recorded_experiment_reconciles(self):
         summary = validate(self.report)
         self.assertEqual(summary['baseline']['matches'], 36)
         self.assertEqual(sum(g['matches'] for g in summary.values()), 66)

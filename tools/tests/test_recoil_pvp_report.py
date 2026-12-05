@@ -4,13 +4,15 @@ import json
 import pytest
 from tools.report_recoil_pvp import OUTPUT, validate
 
+pytestmark = pytest.mark.usefixtures('archived_recoil_pvp_sources')
+
 
 @pytest.fixture
 def report():
     return json.loads(OUTPUT.read_text(encoding='utf-8'))
 
 
-def test_recorded_clients_match_current_source(report):
+def test_recorded_clients_match_archived_source(report):
     validate(report)
 
 

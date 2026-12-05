@@ -1,6 +1,6 @@
 # 2.9.0 sonrası etkinlik ve ödül planı
 
-3 Aralık 2026. S7 ve S8 için haftalar, sezonların onaylı başlangıcına göre hesaplanır. Etkinlikler Türkiye saatiyle 03.00’te açılır ve kapanır. Yeni pilotların takvime alınması, Ayna Devre ve Devre Seferi gözlemlerine bağlıdır. [Haftalık takvim](season-rotation-and-mail.md)
+S7, 21 Haziran–5 Temmuz 2027 arasındaki 14 günlük dinlenmenin ardından 5 Temmuz’da açılmak ve 2 Ağustos’ta kapanmak üzere planlandı. Açılış, S6 ödül teslimine ve S7 içerik onayına bağlıdır. Etkinlikler Türkiye saatiyle 03.00’te açılır ve kapanır. Yeni pilotların takvime alınması, Ayna Devre ve Devre Seferi gözlemlerine bağlıdır. [Haftalık takvim](season-rotation-and-mail.md)
 
 ## Benzer oyunların takvimleri
 

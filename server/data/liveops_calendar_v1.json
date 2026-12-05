@@ -1,4 +1,9 @@
 {
   "schema_version": 1,
-  "periods": []
+  "periods": [],
+  "next_season": {
+    "number": 7,
+    "starts_at": "2027-07-05T00:00:00Z",
+    "intermission_days": 14
+  }
 }

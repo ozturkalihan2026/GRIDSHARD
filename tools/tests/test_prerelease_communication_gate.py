@@ -41,11 +41,13 @@ def test_a_coherent_but_wrong_maintenance_hour_cannot_drift_from_calendar():
 
 def test_historical_calendar_is_preserved_and_s1_change_has_a_distinct_revision():
     calendar=json.loads((Path(__file__).resolve().parents[2]/'docs/planning/release_calendar_v1.json').read_text(encoding='utf-8'))
-    expected=[('2026-11-30','2026-12-28'),('2026-12-28','2027-01-25'),
+    historical=[('2026-11-30','2026-12-28'),('2026-12-28','2027-01-25'),
               ('2027-01-25','2027-02-22'),('2027-02-22','2027-03-22'),
               ('2027-03-22','2027-04-19'),('2027-04-19','2027-05-17')]
     actual = [(r['season']['starts_on'],r['season']['ends_on']) for r in calendar['releases']]
-    assert actual == [('2026-11-24','2026-12-22'), *expected[1:]]
+    assert actual == [('2026-11-24','2026-12-22'),('2027-01-04','2027-02-01'),
+                      ('2027-02-08','2027-03-08'),('2027-03-15','2027-04-12'),
+                      ('2027-04-19','2027-05-17'),('2027-05-24','2027-06-21')]
     season2 = calendar['releases'][1]['season']
     assert season2['start_mode'] == 'automatic'
     assert season2['requires_previous_season_closeout'] is True
@@ -54,7 +56,7 @@ def test_historical_calendar_is_preserved_and_s1_change_has_a_distinct_revision(
     months_tr={1:'Ocak',2:'Şubat',3:'Mart',4:'Nisan',5:'Mayıs',11:'Kasım',12:'Aralık'}
     months_en={1:'January',2:'February',3:'March',4:'April',5:'May',11:'November',12:'December'}
     notice=CATALOG['announcements'][0]
-    for number,(start,end) in enumerate(expected,1):
+    for number,(start,end) in enumerate(historical,1):
         a,b=date.fromisoformat(start),date.fromisoformat(end)
         assert f'S{number}: {a.day} {months_tr[a.month]} {a.year} → {b.day} {months_tr[b.month]} {b.year}' in notice['body_tr']
         assert f'S{number}: {months_en[a.month]} {a.day}, {a.year} → {months_en[b.month]} {b.day}, {b.year}' in notice['body_en']

@@ -9,6 +9,16 @@ from tools.balance_recoil_cannon import OUTPUT, ROOT, SOURCES, SUPPORTS, DECKS, 
 from tools.balance_recoil_rare_reference import OUTPUT as RARE_OUTPUT, matrix as rare_matrix
 
 
+def source_hashes(paths):
+    result = {}
+    for name in paths:
+        raw = (ROOT/name).read_bytes()
+        lf = raw.replace(b'\r\n', b'\n')
+        # Git checkouts may use LF or CRLF; gameplay text must otherwise match.
+        result[name] = {hashlib.sha256(data).hexdigest() for data in (raw, lf, lf.replace(b'\n', b'\r\n'))}
+    return result
+
+
 def validate(report, *, rare_reference=False):
     if report.get('production_changed') is not False or report.get('release_accepted') is not False:
         raise ValueError('Diagnostic cannot approve a production release')
@@ -27,12 +37,9 @@ def validate(report, *, rare_reference=False):
     expected_sources = (*SOURCES, 'tools/balance_recoil_rare_reference.py') if rare_reference else SOURCES
     if set(report['source_hashes']) != set(expected_sources):
         raise ValueError('Incomplete source provenance')
+    current_hashes = source_hashes(expected_sources)
     for name, expected in report['source_hashes'].items():
-        raw = (ROOT/name).read_bytes()
-        lf = raw.replace(b'\r\n', b'\n')
-        # Git checkouts may use LF or CRLF; gameplay text must otherwise match.
-        hashes = {hashlib.sha256(data).hexdigest() for data in (raw, lf, lf.replace(b'\n', b'\r\n'))}
-        if expected not in hashes:
+        if expected not in current_hashes[name]:
             raise ValueError(f'Source changed since the diagnostic: {name}')
     for row in pairs:
         c = row['candidate']

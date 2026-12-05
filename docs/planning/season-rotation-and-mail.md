@@ -1,6 +1,6 @@
 # Haftalık etkinlik takvimi ve sezon kapanışları
 
-Sezonlar 28 gün sürer. S1'den sonra 13 gün, daha sonraki geçişlerde 7 gün ara vardır. Bütün sınırlar Türkiye saatiyle 03.00.
+Sezonlar 28 gün sürer. S1’den sonra 13 gün, S2–S5 kapanışlarından sonra 7 gün, S6’dan sonra 14 gün ara vardır. Bütün sınırlar Türkiye saatiyle 03.00.
 
 | Sezon | Planlanan açılış | Kapanış | Ara |
 | --- | --- | --- | --- |
@@ -9,7 +9,10 @@ Sezonlar 28 gün sürer. S1'den sonra 13 gün, daha sonraki geçişlerde 7 gün 
 | S3 | 8 Şubat 2027 | 8 Mart 2027 | 7 gün |
 | S4 | 15 Mart 2027 | 12 Nisan 2027 | 7 gün |
 | S5 | 19 Nisan 2027 | 17 Mayıs 2027 | 7 gün |
-| S6 | 24 Mayıs 2027 | 21 Haziran 2027 | Sonraki takvimde |
+| S6 | 24 Mayıs 2027 | 21 Haziran 2027 | 21 Haziran–5 Temmuz 2027 · 14 gün |
+| S7 | 5 Temmuz 2027 | 2 Ağustos 2027 | Sonraki takvimde |
+
+S7 açılışı için S6 kapanış ödüllerinin teslim kaydı ve S7 içerik onayı gerekir. 2.9.0 kaynak adayı, S6 kapanışından sonra bekleme ekranında 5 Temmuz tarihini gösterir.
 
 Arka plan görevi, oyuncu çevrimdışı olsa da kapanış sıralamasını kesinleştirir, kazanılmış ödülleri mesaj kutusuna yazar ve kalıcı kapanış kaydını oluşturur. Sistem mesajı yalnız kapanış tarihi ile teslim kaydı doğrulandıktan sonra görünür. Oyuncunun ödülü kendisinin toplamış olması gerekmez. Duyuru sabit kimliğiyle okunma ve silinme durumunu korur. Hazır bir sonraki sezon için ayrı duyuru metni hazırlanmadıysa sunucu onaylı ödül listesinden TR/EN metni üretir.
 

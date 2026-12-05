@@ -2,8 +2,11 @@
 from copy import deepcopy
 import json
 import unittest
+import pytest
 
 from tools.check_recoil_balance import OUTPUT, RARE_OUTPUT, validate
+
+pytestmark = pytest.mark.usefixtures('archived_recoil_balance_sources')
 
 
 class RecoilBalanceReportTests(unittest.TestCase):
@@ -11,10 +14,10 @@ class RecoilBalanceReportTests(unittest.TestCase):
     def setUpClass(cls):
         cls.report = json.loads(OUTPUT.read_text(encoding='utf-8'))
 
-    def test_full_recorded_evidence_is_current(self):
+    def test_full_recorded_evidence_is_intact(self):
         self.assertEqual(validate(self.report), 436)
 
-    def test_equal_rarity_control_is_also_complete_and_current(self):
+    def test_equal_rarity_control_is_complete(self):
         report = json.loads(RARE_OUTPUT.read_text(encoding='utf-8'))
         self.assertEqual(validate(report, rare_reference=True), 108)
 

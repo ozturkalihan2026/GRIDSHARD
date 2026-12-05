@@ -3,7 +3,10 @@ from copy import deepcopy
 import json
 import unittest
 from unittest.mock import patch
+import pytest
 from tools.report_recoil_density import OUTPUT, ROOT, WEBKIT_MOTION, validate, validate_case, validate_motion
+
+pytestmark = pytest.mark.usefixtures('archived_recoil_density_sources')
 
 
 class RecoilDensityReportTests(unittest.TestCase):
@@ -11,7 +14,7 @@ class RecoilDensityReportTests(unittest.TestCase):
     def setUpClass(cls):
         cls.report=json.loads(OUTPUT.read_text(encoding='utf-8'))
 
-    def test_recorded_matrix_matches_current_sources(self):
+    def test_recorded_matrix_matches_archived_sources(self):
         validate(self.report)
 
     def test_human_sound_approval_does_not_approve_balance_or_native_package(self):

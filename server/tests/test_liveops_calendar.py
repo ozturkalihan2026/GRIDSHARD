@@ -73,6 +73,60 @@ def test_operator_date_alone_never_opens_unprepared_followup(monkeypatch):
     assert not followup_season_active(utc('2026-12-29T00:00:00Z'))
 
 
+def test_s7_opens_after_two_weeks_and_s6_closeout(monkeypatch):
+    from app import competition_control as control, first_season_profile as first, liveops_calendar as calendar
+    from app import weekly_event_calendar as events
+    from tools.prepare_s2_reward_draft import published_s1_catalog
+
+    s1, _ = published_s1_catalog()
+    next_season = calendar.load_calendar().next_season
+    template, _ = reviewed()
+    s6_end = utc('2027-06-21T00:00:00Z')
+    s7_start = utc('2027-07-05T00:00:00Z')
+
+    def period(number, start):
+        return seal({**template, 'season_number': number, 'id': start.strftime('gridshard_%Y_%m_%d'),
+                     'starts_at': start.isoformat(), 'team_starts_at': start.isoformat(),
+                     'ends_at': (start + timedelta(days=28)).isoformat(),
+                     'source_hashes': {f'{source}:{key}': '0' * 64 for source, key in calendar.expected_sources(start)}})
+
+    s6 = period(6, s6_end - timedelta(days=28))
+    s7 = period(7, s7_start)
+    plan = {'schema_version': 1, 'periods': [s6], 'next_season': next_season}
+    unpublished = LiveopsCalendar(plan)
+    monkeypatch.setattr(calendar, 'load_calendar', lambda: unpublished)
+    monkeypatch.setattr(events, 'load_calendar', lambda: unpublished)
+    monkeypatch.setattr(first, 'PROFILE', s1)
+    monkeypatch.setenv('GRIDSHARD_RUNTIME_MODE', 'production')
+    monkeypatch.setenv('GRIDSHARD_SEASON_STARTS_AT', s1['starts_at'])
+    monkeypatch.setenv('GRIDSHARD_TEAM_TOURNAMENT_STARTS_AT', s1['starts_at'])
+    assert s7_start - s6_end == timedelta(days=14)
+    last_rest_moment = s7_start - timedelta(microseconds=1)
+    for moment in [*(s6_end + timedelta(days=day) for day in range(14)), last_rest_moment]:
+        for team in (False, True):
+            status = control.launch_status(moment, team=team)
+            assert status['intermission'] and not status['active'] and utc(status['starts_at']) == s7_start
+        assert events.current_period(events.STORM, moment) is None
+    assert not control.launch_status(s7_start)['active']
+
+    published = LiveopsCalendar({**plan, 'periods': [s6, s7]})
+    monkeypatch.setattr(calendar, 'load_calendar', lambda: published)
+    monkeypatch.setattr(events, 'load_calendar', lambda: published)
+    monkeypatch.setattr(control, '_s1_closeout_verified', True)
+    monkeypatch.setattr(control, '_followup_closeouts', set())
+    monkeypatch.setattr(calendar, 'content_ready', lambda *_: False)
+    assert not control.launch_status(s7_start)['active']
+    control.confirm_followup_closeout(s6['id'])
+    assert not control.launch_status(s7_start)['active']
+    monkeypatch.setattr(calendar, 'content_ready', lambda *_: True)
+    assert not control.launch_status(last_rest_moment)['active']
+    assert control.launch_status(s7_start)['season_number'] == 7
+    assert control.launch_status(s7_start)['active'] and control.launch_status(s7_start, team=True)['active']
+    assert events.current_period(events.STORM, s7_start)['id'] == s7['id']
+    with pytest.raises(ValueError, match='approved intermission'):
+        LiveopsCalendar({**plan, 'periods': [s6, period(7, s7_start - timedelta(days=7))]})
+
+
 def test_followup_presentation_opens_only_with_the_approved_season(monkeypatch):
     from app.competition_control import followup_season_active
     from app import liveops_calendar

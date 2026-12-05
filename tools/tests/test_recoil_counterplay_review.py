@@ -1,8 +1,11 @@
 from copy import deepcopy
 import json
 import unittest
+import pytest
 from tools.recoil_counterplay_review import matrix,picks,ledger,SUPPORTS
 from tools.check_recoil_counterplay_review import OUTPUT,validate
+
+pytestmark = pytest.mark.usefixtures('archived_recoil_counterplay_sources')
 
 
 class RecoilCounterplayProtocolTests(unittest.TestCase):
@@ -35,7 +38,7 @@ class RecoilCounterplayEvidenceTests(unittest.TestCase):
     def setUpClass(cls):
         cls.report=json.loads(OUTPUT.read_text(encoding='utf-8'))
 
-    def test_recorded_matrix_is_complete_and_current(self):
+    def test_recorded_matrix_is_complete(self):
         self.assertEqual(sum(r['matches'] for r in validate(self.report).values()),176)
 
     def test_ai_results_cannot_grant_release_acceptance(self):

@@ -8,12 +8,12 @@
   "source_hash_normalization": "CRLF-to-LF",
   "source_sha256": {
     "server/data/first_season_launch_v1.json": "89147da7284ac6ea07bc2621e9370d84a4c06aca5bb5c84fe628ffe18e14897a",
-    "server/data/cosmetic_releases_v1.json": "26e2cadc51e65fb9785ddf51485e00528cac3fa0d36671f0a9f9cd52f16adf2b",
+    "server/data/cosmetic_releases_v1.json": "7569266eb27caf94ce294e791edd43c8aef0601dd86cf846cfb938f6923b07db",
     "server/data/liveops_content_sources_v1.json": "6ea0f5decc41ac1958b00bf1ae120a2df28dd4d0ec44758555b7ee5cc4a6686d",
-    "server/app/liveops_content.py": "0869497f919fcef03c441e7c465d2f89c083ed9ed7efffb3fc67a1887cdc2811",
-    "server/app/cosmetic_releases.py": "9606fc3d306a0912bf0231b8b390277a9a93c4db1191ad6d2d2c6e5019ef12fe",
+    "server/app/liveops_content.py": "68345a460cc51daa71a5ebd245e213da7081e87620475a43e7eaec56471527bc",
+    "server/app/cosmetic_releases.py": "4182e85ea1b22ef17531e98bbdacfb0226ba89b301a51733cfd2ad0c4f8f7a02",
     "server/app/first_season_profile.py": "a5a66f74dda01b7750752eb928e2b5960d4d2aecaa6a34f75658ef96b91d79e0",
-    "docs/planning/release_calendar_v1.json": "5f84b95fa70531e0e8b4a7bb9e330efa7324930fb36f59de64b15c4399f344d6",
+    "docs/planning/release_calendar_v1.json": "c7e55f2f9e21cc2f92f55207845f756412e10d8c1f33b60bc53199e3db93c17c",
     "tools/prepare_first_season.py": "3ee023ef85e8fbb1a9b2155513dcd33e9eee770765b01a9828d6c6c04b1a97cd"
   },
   "season_calendar": {

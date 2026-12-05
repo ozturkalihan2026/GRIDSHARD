@@ -127,6 +127,11 @@ test('paused purchases and ads stay hidden in TR/EN, after reload and a real bat
 
 test('new player and team cosmetics have distinct previews and remain locked', async ({page}, info) => {
   const errors = [], mutations = [];
+  const teamAppearance = [
+    {field:'emblem_id', reward:'team_emblem_id', host:'#team-emblem-options', initial:'shield'},
+    {field:'frame_id', reward:'team_frame_id', host:'#team-frame-options', initial:'steel'},
+    {field:'name_color_id', reward:'team_name_color_id', host:'#team-name-color-options', initial:'cyan'},
+  ].map(group => ({...group, locked:catalog.items.filter(item => item.field === group.reward).map(item => item.id)}));
   page.on('pageerror', e => errors.push(String(e)));
   page.on('request', r => {if(['POST','PUT','PATCH'].includes(r.method()) && /\/(cosmetics|avatar)(\?|$)/.test(r.url()))mutations.push(r.url());});
   // Presentation only: an owner fixture exposes the existing team editor.
@@ -134,9 +139,8 @@ test('new player and team cosmetics have distinct previews and remain locked', a
   await page.route('**/teams/player/*', async route => {
     const response = await route.fetch(), body = await response.json();
     const id = new URL(route.request().url()).pathname.split('/').pop();
-    const fields = {emblem_id:'team_emblem_id',frame_id:'team_frame_id',name_color_id:'team_name_color_id'};
-    const defaults = {emblem_id:'shield',frame_id:'steel',name_color_id:'cyan'};
-    const options = Object.fromEntries(Object.entries(fields).map(([field,reward]) => [field,[defaults[field],...catalog.items.filter(i=>i.field===reward).map(i=>i.id)]]));
+    const defaults = Object.fromEntries(teamAppearance.map(({field, initial}) => [field, initial]));
+    const options = Object.fromEntries(teamAppearance.map(({field, initial, locked}) => [field, [initial, ...locked]]));
     await route.fulfill({response,json:{...body,joined:true,is_owner:true,team_id:'preview-team',owner_id:id,name:'Yeni Dönem Takımı',member_count:1,member_limit:30,
       appearance:defaults,appearance_options:options,appearance_unlocked:Object.fromEntries(Object.entries(defaults).map(([k,v])=>[k,[v]])),
       members:[{player_id:id,display_name:'Operatör',role:'owner',trophies:0}],applications:[],messages:[],training_challenges:[],module_requests:[],statistics:{},tournament:{}}});
@@ -197,9 +201,12 @@ test('new player and team cosmetics have distinct previews and remain locked', a
   await expect(teamPreview).toHaveCSS('color','rgb(48, 37, 20)');
   expect(await teamPreview.evaluate(el=>getComputedStyle(el).getPropertyValue('--gs2-face').trim())).toBe('#d7b66b');
   expect(await teamPreview.evaluate(el=>getComputedStyle(el,'::before').clipPath)).toContain('polygon');
-  await expect(page.locator('#team-emblem-options .team-appearance-option[data-locked="true"]')).toHaveCount(3);
-  await expect(page.locator('#team-frame-options .team-appearance-option[data-locked="true"]')).toHaveCount(3);
-  await expect(page.locator('#team-name-color-options .team-appearance-option[data-locked="true"]')).toHaveCount(3);
+  for (const {host, locked} of teamAppearance) {
+    const options = page.locator(host).locator('.team-appearance-option');
+    await expect(options).toHaveCount(locked.length + 1);
+    await expect(options.filter({visible:true}).and(page.locator('[data-locked="true"]:disabled'))).toHaveCount(locked.length);
+    await expect(options.and(page.locator('[data-locked="false"]:enabled'))).toHaveCount(1);
+  }
   await page.locator('#team-emblem-options').scrollIntoViewIfNeeded();
   await page.screenshot({path:info.outputPath('locked-team-emblems.png')});
   await page.locator('#team-screen [data-open-cosmetic-collection]').click();
