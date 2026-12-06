@@ -1,4 +1,13 @@
-# 4 Aralık 2026 — güncel 2.9.0 (23) yayın adayı
+# 6 Aralık 2026 — 2.9.0 (23) canlı sunucu ve Play gönderimi
+
+Canlı sunucu ve web `3ca2387` kaynağından 2.9.0’a geçti. Geçiş yedeği
+izole PostgreSQL’e geri yüklendi ve 23 dış HTTPS sağlık kontrolü geçti.
+İmzalı Android paketi Türkçe ve İngilizce notlarla Google Play Üretim
+kanalına %100 dağıtım için gönderildi. Play incelemesi sürüyor. Mağaza
+üzerinden fiziksel güncelleme kabulü ve Sezon 1 canlı kapanış kontrolü açık.
+[Yayın kaydı](docs/planning/release-2.9.0-evidence.md)
+
+# 4 Aralık 2026 — 2.9.0 (23) yayın adayı
 
 Son telefon düzeltmeleri ve Eşik Siperi’nin yeni atlası imzalı 2.9.0
 adayına alındı. Kaynak doğrulaması, 14 HTTP uyumluluk senaryosu, Android

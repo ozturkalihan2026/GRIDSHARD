@@ -1,4 +1,4 @@
-# GRIDSHARD 2.9.0 (23) · paket adayı
+# GRIDSHARD 2.9.0 (23) · yayın kaydı
 
 4 Aralık 2026. Kaynak tabanı Google Play’de yayımlanmış 2.8.1 (22). Android uygulamasının paket adı ve mevcut yükleme anahtarı kullanıldı. Aday bağımsız çalışma dizininde hazırlandı. Sezon pencereleri 03.00 TRT’de değişir. [Aday hazırlama aracı](../../tools/prepare_s6_candidate.py)
 
@@ -37,8 +37,15 @@
 - İmzalı 2.9.0 (23) adayının sunucu kaynağıyla 1–6. sezonların kapanışları yeniden doğrulandı. Dördüncü sezon 12 Nisan 2027’de kapandı ve beşinci sezon 19 Nisan’da açıldı. Beşinci sezon 17 Mayıs’ta kapandı ve altıncı sezon 24 Mayıs’ta açıldı. Her iki provada da yedi günlük arada sezonlu arena ve takvimli etkinlikler kapalı kaldı. Açılışlar önceki sezonun ödül kapanış kaydını bekledi. Saatler Türkiye saatiyle 03.00.
 - İki çevrimdışı test hesabı için kapanış ödülleri Mesaj Kutusuna ulaştı. Yeniden çalıştırma aynı ödülü ikinci kez vermedi. Ayrı yerel PostgreSQL veritabanında kapanışın yeniden denenmesi, eşzamanlı işlemler, ödül çakışması ve yedekten geri yükleme testleri geçti.
 
-## Yayın durumu
+## 6 Aralık 2026 canlı geçişi ve Google Play gönderimi
 
-Bu çıktı imzalı paket adayıdır. Fiziksel Android’de Play üzerinden güncelleme kabulü ve canlı sunucuda yedek/geri dönüş provası bekliyor. Sezonun üretimde açılması önceki sezonun ödül kapanışına bağlıdır. Draft Arena için gerçek oyuncu havuzu, bekleme ve kopma ölçümü bekliyor. [2.9.0 kapsamı](releases/2.9.0.md)
+- Canlı sunucu ve web istemcisi `3ca2387` kaynak commit’iyle 2.9.0’a geçti. Sunucu, istemci, PostgreSQL/Redis, tarayıcı ve kaynak paketleme işleri GitHub CI’da geçti. [GitHub CI](https://github.com/ozturkalihan2026/GRIDSHARD/actions/runs/47531630376)
+- Geçiş yedeği izole PostgreSQL’e geri yüklendi. 76 profil, 76 kimlik ve 15 şema göç kaydı eşleşti. Üretim, geçiş sonrasındaki 5 dakika 36 saniyede 23 HTTPS sağlık kontrolünü geçti. Sezon 1 ve takım turnuvası açıktı. Canlı sağlık yanıtı 2.8.1 ve 2.9.0 istemcilerinin açılış kontrollerini geçti.
+- `com.gridshardgame.app` kimlikli imzalı AAB’nin sürüm kodu 23. Yükleme sertifikası 2.8.1 ile eşleşti. AAB SHA-256 özeti `8ff86bee50f4e680997aba8260230b2ec973e41eb303417ebe43899a3ae50a84`.
+- `23 (2.9.0)` sürümü Türkçe ve İngilizce notlarla Google Play Üretim kanalına %100 dağıtım için gönderildi. Play Console durumu **İncelenmekte olan değişiklikler**. Yönetilen yayınlama kapalı, onay sonrası dağıtım otomatik. Console yerel hata ayıklama sembolleri için bir uyarı gösterdi. [Google Play mağaza sayfası](https://play.google.com/store/apps/details?id=com.gridshardgame.app)
 
-Genel araç regresyonunda eski denge kanıtları ve tarih kilitli kayıtlar için 34 hata 2.8.1 tabanında da yeniden görüldü. Kısa geçici dizinle çalışan Windows kaynak adayı testleri ayrı doğrulandı.
+## Açık kabul işleri
+
+- Play’de kullanılabilirlik görüldüğünde fiziksel Android’de 2.8.1’den 2.9.0’a mağaza güncellemesiyle hesap, deste ve bakiye korunumu ile maç ödülünün tek teslimi doğrulanacak.
+- Sezon 1’in 22 Aralık 2026 saat 03.00 TRT’deki canlı kapanışı ve ödül teslimi, ardından Sezon 2’nin 4 Ocak 2027 saat 03.00 TRT’de açılışı izlenecek. [Sezon takvimi](season-rotation-and-mail.md)
+- Draft Arena için gerçek oyuncu havuzu, eşleşme beklemesi ve kopma ölçümü bekliyor. [2.9.0 kapsamı](releases/2.9.0.md)
