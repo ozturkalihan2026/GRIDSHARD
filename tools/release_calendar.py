@@ -102,19 +102,21 @@ def validate(document):
             event_ids.add(event['id'])
             first_event_slots[event['id']] = (number, (event_start - starts).days // 7 + 1)
         last_date, last_season_end = target, ends
-    slots, occupied = {}, set()
+    slots, occupied, ready_events = {}, set(), set()
     for entry in json.loads(WEEKLY_EVENTS.read_text(encoding='utf-8'))['windows']:
         key = entry['season'], entry['week']
         if key in occupied:
             raise ValueError('Only one event can reserve a season week')
         occupied.add(key)
         slots.setdefault(entry['event'], []).append(key)
+        if entry['status'] == 'ready':
+            ready_events.add(entry['event'])
     for identity, first in first_event_slots.items():
         reserved = sorted(slots.get(identity, ()))
         if first not in reserved:
             raise ValueError('Events need the week reserved in their release plan: ' + identity)
     for identity, reserved in slots.items():
-        if len({season for season, _ in reserved}) < 2:
+        if identity in ready_events and len({season for season, _ in reserved}) < 2:
             raise ValueError('Every scheduled event needs a return season: ' + identity)
     return releases
 

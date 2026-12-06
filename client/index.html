@@ -900,7 +900,27 @@
           <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
           <button type="button" data-open-screen="activity-team-supply" aria-describedby="activity-supply-link-name" disabled>Etkinliğe Katıl</button>
         </article>
+        <article class="activity-tile activity-breakpoint" aria-labelledby="activity-breakpoint-link-name" hidden>
+          <h3 id="activity-breakpoint-link-name">Kırılma Noktası</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-breakpoint" aria-describedby="activity-breakpoint-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
       </div>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-breakpoint" data-screen-panel="activity-breakpoint" aria-labelledby="activity-breakpoint-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="activity-breakpoint-title">Kırılma Noktası</h2>
+        <p>Dış hattı yık ve iç hattın çekirdeğine ulaş.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p>Hemen geçersen çekirdeğe giden kalkan kurulmaz. 6 saniye beklersen ek Akım alırsın ve rakip bir kalkan kurar.</p>
+        <p id="breakpoint-entry-status"></p>
+        <div id="breakpoint-entry-reward" class="expedition-rewards"></div>
+        <button id="breakpoint-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+      </article>
     </section>
 
     <section class="mobile-hub-screen events-screen activity-screen activity-mirror" data-screen-panel="activity-mirror-circuit" aria-labelledby="activity-mirror-title" hidden>
@@ -2084,6 +2104,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <div class="duel-vs" aria-hidden="true">VS</div>
           <div id="current-storm-hud" class="current-storm-hud" hidden><strong></strong><span></span></div>
           <div id="mirror-circuit-hud" class="mirror-circuit-hud" hidden>Ayna Devre · İki tarafta aynı 6 modül</div>
+          <div id="breakpoint-hud" class="breakpoint-hud" hidden>
+            <strong></strong><span></span>
+            <button id="breakpoint-push" type="button" hidden>Hemen Geç</button>
+          </div>
           <div class="gate-defense-tray">
             <p id="gate-defense-drag-status" role="status" hidden></p>
             <div id="gate-defense-removal-zone" hidden>Sökmek için buraya bırak</div>

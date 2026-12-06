@@ -35,6 +35,7 @@ test("repeated battle identity renders never construct a profile view model", ()
   const name = { set textContent(value) { writes++; displayed = value; } };
   const context = vm.createContext({
     profileState:profile, playerBattleNameEl:name, enemyBattleNameEl:null, enemyDeckPreviewEl:null,
+    activePlayMode:"local", localServerState:{snapshot:null},
     opponentBattleDisplayName:() => "Rakip", isPublicProfileTarget:() => false,
     enemyBattlePlayerId:"enemy", matchmakingState:{ opponentType:"ai" },
     enemyBattlePoolDefinitionIds:[], STARTER_BATTLE_POOL_PRESET:{module_definition_ids:[]},

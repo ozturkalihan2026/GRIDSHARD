@@ -14,6 +14,8 @@ Sezonlar 28 gün sürer. S1’den sonra 13 gün, S2–S5 kapanışlarından sonr
 
 S7 açılışı için S6 kapanış ödüllerinin teslim kaydı ve S7 içerik onayı gerekir. 2.9.0 kaynak adayı, S6 kapanışından sonra bekleme ekranında 5 Temmuz tarihini gösterir.
 
+S7–S12 için [devam eden etkinlik rotasyonu](releases-2.10-to-2.15.md#etkinlik-takvimi--s7s12) ve [sezon ile turnuva ödülleri](s7-s12-event-and-reward-design.md) altı sürümlük planın parçasıdır.
+
 Arka plan görevi, oyuncu çevrimdışı olsa da kapanış sıralamasını kesinleştirir, kazanılmış ödülleri mesaj kutusuna yazar ve kalıcı kapanış kaydını oluşturur. Sistem mesajı yalnız kapanış tarihi ile teslim kaydı doğrulandıktan sonra görünür. Oyuncunun ödülü kendisinin toplamış olması gerekmez. Duyuru sabit kimliğiyle okunma ve silinme durumunu korur. Hazır bir sonraki sezon için ayrı duyuru metni hazırlanmadıysa sunucu onaylı ödül listesinden TR/EN metni üretir.
 
 Sezon başlangıcı, yayınlanmış sezon tarihi ile önceki sezonun kapanış kaydını birlikte kontrol eder. İlk sezon oynanırken yüklenen 2.7.0'da S2, S3 ve S4 sezon mesajları kendi kapanış sırasını bekler. 2.8.0 adayında S5 duyurusu S4 ödüllerinin teslim kaydı ile açılır. Uygulama sürüm notu ayrı bir kayıttır.

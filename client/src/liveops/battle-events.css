@@ -1,5 +1,5 @@
-.vertical-circuit-arena:has(:is(.current-storm-hud,.mirror-circuit-hud):not([hidden])) .duel-vs { visibility:hidden; }
-:is(.current-storm-hud,.mirror-circuit-hud):not([hidden]) {
+.vertical-circuit-arena:has(:is(.current-storm-hud,.mirror-circuit-hud,.breakpoint-hud):not([hidden])) .duel-vs { visibility:hidden; }
+:is(.current-storm-hud,.mirror-circuit-hud,.breakpoint-hud):not([hidden]) {
   position:absolute;
   z-index:5;
   top:var(--circuit-vs-offset,50%);
@@ -25,6 +25,27 @@
 }
 .current-storm-hud > span { display:block; font-size:.86em; }
 .mirror-circuit-hud { border-color:#c6a8fa !important; color:#f1e3ff !important; }
+.breakpoint-hud:not([hidden]) {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  border-color:#deba72;
+  color:#ffebba;
+  background:#272334;
+}
+.breakpoint-hud > span { font-variant-numeric:tabular-nums; }
+.breakpoint-hud > span:empty { display:none; }
+.breakpoint-hud > button {
+  min-height:44px;
+  padding:0 10px;
+  border:0;
+  border-radius:9px;
+  background:#ffdc90;
+  color:#22182a;
+  font:inherit;
+  pointer-events:auto;
+}
+.breakpoint-hud > button:disabled { opacity:.65; }
 .current-storm-wave {
   position:absolute;
   z-index:5;

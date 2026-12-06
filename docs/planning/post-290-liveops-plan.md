@@ -1,5 +1,7 @@
 # 2.9.0 sonrası etkinlik ve ödül planı
 
+Paket tarihleri, S7–S12 takvimi, ödüller ve üretim briefleri [altı sürümlük içerik planında](releases-2.10-to-2.15.md) yer alır.
+
 S7, 21 Haziran–5 Temmuz 2027 arasındaki 14 günlük dinlenmenin ardından 5 Temmuz’da açılmak ve 2 Ağustos’ta kapanmak üzere planlandı. Açılış, S6 ödül teslimine ve S7 içerik onayına bağlıdır. Etkinlikler Türkiye saatiyle 03.00’te açılır ve kapanır. Yeni pilotların takvime alınması, Ayna Devre ve Devre Seferi gözlemlerine bağlıdır. [Haftalık takvim](season-rotation-and-mail.md)
 
 ## Benzer oyunların takvimleri
@@ -16,7 +18,7 @@ S7, 21 Haziran–5 Temmuz 2027 arasındaki 14 günlük dinlenmenin ardından 5 T
 | Pencere | Etkinlik ve oyuncu hedefi | Önerilen ödül ve tavan |
 | --- | --- | --- |
 | **S7, 1. hafta** | Akım Fırtınası geri döner. İki eşzamanlı Akım penceresinde erken baskı veya karşı hamle seçilir. | Günün ilk galibiyetinde 45 Devre Kredisi veya 5 Akı. Bir haftada en fazla yedi seçim. |
-| **S7, 2. hafta** | Kırılma Noktası, yeni ücretsiz PvE pilotu. İki savunma hattı arasında erken yıkım ile Akım biriktirme kararı. | İlk tam temizlemede özgün arma veya açılmış bir modül için 10 ortak parça eşdeğeri. Hesap başına bir seçim. İki hat ve sonuç ekranı kabulünden sonra pencere onaylanır. |
+| **S7, 2. hafta** | Kırılma Noktası, ücretsiz PvE pilotu. 12–19 Temmuz 2027, 03.00 TRT. İki savunma hattı arasında erken geçiş ile Akım biriktirme kararı. | İlk tam temizlemede açılmış bir modül için 10 ortak parça eşdeğeri. Dönem başına tek otomatik teslim. Pencere, pilot kabulünden sonra açılabilir. |
 | **S7, 3. hafta** | Takım İkmali ile ortak hafta sonu hedefi. Cuma 03.00–pazartesi 03.00. Doğrulanmış PvE tamamlamaları kişisel katkıyı ve takım eşiğini ilerletir. | İlk prova için takım hedefi 8 katkı, kişi başı tavan 3, kişisel hak eşiği 2. Uygun üyeye 30 Devre Kredisi ve 2 Akı. Küçük ekip provası ve üyelik değişimi testi ile eşikler gözden geçirilir. |
 | **S7, 4. hafta** | Mevcut haftalık turnuva ve kazanılmış hakların teslimi. | Mevcut haftalık bütçe. |
 | **S8, 1–2. haftalar** | İlk hafta Ayna Devre, ikinci hafta Kapı Savunması döner. Tarihler S8 takvimiyle yayımlanır. | Ayna Devre’de ilk galibiyette bir rol seçimi. Kapı Savunması’nda 10 imha, 60 ve 90 aktif saniye eşikleri. |
@@ -29,7 +31,7 @@ Kırılma Noktası başladığında ilk maç başlatma, iki hattın ayrı tamaml
 
 Dış hattaki iki modül temizlendiğinde oyuncu hemen iç hatta geçebilir veya Akım toplamak için 6 saniye bekleyebilir. Bu süre dolarsa iç hatta ek Bariyer kurulur. Oyuncunun sahadaki modülleri, çekirdeği ve Akımı aynı maçta korunur. Zafer için iç hattın çekirdeği yıkılır.
 
-Her iki rota yerel savaş motorunda tamamlandı. Bu prova süreyi ve takviyeyi sınar. Mobil savaş ekranında iki hattın ve geri sayımın gösterimi, rakip dengesi ve ödül teslimi sonraki kabul işidir. [Savaş provası](../../tools/breakpoint_pilot.py) · [Rota testleri](../../tools/tests/test_breakpoint_pilot.py)
+Mobil prototip Etkinlikler’den açılır. Dış hat göstergesi kalan savunma sayısını verir. Hemen Geç düğmesi ve geri sayım, son savunma modülü düşünce görünür. İkinci hatta geçildiğinde çekirdek ortaya çıkar. İlk galibiyetin modül parçası etkinlik sayfasında ve maç sonucunda simgesiyle gösterilir. Sonuç yeniden işlendiğinde aynı hesaba ikinci teslim yapılmaz. Yerel ödülsüz prova `GRIDSHARD_BREAKPOINT_PREVIEW=1` ile açılır. Fiziksel telefon ve rakip dengesi kabulü bekliyor. [Savaş provası](../../tools/breakpoint_pilot.py) · [Mobil tarayıcı senaryosu](../../e2e/breakpoint.spec.js)
 
 ## Kapı Savunması · Günün Koşusu
 

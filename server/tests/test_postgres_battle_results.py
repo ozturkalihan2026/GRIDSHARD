@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from app import main as gateway
+from app import breakpoint_event, main as gateway, team_shared_goal
 from app.game.engine import BattleEngine
 from app.game.models import BattleEvent, BattleState, BattleStatus
 from app.player_progression import PlayerProgressionService
@@ -128,6 +128,97 @@ def test_missing_participant_cannot_be_recreated_by_pending_result(battle_db):
     assert players.load(a) is None
     assert ledger.pending() == []
     assert ledger.player_result(state.battle_id, b) is None
+
+
+def test_breakpoint_reward_replays_once_after_transaction_failure(battle_db, monkeypatch):
+    _, players, (owner, opponent, _), ledger = battle_db
+    period = 'gridshard_2027_07_05'
+
+    def victory():
+        state = finished_state(owner, opponent, breakpoint_event.MATCH_TYPE)
+        state.battle_id = f'{breakpoint_event.SESSION_PREFIX}{period}_{uuid4()}'
+        state.season_id = period
+        state.account_player_ids = (owner,)
+        return state
+
+    state = victory()
+    before = players.load(owner).to_dict()
+    original = PostgresBattleResults.apply
+
+    def fail_after_reward_write(self, battle_id, result):
+        original(self, battle_id, result)
+        raise RuntimeError('injected Breakpoint result failure')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(PostgresBattleResults, 'apply', fail_after_reward_write)
+        with pytest.raises(RuntimeError, match='injected Breakpoint'):
+            gateway.process_completed_pvp_battle(state)
+    assert players.load(owner).to_dict() == before
+    assert ledger.player_result(state.battle_id, owner) is None
+
+    gateway.player_profile_service._profiles.clear()
+    gateway._recover_pending_battle_results()
+    receipt = ledger.player_result(state.battle_id, owner)['event_reward']
+    reward = receipt['contents']
+    module_id = reward['module_definition_id']
+    after = players.load(owner).to_dict()
+    old_wallet = before['profile']['meta_progression_state']['module_shards']
+    new_wallet = after['profile']['meta_progression_state']['module_shards']
+    assert new_wallet[module_id] - old_wallet.get(module_id, 0) == reward['module_shards']
+    assert after['statistics'] == before['statistics']
+
+    gateway.process_completed_pvp_battle(state)
+    repeat = victory()
+    gateway.process_completed_pvp_battle(repeat)
+    assert ledger.player_result(repeat.battle_id, owner)['event_reward'] is None
+    assert players.load(owner).to_dict() == after
+
+
+def test_supply_weekend_recovers_admitted_contribution_and_replays_claim_once(battle_db, monkeypatch):
+    _, players, (owner, second, third), ledger = battle_db
+    service = gateway.team_service
+    period = 'gridshard_2027_07_05'
+    team = service.create_team(owner, 'İkmal Hafta Sonu', uuid4().hex)['team_id']
+    for player in (second, third):
+        service.join_team(player, team, uuid4().hex)
+        service.review_application(team_id=team, owner_id=owner, applicant_id=player, accept=True,
+                                   request_id=uuid4().hex)
+
+    def loss(player):
+        state = finished_state(player, 'bot', 'arena_ai')
+        state.season_id = state.team_supply_period = period
+        state.player_team_ids = {player: team}
+        state.account_player_ids = (player,)
+        state.winner_player_id, state.loser_player_id = 'bot', player
+        return state
+
+    for player, count in ((owner, 3), (second, 3), (third, 1)):
+        for _ in range(count):
+            gateway.process_completed_pvp_battle(loss(player))
+    last = loss(third)
+    original = PostgresBattleResults.apply
+
+    def fail_after_contribution(self, battle_id, results):
+        original(self, battle_id, results)
+        raise RuntimeError('injected Supply ledger failure')
+
+    with monkeypatch.context() as patch:
+        patch.setattr(PostgresBattleResults, 'apply', fail_after_contribution)
+        with pytest.raises(RuntimeError, match='Supply ledger'):
+            gateway.process_completed_pvp_battle(last)
+    assert service.repository.load()['tournaments'][team_shared_goal.STORE][period]['teams'][team]['total'] == 7
+    assert any(item.battle_id == last.battle_id and item.team_supply_period == period for item in ledger.pending())
+    gateway._recover_pending_battle_results()
+    gateway.process_completed_pvp_battle(last)
+    pending = gateway.get_s5_progress(owner)['team_goal']
+    assert pending['pending_rewards'][period] == {'circuit_credits': 30, 'flux_shards': 2}
+
+    before = players.load(owner).profile
+    receipt = gateway.claim_team_goal(owner, period)['receipt']
+    assert gateway.claim_team_goal(owner, period)['receipt'] == receipt
+    after = players.load(owner).profile
+    assert after['meta_progression_state']['circuit_credits'] == before['meta_progression_state']['circuit_credits'] + 30
+    assert after['engagement']['flux_shards'] == before['engagement']['flux_shards'] + 2
 
 
 def test_ad_bonus_uses_durable_result_after_restart_once(battle_db, monkeypatch):

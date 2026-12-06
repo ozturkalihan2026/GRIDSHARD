@@ -1,0 +1,191 @@
+# GRIDSHARD · Altı sürümlük içerik planı
+
+2.9.0 yayında. Bu plan, Sezon 7’nin belirlenen açılışını koruyarak **2.10.0–2.15.0 ve Sezon 7–12** için paket, etkinlik, ödül ve üretim hedeflerini belirler. Tarihler yayın hedefidir. Modül istatistikleri, ödül miktarları ve müzik miks değerleri üretim ve kabul testlerinin başlangıç değerleridir.
+
+**Hataların giderildiği ara sürümler olabilir.** Örneğin 2.10.1, 2.10.0’dan sonra çıkan bir düzeltme paketi olabilir. Altı özellik sürümünün sırası ve sezon takvimi ayrı izlenir. [Sürümleme kuralı](../SURUM_VE_GUNCELLEME_MESAJLARI.md)
+
+Oyun araştırması, üç yeni etkinliğin kuralları, sezon ve turnuva ödüllerinin tam listeleri ile sanat briefleri [etkinlik ve ödül tasarımı belgesinde](s7-s12-event-and-reward-design.md) tanımlanır.
+
+## Paket ve sezon takvimi
+
+Sezonlar 28 gün sürer. S6 sonrası onaylı 14 günlük ara korunur. S7–S11 kapanışlarından sonra bu plan yedi günlük ara öngörür. Sezon ve etkinlik sınırları Türkiye saatiyle **03.00**. Bitiş anında yeni giriş kapanır. Başlamış savaşlar sonuçlanabilir, önceden kazanılmış ödüller teslim edilebilir.
+
+Paket hedefinden iki hafta önce kapsam ve ödül bütçesi kapanır. Bir hafta önce Android kabul adayı çıkar. Paket dağıtımı ile sezon açılışı arasında 7 gün gözlem hedeflenir. Açılış önceki sezonun ödül tesliminden ve içerik kabulünden sonra yapılır.
+
+| Sürüm | Paket yayın hedefi | Sezon açılış–kapanış | Bu paketin ana teslimi |
+| --- | --- | --- | --- |
+| **2.10.0** | 28 Haziran 2027 | S7 · 5 Temmuz–2 Ağustos 2027 | Kırılma Noktası kabulü ve Takım İkmali’nin hafta sonu hedefi |
+| **2.11.0** | 2 Ağustos 2027 | S8 · 9 Ağustos–6 Eylül 2027 | **Bakır Şafak** menü müziği, Devre Seferi’nde iki ödül rotası, **Sekiz Hamle** |
+| **2.12.0** | 6 Eylül 2027 | S9 · 13 Eylül–11 Ekim 2027 | **Kilit Topu** · Efsanevi saldırı ve ücretsiz deneme, Sekiz Hamle’nin dönüşü |
+| **2.13.0** | 11 Ekim 2027 | S10 · 18 Ekim–15 Kasım 2027 | **Darbe Payandası** · Efsanevi savunma ve koruma senaryosu, **Sinyal Hattı** |
+| **2.14.0** | 15 Kasım 2027 | S11 · 22 Kasım–20 Aralık 2027 | **Kırılan Hat** savaş müziği, Kırılma Noktası’nda çift rota hedefi, Sinyal Hattı’nın dönüşü |
+| **2.15.0** | 20 Aralık 2027 | S12 · 27 Aralık 2027–24 Ocak 2028 | **Karşı Atış Topu** · Efsanevi saldırı ve ücretsiz deneme, **Deste Bayrağı** |
+
+**Sezon açılışına gereken kod değişikliği.** Sunucu bugün S2 ve sonrasındaki sezonlar için en az bir yeni modül arıyor. Bu plan S7, S8 ve S11’de onaylı etkinlik, ödül stoğu ve varsa müzikle açılışa izin veren sezon bazlı kural önerir. S9, S10 ve S12 kendi efsanevi modülü hazır olduğunda açılır. Bütün sezonlarda önceki kapanışın ödül teslim kaydı, onaylı ekonomi ve ödül stoğu ile uyumlu sürüm kontrol edilir. Bu değişikliğin ilk teslimi 2.10.0’dadır. [Mevcut modül kapısı](../../server/app/season_module_releases.py) · [Sezon açılış doğrulaması](../../server/app/liveops_calendar.py) · [S1–S7 takvimi](season-rotation-and-mail.md)
+
+## Ödül ve takvim kuralları
+
+- **Ortak parça eşdeğeri (OPE)** açık bir modüle uygulanır. Oyun yaygın/nadir/destansı/efsanevi için sırasıyla %100/%75/%35/%15 oranını ve mevcut yuvarlama kuralını kullanır. Örneğin 15 OPE efsanevi modül için 2 parça verir. Oyuncu onay ekranında gerçek modülü, parça miktarını ve simgesini görür. [Parça dönüşümü](../../server/app/arena_canon.py)
+- Aşağıdaki tablolarda **Kredi** Devre Kredisi anlamına gelir. Bunlar paketin yeni veya yeniden tahsis ettiği ödüllerdir. 40 kademeli sezon yolunun temel kaynakları ve standart turnuva kaynak tabloları sezon bütçesine baz olarak alınır. Her başlık altında yeni kozmetiğin hangi kademe veya sıraya ayrıldığı yazılıdır. Haftalık turnuva kozmetiği ilgili sezonun **son haftasının** birincisine gider.
+- Etkinlik tablosunda `veya` yazan ödüllerde tek seçim vardır. Her hak dönem, hesap ve eşik bazında sabit içerikle teslim edilir. Aynı maç, yenilenen istemci veya tekrar istek ikinci ödeme üretmez. Sezon sıralaması ve turnuva ödülleri Mesaj Kutusu’ndan, Takım İkmali ödülü Takım sayfasından alınır. Miktarlar ve kozmetik kimlikleri hak kazanıldığında dondurulur.
+- Etkinlikler ardışık açılır ve aynı anda en fazla bir etkinlik penceresi işler. Haftalık turnuva ve dört haftalık takım turnuvası ayrı işler. Günün Koşusu, Kapı Savunması kartındaki günlük sıralamadır. S7’nin dördüncü haftası turnuva ve ödül teslimine ayrılır. S8–S12’nin dördüncü haftalarında son haftalık turnuvaya aşağıdaki etkinlik eşlik eder.
+- Draft Arena için ayrı pilot kararı bekleyen ölçümler gerçek rakip sayısı, eşleşme beklemesi ve bağlantı kopmasıdır. Pilot uygun bulunursa kendi penceresi ve ödül bütçesi ayrıca belirlenir. [Draft Arena kapsamı](releases/2.9.0.md)
+- Kozmetiklerde çerçeve avatarı kapatmadan dış kenarı kullanır. Profil zemini adı ve kupa bilgisini okunur bırakır. Takım seti arma, çerçeve ve isim renginden oluşur ve takım profiline bir kez açılır. Tüm eşyalar, modüller ve kaynaklar kart ve maç sonucunda kendi simgesiyle gösterilir. Üretimde TR/EN metin, 320 ve 393 piksel görünüm, sahiplik ve tekrar teslim kontrol edilir.
+
+### Etkinlik takvimi · S7–S12
+
+S12 öncesindeki tarihler 2027’ye, S12’nin Ocak pencereleri 2028’e aittir. Tüm başlangıç ve bitişler 03.00 TRT. Kalın satır içi adlar yeni etkinliklerin ilk açılışıdır. İptal veya erteleme halinde gerçekleşecek yeni tarih karttan güncellenir.
+
+| Sürüm · Sezon | 1. hafta | 2. hafta | 3. hafta | 4. hafta |
+| --- | --- | --- | --- | --- |
+| 2.10.0 · S7 | 5–12 Temmuz · Akım Fırtınası | 12–19 Temmuz · Kırılma Noktası | 23–26 Temmuz · Takım İkmali | 26 Temmuz–2 Ağustos · Son haftalık turnuva ve ödül teslimi |
+| 2.11.0 · S8 | 9–16 Ağustos · Ayna Devre | 16–23 Ağustos · Kapı Savunması ve Günün Koşusu | 23–30 Ağustos · Devre Seferi | 30 Ağustos–6 Eylül · **Sekiz Hamle** |
+| 2.12.0 · S9 | 13–20 Eylül · Rastgele Deste | 20–27 Eylül · Kilit Denemesi | 27 Eylül–4 Ekim · Ayna Devre | 4–11 Ekim · Sekiz Hamle |
+| 2.13.0 · S10 | 18–25 Ekim · Devre Seferi | 25 Ekim–1 Kasım · Payanda Denemesi | 5–8 Kasım · Takım İkmali | 8–15 Kasım · **Sinyal Hattı** |
+| 2.14.0 · S11 | 22–29 Kasım · Akım Fırtınası | 29 Kasım–6 Aralık · Kapı Savunması ve Günün Koşusu | 6–13 Aralık · Kırılma Noktası | 13–20 Aralık · Sinyal Hattı |
+| 2.15.0 · S12 | 27 Aralık–3 Ocak · Karşı Atış Denemesi | 3–10 Ocak · Ayna Devre | 10–17 Ocak · Devre Seferi | 17–24 Ocak · **Deste Bayrağı** |
+
+### Etkinlik ödüllerinin kişi başı teorik tavanı
+
+Seçimli ödüllerde her sütun kendi en yüksek olasılığını gösterir. Devre Seferi satırlarına planlanan ilk final hakkı, Günün Koşusu satırlarına yedi birincilik dahil. Sezon Yolu, turnuvalar ve standart maç ödülleri ayrı bütçelenir.
+
+| Sezon | Kredi | Akı | OPE |
+| --- | ---: | ---: | ---: |
+| S7 | 345 | 37 | 10 |
+| S8 | 1.355 | 20 | 33 |
+| S9 | 335 | 29 | 23 |
+| S10 | 185 | 11 | 22 |
+| S11 | 1.610 | 56 | 20 |
+| S12 | 180 | 8 | 39 |
+
+## 2.10.0 · S7 · Kırılma Noktası ve Takım İkmali
+
+Kırılma Noktası prototipinde erken geçiş ve 6 saniye bekleme fiziksel telefonda kabul edilir. Takım İkmali hafta sonu hedefinin geliştirme uygulaması hazır. Takım sayfası toplu hedefi, kişisel katkıyı ve kazanılan ödülü gösterir. Etkinlikten başlatılan ve çekirdek yıkımıyla tamamlanan PvE maçları katkı verir. Üç kişilik provada 3 + 3 + 2 katkı hedefi tamamlar. Maça girişteki takım kaydı ve eşiğe ulaşıldığındaki hak listesi sabitlenir. Takım değiştiren oyuncunun tek katkısı iki takıma yazılmaz. Pencere kapanınca yeni girişler durur. Önceden alınmış maçların sonucu ve hak edilen ödül işlenebilir. [Hafta sonu doğrulaması](../../server/tests/test_team_supply_weekend.py)
+
+| Pencere veya kaynak | Koşul | Ödül |
+| --- | --- | --- |
+| 5–12 Temmuz · Akım Fırtınası | Günün ilk galibiyeti, en fazla yedi seçim | 45 Kredi **veya** 5 Akı |
+| 12–19 Temmuz · Kırılma Noktası | İlk tam temizleme, dönem başına bir kez | Açık bir modüle 10 OPE, otomatik teslim |
+| 23–26 Temmuz · Takım İkmali | 8 ortak katkı, kişi başı en fazla 3, hak için en az 2 kişisel katkı | Uygun üyeye 30 Kredi ve 2 Akı |
+| Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 100 Kredi. 40’ta **Bakır Perçin** oyuncu çifti |
+| S7 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Açık Geçit**, haftalık birinciye **İkmal Mührü** oyuncu çifti |
+
+**Ödül tasarımı.** Bakır Perçin’de mat lacivert panel ve bakır köşe perçinleri. Açık Geçit’te iki zırh kanadı arasından geçen tek ışık çizgisi. İkmal Mührü’nde yandan görülen iki yığılmış kasanın silueti. Üçü sırasıyla sezon ilerlemesini, sezon derecesini ve son hafta başarısını gösterir.
+
+## 2.11.0 · S8 · İki ödül rotası ve yeni menü müziği
+
+Devre Seferi’nin iki rotası mevcut karşılaşmalarla çalışır. Ekranda seçim öncesi rota koşulu ve ödül simgesi görünür. İlk final hakkı seçilen rotaya bağlanır, pencere sona erince de teslim edilebilir.
+
+| Pencere veya kaynak | Koşul | Ödül |
+| --- | --- | --- |
+| 9–16 Ağustos · Ayna Devre | İlk galibiyet, saldırı/savunma/taktik rollerinden bir seçim | Seçilen rolde açık bir modüle 15 OPE |
+| 16–23 Ağustos · Kapı Savunması | Pencerede birer kez 10 imha / 60 sn / 90 sn | Sırasıyla 60 Kredi + 6 Akı / 45 Kredi + 4 Akı / 75 Kredi + 6 Akı |
+| 16–23 Ağustos · Günün Koşusu | Günlük ilk üç, mevcut eşitlik kuralıyla | Sırasıyla 150 / 100 / 75 Kredi. Birinciye ayrıca Kapı Nöbetçisi rozeti |
+| 23–30 Ağustos · Devre Seferi | İlk finalde tek rota hakkı | İkmal rotasında 40 Kredi **veya** Atölye rotasında açık bir modüle 10 OPE |
+| 30 Ağustos–6 Eylül · Sekiz Hamle | İlk zafer / en fazla 6 yerleştirmeyle ilk zafer | 55 Kredi + 4 Akı / ayrıca 30 Kredi + 8 OPE |
+| Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 10 Akı. 40’ta **Kırık Prizma** oyuncu çifti |
+| S8 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Gece Kalesi**, haftalık birinciye **İki Rota Damgası** oyuncu çifti |
+
+**Ödül tasarımı.** Kırık Prizma’da üç asimetrik mor yüzey ve saten kenarlar. Gece Kalesi’nde uzaktan seçilen iki siper dişi ve camgöbeği kenar ışığı. İki Rota Damgası’nda Kredi rotası düz çizgi, atölye rotası dişli kol olarak okunur.
+
+### Yeni menü bestesi · Bakır Şafak
+
+**Yön.** 96 BPM, 4/4, 48 ölçü ve 120 saniyelik döngü. Solo dört notalı tema ilk sekiz ölçüde tok bir elektrikli piyano ile girer. İkinci bölümde yumuşak bakır tonlu synth ve düşük seviyede kuru vurmalılar temayı yanıtlar. Köprüde ritim çekilir, son sekiz ölçü açılış uyumuna döner. Hedef duygu merak ve rahat odaklanma. Açılış ilk 5 saniyede tanınabilmeli, uzun menü dolaşımında motif yorucu hale gelmemeli.
+
+**Uygulama ve kabul.** Parça mevcut menü listesine ve tekrar engeline bağlanır. Menüden deste hazırlığına geçişte faz sıçraması ve çift çalma kontrol edilir. Başlangıç miks hedefi yaklaşık −23 LUFS-I ve en çok −1 dBTP. 48 kHz/24 bit WAV kaynak ile OGG/AAC türevlerinde döngü dikişi, mono uyumu, arka plan dönüşü, sessiz mod ve fiziksel Android’de düşük ses kabulü alınır. [Mevcut müzik kabulü](release250-music-acceptance.md)
+
+## 2.12.0 · S9 · Kilit Topu
+
+| Pencere veya kaynak | Koşul | Ödül |
+| --- | --- | --- |
+| 13–20 Eylül · Rastgele Deste | Günün ilk galibiyeti, en fazla yedi gün | 30 Kredi ve 3 Akı |
+| 20–27 Eylül · Kilit Denemesi | Hazır desteyle en az bir kilit atışı CAN azaltır ve oyuncu kazanır, bir kez | 40 Kredi ve 4 Akı |
+| 27 Eylül–4 Ekim · Ayna Devre | İlk galibiyet, bir rol seçimi | Seçilen rolde açık bir modüle 15 OPE |
+| 4–11 Ekim · Sekiz Hamle | İlk zafer / en fazla 6 yerleştirmeyle ilk zafer | 55 Kredi + 4 Akı / ayrıca 30 Kredi + 8 OPE. S9’a ait yeni dönem hakkı |
+| Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de açık bir modüle 15 OPE. 40’ta **Nişan Halkası** oyuncu çifti |
+| S9 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Kızıl Mercek**, haftalık birinciye **Tek İsabet** oyuncu çifti |
+
+**Ödül tasarımı.** Nişan Halkası üstte açık olan üç işaret çizgisi kullanır. Kızıl Mercek’in cam dokusu koyu kenarlarda görünür. Tek İsabet küçük bir mekanik vurucu ve tek ışık noktasıyla okunur. Hazır deste Arena eşiğinden önce deneme erişimi verir. Kalıcı kartın ücretsiz edinimi Devre Yolu’nda görünür.
+
+### Efsanevi saldırı · Kilit Topu / Lock Cannon
+
+| Seviye 1 CAN | Akım | Normal atış | Ücretsiz kalıcı açılış |
+| ---: | ---: | --- | --- |
+| 155 | 4 | 27 hasar / 2,1 sn | S9 açıldıktan sonra Arena 6, 1.700 zirve kupa |
+
+**İmza ve karşı oyun.** Yerleşimden veya son kilit denemesinin bitişinden 6 saniye sonra ilk uygun normal atış, mevcut hedefe **1,2 sn nişan** başlatır. Bu süre boyunca namlu turuncu halka ve üç kısalan çizgi gösterir. Hedef geçerliyse normal atış yerine **76 ham hasarlı tek** atış yapılır. Kaynak EMP’ye girerse ya da hedef ölür veya Faz’a geçerse kilit iptal olur, yeni 6 saniyelik dolum başlar. Hedef değiştiğinde kilit taşınmaz. Dolmuş Akım veya destek bonusu hazırlığı kısaltmaz. Kalkan ve zırh mevcut isabet sırasıyla işlenir. Oyuncu görünen pencereye EMP, Faz veya kalkanla yanıt verebilir.
+
+**Görsel ve ses.** Üç çeneli çelik namlu, açıkta bronz bir bilezik ve kırmızı denge ayağı. Nişanda kısa üç mekanik tık, atışta tek yalın metal darbesi. İptalde sönen halka ve kısa klik, atış darbesinden ayrılır. İmza yeteneği hazırlık kararıyla ilgilenir. İlk denge provasında biri hazırlığı 0,1 sn kısaltan, diğeri taban CAN’ı artıran iki dal karşılaştırılır. Hasar tavanı ve karşı oyun penceresi bu provanın kabul ölçütüdür.
+
+## 2.13.0 · S10 · Darbe Payandası
+
+| Pencere veya kaynak | Koşul | Ödül |
+| --- | --- | --- |
+| 18–25 Ekim · Devre Seferi | Koruma rotasında ilk final, bir seçenek | 45 Kredi **veya** açık bir modüle 12 OPE |
+| 25 Ekim–1 Kasım · Payanda Denemesi | Hazır desteyle en az bir darbe dosta kurulan bağa aktarılır ve maç tamamlanır, bir kez | 45 Kredi ve 4 Akı |
+| 5–8 Kasım · Takım İkmali | 8 ortak katkı, kişi başı en fazla 3, hak için en az 2 kişisel katkı | Uygun üyeye 30 Kredi ve 2 Akı |
+| 8–15 Kasım · Sinyal Hattı | İlk 3/3 tamamlama / ilk 75 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE |
+| Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 120 Kredi. 40’ta **Çelik Bağ** oyuncu çifti |
+| S10 kapanışı / son haftalık turnuva / takım turnuvası | İlgili birincilik | Sezon birincisine **Payanda Tacı**, haftalık birinciye **Siper Çizgisi** oyuncu çifti. Kazanan takıma **Bağlı Kalkanlar** takım seti |
+
+**Ödül tasarımı.** Çelik Bağ’da çerçeveye iki noktadan tutunan açık mavi çelik kelepçe. Payanda Tacı’nda yükü taşıyan üç kiriş. Siper Çizgisi’nde kalın yatay zırh çıtası. Bağlı Kalkanlar’da arma iki halkalı, çerçeve tek kelepçeli, isim rengi açık arduvaz mavisi. Takım setini tek takım profili kullanır. İkmal kredisi ve Akı, hak kazanan üyenin hesabına ayrı gider.
+
+### Efsanevi savunma · Darbe Payandası / Impact Brace
+
+| Seviye 1 CAN | Akım | Saldırı | Ücretsiz kalıcı açılış |
+| ---: | ---: | --- | --- |
+| 310 | 4 | 0 | S10 açıldıktan sonra Arena 8, 2.650 zirve kupa |
+
+**İmza ve karşı oyun.** Yerleşimden itibaren 9 saniyede bir, en düşük CAN oranındaki yaşayan çekirdek dışı dosta 3 saniyelik koruma bağı kurar. Eşitlikte mevcut örnek kimliği sırası kullanılır. Doğrudan bir rakip darbesinde hedefin zırh ve kalkan sonrası kaybının **%35’i**, pencere boyunca **en çok 60 CAN**, Payanda’nın kendi CAN’ına aktarılır. Fazla kısım normal hedefte kalır. Payanda aktarımda en az 1 CAN’da kalır, ardından bağ biter. Kendi üstüne, başka bir Payanda’ya veya çekirdeğe bağlanmaz. Aynı hedefte ilk geçerli bağ çalışır. Aynı kayıp bir kez kaydedilir, aktarılan bölüm yeni Akım, yansıma veya zincir tetiklemez. EMP, kaynak veya hedef kaybı bağı sonlandırır. Rakip görünür bağ sırasında Payanda’yı devre dışı bırakabilir veya üç saniyelik pencerenin bitmesini bekleyebilir.
+
+**Görsel ve ses.** Alçak kobalt gövdenin üstünde iki kalın yay ve tek kablo makarası. Bağ kurulduğunda iki hücre arasında mavi kablo, alan hedefinde görünen kelepçe ikonu ve kalan süre çizgisi kullanılır. Kuru takma sesi bağın kurulduğunu, tok tek vuruş aktarımı anlatır. İlk yetenek denemeleri bağı 0,3 sn uzatan veya gövdeye CAN katan iki dala bakar. Aktarım oranı ve 60 CAN tavanı sabit kalır.
+
+## 2.14.0 · S11 · Kırılan Hat ve çift rota hedefi
+
+| Pencere veya kaynak | Koşul | Ödül |
+| --- | --- | --- |
+| 22–29 Kasım · Akım Fırtınası | Günün ilk galibiyeti, en fazla yedi seçim | 45 Kredi **veya** 5 Akı |
+| 29 Kasım–6 Aralık · Kapı Savunması | Pencerede birer kez 10 imha / 60 sn / 90 sn | Sırasıyla 60 Kredi + 6 Akı / 45 Kredi + 4 Akı / 75 Kredi + 6 Akı |
+| 29 Kasım–6 Aralık · Günün Koşusu | Günlük ilk üç, mevcut eşitlik kuralıyla | Sırasıyla 150 / 100 / 75 Kredi. Birinciye ayrıca Kapı Nöbetçisi rozeti |
+| 6–13 Aralık · Kırılma Noktası | İlk tam temizleme ve iki farklı rotada zafer | İlk temizlemede açık bir modüle 10 OPE. İki rota tamamlanınca bir kez **İki Hat** profil rozeti |
+| 13–20 Aralık · Sinyal Hattı | İlk 3/3 tamamlama / ilk 75 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE. S11’e ait yeni dönem hakkı |
+| Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 12 Akı. 40’ta **Rezonans Halkası** oyuncu çifti |
+| S11 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Titreşim Tacı**, haftalık birinciye **Son Vuruş** oyuncu çifti |
+
+**Ödül tasarımı.** İki Hat rozeti iki yatay hat ve aradaki tek açıklıktan oluşur. Rezonans Halkası’nda halka üzerinde okunur statik çentikler. Titreşim Tacı’nda gümüş ve menekşe renkte iki çatallı profil. Son Vuruş’ta merkezden dışa açılan tek darbe izi. Hızlı parlamalar yerine biçim ve kontur kullanılır.
+
+### Yeni savaş bestesi · Kırılan Hat
+
+**Yön.** 128 BPM, 4/4, aynı 32 ölçü ve 60 saniyelik çevrime oturan katmanlar. Düşük sentetik nabız ve kısa metal vurmalılar tabanı kurar. Normal savaşta palm-muted gitar ve seyrek bas yürüyüşü girer. Devre Gerilimi yükselirken senkoplu üst vurmalılar ve daha sık gitar vurguları eklenir. Kritik çekirdekte ritmin altı bir an çekilir ve ince, düzenli bir üst katman duyulur. Çekirdek ikazı, EMP ve modül birleşme efektleri için orta/üst frekansta yer ayrılır.
+
+**Uygulama ve kabul.** Aynı fazda çalışan bas, nabız, vurmalı, gitar ve kritik katmanları ayrı WAV olarak teslim edilir, OGG/AAC türevleri hazırlanır. Menü, maç başlangıcı, normal savaş, baskı, kritik çekirdek ve sonuç geçişleri mevcut ses durumlarına bağlanır. İlk miks hedefi normal yatakta yaklaşık −20 LUFS-I, savaş ve efekt birlikte en çok −1 dBTP. Arka plan dönüşü, sonuç müziğiyle çakışma, uzun maç döngüsü, düşük ses seviyesi ve gerçek Android hoparlör/kulaklık kabul edilir. [Mevcut ses geçişleri](../../client/src/gridshard-audio.js) · [Savaş sesi kabulü](release-240-core-audio-matrix.md)
+
+## 2.15.0 · S12 · Karşı Atış Topu
+
+| Pencere veya kaynak | Koşul | Ödül |
+| --- | --- | --- |
+| 27 Aralık 2027–3 Ocak 2028 · Karşı Atış Denemesi | Hazır desteyle en az bir karşı atış yapılır ve maç tamamlanır, bir kez | 50 Kredi ve 4 Akı |
+| 3–10 Ocak 2028 · Ayna Devre | İlk galibiyet, bir rol seçimi | Seçilen rolde açık bir modüle 15 OPE |
+| 10–17 Ocak 2028 · Devre Seferi | İlk finalde tek rota hakkı | İkmal rotasında 45 Kredi **veya** Atölye rotasında açık bir modüle 12 OPE |
+| 17–24 Ocak 2028 · Deste Bayrağı | Tamamlanan bir koşuda ilk etap zaferi / aynı koşuda iki etap zaferi | 40 Kredi + 4 Akı / ayrıca 45 Kredi + 12 OPE |
+| Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de açık bir modüle 15 OPE. 40’ta **Ters Akım** oyuncu çifti |
+| S12 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Karşı Darbe**, haftalık birinciye **Kış Atölyesi** oyuncu çifti |
+
+**Ödül tasarımı.** Ters Akım’da ters yönlü iki kanal çizgisi ve buz mavisi kenar. Karşı Darbe’de kavisli kızıl piston ve fildişi vurgu. Kış Atölyesi’nde buzlu çelik, tek amber fener ve geniş koyu yazı alanı. Ücretsiz denemede kartın kendi atış ve dolum ikonları kullanılır.
+
+### Efsanevi saldırı · Karşı Atış Topu / Countershot Cannon
+
+| Seviye 1 CAN | Akım | Normal atış | Ücretsiz kalıcı açılış |
+| ---: | ---: | --- | --- |
+| 190 | 4 | 29 hasar / 2,4 sn | S12 açıldıktan sonra Arena 9, 3.150 zirve kupa |
+
+**İmza ve karşı oyun.** CAN azaltan ilk doğrudan rakip isabeti 4 saniyelik sayaç başlatır. Pencere içinde üç ayrı geçerli isabet alırsa 4 saniyeliğine karşı atış hazır olur. Sıradaki normal atış mevcut hedef sırasındaki geçerli hedefe **58 ham hasar** verir ve yükü harcar. Ardından 7 saniye boyunca yeni yük toplanmaz. Tamamen emilen isabet, yansıma, süreli hasar, dost hasarı ve aynı atışın ikincil etkileri sayaç doldurmaz. Hazır yük süresi dolarsa ya da EMP ile kesilirse silinir. Hücrede dolan üç gösterge ve hazır olunca açılan piston karşı hamle penceresini gösterir. Rakip hızlı tekil atışlarla yükü beslemek yerine ağır vuruş, kısa bekleme veya EMP seçebilir.
+
+**Görsel ve ses.** Alçak iki kızaklı namlu ve gövdede gözle ayrılan üç bakır yük göstergesi. Her yük için kısa, farklı perdede mekanik klik. Hazır olunca mat bir mandal sesi, atışta kısa sıkışmış hava ve metal vurgu. İlk yetenek denemesi hazır yükü 0,5 sn uzatan ve gövde CAN’ını artıran iki dala bakar. Yük adedi ve 7 saniye ara korunur.
+
+## Üretim ve yayın kabulü
+
+1. **2.10.0 önce.** Takım İkmali ve Kırılma Noktası’nın cihaz kabulü, yeni modülsüz sezon açılışının sınır testleri ve S6 ödül tesliminden S7’ye geçiş provası. Sonra sırayla 2.11.0–2.15.0 işlenir.
+2. **Üç efsanevi modül.** İmza, seviye 1’de yetenek yatırımı olmadan çalışır. Her modül için özgün 16 yönlü, şeffaf 4×4 atlas, ortak kart/savaş/sonuç görseli ve ayrı kısa efekt sesleri üretilir. Sabit kamera, ortak taban çizgisi ve yaklaşık 40 pikselde ayırt edilen gövde hedeflenir. Yetenek prototipleri kabulden sonra mevcut dört kademe şemasına işlenir. [Modül tasarım ilkeleri](../NIHAI_MODUL_ENDERLIK_YETENEK_V7_20261101.md) · [Atlas ve karşı oyun örneği](card-06-release.md)
+3. **Denge ve ücretsiz edinim.** Eşit seviyeli karşılaştırmada hızlı, ağır ve savunma desteleriyle karşı oyun denenir. Başlangıç, azami seviye, EMP, Faz, kalkan ve aynı adımda birden fazla isabet sınanır. Sezon açılış saniyesi, arena eşiğinden bir kupa aşağısı, tam eşik ve sezon sonrasındaki kalıcı sahiplik için test gerekir. Üç kart seviye 1’de ücretsiz ve kalıcı açılır. Etkinliklerdeki hazır desteler deneme erişimi sağlar.
+4. **Ödül ve yayın.** Dönem, kademe ve sıra başına kaynak bütçesi simüle edilir. Aynı hafta oynanabilen etkinlik, Günün Koşusu, sezon yolu ve turnuva tavanları birlikte hesaplanır. Hak kazanma, çevrimdışı kapanış, kapanış sonrası teslim, tekrar istek ve takım değişimi test edilir. Sürüm için desteklenen önceki istemci uyumu, CI, geri yükleme provası, fiziksel Android ve imzalı AAB kabulü alınır. Sürüm notu ile sezon açılış duyurusu ayrı yayınlanır. [Yayın akışı](../MOBILE_RELEASE_RUNBOOK.md)

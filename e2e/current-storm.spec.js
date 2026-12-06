@@ -1,6 +1,52 @@
 const {test, expect} = require('@playwright/test');
 const {waitForParticipantReady} = require('./ui-helpers');
 
+test('Takım İkmali hafta sonunda yenilgiler katkı olur ve kapanıştan sonra ödül alınır', async ({page}) => {
+  test.skip(process.env.GRIDSHARD_E2E_S7_SUPPLY !== '1', 'Owned staged Season 7 Supply weekend only');
+  test.setTimeout(120_000);
+  await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
+  await page.setViewportSize({width:393, height:852});
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page);
+  const owner = await page.evaluate(() => GridshardAuth.session.playerId);
+  const fixture = '/__e2e/s7/supply';
+  const headers = {'x-gridshard-e2e':'s7-supply-loopback'};
+  await expect(await page.request.post(`${fixture}/${owner}/prepare`, {headers})).toBeOK();
+  await page.locator('[data-shell-screen="events"]').click();
+  await page.locator('[data-open-screen="activity-team-supply"]').click();
+  const card = page.locator('#team-shared-goal-card');
+  await expect(card).toContainText('Takım 0/8 · Katkın 0/2');
+
+  for (let count = 1; count <= 2; count++) {
+    await card.getByRole('button', {name:'Arena’ya Git'}).click();
+    const admission = page.waitForResponse(response => response.ok() && response.url().endsWith('/matchmaking/join'));
+    await page.locator('#battle-pool-confirm').click();
+    const {session_id} = await (await admission).json();
+    await expect(page.locator('#module-shelf')).toHaveAttribute('data-placement-ready', 'true', {timeout:25_000});
+    await expect(await page.request.post(`${fixture}/${session_id}/lose`, {headers})).toBeOK();
+    await page.locator('#post-match-continue').click();
+    await expect(page.locator('#post-match-reward-stage')).toBeVisible();
+    await page.locator('#post-match-continue').click();
+    await expect(card).toContainText(`Takım ${count}/8 · Katkın ${count}/2`);
+  }
+
+  await expect(await page.request.post(`${fixture}/${owner}/close`, {headers})).toBeOK();
+  await page.locator('[data-shell-screen="team"]').click();
+  const team = page.locator('#team-supply-home-card');
+  const claim = team.locator('.team-supply-claim');
+  await expect(claim.getByRole('img', {name:'Devre Kredisi +30'})).toBeVisible();
+  await expect(claim.getByRole('img', {name:'Akı +2'})).toBeVisible();
+  const delivered = page.waitForResponse(response => response.ok() && /\/s5-progress\/team-goal\//.test(response.url()));
+  await claim.click();
+  const payment = await delivered;
+  const {receipt} = await payment.json();
+  expect(receipt.rewards).toEqual({circuit_credits:30, flux_shards:2});
+  const {authorization} = await payment.request().allHeaders();
+  const retry = await page.request.post(payment.url(), {headers:{authorization}});
+  expect((await retry.json()).receipt).toEqual(receipt);
+  await expect(claim).toBeHidden();
+});
+
 test('Takım İkmali Arena rakibi erken oynar ve maçtan sonra katkıyı gösterir', async ({page}) => {
   test.skip(process.env.GRIDSHARD_E2E_S5_ACCEPTANCE !== '1', 'Owned staged Season 5 calendar only');
   test.setTimeout(120_000);

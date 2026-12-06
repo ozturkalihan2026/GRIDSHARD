@@ -42,10 +42,9 @@
 - Canlı sunucu ve web istemcisi `3ca2387` kaynak commit’iyle 2.9.0’a geçti. Sunucu, istemci, PostgreSQL/Redis, tarayıcı ve kaynak paketleme işleri GitHub CI’da geçti. [GitHub CI](https://github.com/ozturkalihan2026/GRIDSHARD/actions/runs/47531630376)
 - Geçiş yedeği izole PostgreSQL’e geri yüklendi. 76 profil, 76 kimlik ve 15 şema göç kaydı eşleşti. Üretim, geçiş sonrasındaki 5 dakika 36 saniyede 23 HTTPS sağlık kontrolünü geçti. Sezon 1 ve takım turnuvası açıktı. Canlı sağlık yanıtı 2.8.1 ve 2.9.0 istemcilerinin açılış kontrollerini geçti.
 - `com.gridshardgame.app` kimlikli imzalı AAB’nin sürüm kodu 23. Yükleme sertifikası 2.8.1 ile eşleşti. AAB SHA-256 özeti `8ff86bee50f4e680997aba8260230b2ec973e41eb303417ebe43899a3ae50a84`.
-- `23 (2.9.0)` sürümü Türkçe ve İngilizce notlarla Google Play Üretim kanalına %100 dağıtım için gönderildi. Play Console durumu **İncelenmekte olan değişiklikler**. Yönetilen yayınlama kapalı, onay sonrası dağıtım otomatik. Console yerel hata ayıklama sembolleri için bir uyarı gösterdi. [Google Play mağaza sayfası](https://play.google.com/store/apps/details?id=com.gridshardgame.app)
+- `23 (2.9.0)` sürümü Türkçe ve İngilizce notlarla Google Play Üretim kanalına %100 dağıtım için gönderildi. Kullanıcı yayının açıldığını ve fiziksel Android cihazdaki doğrulamayı tamamladığını bildirdi. Console yerel hata ayıklama sembolleri için bir uyarı gösterdi. [Google Play mağaza sayfası](https://play.google.com/store/apps/details?id=com.gridshardgame.app)
 
 ## Açık kabul işleri
 
-- Play’de kullanılabilirlik görüldüğünde fiziksel Android’de 2.8.1’den 2.9.0’a mağaza güncellemesiyle hesap, deste ve bakiye korunumu ile maç ödülünün tek teslimi doğrulanacak.
 - Sezon 1’in 22 Aralık 2026 saat 03.00 TRT’deki canlı kapanışı ve ödül teslimi, ardından Sezon 2’nin 4 Ocak 2027 saat 03.00 TRT’de açılışı izlenecek. [Sezon takvimi](season-rotation-and-mail.md)
 - Draft Arena için gerçek oyuncu havuzu, eşleşme beklemesi ve kopma ölçümü bekliyor. [2.9.0 kapsamı](releases/2.9.0.md)

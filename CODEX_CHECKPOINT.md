@@ -1,10 +1,28 @@
+# 6 Aralık 2026 — Sezon 7 Takım İkmali hafta sonu hedefi
+
+Etkinlikten başlatılan PvE maçları, kişi başı 3 ve takım başına 8 katkı
+sınırıyla sayılıyor. Eşiğe ulaşıldığında en az 2 katkısı olan takım üyelerinin
+ödül hakkı sabitleniyor. Android tarayıcı provasında iki mağlubiyet katkı
+sağladı ve kapanış sonrasında 30 Devre Kredisi ile 2 Akı bir kez alındı.
+23–26 Temmuz 2027 penceresi planlı. S7 sezon açılış kuralı sonraki iş.
+[2.10.0 planı](docs/planning/releases-2.10-to-2.15.md)
+
+# 6 Aralık 2026 — Sezon 7 Kırılma Noktası prototipi
+
+Etkinlik kartı, iki aşamalı mobil savaş ve ilk galibiyetin otomatik modül
+parçası ödülü bağlandı. Android tarayıcı provasında iki rota tamamlandı.
+İzole PostgreSQL’de kesilen ödül işlemi yeniden oynatıldı ve tek teslim
+doğrulandı. 12–19 Temmuz 2027 haftası planlı. Fiziksel telefon ve rakip
+dengesi kabulü bekliyor. [Etkinlik planı](docs/planning/post-290-liveops-plan.md)
+
 # 6 Aralık 2026 — 2.9.0 (23) canlı sunucu ve Play gönderimi
 
 Canlı sunucu ve web `3ca2387` kaynağından 2.9.0’a geçti. Geçiş yedeği
 izole PostgreSQL’e geri yüklendi ve 23 dış HTTPS sağlık kontrolü geçti.
 İmzalı Android paketi Türkçe ve İngilizce notlarla Google Play Üretim
-kanalına %100 dağıtım için gönderildi. Play incelemesi sürüyor. Mağaza
-üzerinden fiziksel güncelleme kabulü ve Sezon 1 canlı kapanış kontrolü açık.
+kanalına %100 dağıtım için gönderildi. Kullanıcı Play yayınının açıldığını
+ve fiziksel cihaz doğrulamasını tamamladığını bildirdi. Sezon 1 canlı
+kapanış kontrolü açık.
 [Yayın kaydı](docs/planning/release-2.9.0-evidence.md)
 
 # 4 Aralık 2026 — 2.9.0 (23) yayın adayı

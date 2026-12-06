@@ -5,14 +5,17 @@ import json
 import re
 
 from .competition_control import configured_start, launch_status, released_season_content
+from .game.breakpoint import MATCH_TYPE as BREAKPOINT
 from .game.current_storm import MATCH_TYPE as STORM
 from .liveops_calendar import load_calendar, utc
 from .liveops_control import paused
 
 EVENT_IDS = {'random_deck_event': 'random-deck', 'pve_expedition': 'circuit-expedition',
-             STORM: 'current-storm', 'mirror_circuit': 'mirror-circuit', 'gate_defense': 'gate-defense'}
+             STORM: 'current-storm', 'mirror_circuit': 'mirror-circuit', 'gate_defense': 'gate-defense',
+             BREAKPOINT: 'breakpoint'}
 PATH = Path(__file__).resolve().parents[1] / 'data/weekly_events_v1.json'
 WEEK = timedelta(days=7)
+TEAM_SUPPLY = 'team-supply'
 
 
 def load_slots(document):
@@ -25,7 +28,7 @@ def load_slots(document):
         if (type(season) is not int or season < 1 or type(week) is not int or not 1 <= week <= 4
                 or not isinstance(identity, str) or not re.fullmatch(r'[a-z][a-z0-9-]{1,62}', identity)
                 or status not in {'ready', 'planned'} or key in slots
-                or (status == 'ready' and identity not in EVENT_IDS.values())):
+                or (status == 'ready' and identity != TEAM_SUPPLY and identity not in EVENT_IDS.values())):
             raise ValueError('Invalid or conflicting weekly event slot')
         slots[key] = (identity, status)
     return slots
@@ -97,8 +100,11 @@ def activity_occurrences(event_id, periods):
             slot = SLOTS.get((number, week))
             if slot and slot[0] == event_id:
                 window_start = start + (week - 1) * WEEK
-                if window_start < end:
-                    yield period, window_start, min(window_start + WEEK, end), slot[1]
+                window_end = min(window_start + WEEK, end)
+                if event_id == TEAM_SUPPLY:
+                    window_start += timedelta(days=4)
+                if window_start < window_end:
+                    yield period, window_start, window_end, slot[1]
 
 
 def active_activity_period(event_id, moment):

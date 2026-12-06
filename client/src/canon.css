@@ -11160,6 +11160,12 @@ body:not([data-app-screen="play"]) :is(#main-menu-panel,.mobile-hub-screen,#team
   --activity-art:url("../assets/ui/dock-casual-v1/team.webp");
   --activity-pattern:url("../assets/ui/cosmetics-season-v1/ceramic_bastion_background.svg");
 }
+.activity-breakpoint {
+  --activity-accent:#ffe19a;
+  --activity-fill:#674c28;
+  --activity-art:url("../assets/ui/modules-physical-v2/railgun.webp");
+  --activity-pattern:url("../assets/ui/cosmetics-season-v1/cable_arch_background.svg");
+}
 .tournament-weekly {
   --activity-accent:#fcd37b;
   --activity-fill:#4e3c27;

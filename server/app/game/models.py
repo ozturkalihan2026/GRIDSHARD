@@ -164,6 +164,7 @@ class BattleState:
     player_unlocked_modules: dict[str, tuple[str, ...]] = field(default_factory=dict)
     player_match_ratings: dict[str, int] = field(default_factory=dict)
     player_team_ids: dict[str, str] = field(default_factory=dict)
+    team_supply_period: str = ''
     status: BattleStatus = BattleStatus.WAITING
     tick: int = 0
     elapsed_ms: int = 0

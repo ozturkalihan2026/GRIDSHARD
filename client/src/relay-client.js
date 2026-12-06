@@ -883,6 +883,7 @@
     WEEKLY_EVENT: "weekly-event",
     TEAM_EVENT: "team-event",
     ACTIVITY_MIRROR_CIRCUIT: "activity-mirror-circuit",
+    ACTIVITY_BREAKPOINT: "activity-breakpoint",
     ACTIVITY_CURRENT_STORM: "activity-current-storm",
     ACTIVITY_RANDOM_DECK: "activity-random-deck",
     ACTIVITY_EXPEDITION: "activity-expedition",

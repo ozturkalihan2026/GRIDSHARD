@@ -137,6 +137,12 @@ def main() -> None:
     if os.environ.get('GRIDSHARD_E2E_GATE_DEFENSE') == '1':
         from gate_defense_browser_fixture import install
         install()
+    if os.environ.get('GRIDSHARD_E2E_BREAKPOINT') == '1':
+        from breakpoint_browser_fixture import install
+        install()
+    if os.environ.get('GRIDSHARD_E2E_S7_SUPPLY') == '1':
+        from s7_supply_browser_fixture import install
+        install()
     if os.environ.get('GRIDSHARD_E2E_RECOIL_CANNON') == '1':
         from recoil_cannon_browser_fixture import install
         install()

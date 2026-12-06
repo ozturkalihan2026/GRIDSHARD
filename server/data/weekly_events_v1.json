@@ -18,7 +18,10 @@
     {"event": "gate-defense", "season": 6, "week": 2, "status": "ready"},
     {"event": "circuit-expedition", "season": 6, "week": 3, "status": "ready"},
     {"event": "current-storm", "season": 7, "week": 1, "status": "ready"},
+    {"event": "breakpoint", "season": 7, "week": 2, "status": "planned"},
+    {"event": "team-supply", "season": 7, "week": 3, "status": "planned"},
     {"event": "mirror-circuit", "season": 8, "week": 1, "status": "ready"},
-    {"event": "gate-defense", "season": 8, "week": 2, "status": "ready"}
+    {"event": "gate-defense", "season": 8, "week": 2, "status": "ready"},
+    {"event": "team-supply", "season": 10, "week": 3, "status": "planned"}
   ]
 }
