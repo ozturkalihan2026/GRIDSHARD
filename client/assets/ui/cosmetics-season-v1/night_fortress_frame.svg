@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><linearGradient id="steel" x2="1" y2="1"><stop stop-color="#5b7b91"/><stop offset=".5" stop-color="#304a61"/><stop offset="1" stop-color="#14263c"/></linearGradient></defs>
+  <path d="M6 92V30L13 22V8H35V20H43V29L28 36 22 54V82L36 96 44 98 51 109H77L84 98 92 96 106 82V54L100 36 85 29V20H93V8H115V22L122 30V92L109 109 85 119H43L19 109Z" fill="url(#steel)" stroke="#0c182b" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M11 34 20 30 28 36 M11 43V89L22 103 34 108 M117 34 108 30 100 36 M117 43V89L106 103 94 108 M50 115H78" fill="none" stroke="#68e9ee" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M18 12H30V17H18Z M98 12H110V17H98Z M12 57H20V65H12Z M108 57H116V65H108Z" fill="#92c0cf" fill-opacity=".78"/>
+</svg>

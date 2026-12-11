@@ -11343,6 +11343,22 @@ body:not([data-app-screen="play"]) :is(#main-menu-panel,.mobile-hub-screen,#team
   height:40px;
 }
 .expedition-rewards [role="status"]:empty { display:none; }
+.expedition-route-choices {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:8px;
+}
+.expedition-route-choices .expedition-route-choice {
+  display:grid;
+  align-content:start;
+  justify-items:center;
+  gap:5px;
+  min-height:90px;
+  padding:8px 5px;
+  line-height:1.25;
+  white-space:normal;
+}
+.expedition-route-choice > span { font-size:.75rem; font-weight:600; }
 .team-supply-summary:not([hidden]) {
   display:grid;
   gap:8px;

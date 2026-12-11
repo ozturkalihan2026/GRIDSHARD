@@ -637,6 +637,14 @@
       "m4a_bytes": 527165,
       "m4a_sha256": "a29674e9dccadb12dda276035d0ff380f4fcbe6c1a50e8df5e52572d09dc743b"
     },
+    "menu_v2110_bakir_safak": {
+      "sha256": "5294c539c93490ddc23c076aeef34b98fac4bef7ac4be20f2075b633c9630ba6",
+      "wav_bytes": 34560102,
+      "ogg_bytes": 549300,
+      "ogg_sha256": "27ac0797e3138182af5b55982a122858880437424c53d9469bb0dfe0d4935c0c",
+      "m4a_bytes": 1745963,
+      "m4a_sha256": "5ec29d2ac91edc2ef56d52408d601ee1b7606b9370b0ae56ca8fa5cedac3553b"
+    },
     "menu_v250_devrenin_ufku": {
       "sha256": "3282a89151789ce5d1cbce2906419884699c894d2d81c6fefbbf15ac314832ed",
       "wav_bytes": 11289644,

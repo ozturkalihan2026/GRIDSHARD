@@ -1,0 +1,12 @@
+{
+  "season_id": "gridshard_2027_07_05",
+  "season_number": 7,
+  "minimum_server_version": "2.10.0",
+  "starts_at_proposed": "2027-07-05T00:00:00Z",
+  "ends_at_proposed": "2027-08-02T00:00:00Z",
+  "opening_events": [
+    {"week": 1, "event": "current-storm"},
+    {"week": 2, "event": "breakpoint"},
+    {"week": 3, "event": "team-supply"}
+  ]
+}

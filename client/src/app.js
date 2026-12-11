@@ -1249,6 +1249,7 @@
       })) return metaProgressionState;
       gridshardAudioDirector?.setFollowupSeasonMusic?.(payload.followup_season_active === true);
       gridshardAudioDirector?.setExpeditionMenuMusic?.(payload.expedition_music_available === true);
+      gridshardAudioDirector?.setCopperDawnMusic?.(payload.copper_dawn_music_available === true);
       const repair = repairBattleDeckAgainstCollection();
       if (repair.changed) {
         await persistBattlePoolDefinitionIds(repair.definitionIds);
@@ -7118,7 +7119,7 @@
       const preview = (id === "current-storm" && currentStormPreview)
         || (id === "mirror-circuit" && mirrorCircuitPreview);
       const active = preview || entry?.active;
-      if (id === "breakpoint") tile.hidden = !(active || entry?.starts_at || entry?.details_available);
+      if (["breakpoint", "eight-deployments"].includes(id)) tile.hidden = !(active || entry?.starts_at || entry?.details_available);
       tile.dataset.activityState = active ? "active" : "closed";
       const status = tile.querySelector(".activity-schedule > span");
       status.textContent = localizedUiText(preview || entry?.test ? "Testte açık"
@@ -7457,9 +7458,19 @@
 
   const breakpointStart = document.getElementById("breakpoint-start");
   const breakpointHud = document.getElementById("breakpoint-hud");
-  const breakpointPush = document.getElementById("breakpoint-push");
-  const breakpointTitle = breakpointHud.querySelector("strong");
-  const breakpointDetail = breakpointHud.querySelector("span");
+  const breakpointChoices = document.getElementById("breakpoint-choices");
+  const breakpointShieldRoute = document.getElementById("breakpoint-shield-route");
+  const breakpointArtilleryRoute = document.getElementById("breakpoint-artillery-route");
+  const breakpointTitle = document.getElementById("breakpoint-objective");
+  const breakpointProgress = document.getElementById("breakpoint-progress");
+  const breakpointInstruction = document.getElementById("breakpoint-instruction");
+  const breakpointResult = document.getElementById("breakpoint-result");
+  const breakpointResultRoute = document.getElementById("breakpoint-result-route");
+  let breakpointTargets = new Map();
+
+  function breakpointChoicePending() {
+    return activePlayMode === "local" && localServerState.snapshot?.breakpoint?.phase === "preparing";
+  }
 
   async function refreshBreakpoint() {
     const playerId = participantPlayerId;
@@ -7489,23 +7500,131 @@
       ? localServerState.snapshot : null;
     const run = snapshot?.status === "running" ? snapshot.breakpoint : null;
     breakpointHud.hidden = !run;
+    if (!run && !breakpointTargets.size) return;
+    const targets = new Map();
+    for (const {x, y, kind} of run?.targets || []) {
+      const cell = enemyBoard.querySelector(`.board-cell[data-x="${x}"][data-y="${y}"]`);
+      if (cell) targets.set(cell, kind);
+    }
+    for (const cell of breakpointTargets.keys()) {
+      if (!targets.has(cell)) delete cell.dataset.breakpointTarget;
+    }
+    for (const [cell, kind] of targets) setHudData(cell, "breakpointTarget", kind);
+    breakpointTargets = targets;
     if (!run) return;
-    const preparing = run.phase === "preparing";
-    const english = document.documentElement.lang.startsWith("en");
-    if (breakpointHud.dataset.phase !== run.phase) breakpointHud.dataset.phase = run.phase;
-    breakpointPush.hidden = !preparing;
-    setHudText(breakpointTitle, localizedUiText(preparing ? "İç hatta geçiş" : run.phase === "outer" ? "Dış hat" : "İç hat"));
-    const detail = preparing ? `${Math.ceil(run.preparation_remaining_ms / 1000)} ${english ? "s" : "sn"}`
-      : run.phase === "outer" ? `${run.outer_remaining}/${run.outer_total}`
-      : run.reinforced ? localizedUiText("Kalkan kuruldu") : "";
-    setHudText(breakpointDetail, detail);
+    setHudData(breakpointHud, "phase", run.phase);
+    breakpointChoices.hidden = run.phase !== "preparing";
+    let title, instruction, progress = "";
+    switch (run.phase) {
+      case "outer":
+        title = "Savunma modüllerini yık";
+        instruction = "Alttan saldırı modülü yerleştir. Kendiliğinden ateş eder.";
+        progress = `${localizedUiText("Kalan")} ${run.outer_remaining}/${run.outer_total}`;
+        break;
+      case "preparing":
+        title = "Savunma düştü";
+        instruction = "Devrene uygun hattı seç.";
+        break;
+      case "inner": {
+        title = "Rakip çekirdeğini yık";
+        const defenders = [...targets.values()].filter(kind => kind !== "core");
+        instruction = "Çekirdek açık. Saldırını sürdür.";
+        if (defenders.length) {
+          if (run.route === "artillery") instruction = "Yoğun ateşe karşı Sönümleyici ve Onarım kullan.";
+          else instruction = defenders.includes("shield") ? "Kalkan Kırıcı, Kalkan’ın bloğunu aşar."
+            : "Kalkan düştü. Kalan savunmayı temizle.";
+        }
+        break;
+      }
+      default: return;
+    }
+    setHudText(breakpointTitle, localizedUiText(title));
+    setHudText(breakpointInstruction, localizedUiText(instruction));
+    breakpointProgress.hidden = !progress;
+    setHudText(breakpointProgress, progress);
   }
 
-  breakpointPush.addEventListener("click", async () => {
-    breakpointPush.disabled = true;
-    await sendLocalServerCommand({kind:"breakpoint_push_in", payload:{}});
-    breakpointPush.disabled = false;
+  async function chooseBreakpointRoute(kind) {
+    breakpointShieldRoute.disabled = true;
+    breakpointArtilleryRoute.disabled = true;
+    try {
+      await sendLocalServerCommand({kind, payload:{}});
+    } finally {
+      breakpointShieldRoute.disabled = false;
+      breakpointArtilleryRoute.disabled = false;
+    }
+  }
+  breakpointShieldRoute.addEventListener("click", () => chooseBreakpointRoute("breakpoint_choose_shield"));
+  breakpointArtilleryRoute.addEventListener("click", () => chooseBreakpointRoute("breakpoint_choose_artillery"));
+
+  const eightStart = document.getElementById("eight-deployments-start");
+  const eightHud = document.getElementById("eight-deployments-hud");
+  const eightCount = eightHud.querySelector('[data-eight="count"]');
+  const eightTime = eightHud.querySelector('[data-eight="time"]');
+  const eightTicks = Array.from(eightHud.querySelectorAll("i"));
+  const eightResult = document.getElementById("eight-deployments-result");
+
+  function localEightDeployments() {
+    return activePlayMode === "local" ? localServerState.snapshot?.eight_deployments : null;
+  }
+
+  async function refreshEightDeployments() {
+    const owner = participantPlayerId;
+    const revision = navigationRevision;
+    eightStart.disabled = true;
+    const event = await requestJsonWithDeadline(`/local-ai/eight-deployments/?player_id=${encodeURIComponent(owner)}`,
+      {cache:"no-store"}, 8000).catch(() => null);
+    if (!event || revision !== navigationRevision || owner !== participantPlayerId) return;
+    const renderModules = (list, ids) => {
+      list.replaceChildren();
+      for (const id of ids) {
+        const module = moduleDefinitions.find(item => item.definitionId === id);
+        if (!module) continue;
+        const row = document.createElement("li");
+        const icon = document.createElement("span");
+        icon.className = "module-icon";
+        icon.setAttribute("aria-hidden", "true");
+        mountModuleEmblem(icon, module);
+        const label = document.createElement("span");
+        fillBattleCardName(label, module);
+        row.append(icon, label);
+        list.append(row);
+      }
+    };
+    renderModules(document.getElementById("eight-deployments-deck"), event.deck);
+    const defense = document.getElementById("eight-deployments-defense");
+    defense.hidden = !event.defenders.length;
+    renderModules(defense.querySelector("ul"), event.defenders);
+    const rewards = document.getElementById("eight-deployments-rewards");
+    rewards.replaceChildren();
+    for (const reward of event.rewards) {
+      const row = document.createElement("div");
+      const label = document.createElement("strong");
+      label.textContent = localizedUiText(reward.key === "efficient" ? "En fazla 6 hamleyle ilk galibiyet" : "İlk galibiyet ödülü");
+      row.append(label, createEventRewardVisuals(reward.contents));
+      if (reward.claimed) row.append(localizedUiText("Ödül alındı"));
+      rewards.append(row);
+    }
+    eightStart.textContent = localizedUiText(event.can_resume ? "Savaşa Dön" : "Savaşa Gir");
+    eightStart.disabled = !event.available;
+    eightStart.closest(".activity-controls").hidden = !event.available;
+  }
+
+  eightStart.addEventListener("click", () => {
+    openAppScreen("play");
+    void startLocalPlayableMatch({eightDeployments:true});
   });
+
+  function renderEightDeploymentsHud() {
+    const run = localEightDeployments();
+    eightHud.hidden = !run || localBattleFinished || appRouter.currentScreen !== "play";
+    if (eightHud.hidden) return;
+    setHudText(eightCount, `${localizedUiText("Kalan hamle")} ${run.remaining}/${run.limit}`);
+    const seconds = Math.ceil(run.remaining_ms / 1000);
+    setHudText(eightTime, `${seconds} ${document.documentElement.lang.startsWith("en") ? "s" : "sn"}`);
+    setHudData(eightHud, "low", String(run.remaining <= 2));
+    eightTicks.forEach((tick, index) => setHudData(tick, "left", String(index < run.remaining)));
+  }
 
   function showCurrentStormPulse(snapshot, grants) {
     const opponent = Object.keys(snapshot.players).find(id => id !== participantPlayerId);
@@ -7696,6 +7815,7 @@
 
   const activityPageLoaders = {
     "activity-breakpoint": refreshBreakpoint,
+    "activity-eight-deployments": refreshEightDeployments,
     "activity-mirror-circuit": () => mirrorCircuitView?.refresh(),
     "activity-current-storm": refreshCurrentStorm,
     "activity-random-deck": () => activityView?.refresh(),
@@ -9697,6 +9817,7 @@
     }
     const labels = {
       core_destroyed: "Çekirdek yok edildi",
+      eight_deployments_timeout: "Süre doldu",
       player_forfeit: "Savaştan çekilme",
       player_inactive: "Hareketsizlik",
       mutual_inactivity: "Karşılıklı hareketsizlik",
@@ -10062,6 +10183,8 @@
     }
     const gateResult = document.getElementById("gate-defense-result");
     if (gateResult) gateResult.hidden = true;
+    breakpointResult.hidden = true;
+    eightResult.hidden = true;
     for (const panel of [mirrorCircuitResult, currentStormResult, fixedEventResult]) {
       if (!panel) continue;
       panel.hidden = true;
@@ -10648,7 +10771,7 @@
   // bildirdiği ve kurulumda gönderilen eğitim destesidir.
   function battleDeckInstanceIds() {
     const local = activePlayMode === "local" ? localServerState.snapshot : null;
-    if (["random_deck_event", "pve_expedition", "gate_defense", "mirror_circuit"].includes(local?.match_type)) {
+    if (["random_deck_event", "pve_expedition", "gate_defense", "mirror_circuit", "breakpoint", "eight_deployments"].includes(local?.match_type)) {
       return definitionIdsToInstanceIds(local.players?.[participantPlayerId]?.battle_pool_ids);
     }
     const tutorialDeck = activePlayMode === "online" ? onlinePlay.tutorialDeckIds : null;
@@ -10958,15 +11081,19 @@
 
   function renderCorePowerControl() {
     if (!corePowerButtonEl) return;
-    const charge=Math.max(0,Math.min(100,Math.round(corePowerCharge)));
+    const eight = Boolean(localEightDeployments());
+    const charge=eight ? 0 : Math.max(0,Math.min(100,Math.round(corePowerCharge)));
+    const ready=!eight && corePowerReady;
     const selectedCore = metaProgressionState?.cores?.selected_core_type || "core_resonance";
     // Her sunucu mesajında çağrılır; görünüm değişmediyse DOM'a dokunma.
     const signature = [
       charge,
-      corePowerReady,
+      ready,
       corePowerTargeting,
       localBattleFinished,
       battleCountdown.active,
+      breakpointChoicePending(),
+      eight,
       battleTransportReady(),
       selectedCore,
       document.documentElement?.lang || "tr",
@@ -10977,16 +11104,16 @@
     }
     renderedCorePowerSignature = signature;
     corePowerButtonEl.style.setProperty("--core-charge",`${charge}%`);
-    corePowerButtonEl.dataset.ready=String(corePowerReady);
+    corePowerButtonEl.dataset.ready=String(ready);
     applyCoreVisualIdentity(corePowerButtonEl, selectedCore);
     mountCoreEmblem(corePowerButtonEl.querySelector(".core-power-glyph"), selectedCore);
     const coreCard = board?.querySelector('[data-module-id="core-1"]');
     if (coreCard && coreCard.dataset.coreWreck !== "true") {
       applyCoreVisualIdentity(coreCard, selectedCore);
       coreCard.style.setProperty("--core-charge", `${charge}%`);
-      coreCard.classList.toggle("core-power-ready", corePowerReady);
+      coreCard.classList.toggle("core-power-ready", ready);
       coreCard.classList.add("core-charge-card");
-      coreCard.setAttribute("aria-label", `Çekirdek gücü · ${corePowerReady ? "Hazır" : "%" + charge}`);
+      coreCard.setAttribute("aria-label", eight ? localizedUiText("Çekirdek gücü kapalıdır.") : `Çekirdek gücü · ${ready ? "Hazır" : "%" + charge}`);
       // v15: keep the upright core painting; rebuild only when the core type changes.
       const coreIcon=coreCard.querySelector(".module-icon");
       const standing=coreIcon?.querySelector('.module-device-rig[data-core="true"]')?.dataset.device === selectedCore;
@@ -10994,11 +11121,13 @@
     }
     applyCoreVisualIdentity(board, selectedCore);
     corePowerButtonEl.dataset.targeting=String(corePowerTargeting);
-    corePowerButtonEl.disabled=localBattleFinished || battleCountdown.active || !corePowerReady || !battleTransportReady();
+    corePowerButtonEl.disabled=localBattleFinished || battleCountdown.active || breakpointChoicePending()
+      || !ready || !battleTransportReady();
     corePowerButtonEl.setAttribute("aria-pressed",String(corePowerTargeting));
     corePowerButtonEl.dataset.halfPhase="false";
-    corePowerButtonEl.title=corePowerReady ? "Çekirdek gücü hazır · hedefler otomatik seçilir" : `Çekirdek gücü doluyor · %${charge}`;
-    if(corePowerChargeEl)corePowerChargeEl.textContent=corePowerReady ? "HAZIR" : `%${charge}`;
+    corePowerButtonEl.title=eight ? localizedUiText("Çekirdek gücü kapalıdır.")
+      : ready ? "Çekirdek gücü hazır · hedefler otomatik seçilir" : `Çekirdek gücü doluyor · %${charge}`;
+    if(corePowerChargeEl)corePowerChargeEl.textContent=eight ? localizedUiText("Kapalı") : ready ? "HAZIR" : `%${charge}`;
     renderBattleEmojiControl();
   }
 
@@ -13584,6 +13713,7 @@
     if (snapshot.breakpoint && activeMatchModeEl) {
       activeMatchModeEl.textContent = localizedUiText("Kırılma Noktası");
     }
+    if (snapshot.eight_deployments && activeMatchModeEl) activeMatchModeEl.textContent = localizedUiText("Sekiz Hamle");
     if (snapshot.gate_defense && activeMatchModeEl) {
       activeMatchModeEl.textContent = localizedUiText(snapshot.gate_defense.daily_day ? "Günün Koşusu" : "Kapı Savunması");
     }
@@ -13615,7 +13745,7 @@
       snapshot.status
       === "finished"
       && !localBattleFinished
-      && !(["random_deck_event", "pve_expedition", "current_storm", "mirror_circuit", "breakpoint"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
+      && !(["random_deck_event", "pve_expedition", "current_storm", "mirror_circuit", "breakpoint", "eight_deployments"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
     ) {
       localServerFinalResult = {
         ...snapshot,
@@ -13665,7 +13795,7 @@
     }
   }
 
-  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false} = {}) {
+  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false, eightDeployments=false} = {}) {
     stopLocalServerPolling();
     const generation = localServerRequests.generation;
     try {
@@ -13690,6 +13820,7 @@
             ...(currentStorm ? {current_storm:true} : {}),
             ...(mirrorCircuit ? {mirror_circuit:true} : {}),
             ...(breakpoint ? {breakpoint:true} : {}),
+            ...(eightDeployments ? {eight_deployments:true} : {}),
             ...(expedition ? {expedition} : {}),
             initial_modules:
               buildInitialOnlineSetup().map((module) => ({
@@ -13708,7 +13839,7 @@
       }
       if (!payload?.session_id) return false;
       if (!localServerRequests.isCurrent(generation)) {
-        if (!expedition && !gateDefense && !breakpoint) void closeLocalServerSession(payload.session_id);
+        if (!expedition && !gateDefense && !breakpoint && !eightDeployments) void closeLocalServerSession(payload.session_id);
         return false;
       }
 
@@ -13946,7 +14077,7 @@
   }
 
   function resetLocalBattleState() {
-    if (localServerSessionId && !["pve_expedition", "breakpoint"].includes(localServerState.snapshot?.match_type)) {
+    if (localServerSessionId && !["pve_expedition", "breakpoint", "eight_deployments"].includes(localServerState.snapshot?.match_type)) {
       void closeLocalServerSession(localServerSessionId);
     }
     resetBattleVisualSurface();
@@ -14196,7 +14327,7 @@
     };
   }
 
-  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false} = {}) {
+  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false, eightDeployments=false} = {}) {
     setActivePlayMode(
       "local"
     );
@@ -14204,7 +14335,7 @@
     localDeckLab = deckLab;
     renderPlayModeUi();
     const connected =
-      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, gateDaily, currentStorm, mirrorCircuit, breakpoint});
+      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, gateDaily, currentStorm, mirrorCircuit, breakpoint, eightDeployments});
     if (!connected) {
       // Savaş yalnız sunucu BattleEngine'inde çalışır; bağlantı yoksa maç açılmaz.
       prepareLocalMatch();
@@ -14213,6 +14344,7 @@
         gateDefense ? "Kapı Savunması başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin."
           : expedition ? "Sefer savaşı başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin."
           : breakpoint ? localizedUiText("Kırılma Noktası başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin.")
+          : eightDeployments ? localizedUiText("Sekiz Hamle başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin.")
           : "AI savaşı başlatılamadı: sunucuya ulaşılamıyor."
       );
     }
@@ -14379,6 +14511,7 @@
     const won = outcome === "victory";
     const reasons = {
       gate_breach_limit: [finishReasonLabel(finishReason), "Maç tamamlandı · Mağlubiyet"],
+      eight_deployments_timeout: [finishReasonLabel(finishReason), "Maç tamamlandı · Mağlubiyet"],
       player_forfeit: won
         ? ["KAZANDIN · Rakip savaştan çekildi", "Maç tamamlandı · Galibiyet"]
         : ["KAYBETTİN · Savaşı bıraktın", "Maç tamamlandı · Savaşı bıraktın"],
@@ -14456,13 +14589,25 @@
     const fixedReward = localServerFinalResult?.event_reward?.contents;
     if (fixedEventResult && fixedReward) {
       const heading = document.createElement("h3");
-      heading.textContent = localServerFinalResult?.gate_defense
+      heading.textContent = (localServerFinalResult?.gate_defense || localServerFinalResult?.eight_deployments)
         ? (document.documentElement.lang.startsWith("en") ? "Event reward" : "Etkinlik ödülü")
         : localizedUiText("İlk galibiyet ödülü");
       fixedEventResult.replaceChildren(heading, createEventRewardVisuals(fixedReward));
       fixedEventResult.hidden = false;
     }
 
+    const breakpoint = localServerFinalResult?.breakpoint;
+    if (breakpoint && won) {
+      const route = breakpoint.route === "artillery" ? "Topçu Hattı tamamlandı." : "Kalkan Hattı tamamlandı.";
+      setHudText(breakpointResultRoute, localizedUiText(route));
+      breakpointResult.hidden = false;
+    }
+    const eight = localServerFinalResult?.eight_deployments;
+    if (eight) {
+      const used = `${localizedUiText("Kullanılan hamle")} ${eight.used}/${eight.limit}`;
+      setHudText(eightResult, finishReason === "eight_deployments_timeout" ? `${localizedUiText("Süre doldu")} · ${used}` : used);
+      eightResult.hidden = false;
+    }
     if (battleResultSummaryEl) {
       battleResultSummaryEl.hidden =
         false;
@@ -18074,11 +18219,12 @@
       profileState.displayName
       || "Oyuncu";
     const opponentName=opponentBattleDisplayName();
-    const breakpoint = activePlayMode === "local" && localServerState.snapshot?.breakpoint;
+    const local = activePlayMode === "local" ? localServerState.snapshot : null;
+    const fixedDefense = local?.breakpoint || local?.eight_deployments;
     const canOpenProfile = isPublicProfileTarget(enemyBattlePlayerId)
-      && !breakpoint
+      && !fixedDefense
       && matchmakingState.opponentType !== "ai";
-    const deckIds=breakpoint ? [] : (enemyBattlePoolDefinitionIds.length
+    const deckIds=fixedDefense ? [] : (enemyBattlePoolDefinitionIds.length
       ? enemyBattlePoolDefinitionIds
       : STARTER_BATTLE_POOL_PRESET.module_definition_ids
     ).slice(0,6);
@@ -21187,6 +21333,8 @@
       ready:
         !localBattleFinished
         && !battleCountdown.active
+        && !breakpointChoicePending()
+        && localEightDeployments()?.remaining !== 0
         && battleTransportReady()
         && available > 0,
     };
@@ -22019,6 +22167,7 @@
     renderBoard();
     renderCurrentStormHud();
     renderBreakpointHud();
+    renderEightDeploymentsHud();
     if (gateDefenseView) {
       const snapshot = activePlayMode === "local" && appRouter.currentScreen === "play" ? localServerState.snapshot : null;
       const enemy = Object.values(snapshot?.players || {}).find(player => player.player_id !== participantPlayerId);
@@ -22518,6 +22667,7 @@
 
   const activityResultScreens = {
     breakpoint: "activity-breakpoint",
+    eight_deployments: "activity-eight-deployments",
     pve_expedition: "activity-expedition",
     gate_defense: "activity-gate-defense",
     current_storm: "activity-current-storm",

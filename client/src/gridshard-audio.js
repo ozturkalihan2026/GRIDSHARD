@@ -96,6 +96,7 @@
   // tempo ızgarasını (32 saniyede 52 vuruş) paylaşmalı ve süreleri 32
   // saniyenin katı olmalıdır: Menü ↔ Hazırlık geçişi fazı korur.
   // Parçaları tools/generate_menu_playlist_audio.py üretir (128 sn).
+  const COPPER_DAWN_MENU_TRACK = "./assets/audio/menu_v2110_bakir_safak.wav";
   const GRIDSHARD_MENU_PLAYLIST = Object.freeze([
     "./assets/audio/menu_v8_01_durgun_devre.wav",
     "./assets/audio/menu_v8_02_akim_hatti.wav",
@@ -711,10 +712,9 @@
     }
 
     _seasonMenuPlaylist() {
-      if (this._expeditionMenuMusic && global.GridshardExpeditionAudio?.menu) {
-        return [...GRIDSHARD_MENU_PLAYLIST, global.GridshardExpeditionAudio.menu];
-      }
-      return this._followupSeasonMusic ? GRIDSHARD_MENU_PLAYLIST : FIRST_SEASON_MENU_PLAYLIST;
+      const expedition = this._expeditionMenuMusic && global.GridshardExpeditionAudio?.menu;
+      const base = this._followupSeasonMusic || expedition ? GRIDSHARD_MENU_PLAYLIST : FIRST_SEASON_MENU_PLAYLIST;
+      return [...base, ...(expedition ? [expedition] : []), ...(this._copperDawnMusic ? [COPPER_DAWN_MENU_TRACK] : [])];
     }
 
     get _musicAssets() {
@@ -740,8 +740,24 @@
       const next = enabled === true;
       if (next === Boolean(this._expeditionMenuMusic)) return;
       this._expeditionMenuMusic = next;
-      this._menuPlaylist = [...this._seasonMenuPlaylist()];
-      if (this._menuPlaylistIndex >= this._menuPlaylist.length) this._menuPlaylistIndex = -1;
+      this._refreshMenuPlaylist();
+    }
+
+    _refreshMenuPlaylist() {
+      const selected = this._menuPlaylist[this._menuPlaylistIndex];
+      this._menuPlaylist = this._seasonMenuPlaylist();
+      this._menuPlaylistIndex = this._menuPlaylist.indexOf(selected);
+    }
+
+    setCopperDawnMusic(enabled) {
+      const next = enabled === true;
+      if (next === Boolean(this._copperDawnMusic)) return;
+      this._copperDawnMusic = next;
+      this._refreshMenuPlaylist();
+      if (!next && this.currentTrack?._gridshardAsset === COPPER_DAWN_MENU_TRACK) {
+        this._transitionToStateAsset(this.state);
+      }
+      if (!next) this._musicBufferCache.delete(COPPER_DAWN_MENU_TRACK);
     }
 
     setExpeditionBattle(sessionId) {
@@ -1954,8 +1970,16 @@
       const previous=
         this.currentTrack;
       const previousState = previous?._gridshardState || null;
+      const menu = state === GRIDSHARD_AUDIO_STATES.MENU;
+      const pool = state === GRIDSHARD_AUDIO_STATES.POOL;
+      if (!playlistAdvance && this._copperDawnMusic && (menu || pool)
+        && previous?._gridshardAsset === COPPER_DAWN_MENU_TRACK) {
+        if (menu) this._armMenuAdvance();
+        return;
+      }
+      const copperDawnResume = pool && this._copperDawnMusic && this._menuResume?.asset === COPPER_DAWN_MENU_TRACK;
       const playlistTrack =
-        state === GRIDSHARD_AUDIO_STATES.MENU
+        (menu || copperDawnResume)
         && this._menuPlaylistEnabled();
       if (
         state === GRIDSHARD_AUDIO_STATES.POOL
@@ -2017,7 +2041,7 @@
                 : GRIDSHARD_AUDIO_MIX.crossfadeMs
             );
 
-      next._gridshardState = state;
+      next._gridshardState = copperDawnResume ? GRIDSHARD_AUDIO_STATES.MENU : state;
       next._gridshardAsset = asset;
       next.preload = "auto";
       if (selection && selection.position > 0) {
@@ -2053,7 +2077,7 @@
         : 0;
       this.currentTrack=next;
       this._safePlay(next);
-      if (playlistTrack) {
+      if (playlistTrack && menu) {
         this._armMenuAdvance();
       } else {
         this._clearMenuAdvance();
@@ -2612,6 +2636,7 @@
         this.musicMuted
         || this._musicVolumeForState()<=0
       ) {
+        if (this.currentTrack?._gridshardAsset === COPPER_DAWN_MENU_TRACK) this._rememberMenuPosition();
         this._stopAllMusic();
       } else if (
         [

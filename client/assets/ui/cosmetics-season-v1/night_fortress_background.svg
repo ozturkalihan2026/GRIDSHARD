@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" preserveAspectRatio="none">
+  <defs><linearGradient id="night" x2="0" y2="1"><stop stop-color="#243a53"/><stop offset=".53" stop-color="#142237"/><stop offset="1" stop-color="#0c182b"/></linearGradient></defs>
+  <rect width="640" height="240" fill="url(#night)"/>
+  <path d="M0 47H36V24H76V47H111V20H152V47H186V83L163 100V195L144 218H0Z M640 47H604V24H564V47H529V20H488V47H454V83L477 100V195L496 218H640Z" fill="#28445a" stroke="#0d1f34" stroke-width="5"/>
+  <path d="M0 87H162 L149 101 V192 L128 211 H0 M640 87H478 L491 101 V192 L512 211 H640" fill="none" stroke="#68e9ee" stroke-opacity=".64" stroke-width="3"/>
+  <path d="M40 108H144 M25 147H145 M50 186H145 M496 108H600 M495 147H615 M495 186H590 M175 23H465 M200 223H440" stroke="#88a8bf" stroke-opacity=".28" stroke-width="3"/>
+  <path d="M176 0H223L206 12H170Z M464 0H417L434 12H470Z M212 240H183L201 229H225Z M428 240H457L439 229H415Z" fill="#68e9ee" fill-opacity=".46"/>
+</svg>

@@ -4,7 +4,7 @@ from uuid import uuid4
 
 import pytest
 
-from app import breakpoint_event, main as gateway, team_shared_goal
+from app import breakpoint_event, eight_deployments_event, main as gateway, team_shared_goal
 from app.game.engine import BattleEngine
 from app.game.models import BattleEvent, BattleState, BattleStatus
 from app.player_progression import PlayerProgressionService
@@ -130,15 +130,21 @@ def test_missing_participant_cannot_be_recreated_by_pending_result(battle_db):
     assert ledger.player_result(state.battle_id, b) is None
 
 
-def test_breakpoint_reward_replays_once_after_transaction_failure(battle_db, monkeypatch):
+@pytest.mark.parametrize('event,period,credits,flux', [
+    (breakpoint_event, 'gridshard_2027_07_05', 0, 0),
+    (eight_deployments_event, 'gridshard_2027_08_09', 85, 4),
+], ids=['breakpoint', 'eight-deployments'])
+def test_fixed_event_reward_replays_once_after_transaction_failure(battle_db, monkeypatch, event, period, credits, flux):
     _, players, (owner, opponent, _), ledger = battle_db
-    period = 'gridshard_2027_07_05'
 
     def victory():
-        state = finished_state(owner, opponent, breakpoint_event.MATCH_TYPE)
-        state.battle_id = f'{breakpoint_event.SESSION_PREFIX}{period}_{uuid4()}'
+        state = finished_state(owner, opponent, event.MATCH_TYPE)
+        state.battle_id = f'{event.SESSION_PREFIX}{period}_{uuid4()}'
         state.season_id = period
         state.account_player_ids = (owner,)
+        state.finished_at_ms = state.elapsed_ms = 80_000
+        if event is eight_deployments_event:
+            state.result_summary[owner][event.MATCH_TYPE] = {'used': 6}
         return state
 
     state = victory()
@@ -147,11 +153,11 @@ def test_breakpoint_reward_replays_once_after_transaction_failure(battle_db, mon
 
     def fail_after_reward_write(self, battle_id, result):
         original(self, battle_id, result)
-        raise RuntimeError('injected Breakpoint result failure')
+        raise RuntimeError('injected event result failure')
 
     with monkeypatch.context() as patch:
         patch.setattr(PostgresBattleResults, 'apply', fail_after_reward_write)
-        with pytest.raises(RuntimeError, match='injected Breakpoint'):
+        with pytest.raises(RuntimeError, match='injected event'):
             gateway.process_completed_pvp_battle(state)
     assert players.load(owner).to_dict() == before
     assert ledger.player_result(state.battle_id, owner) is None
@@ -165,6 +171,9 @@ def test_breakpoint_reward_replays_once_after_transaction_failure(battle_db, mon
     old_wallet = before['profile']['meta_progression_state']['module_shards']
     new_wallet = after['profile']['meta_progression_state']['module_shards']
     assert new_wallet[module_id] - old_wallet.get(module_id, 0) == reward['module_shards']
+    assert (reward.get('circuit_credits', 0), reward.get('flux_shards', 0)) == (credits, flux)
+    assert after['profile']['meta_progression_state']['circuit_credits'] - before['profile']['meta_progression_state']['circuit_credits'] == credits
+    assert after['profile']['engagement']['flux_shards'] - before['profile']['engagement']['flux_shards'] == flux
     assert after['statistics'] == before['statistics']
 
     gateway.process_completed_pvp_battle(state)

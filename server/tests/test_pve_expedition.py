@@ -1,9 +1,9 @@
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 import pytest
 from fastapi.testclient import TestClient
 
-from app import competition_control, main, pve_expedition as expedition
+from app import competition_control, main, pve_expedition as expedition, weekly_event_calendar
 from app.auth import JsonIdentityRepository, ParticipantAuthService
 from app.game.core_stats import CORE_BASE_HP
 from app.game.models import BattleStatus
@@ -97,7 +97,9 @@ def test_three_main_battles_bonus_and_first_clear_survive_profile_reload(checkpo
             session = expedition.open_battle(profile, restarted['run']['id'], node.id, service, persist=persist)
             expedition.settle(profile, finish(session, next(iter(session.ai_player_ids))), persist=persist)
         restarted = expedition.start(profile, now=expedition.PILOT_OPENS, restart_from=restarted['run']['id'], persist=persist)
-    assert [reward['node_id'] for reward in restarted['rewards']] == list(expedition.REWARD_NODES)
+    assert [reward['node_id'] for reward in restarted['rewards']] == [
+        expedition.FINAL_ID, expedition.REPEAT_ID, expedition.BONUS_ID,
+    ]
 
     # The original choices are frozen. Claims survive the pilot, rollback and reload.
     first, second, _ = final['options']
@@ -183,6 +185,78 @@ def test_saved_expeditions_resume_with_their_original_deck_and_ai_pacing():
         assert session.engine.state.players[OWNER].battle_pool.module_definition_ids == deck
         assert session.ai_next_decision_at_ms[opponent] == first_decision
         assert session.ai_profile_options.get(opponent, {}).get('decision_delay_ms') == interval
+
+
+@pytest.mark.parametrize('route', ['repair', 'reinforcement'])
+def test_season_eight_route_freezes_first_final_and_delivers_once_after_close(route, checkpoints, monkeypatch):
+    profile, profiles, store = checkpoints
+    persist = lambda: store.save_player(OWNER)
+    opens = datetime(2027, 8, 23, tzinfo=timezone.utc)
+    closes = opens + timedelta(days=7)
+    period = dict(id='gridshard_2027_08_09', season_number=8, status='published',
+                  starts_at='2027-08-09T00:00:00Z', ends_at='2027-09-06T00:00:00Z')
+    monkeypatch.setattr(weekly_event_calendar, 'activity_periods', lambda: [period])
+    monkeypatch.setattr(weekly_event_calendar, '_period_content_released', lambda *_: True)
+    monkeypatch.setitem(weekly_event_calendar.SLOTS, (8, 3), ('circuit-expedition', 'ready'))
+
+    older = expedition.start(profile, now=expedition.PILOT_OPENS, persist=persist)['run']
+    assert older['revision'] == 2
+    assert not expedition.can_switch_to_reward_period(older, expedition.route_reward_period(opens - timedelta(seconds=1), scheduled=True))
+    assert expedition.can_switch_to_reward_period(older, expedition.route_reward_period(opens, scheduled=True))
+    assert expedition.start(profile, now=opens, persist=persist, scheduled=True)['run'] == older
+    started = expedition.start(profile, now=opens, persist=persist, scheduled=True, restart_from=older['id'])
+    assert started['run']['revision'] == 3
+    service = PvPSessionService()
+
+    def clear(run_id, node_id, when):
+        session = expedition.open_battle(profile, run_id, node_id, service, persist=persist)
+        if node_id == expedition.ENCOUNTERS[0].id:
+            core(session, OWNER).hp = 270
+        return expedition.settle(profile, finish(session, next(iter(session.ai_player_ids))),
+                                 persist=persist, completed_at=when)
+
+    run_id = started['run']['id']
+    clear(run_id, started['next_node'], opens)
+    preview = {row['id']: row['contents'] for row in expedition.view(profile)['reward_routes']}
+    assert preview['repair'] == {'circuit_credits': 40}
+    assert preview['reinforcement'] == {'module_definition_id': 'laser', 'module_shards': 10}
+    chosen = expedition.choose_route(profile, run_id, route, persist=persist)['run']
+    assert chosen['core_hp'] == (360 if route == 'repair' else 270)
+    assert chosen['route_reward_contents'] == preview[route]
+    with pytest.raises(expedition.ExpeditionError, match='değiştirilemez'):
+        expedition.choose_route(profile, run_id, next(other for other in expedition.ROUTES if other != route), persist=persist)
+    profile.preferred_battle_pool_ids = ('pulse_cannon',)
+    clear(run_id, expedition.ROUTE_NODE_ID, opens)
+    completed = clear(run_id, expedition.FINAL_ID, closes)
+    assert completed['reward_node'] == expedition.ROUTE_REWARD_ID
+    assert 'reward_node' not in clear(run_id, expedition.BONUS_ID, closes)
+    before = profile.circuit_credits, profile.module_shards.get('laser', 0)
+
+    def fail():
+        raise OSError('storage interrupted')
+
+    with pytest.raises(OSError, match='interrupted'):
+        expedition.claim_reward(profile, expedition.ROUTE_REWARD_ID, None, now=closes, persist=fail)
+    assert (profile.circuit_credits, profile.module_shards.get('laser', 0)) == before
+    rewards = expedition.view(profile)['rewards']
+    assert len(rewards) == 1 and rewards[0]['status'] == 'pending'
+    receipt = expedition.claim_reward(profile, expedition.ROUTE_REWARD_ID, None, now=closes, persist=persist)
+    assert receipt['rewards'] == preview[route]
+    profiles._profiles.clear()
+    store.load_player(OWNER)
+    profile = profiles.get(OWNER)
+    assert expedition.claim_reward(profile, expedition.ROUTE_REWARD_ID, None, now=closes, persist=persist) == receipt
+    assert (profile.circuit_credits, profile.module_shards.get('laser', 0)) == (
+        before[0] + preview[route].get('circuit_credits', 0), before[1] + preview[route].get('module_shards', 0))
+
+    repeated = expedition.start(profile, now=opens + timedelta(days=1), persist=persist, scheduled=True, restart_from=run_id)
+    repeat_id = repeated['run']['id']
+    clear(repeat_id, repeated['next_node'], opens)
+    assert all(row['contents'] is None for row in expedition.view(profile)['reward_routes'])
+    expedition.choose_route(profile, repeat_id, route, persist=persist)
+    clear(repeat_id, expedition.ROUTE_NODE_ID, opens)
+    assert 'reward_node' not in clear(repeat_id, expedition.FINAL_ID, opens)
+    assert len(expedition.view(profile)['rewards']) == 1
 
 
 def test_admission_window_and_save_error_recovery():

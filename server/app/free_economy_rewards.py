@@ -157,7 +157,11 @@ def currency_reward(profile, source, period, identity, base, *, earned_at=None):
     if earned_at is not None and season_enabled(profile):
         freeze(profile,source,period,node,earned_at=earned_at)
     value = preview(profile,source,period,node)
-    return dict(base,**value) if value else deepcopy(base)
+    result = dict(base, **value) if value else deepcopy(base)
+    bonus = result.pop('season_road_currency_bonus', {})
+    for currency, amount in bonus.items():
+        result[currency] = result.get(currency, 0) + amount
+    return result
 
 
 def grant(profile, source, period, node, *, moment):
@@ -215,6 +219,8 @@ def claim_daily(profile, mission, *, moment, active):
 def settle_daily(profile, *, moment, active, missions):
     # Only new, actually completed rights are settled. Old unversioned days
     # retain their historical behavior and are never retroactively repriced.
+    if not profile.daily_mission_day:
+        return
     for mission in missions:
         entry = _entry(profile,'daily_orders',profile.daily_mission_day,mission['id'])
         if entry and entry.get('record') and not entry.get('receipt'):

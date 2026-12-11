@@ -5,6 +5,7 @@ const catalog = require('../server/data/cosmetic_releases_v1.json');
 for (const [season, frames, teamTheme] of [
   ['S4', ['ceramic_bastion', 'cable_arch', 'crystal_clamp'], 'expedition_interlock'],
   ['S5', ['relay_crown', 'coil_spine', 'storm_latch'], 'supply_ward'],
+  ['S7', ['copper_rivet', 'open_gate', 'supply_seal'], 'supply_union'],
 ]) test(`${season} collection previews handle player pairs and a team-only set in TR and EN`, async ({page}, info) => {
   test.skip(!catalog.themes.some(theme => theme.id === teamTheme), `${season} catalog required`);
   await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));

@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from app import main as gateway
@@ -39,3 +40,11 @@ def test_s4_runtime_keeps_the_installed_s3_client_eligible():
     compatibility = health_release_fields("2.7.0")["client_compatibility"]
     assert "2.6.0" in compatibility["supported_client_versions"]
     assert compatibility["supported_client_release_lines"] == ["2.2", "2.3", "2.4", "2.5", "2.6", "2.7"]
+
+
+@pytest.mark.parametrize(('version', 'available'), [('2.10.9', False), ('2.11.0', True), ('2.12.0', True)])
+def test_copper_dawn_playlist_flag_starts_with_211(monkeypatch, version, available):
+    monkeypatch.setattr(gateway, 'VERSION', version)
+    response = TestClient(gateway.app).get('/profile/music-release-check/meta-progression')
+    assert response.status_code == 200
+    assert response.json()['copper_dawn_music_available'] is available

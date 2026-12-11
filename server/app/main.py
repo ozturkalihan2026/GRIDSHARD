@@ -109,8 +109,9 @@ from .game.ai_archetypes import (
     normalize_ai_archetype_id,
 )
 from .game import current_storm
-from . import breakpoint_event, gate_daily, gate_defense_event, mastery_progress, team_shared_goal
-from .game.breakpoint import DEFENSE as BREAKPOINT_DEFENSE, BreakpointBattle
+from . import breakpoint_event, eight_deployments_event, gate_daily, gate_defense_event, mastery_progress, team_shared_goal
+from .game.breakpoint import BreakpointBattle
+from .game.eight_deployments import FORMATIONS as EIGHT_FORMATIONS, PLAYER_DECK as EIGHT_DECK, EightDeploymentsBattle
 from .game.gate_defense import DEFENSE as GATE_DEFENSE, GateDefenseBattle, merge_level
 from .game.catalog_view import (
     build_module_catalog_view,
@@ -126,7 +127,7 @@ from .safe_chat import team_description_text, visible_message
 from .match_accounting import TUTORIAL_TRAINING_MATCH_TYPE
 from .version import VERSION, LEGACY_HEALTH_VERSION, LEGACY_RELEASE_VERSION
 from .release_updates import active_update_notices
-from .release_announcements import system_inbox_announcements, pending_announcement, can_acknowledge
+from .release_announcements import system_inbox_announcements, pending_announcement, can_acknowledge, version_key
 from .season_transition_notices import active_season_transition_notices
 from .weekly_event_calendar import activity_periods, activity_window, introduced
 from .cosmetic_releases import period_reward
@@ -841,6 +842,9 @@ def process_completed_pvp_battle(state) -> None:
     breakpoint_run = state.match_type == breakpoint_event.MATCH_TYPE
     if breakpoint_run and breakpoint_event.admitted_period(state.battle_id) is None:
         return
+    eight_run = state.match_type == eight_deployments_event.MATCH_TYPE
+    if eight_run and eight_deployments_event.admitted_period(state.battle_id) is None:
+        return
     if RUNTIME_STRICT:
         _process_durable_battle_result(state)
         return
@@ -871,6 +875,10 @@ def process_completed_pvp_battle(state) -> None:
     if breakpoint_run:
         with PERSISTENT_STATE.lock:
             _settle_breakpoint(state, state.account_player_ids[0])
+        return
+    if eight_run:
+        with PERSISTENT_STATE.lock:
+            _settle_eight_deployments(state, state.account_player_ids[0])
         return
     if state.match_type == pve_expedition.MATCH_TYPE:
         with PERSISTENT_STATE.lock:
@@ -972,7 +980,7 @@ async def _finish_battle_off_thread(state):
     await asyncio.to_thread(process_completed_pvp_battle, state)
     if state.players and state.match_type not in {
         random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE, mirror_circuit_event.MATCH_TYPE,
-        breakpoint_event.MATCH_TYPE,
+        breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE,
     }:
         await _matchmaking_clear_match(next(iter(state.players)))
 
@@ -1332,6 +1340,11 @@ def _settle_breakpoint(state, player_id):
     return breakpoint_event.settle(profile, state, lambda: persist_player_data(player_id))
 
 
+def _settle_eight_deployments(state, player_id):
+    profile = _team_member_profile(player_id)
+    return eight_deployments_event.settle(profile, state, lambda: persist_player_data(player_id))
+
+
 def _record_season_five_battle(state, account_ids, completed_at):
     if state.match_type in {"arena_ai", "ranked_pvp"}:
         team_shared_goal.record(team_service, state, completed_at)
@@ -1384,6 +1397,10 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
                         receipt = _settle_breakpoint(state, account_ids[0])
                         ledger.apply(state.battle_id, {account_ids[0]: {'event_reward': receipt}})
                         return
+                    if state.match_type == eight_deployments_event.MATCH_TYPE:
+                        receipt = _settle_eight_deployments(state, account_ids[0])
+                        ledger.apply(state.battle_id, {account_ids[0]: {'event_reward': receipt}})
+                        return
                     # Memory deduplication is not the authority. Clear this
                     # battle only; the durable locked ledger decides replay.
                     _forget_pending_battle_projection(state.battle_id)
@@ -1408,7 +1425,8 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
             _forget_pending_battle_projection(state.battle_id)
             raise
         if state.match_type in {random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
-                                mirror_circuit_event.MATCH_TYPE, gate_defense_event.MATCH_TYPE, breakpoint_event.MATCH_TYPE}:
+                                mirror_circuit_event.MATCH_TYPE, gate_defense_event.MATCH_TYPE,
+                                breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE}:
             return
         # Optional observability is separate from authoritative economic state.
         # Repository event IDs are stable and permit later retry without grants.
@@ -1578,6 +1596,7 @@ class LocalAiBattleStartRequest(BaseModel):
     current_storm: bool = False
     mirror_circuit: bool = False
     breakpoint: bool = False
+    eight_deployments: bool = False
     gate_daily: bool | None = None
 
 
@@ -5664,6 +5683,7 @@ def get_player_meta_progression(player_id: str) -> dict:
         **meta_progression_service.view(profile),
         "followup_season_active": followup_season_active(),
         "expedition_music_available": introduced(pve_expedition.MATCH_TYPE, player_profile_service.now()),
+        "copper_dawn_music_available": version_key(VERSION) >= (2, 11, 0),
     }
 
 
@@ -5777,25 +5797,37 @@ def get_s3_activities(player_id: str) -> dict:
     return {'random_deck': event}
 
 
+def _expedition_uses_calendar():
+    return RUNTIME_STRICT
+
+
 def _expedition_profile(player_id):
     moment = player_profile_service.now().astimezone(timezone.utc)
     if not RUNTIME_STRICT and os.environ.get('GRIDSHARD_EXPEDITION_LOCAL') != '1':
         raise HTTPException(status_code=404, detail='Devre Seferi henüz açık değil.')
     profile = _team_member_profile(player_id)
-    if not pve_expedition.scheduled_window(moment, scheduled=RUNTIME_STRICT) and not profile.pve_expedition_state.get('run'):
+    if (not pve_expedition.scheduled_window(moment, scheduled=_expedition_uses_calendar())
+            and not profile.pve_expedition_state.get('run')):
         raise HTTPException(status_code=404, detail='Devre Seferi şu anda açık değil.')
     return profile, moment
 
 
 def _expedition_can_start(moment):
-    return pve_expedition.available(moment, scheduled=RUNTIME_STRICT)
+    return pve_expedition.available(moment, scheduled=_expedition_uses_calendar())
+
+
+def _expedition_view(state, moment):
+    can_start = _expedition_can_start(moment)
+    period = pve_expedition.route_reward_period(moment, scheduled=_expedition_uses_calendar()) if can_start else None
+    return {**state, 'can_start': can_start,
+            'season_run_available': pve_expedition.can_switch_to_reward_period(state['run'], period)}
 
 
 @app.get('/profile/{player_id}/expedition')
 @persistent_operation
 def get_expedition(player_id: str) -> dict:
     profile, moment = _expedition_profile(player_id)
-    return {**pve_expedition.view(profile), 'can_start': _expedition_can_start(moment)}
+    return _expedition_view(pve_expedition.view(profile), moment)
 
 
 @app.post('/profile/{player_id}/expedition')
@@ -5807,11 +5839,12 @@ def start_expedition(player_id: str, request: ExpeditionStartRequest) -> dict:
     if not can_start and (not current or current['id'] == request.restart_from):
         raise HTTPException(status_code=409, detail='Devre Seferi yeni koşulara kapalı.')
     try:
-        result = pve_expedition.start(profile, now=moment, restart_from=request.restart_from, scheduled=RUNTIME_STRICT,
+        result = pve_expedition.start(profile, now=moment, restart_from=request.restart_from,
+                                      scheduled=_expedition_uses_calendar(),
                                       persist=lambda: persist_player_data(player_id))
     except pve_expedition.ExpeditionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return {**result, 'can_start': can_start}
+    return _expedition_view(result, moment)
 
 
 @app.post('/profile/{player_id}/expedition/{run_id}/route')
@@ -5823,7 +5856,7 @@ def choose_expedition_route(player_id: str, run_id: str, request: ExpeditionRout
                                              persist=lambda: persist_player_data(player_id))
     except pve_expedition.ExpeditionError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return {**result, 'can_start': _expedition_can_start(moment)}
+    return _expedition_view(result, moment)
 
 
 @app.post('/profile/{player_id}/expedition/rewards/{node_id}')
@@ -5836,7 +5869,7 @@ def claim_expedition_reward(player_id: str, node_id: str, request: ExpeditionRew
                                               persist=lambda: persist_player_data(player_id))
     except ValueError as exc:
         raise HTTPException(status_code=409, detail=str(exc)) from exc
-    return {**pve_expedition.view(profile), 'can_start': _expedition_can_start(moment), 'receipt': receipt}
+    return {**_expedition_view(pve_expedition.view(profile), moment), 'receipt': receipt}
 
 
 @app.get('/profile/{player_id}/daily-challenge')
@@ -6796,6 +6829,7 @@ def _event_activity_calendar(moment, profile=None):
         'circuit-expedition': expedition_enabled and _expedition_can_start(moment),
         'gate-defense': bool(gate_defense_event.open_period(moment)),
         'breakpoint': bool(breakpoint_period or breakpoint_preview),
+        'eight-deployments': bool(eight_deployments_event.open_period(moment)),
         'team-supply': bool(team_shared_goal.active_period(moment)),
     }
     details = {'random-deck': deck_lab}
@@ -6805,7 +6839,8 @@ def _event_activity_calendar(moment, profile=None):
             'current-storm': bool((current_storm_event.status(profile, moment) or {}).get('pending')),
             'circuit-expedition': expedition_enabled and bool(profile.pve_expedition_state.get('run')),
             'team-supply': bool(team_shared_goal.view(team_service, profile, moment)['pending']),
-            'breakpoint': _running_breakpoint(profile.player_id) is not None,
+            'breakpoint': _running_fixed_local_event(profile.player_id, breakpoint_event.MATCH_TYPE) is not None,
+            'eight-deployments': _running_fixed_local_event(profile.player_id, eight_deployments_event.MATCH_TYPE) is not None,
             'gate-defense': not active['gate-defense'] and (
                 _running_gate_defense(profile.player_id) is not None or gate_daily.has_results(team_service)
             ),
@@ -7779,6 +7814,10 @@ def _local_ai_snapshot_envelope(
         snapshot['breakpoint'] = session.engine.view()
         if snapshot['status'] == 'finished' and not snapshot['result_delivery_pending'] and session.engine.state.season_id:
             snapshot['event_reward'] = breakpoint_event.reward_for_battle(_team_member_profile(player_id), session_id)
+    if isinstance(session.engine, EightDeploymentsBattle):
+        snapshot['eight_deployments'] = session.engine.view()
+        if snapshot['status'] == 'finished' and not snapshot['result_delivery_pending']:
+            snapshot['event_reward'] = eight_deployments_event.reward_for_battle(_team_member_profile(player_id), session_id)
     if isinstance(session.engine, GateDefenseBattle):
         run = session.engine
         for side, player in snapshot['players'].items():
@@ -8005,9 +8044,9 @@ def _breakpoint_preview_enabled() -> bool:
     return not RUNTIME_STRICT and os.environ.get('GRIDSHARD_BREAKPOINT_PREVIEW') == '1'
 
 
-def _running_breakpoint(player_id):
+def _running_fixed_local_event(player_id, match_type):
     return next((session for session in list(pvp_service._sessions.values())
-                 if session.engine.state.match_type == breakpoint_event.MATCH_TYPE
+                 if session.engine.state.match_type == match_type
                  and session.engine.state.account_player_ids == (player_id,)
                  and session.engine.state.status == BattleStatus.RUNNING), None)
 
@@ -8016,7 +8055,7 @@ def _running_breakpoint(player_id):
 @persistent_operation
 def get_breakpoint(player_id: str):
     period = breakpoint_event.open_period(player_profile_service.now())
-    running = _running_breakpoint(player_id)
+    running = _running_fixed_local_event(player_id, breakpoint_event.MATCH_TYPE)
     admitted = running.engine.state.season_id if running else period
     return {**breakpoint_event.reward_status(_team_member_profile(player_id), admitted),
             'available': bool(running or (player_features_eligible(player_id) and (period or _breakpoint_preview_enabled()))),
@@ -8024,21 +8063,35 @@ def get_breakpoint(player_id: str):
             'preview': not admitted and _breakpoint_preview_enabled()}
 
 
-async def _open_breakpoint_battle(owner):
-    current = _running_breakpoint(owner)
+@app.get('/local-ai/eight-deployments/')
+@persistent_operation
+def get_eight_deployments(player_id: str):
+    running = _running_fixed_local_event(player_id, eight_deployments_event.MATCH_TYPE)
+    period = running.engine.state.season_id if running else eight_deployments_event.open_period(player_profile_service.now())
+    profile = _team_member_profile(player_id)
+    return {'available': bool(running or (period and player_features_eligible(player_id))), 'can_resume': bool(running),
+            'deck': EIGHT_DECK, 'defenders': list(dict.fromkeys(
+                definition for definition, _, _ in EIGHT_FORMATIONS.get(period, ())
+            )),
+            'rewards': eight_deployments_event.reward_status(profile, period)}
+
+
+async def _open_fixed_local_event(owner, event, battle_type, *, preview=False):
+    current = _running_fixed_local_event(owner, event.MATCH_TYPE)
     if current:
         return _local_ai_snapshot_envelope(current.session_id, owner)
-    period = breakpoint_event.open_period(player_profile_service.now())
-    if not player_features_eligible(owner) or not (period or _breakpoint_preview_enabled()):
-        raise HTTPException(status_code=404, detail='Kırılma Noktası katılımı kapalı.')
-    session_id = f'{breakpoint_event.SESSION_PREFIX}{period or "preview"}_{uuid4()}'
+    period = event.open_period(player_profile_service.now())
+    if not player_features_eligible(owner) or not (period or preview):
+        raise HTTPException(status_code=404, detail='Etkinlik katılımı kapalı.')
+    session_id = f'{event.SESSION_PREFIX}{period or "preview"}_{uuid4()}'
     try:
-        session = pvp_service.create_session(session_id, match_type=breakpoint_event.MATCH_TYPE, ranked_eligible=False)
+        session = pvp_service.create_session(session_id, match_type=event.MATCH_TYPE, ranked_eligible=False)
         session.polling_only = True
-        battle = BreakpointBattle(battle_id=session_id, player_id=owner, season_id=period or '')
+        battle = battle_type(battle_id=session_id, player_id=owner, season_id=period or '')
         session.engine = battle
         pvp_service.join(session_id, owner, display_name=player_profile_service.get_or_create(owner).display_name)
-        pvp_service.join(session_id, BREAKPOINT_DEFENSE, display_name='Savunma Hattı')
+        defender, = (side for side in battle.state.players if side != owner)
+        pvp_service.join(session_id, defender, display_name='Savunma Hattı')
         battle.state.account_player_ids = (owner,)
         await pvp_tick_runner.ensure_started(session_id)
         return _local_ai_snapshot_envelope(session_id, owner)
@@ -8184,11 +8237,14 @@ async def create_local_ai_session(
 ) -> dict:
     mirror = request.mirror_circuit
     selected_modes = (request.random_deck, request.deck_lab, request.expedition is not None,
-                      request.current_storm, mirror, request.breakpoint)
+                      request.current_storm, mirror, request.breakpoint, request.eight_deployments)
     if sum(selected_modes) > 1:
         raise HTTPException(status_code=422, detail='Bir etkinlik türü seçin.')
     if request.breakpoint:
-        return await _open_breakpoint_battle(request.player_id)
+        return await _open_fixed_local_event(request.player_id, breakpoint_event, BreakpointBattle,
+                                             preview=_breakpoint_preview_enabled())
+    if request.eight_deployments:
+        return await _open_fixed_local_event(request.player_id, eight_deployments_event, EightDeploymentsBattle)
     storm = request.current_storm
     if request.expedition is not None:
         session = await asyncio.to_thread(_open_expedition_battle, request.player_id, request.expedition)
@@ -8331,7 +8387,7 @@ async def create_local_ai_session(
 
 LOCAL_AI_MATCH_TYPES = frozenset({
     "local_test", random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
-    mirror_circuit_event.MATCH_TYPE, breakpoint_event.MATCH_TYPE,
+    mirror_circuit_event.MATCH_TYPE, breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE,
 })
 
 
@@ -8341,7 +8397,7 @@ def _require_local_ai_player(session, player_id: str) -> None:
         or session.engine.state.match_type not in LOCAL_AI_MATCH_TYPES
         or player_id not in session.slots
         or player_id in session.ai_player_ids
-        or (session.engine.state.match_type == breakpoint_event.MATCH_TYPE
+        or (session.engine.state.match_type in {breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE}
             and session.engine.state.account_player_ids != (player_id,))
     ):
         raise HTTPException(status_code=403, detail="Bu yerel oturuma erişemezsiniz.")
@@ -8357,7 +8413,7 @@ async def abandon_local_ai_session(
     except PvPSessionError:
         return {"session_id": session_id, "closed": True}
     _require_local_ai_player(session, player_id)
-    if (session.engine.state.match_type in {pve_expedition.MATCH_TYPE, breakpoint_event.MATCH_TYPE}
+    if (session.engine.state.match_type in {pve_expedition.MATCH_TYPE, breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE}
             and session.engine.state.status == BattleStatus.FINISHED):
         return {"session_id": session_id, "closed": True}  # Keep pending terminal delivery recoverable.
     await pvp_tick_runner.discard_session(session_id)

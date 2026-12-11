@@ -1,6 +1,71 @@
 const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
 
+test('Bakır Şafak streams a mobile codec and keeps its place through deck preparation', async ({page, browserName}, info) => {
+  const master = './assets/audio/menu_v2110_bakir_safak.wav';
+  await page.route('**/audio-review', route => route.fulfill({contentType:'text/html', body:
+    '<!doctype html><button id="listen">Play</button><script src="/src/gridshard-audio-formats.js"></script>' +
+    '<script src="/src/gridshard-audio.js"></script>'}));
+  await page.route('**/menu_v2110_bakir_safak.wav', route => route.fulfill({status:404}));
+  await page.goto('/audio-review');
+  const hasWebAudio = await page.evaluate(() => Boolean(window.AudioContext || window.webkitAudioContext));
+  test.skip(!hasWebAudio && process.platform === 'win32' && browserName === 'webkit',
+    'The Windows WebKit test browser has no AudioContext');
+  await page.evaluate(track => {
+    document.querySelector('#listen').addEventListener('click', () => {
+      const director = window.copperDawnReview = new GridshardAudioDirector({followupSeasonMusic:false});
+      director.setCopperDawnMusic(true);
+      director._menuPlaylistIndex = director._menuPlaylist.indexOf(track) - 1;
+      director.setState('menu');
+      void director.unlock();
+    }, {once:true});
+  }, master);
+  await page.locator('#listen').click();
+  await expect.poll(() => page.evaluate(() => window.copperDawnReview.currentTrack?.currentTime ?? 0)).toBeGreaterThan(.15);
+  const result = await page.evaluate(async master => {
+    const d = window.copperDawnReview;
+    const before = d.currentTrack;
+    const position = before.currentTime;
+    const codec = new URL(gridshardResolveAudioAsset(master), location.href).pathname;
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const decoded = [];
+    for (const extension of ['ogg','m4a']) {
+      const url = '/assets/audio/mobile/menu_v2110_bakir_safak.' + extension;
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(url + ' failed to load');
+      const supported = !!new Audio().canPlayType(extension === 'ogg' ? 'audio/ogg; codecs=vorbis' : 'audio/mp4; codecs=mp4a.40.2');
+      if (supported) {
+        const audio = await ctx.decodeAudioData(await response.arrayBuffer());
+        decoded.push({extension, duration:audio.duration, channels:audio.numberOfChannels});
+      }
+    }
+    await ctx.close();
+    d.setState('pool');
+    const retained = d.currentTrack === before && d.currentTrack.currentTime >= position;
+    const pauseAt = d.currentTrack.currentTime;
+    d.setAppActive(false);
+    const paused = before.paused && d.currentTrack === null;
+    d.setAppActive(true);
+    const resumed = d.currentTrack;
+    const resumedPosition = resumed.currentTime;
+    d.setState('menu');
+    const backToMenu = d.currentTrack === resumed;
+    d.setPreferences({musicMuted:true});
+    const muted = resumed.paused && d.currentTrack === null;
+    d.setAppActive(false);
+    return {codec, decoded, retained, paused, pauseAt, resumedPosition, resumedAsset:resumed._gridshardAsset, backToMenu, muted};
+  }, master);
+  await info.attach('bakir-safak-playback', {body:JSON.stringify(result, null, 2), contentType:'application/json'});
+  expect(result.codec).toMatch(/\/mobile\/menu_v2110_bakir_safak\.(m4a|ogg)$/);
+  expect(result.decoded.length).toBeGreaterThan(0);
+  for (const codec of result.decoded) {
+    expect(codec.duration).toBeCloseTo(120, 1);
+    expect(codec.channels).toBe(2);
+  }
+  expect(result).toMatchObject({retained:true, paused:true, backToMenu:true, muted:true, resumedAsset:master});
+  expect(Math.abs(result.resumedPosition - result.pauseAt)).toBeLessThan(.1);
+});
+
 test('compact audio settings retain music preferences without moving the battle dock', async ({page}, info) => {
  await page.goto('/?e2e=1',{waitUntil:'domcontentloaded'}); await waitForParticipantReady(page,60000);
  const openAudio = async () => {

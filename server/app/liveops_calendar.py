@@ -10,6 +10,7 @@ ROOT=Path(__file__).resolve().parents[2]
 PATH=ROOT/'server/data/liveops_calendar_v1.json'
 BUDGET_SOURCES=('server/data/reward_definitions_v1.json','server/data/free_economy_rewards_v1.json',
                 'server/app/season_competition.py','server/app/player_profile.py')
+EVENT_OPENING_MIN_VERSIONS = {7: '2.10.0', 8: '2.11.0', 11: '2.14.0'}
 
 def fingerprint(value):
     return sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
@@ -37,8 +38,33 @@ def resources(releases):
     result={k:0 for k in ('circuit_credits','flux_shards','module_shards')}
     for release in releases:
         for placement in release['placements']:
-            for k in result:result[k]+=placement.get('resources',{}).get(k,0)
+            for k in result:
+                result[k] += placement.get('resources', {}).get(k, 0) + placement.get('currency_bonus', {}).get(k, 0)
     return result
+
+
+def _opening_events(profile):
+    from .reward_definitions import _version
+
+    events = profile['opening_events']
+    minimum_version = EVENT_OPENING_MIN_VERSIONS.get(profile['season_number'])
+    if (minimum_version is None or profile['new_module_ids'] != []
+            or _version(profile['minimum_server_version']) < _version(minimum_version)
+            or not isinstance(events, list) or not 2 <= len(events) <= 4):
+        raise ValueError('Invalid event-based season opening')
+    by_week = {}
+    identities = set()
+    for item in events:
+        if not isinstance(item, dict) or set(item) != {'week', 'event'}:
+            raise ValueError('Invalid season opening event')
+        week, identity = item['week'], item['event']
+        if (type(week) is not int or not 1 <= week <= 4 or week in by_week
+                or not isinstance(identity, str) or not identity or identity in identities):
+            raise ValueError('Invalid or duplicate season opening event')
+        by_week[week] = (identity, 'ready')
+        identities.add(identity)
+    return by_week
+
 
 def propose(draft):
     from .cosmetic_releases import CosmeticReleaseRegistry
@@ -49,11 +75,21 @@ def propose(draft):
     # This is a prospective hash of reviewed publication, not a status mutation.
     selected=[{**releases[k],'status':'published'} for k in keys]
     for r in selected:r['content_hash']=registry.release_hash(r)
-    return seal(dict(id=draft['season_id'],season_number=draft['season_number'],status='draft',
+    profile = dict(id=draft['season_id'],season_number=draft['season_number'],status='draft',
         starts_at=draft['starts_at_proposed'],ends_at=draft['ends_at_proposed'],team_starts_at=draft['starts_at_proposed'],
-        minimum_server_version='2.5.0',new_module_ids=[draft['planned_module_id']],free_economy_revision=1,
+        minimum_server_version='2.5.0',free_economy_revision=1,
         source_hashes={f'{r["source"]}:{r["period_id"]}':fingerprint(r) for r in selected},
-        resource_budget=resources(selected),budget_sources=budget_sources()))
+        resource_budget=resources(selected),budget_sources=budget_sources())
+    if 'opening_events' in draft:
+        if 'planned_module_id' in draft:
+            raise ValueError('Choose module or event-based season opening')
+        minimum_version = EVENT_OPENING_MIN_VERSIONS.get(profile['season_number'])
+        profile.update(opening_events=deepcopy(draft['opening_events']), new_module_ids=[],
+                       minimum_server_version=draft.get('minimum_server_version', minimum_version))
+        _opening_events(profile)
+    else:
+        profile['new_module_ids'] = [draft['planned_module_id']]
+    return seal(profile)
 
 class LiveopsCalendar:
     def __init__(self,document):
@@ -64,14 +100,19 @@ class LiveopsCalendar:
         for p in document['periods']:
             keys={'id','season_number','status','starts_at','ends_at','team_starts_at','minimum_server_version',
                   'new_module_ids','free_economy_revision','source_hashes','resource_budget','budget_sources','content_hash'}
-            if set(p)!=keys or seal(p)!=p or p['status'] not in {'draft','published','retired'}:raise ValueError('Unsealed period profile')
+            if set(p)-{'opening_events'}!=keys or seal(p)!=p or p['status'] not in {'draft','published','retired'}:raise ValueError('Unsealed period profile')
             start=utc(p['starts_at']);end=utc(p['ends_at'])
             if end-start!=timedelta(days=28) or utc(p['team_starts_at'])!=start or any((start.hour,start.minute,start.second,start.microsecond)):
                 raise ValueError('Season and tournaments require four aligned full UTC weeks')
             if p['id']!='gridshard_'+start.strftime('%Y_%m_%d') or p['id'] in self.periods or type(p['season_number']) is not int or p['season_number']<2 or p['season_number'] in numbers:
                 raise ValueError('Duplicate or non-followup season')
             if set(p['source_hashes'])!={f'{a}:{b}' for a,b in expected_sources(start)}:raise ValueError('Missing period source adapter')
-            if not isinstance(p['new_module_ids'],list) or not p['new_module_ids'] or len(set(p['new_module_ids']))!=len(p['new_module_ids']):raise ValueError('A followup requires fresh modules')
+            if 'opening_events' in p:
+                _opening_events(p)
+            elif (not isinstance(p['new_module_ids'], list) or not p['new_module_ids']
+                  or any(not isinstance(identity, str) or not identity for identity in p['new_module_ids'])
+                  or len(set(p['new_module_ids'])) != len(p['new_module_ids'])):
+                raise ValueError('A followup requires fresh modules')
             if p['free_economy_revision']!=1 or set(p['resource_budget'])!={'circuit_credits','flux_shards','module_shards'} or any(type(x)is not int or x<0 for x in p['resource_budget'].values()):raise ValueError('Missing reviewed budget')
             if any(start<old_end and end>old_start for old_start,old_end in windows):raise ValueError('Overlapping periods')
             windows.append((start,end));numbers.add(p['season_number']);self.periods[p['id']]=deepcopy(p)
@@ -109,15 +150,12 @@ class LiveopsCalendar:
         if not p or p['status']!='published':return False
         try:
             from .reward_definitions import _version
-            from .season_module_releases import validate_season_release
             if _version(server_version)<_version(p['minimum_server_version']) or p['budget_sources']!=budget_sources():return False
             if identity not in economy_policy['approved_seasons']:return False
             if utc(p['starts_at'])<utc(economy_policy['earliest_effective_at']):return False
             if _version(server_version)<_version(economy_policy['minimum_server_version']):return False
-            release=next((r for r in module_manifest['roadmap'] if r.get('season_id')==identity and r.get('season_number')==p['season_number']),None)
-            if not release or release.get('status')!='published':return False
-            ids=validate_season_release(release,existing_ids=set(runtime_specs)-set(p['new_module_ids']))
-            if set(ids)!=set(p['new_module_ids']) or not set(ids)<=set(runtime_specs):return False
+            if not self._opening_content_ready(p, runtime_specs, module_manifest):
+                return False
             selected=[]
             for key in expected_sources(utc(p['starts_at'])):
                 r=registry.releases.get(key)
@@ -128,6 +166,28 @@ class LiveopsCalendar:
             if resources(selected)!=p['resource_budget']:return False
             return True
         except (KeyError,TypeError,ValueError):return False
+
+    @staticmethod
+    def _opening_content_ready(profile, runtime_specs, module_manifest):
+        if 'opening_events' in profile:
+            from .weekly_event_calendar import SLOTS
+
+            configured = {week: slot for (season, week), slot in SLOTS.items()
+                          if season == profile['season_number']}
+            return configured == _opening_events(profile) and not any(
+                row.get('status') == 'published' and row.get('season_number') == profile['season_number']
+                for row in module_manifest['roadmap']
+            )
+
+        from .season_module_releases import validate_season_release
+
+        release = next((row for row in module_manifest['roadmap'] if row.get('season_id') == profile['id']
+                        and row.get('season_number') == profile['season_number']), None)
+        if not release or release.get('status') != 'published':
+            return False
+        expected = set(profile['new_module_ids'])
+        ids = validate_season_release(release, existing_ids=set(runtime_specs) - expected)
+        return set(ids) == expected and expected <= set(runtime_specs)
 
 @lru_cache(maxsize=1)
 def load_calendar():

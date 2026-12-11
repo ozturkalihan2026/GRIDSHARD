@@ -1,0 +1,13 @@
+{
+  "season_id": "gridshard_2027_08_09",
+  "season_number": 8,
+  "minimum_server_version": "2.11.0",
+  "starts_at_proposed": "2027-08-09T00:00:00Z",
+  "ends_at_proposed": "2027-09-06T00:00:00Z",
+  "opening_events": [
+    {"week": 1, "event": "mirror-circuit"},
+    {"week": 2, "event": "gate-defense"},
+    {"week": 3, "event": "circuit-expedition"},
+    {"week": 4, "event": "eight-deployments"}
+  ]
+}

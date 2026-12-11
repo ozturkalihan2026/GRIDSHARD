@@ -29,9 +29,9 @@ Kırılma Noktası başladığında ilk maç başlatma, iki hattın ayrı tamaml
 
 ## Kırılma Noktası ilk savaş provası
 
-Dış hattaki iki modül temizlendiğinde oyuncu hemen iç hatta geçebilir veya Akım toplamak için 6 saniye bekleyebilir. Bu süre dolarsa iç hatta ek Bariyer kurulur. Oyuncunun sahadaki modülleri, çekirdeği ve Akımı aynı maçta korunur. Zafer için iç hattın çekirdeği yıkılır.
+Dış hattaki iki savunma modülü temizlendiğinde savaş durur ve oyuncunun seçim yapmasını bekler. **Kalkan Hattı**, Kalkan ve Onarım’ın koruduğu tek Darbe Topu kullanır. Oyuncunun Kalkan Kırıcısı periyodik bloğu aşar. **Topçu Hattı** bir Ray Topu ve iki Darbe Topu kullanır. Sönümleyici ve Onarım ile korunan saldırı modülleri bu hattı daha çabuk geçebilir. İki rota da seçim anında başlar, mevcut devre ve Akım korunur. Zafer için rakip çekirdeği yıkılır.
 
-Mobil prototip Etkinlikler’den açılır. Dış hat göstergesi kalan savunma sayısını verir. Hemen Geç düğmesi ve geri sayım, son savunma modülü düşünce görünür. İkinci hatta geçildiğinde çekirdek ortaya çıkar. İlk galibiyetin modül parçası etkinlik sayfasında ve maç sonucunda simgesiyle gösterilir. Sonuç yeniden işlendiğinde aynı hesaba ikinci teslim yapılmaz. Yerel ödülsüz prova `GRIDSHARD_BREAKPOINT_PREVIEW=1` ile açılır. Fiziksel telefon ve rakip dengesi kabulü bekliyor. [Savaş provası](../../tools/breakpoint_pilot.py) · [Mobil tarayıcı senaryosu](../../e2e/breakpoint.spec.js)
+Savaş ekranı kalan savunma sayısını gösterir ve tahtadaki hedefleri işaretler. Etkinlik rafı, Kalkan Kırıcı, Sönümleyici ve Onarım dahil sunucunun verdiği altı kartı gösterir. Rota düğmeleri, rakip modülleri ve karşı hamleyi seçim öncesinde açıklar. Sonuç ekranı geçilen hattı gösterir. İki rota ortak ilk galibiyet ödülünü kullanır. Yerel ödülsüz prova `GRIDSHARD_BREAKPOINT_PREVIEW=1` ile açılır. [Savaş provası](../../tools/breakpoint_pilot.py) · [Mobil tarayıcı senaryosu](../../e2e/breakpoint.spec.js)
 
 ## Kapı Savunması · Günün Koşusu
 

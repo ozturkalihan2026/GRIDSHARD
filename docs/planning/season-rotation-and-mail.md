@@ -12,7 +12,7 @@ Sezonlar 28 gün sürer. S1’den sonra 13 gün, S2–S5 kapanışlarından sonr
 | S6 | 24 Mayıs 2027 | 21 Haziran 2027 | 21 Haziran–5 Temmuz 2027 · 14 gün |
 | S7 | 5 Temmuz 2027 | 2 Ağustos 2027 | Sonraki takvimde |
 
-S7 açılışı için S6 kapanış ödüllerinin teslim kaydı ve S7 içerik onayı gerekir. 2.9.0 kaynak adayı, S6 kapanışından sonra bekleme ekranında 5 Temmuz tarihini gösterir.
+S7 açılışı için S6 kapanış ödüllerinin teslim kaydı ve S7 içerik onayı gerekir. 2.9.0 kaynak adayı, S6 kapanışından sonra bekleme ekranında 5 Temmuz tarihini gösterir. S7’nin 2.10.0 ve üzeri açılış profili, Akım Fırtınası’nı ilk haftada, Kırılma Noktası’nı ikinci haftada ve Takım İkmali hafta sonunu üçüncü haftada doğrular. Ayrıca sezon yolu, lider panosu, takım turnuvası ve dört haftalık bireysel turnuvanın ödül kayıtları ile onaylı ekonomi denetlenir.
 
 S7–S12 için [devam eden etkinlik rotasyonu](releases-2.10-to-2.15.md#etkinlik-takvimi--s7s12) ve [sezon ile turnuva ödülleri](s7-s12-event-and-reward-design.md) altı sürümlük planın parçasıdır.
 

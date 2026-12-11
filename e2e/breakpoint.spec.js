@@ -1,80 +1,155 @@
-const {test, expect} = require('@playwright/test');
-const {waitForParticipantReady} = require('./ui-helpers');
+const {test: base, chromium, expect} = require('@playwright/test');
+const {completeFirstLaunch, waitForParticipantReady} = require('./ui-helpers');
 
-test('Breakpoint mobile battle supports both routes and pays the first clear once', async ({page}, info) => {
+const nativeEndpoint = process.env.GRIDSHARD_BREAKPOINT_NATIVE_CDP;
+const physicalAndroid = process.env.GRIDSHARD_BREAKPOINT_PHYSICAL === '1';
+const test = base.extend({
+  battlePage: async ({page}, use) => {
+    if (!nativeEndpoint) return use(page);
+    const browser = await chromium.connectOverCDP(nativeEndpoint, {noDefaults:true});
+    try {
+      const webview = browser.contexts().flatMap(context => context.pages())
+        .find(tab => tab.url().startsWith('https://localhost/'));
+      expect(webview, 'Opened test APK WebView').toBeDefined();
+      const runtime = await webview.evaluate(() => ({
+        platform: window.Capacitor?.getPlatform(),
+        api: window.GRIDSHARD_API_BASE_URL,
+      }));
+      expect(runtime).toEqual({platform:'android', api:'http://127.0.0.1:8918'});
+      await use(webview);
+    } finally {
+      await browser.close();
+    }
+  },
+});
+
+test('Breakpoint mobile battle supports both routes and pays the first clear once', async ({battlePage: page}, info) => {
   test.skip(process.env.GRIDSHARD_E2E_BREAKPOINT !== '1', 'Owned staged Season 7 slot only');
-  test.setTimeout(150_000);
-  await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
-  await page.setViewportSize({width:320, height:700});
-  await page.goto('/?e2e=1');
+  test.setTimeout(210_000);
+  let touch;
+  if (nativeEndpoint) {
+    await page.evaluate(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
+    await completeFirstLaunch(page);
+    if (physicalAndroid) {
+      await expect(page.locator('#boot-version')).toHaveAttribute('data-version', '2.10.0');
+      touch = await page.context().newCDPSession(page);
+    }
+  } else {
+    await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
+    await page.setViewportSize({width:320, height:700});
+    await page.goto('/?e2e=1');
+  }
   await waitForParticipantReady(page);
   await page.evaluate(() => document.querySelector('button[data-open-screen="events"]').click());
   await page.locator('[data-open-screen="activity-breakpoint"]').click();
 
   const start = page.locator('#breakpoint-start');
   const hud = page.locator('#breakpoint-hud');
-  const push = page.locator('#breakpoint-push');
+  const shieldRoute = page.locator('#breakpoint-shield-route');
+  const artilleryRoute = page.locator('#breakpoint-artillery-route');
+  const objective = page.locator('#breakpoint-objective');
+  const instruction = page.locator('#breakpoint-instruction');
+  const progress = page.locator('#breakpoint-progress');
+  const entryStatus = page.locator('#breakpoint-entry-status');
   const laser = page.locator('.deck-module-card[data-definition-id="laser"]');
   const coreCell = page.locator('#enemy-board [data-x="2"][data-y="1"]');
   const shieldCell = page.locator('#enemy-board [data-x="2"][data-y="0"]');
   const reward = page.locator('#fixed-event-result');
+  const tap = async (button, timeout = 3000) => {
+    if (!touch) return button.click({timeout});
+    await button.scrollIntoViewIfNeeded({timeout});
+    const bounds = await button.boundingBox({timeout});
+    expect(bounds, 'Touchable control on the device').not.toBeNull();
+    const point = {x:bounds.x + bounds.width / 2, y:bounds.y + bounds.height / 2};
+    await touch.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[point]});
+    await touch.send('Input.dispatchTouchEvent', {type:'touchEnd', touchPoints:[]});
+  };
 
-  const fightUntil = async (target, timeout = 32_000) => {
+  const fightUntil = async (target, timeout = 42_000, extraCard = null) => {
     const deadline = Date.now() + timeout;
+    let extraPlaced = false;
     while (!(await target.isVisible()) && Date.now() < deadline) {
-      await laser.evaluate(button => {
-        if (button.dataset.playable === 'true') button.click();
-      }, undefined, {timeout:3000});
+      const card = extraCard && !extraPlaced ? extraCard : laser;
+      if (await card.getAttribute('data-playable', {timeout:3000}) === 'true') {
+        if (touch) await tap(card);
+        else await card.evaluate(button => button.click());
+        if (card === extraCard) extraPlaced = true;
+      }
       await target.waitFor({state:'visible', timeout:1000}).catch(() => {});
     }
     await expect(target).toBeVisible();
+    if (extraCard) expect(extraPlaced, 'Deployed the counter from the loan deck').toBe(true);
   };
 
-  await expect(page.locator('#breakpoint-entry-reward img.module-emblem')).toBeVisible();
-  for (const waitForShield of [false, true]) {
+  await expect(entryStatus).toHaveText(/^İlk galibiyet ödülü(?: alındı\.)?$/);
+  const alreadyRewarded = physicalAndroid && (await entryStatus.textContent()) === 'İlk galibiyet ödülü alındı.';
+  if (!alreadyRewarded) await expect(page.locator('#breakpoint-entry-reward img.module-emblem')).toBeVisible();
+  for (const route of ['shield', 'artillery']) {
+    const shieldLine = route === 'shield';
     const joined = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions')
       && response.request().method() === 'POST');
-    await start.click();
+    await tap(start);
     const opening = await joined;
     expect(opening.ok(), await opening.text()).toBe(true);
     const {session_id, snapshot} = await opening.json();
     expect(snapshot).toMatchObject({match_type:'breakpoint', normalized:true, ranked_eligible:false});
     expect(snapshot.players[snapshot.viewer_player_id].display_name).not.toBe(snapshot.viewer_player_id);
     await expect(hud).toHaveAttribute('data-phase', 'outer');
+    await expect(objective).toHaveText('Savunma modüllerini yık');
+    await expect(instruction).toContainText('Kendiliğinden ateş eder.');
+    await expect(progress).toHaveText('Kalan 2/2');
+    await expect(page.locator('#enemy-board [data-breakpoint-target="defender"]')).toHaveCount(2);
     await expect(page.locator('#enemy-deck-preview')).toBeHidden();
     await expect(coreCell).toHaveAttribute('data-occupied', 'false');
-    await expect(page.locator('.deck-module-card')).toHaveCount(6);
-    await fightUntil(push);
-    await expect(hud.locator('span')).toHaveText(/^[1-6] sn$/);
+    const deck = page.locator('.deck-module-card');
+    await expect(deck).toHaveCount(6);
+    expect(await deck.evaluateAll(cards => cards.map(card => card.dataset.definitionId))).toEqual(
+      snapshot.players[snapshot.viewer_player_id].battle_pool_ids);
+    await fightUntil(shieldRoute);
+    await expect(objective).toHaveText('Savunma düştü');
+    await expect(shieldRoute).toContainText('Kalkan Kırıcı');
+    await expect(artilleryRoute).toContainText('Sönümleyici ve Onarım');
+    await expect(progress).toBeHidden();
     await expect(coreCell).toHaveAttribute('data-occupied', 'false');
-    if (!waitForShield) {
-      const bounds = await push.boundingBox();
+    await expect(laser).toBeDisabled();
+    const width = await page.evaluate(() => innerWidth);
+    for (const button of [shieldRoute, artilleryRoute]) {
+      const bounds = await button.boundingBox();
       expect(bounds.x).toBeGreaterThanOrEqual(0);
-      expect(bounds.x + bounds.width).toBeLessThanOrEqual(320);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       expect(bounds.height).toBeGreaterThanOrEqual(44);
-      await info.attach('kirilmaya-hazirlik-320', {body:await page.screenshot(), contentType:'image/png'});
-      await push.click();
     }
+    if (shieldLine) await info.attach('rota-secimi', {body:await page.screenshot(), contentType:'image/png'});
+    await tap(shieldLine ? shieldRoute : artilleryRoute, 2000);
     await expect(hud).toHaveAttribute('data-phase', 'inner');
+    await expect(objective).toHaveText('Rakip çekirdeğini yık');
+    await expect(instruction).toContainText(shieldLine ? 'Kalkan Kırıcı' : 'Sönümleyici ve Onarım');
     await expect(coreCell).toHaveAttribute('data-occupied', 'true');
-    await expect(shieldCell).toHaveAttribute('data-occupied', String(waitForShield));
+    await expect(coreCell).toHaveAttribute('data-breakpoint-target', 'core');
+    await expect(shieldCell).toHaveAttribute('data-breakpoint-target', shieldLine ? 'shield' : 'defender');
     const outcome = page.waitForResponse(async response => {
       if (!response.ok() || !response.url().includes(`/${session_id}/snapshot`)) return false;
       const state = (await response.json()).snapshot;
       return state?.status === 'finished' && !state.result_delivery_pending;
-    }, {timeout:42_000});
-    await fightUntil(page.locator('#post-match-continue'));
+    }, {timeout:70_000});
+    const counter = page.locator(`.deck-module-card[data-definition-id="${shieldLine ? 'shield_breaker' : 'armor'}"]`);
+    await fightUntil(page.locator('#post-match-continue'), 60_000, counter);
     const final = (await (await outcome).json()).snapshot;
     expect(final.winner_player_id).toBe(snapshot.viewer_player_id);
-    if (waitForShield) {
+    expect(final.breakpoint.route).toBe(route);
+    const routeResult = page.locator('#breakpoint-result');
+    await expect(routeResult).toBeVisible();
+    await expect(routeResult).toContainText('Rakip çekirdeğini yıktın.');
+    await expect(routeResult).toContainText(shieldLine ? 'Kalkan Hattı tamamlandı.' : 'Topçu Hattı tamamlandı.');
+    if (!shieldLine || alreadyRewarded) {
       expect(final.event_reward).toBeNull();
       await expect(reward).toBeHidden();
     } else {
       expect(final.event_reward.contents.module_shards).toBe(10);
       await expect(reward.locator('img.module-emblem')).toBeVisible();
-      await info.attach('ilk-galibiyet-odulu-320', {body:await page.screenshot(), contentType:'image/png'});
+      await info.attach('ilk-galibiyet-odulu', {body:await page.screenshot(), contentType:'image/png'});
     }
-    await page.locator('#post-match-continue').click();
-    await expect(page.locator('#breakpoint-entry-status')).toHaveText('İlk galibiyet ödülü alındı.');
+    await tap(page.locator('#post-match-continue'));
+    await expect(entryStatus).toHaveText('İlk galibiyet ödülü alındı.');
   }
 });

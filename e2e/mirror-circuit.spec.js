@@ -2,7 +2,8 @@ const {test, expect} = require('@playwright/test');
 const {waitForParticipantReady} = require('./ui-helpers');
 
 test('Mirror Circuit opens a fair mobile battle and claims its reward after closing', async ({page}, info) => {
-  test.skip(process.env.GRIDSHARD_E2E_S6_ACCEPTANCE !== '1', 'Owned staged Season 6 calendar only');
+  test.skip(process.env.GRIDSHARD_E2E_S6_ACCEPTANCE !== '1' && process.env.GRIDSHARD_E2E_S8_MIRROR !== '1',
+    'Owned staged calendar only');
   await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
   await page.setViewportSize({width: 320, height: 568});
   await page.goto('/?e2e=1');
@@ -20,6 +21,8 @@ test('Mirror Circuit opens a fair mobile battle and claims its reward after clos
   const {session_id, snapshot, detail:battleError} = await opening.json();
   expect(opening.ok(), battleError).toBe(true);
   expect(snapshot).toMatchObject({match_type: 'mirror_circuit', normalized: true, ranked_eligible: false});
+  const season = process.env.GRIDSHARD_E2E_S8_MIRROR === '1' ? 'gridshard_2027_08_09' : 'gridshard_2027_05_24';
+  expect(snapshot.season_id).toBe(season);
   await expect(page.locator('.deck-module-card')).toHaveCount(6);
   const deck = snapshot.players[snapshot.viewer_player_id].battle_pool_ids;
   expect(Object.values(snapshot.players).every(player => JSON.stringify(player.battle_pool_ids) === JSON.stringify(deck))).toBe(true);
@@ -39,7 +42,7 @@ test('Mirror Circuit opens a fair mobile battle and claims its reward after clos
   await expect(reward.locator('.event-reward-choice img.module-emblem')).toHaveCount(3);
   await expect(reward.getByRole('button', {name: /^Defense/})).toHaveText(/^Defense\s*\+\d+$/);
   const claimed = page.waitForResponse(response => response.ok()
-    && response.url().endsWith('/mirror-circuit/rewards/gridshard_2027_05_24'));
+    && response.url().endsWith(`/mirror-circuit/rewards/${season}`));
   await reward.getByRole('button', {name: /^Defense/}).click();
   const response = await claimed;
   const data = await response.json();

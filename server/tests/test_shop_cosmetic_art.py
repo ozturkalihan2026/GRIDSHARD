@@ -22,7 +22,7 @@ def test_four_distinct_artworks_have_real_sources_and_remain_unassigned_and_lock
     assert all(r['status']=='approved' for r in rows)
     assert len({r['look']['asset']['sha256'] for r in rows}) == 4
     assert {r['look']['pattern'] for r in rows} == set(art.AUTHORED_SHOP_PATTERNS)
-    assert not registry.used and not registry.releases
+    assert all(row['id'] not in registry.used for row in rows)
     service = PlayerProfileService(); profile = service.get_or_create('shop-art-unowned')
     before = deepcopy(profile)
     for row in rows:

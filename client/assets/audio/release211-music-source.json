@@ -1,0 +1,14 @@
+{
+  "title": "Bakır Şafak",
+  "bpm": 96,
+  "time_signature": "4/4",
+  "bars": 48,
+  "seconds": 120.0,
+  "sample_rate": 48000,
+  "bit_depth": 24,
+  "channels": 2,
+  "sha256": "5294c539c93490ddc23c076aeef34b98fac4bef7ac4be20f2075b633c9630ba6",
+  "integrated_lufs": -23.0,
+  "true_peak_dbfs": -10.7,
+  "source": "Original synthesized GRIDSHARD score"
+}

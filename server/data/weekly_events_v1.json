@@ -22,6 +22,9 @@
     {"event": "team-supply", "season": 7, "week": 3, "status": "planned"},
     {"event": "mirror-circuit", "season": 8, "week": 1, "status": "ready"},
     {"event": "gate-defense", "season": 8, "week": 2, "status": "ready"},
+    {"event": "circuit-expedition", "season": 8, "week": 3, "status": "planned"},
+    {"event": "eight-deployments", "season": 8, "week": 4, "status": "planned"},
+    {"event": "eight-deployments", "season": 9, "week": 4, "status": "planned"},
     {"event": "team-supply", "season": 10, "week": 3, "status": "planned"}
   ]
 }

@@ -4,6 +4,7 @@ import argparse
 import fnmatch
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import zipfile
@@ -100,6 +101,7 @@ def release_files() -> list[Path]:
             "-z",
         ],
         cwd=ROOT,
+        env=os.environ.copy(),
     )
     paths: list[Path] = []
     for raw in output.decode("utf-8").split("\0"):

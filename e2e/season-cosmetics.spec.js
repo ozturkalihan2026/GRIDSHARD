@@ -1,7 +1,8 @@
 const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
 const pairs=Object.fromEntries(['magnetic_bridge','copper_weave','broken_ring','reactor_shutter','prism_cradle','turbine_gear',
-  'mirror_hinge','quartz_iris','signal_bridge'].map(key=>[key,[key+'_frame',key+'_background']]));
+  'mirror_hinge','quartz_iris','signal_bridge','copper_rivet','open_gate','supply_seal',
+  'broken_prism','night_fortress','twin_route_stamp'].map(key=>[key,[key+'_frame',key+'_background']]));
 test.beforeEach(async({page})=>{
   test.skip(process.env.GRIDSHARD_E2E_SEASON_COSMETICS!=='1','Isolated owned season art fixture only');
   await page.addInitScript(()=>localStorage.setItem('gridshard.tutorial.v1','complete'));
@@ -76,6 +77,32 @@ for(const width of [320,393])for(const language of ['tr','en'])test(`season cosm
   await page.keyboard.press('Escape');await expect(page.locator('#profile-hero-avatar')).toHaveAttribute('data-frame','none');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);expect(mutations).toEqual([]);expect(errors).toEqual([]);
 });
+test('S8 player and team cosmetics display at 320px Turkish and 393px English', async ({page}, info) => {
+  test.setTimeout(120_000);
+  const themes = ['broken_prism', 'night_fortress', 'twin_route_stamp'];
+  await prepare(page, false, 'broken_prism');
+  await navigate(page,'avatar');
+  await page.locator('#avatar-customization-screen [data-open-cosmetic-collection]').click();
+  const dialog = page.locator('#cosmetic-collection-dialog');
+  for (const [width, language, name] of [[320,'tr','Kırık Prizma'], [393,'en','Broken Prism']]) {
+    await page.setViewportSize({width, height:852});
+    await page.evaluate(locale => GridshardI18n.apply(locale), language);
+    for (const theme of themes) {
+      await dialog.locator(`[data-collection-theme="${theme}"]`).click();
+      const [frame, background] = pairs[theme];
+      await appearance(page, frame, background, '#cosmetic-collection-player', '#cosmetic-collection-player .profile-avatar');
+      await expect(dialog.locator('#cosmetic-collection-items [data-owned="false"]')).toHaveCount(2);
+      if (theme === 'broken_prism') await expect(dialog.locator('#cosmetic-collection-items')).toContainText(name);
+      expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+      await info.attach(`${theme}-${language}-${width}`, {
+        body:await dialog.locator('#cosmetic-collection-player').screenshot(), contentType:'image/png'});
+    }
+    await dialog.locator('[data-collection-theme="route_union"]').click();
+    await expect(dialog.locator('#cosmetic-collection-team')).toBeVisible();
+    await expect(dialog.locator('#cosmetic-collection-items [data-owned="false"]')).toHaveCount(3);
+  }
+});
+
 test('random deck event starts real combat and keeps owned deck practice', async ({page}) => {
   test.skip(process.env.GRIDSHARD_E2E_RANDOM_DECK !== '1', 'Isolated S3 clock fixture only');
   await page.goto('/?e2e=1');

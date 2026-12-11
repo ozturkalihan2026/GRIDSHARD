@@ -1,3 +1,93 @@
+# 10 Aralık 2026 — 2.11.0 (25) Sezon 8 yayın adayı
+
+Sezon 8’in dört etkinlik haftası, yedi ödül kaynağı ve iki dilli kapanış
+mesajı 2.11.0 adayına bağlandı. 55 zaman noktası Sezon 7 ödül kapanışı,
+yedi günlük ara, dört etkinliğin sınırları ve Sezon 8 kapanışını doğruladı.
+Kırık Prizma, Gece Kalesi, İki Rota Damgası ve Rota Birliği üretildi. Günlük
+görev günü eski kayıtta boşsa kapanış diğer kazanılmış ödülleri aktarmaya
+devam ediyor. 835 istemci ve izole PostgreSQL dahil 72 sunucu testi geçti.
+
+İmzalı APK ve AAB qa_reports/2.11.0 klasöründe. Yükleme imzası ve 815 web
+varlığı doğrulandı. Fiziksel Android dinlemesi ve canlı dağıtım açık.
+[2.11.0 sürüm kaydı](docs/planning/releases/2.11.0.md)
+
+# 10 Aralık 2026 — Bakır Şafak menü müziği
+
+2.11.0 için 96 BPM, 48 ölçülük özgün Bakır Şafak bestesi üretildi.
+48 kHz/24 bit stereo kaynak ve OGG/AAC türevleri 120 saniye ve −23 LUFS-I
+ölçüldü. Android tarayıcı öykünmesinde parça deste hazırlığında kesintisiz
+devam etti, arka plandan aynı konuma döndü ve sessize alma çalıştı.
+Fiziksel Android dinlemesi ve Kırılma Noktası’nın yeni rotalarının cihaz
+testi için USB bağlantısı bekleniyor.
+[2.11.0 planı](docs/planning/releases-2.10-to-2.15.md)
+
+# 10 Aralık 2026 — Sekiz Hamle
+
+2.11.0 için Sekiz Hamle’nin sabit seviye 1 destesi, sekiz yerleştirme sınırı,
+100 saniyelik süre ve iki ayrı ödül eşiği bağlandı. Sezon 8’de 30 Ağustos–6 Eylül,
+Sezon 9’da 4–11 Ekim 2027 arasında planlandı. Her iki pencere 03.00 TRT’de
+açılıp kapanır ve yayın onayı bekler. İki savunma düzeni de altı ve sekiz
+hamleyle geçildi. Kapanış öncesi kabul edilen koşunun ödülü kapanıştan sonra
+da teslim edilebilir. 320 px mobil tarayıcıda altı hamlelik zafer iki ödülü
+birlikte verdi. PostgreSQL işlem kesintisi sonrası her ödülü bir kez teslim
+etti. Kırılma Noktası’nın güncel rota tasarımı için fiziksel
+Android testi, USB’de telefon görünmediği için açık.
+[Sekiz Hamle planı](docs/planning/releases-2.10-to-2.15.md)
+
+# 10 Aralık 2026 — Kırılma Noktası rota tasarımı
+
+Kalkan Hattı ve Topçu Hattı, oyuncunun devresine göre farklı karşı hamleler
+gerektiriyor. Savaş karar anında duruyor. Rota kartları karşılaşılacak
+modülleri ve karşı hamleyi gösteriyor. Etkinlik rafı sunucudaki altı kartla
+eşleştirildi. 384 simülasyonda Kalkan Kırıcı düzeni Kalkan Hattı’nda 13 sn,
+Sönümleyici ve Onarım kullanan düzen Topçu Hattı’nda 5 sn daha hızlıydı.
+[2.10.0 rota dengesi](docs/planning/release-2.10.0-evidence.md#kırılma-noktası-rota-dengesi)
+
+# 8 Aralık 2026 — 2.10.0 fiziksel Android kabulü
+
+2.10.0 (24) test APK’sı Android 16 telefona ayrı uygulama olarak kuruldu.
+Google Play kurulumu 2.9.0 (23) olarak kaldı. Kırılma Noktası’nın iki rotası
+dokunmatik girişle tamamlandı. İlk galibiyette 10 modül parçası verildi.
+İkinci galibiyet yeni ödül oluşturmadı ve tek teslim kaydı uygulama yeniden
+açıldığında korundu. Yerel fiziksel cihaz kabulü tamamlandı.
+[2.10.0 kabul provası](docs/planning/release-2.10.0-evidence.md)
+
+# 7 Aralık 2026 — 2.10.0 kaynak adayı ve Sezon 8 Devre Seferi
+
+2.10.0 kaynak adayına Sezon 7 takvimi ve ödül stoğu bağlandı. Kaynak denetimi,
+web derlemesi, 2.9.0 istemci uyumu ve Sezon 7 açılış koşulları geçti.
+Kırılma Noktası’nın iki rotası ve tek ödül teslimi Android WebView’de
+emülatörde geçti. Fiziksel Android ve canlı yayın açık. 2.11.0 için İkmal ve Atölye rotaları,
+ödül simgeleri ve kapanış sonrası tek teslim geliştirildi. Yeni rota provası
+ve eski sefer akışı mobil tarayıcıda geçti.
+[2.10.0 kabul provası](docs/planning/release-2.10.0-evidence.md)
+
+# 7 Aralık 2026 — Kırılma Noktası dengesi ve Sezon 7 takvim adayı
+
+288 savaşlık denge provası ve iki rotalı mobil tarayıcı testi geçti. Sezon 7
+takvim adayı yayımlanan 2.9.0 kaynaklarıyla, üç etkinlik ve yedi ödül kaynağıyla
+hazırlandı. 57 saat noktası 14 günlük arayı, S6 kapanış koşulunu ve üç etkinliğin
+pencerelerini doğruladı. Yerel Android test APK’sı hazır ve paket denetimi geçti.
+Fiziksel telefon kabulü ve canlı takvim yayını açık.
+[2.10.0 kabul provası](docs/planning/release-2.10.0-evidence.md)
+
+# 7 Aralık 2026 — Sezon 7 ödül stoğu
+
+Bakır Perçin, Açık Geçit ve İkmal Mührü oyuncu çiftleri ile İkmal Birliği
+takım seti tamamlandı. Yedi ödül kaynağı inceleme paketine bağlandı.
+20. kademe ek 100 kredi, ilk üç haftalık turnuva hedefli modül parçaları
+veriyor. Mobil tarayıcı önizlemeleri ve tek teslim kontrolleri geçti.
+Kırılma Noktası’nın fiziksel cihaz ve denge kabulü ile takvim yayını açık.
+[Ödül görünümleri](docs/planning/season-7-art-manifest.md)
+
+# 7 Aralık 2026 — Sezon 7 açılış doğrulaması
+
+Etkinlik bazlı sezon profili desteği eklendi. Prova 14 günlük arayı, 5 Temmuz
+2027 saat 03.00 TRT açılışını, S6 ödül kapanış kaydını, üç onaylı etkinlik
+penceresini ve yedi sabit ödül kaynağını doğruladı. 2.10.0 için S7’nin özgün
+ödül stoğu ve Kırılma Noktası’nın fiziksel cihaz ile denge kabulü açık.
+[2.10.0 planı](docs/planning/releases-2.10-to-2.15.md)
+
 # 6 Aralık 2026 — Sezon 7 Takım İkmali hafta sonu hedefi
 
 Etkinlikten başlatılan PvE maçları, kişi başı 3 ve takım başına 8 katkı

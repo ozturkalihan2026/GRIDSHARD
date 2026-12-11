@@ -15,6 +15,7 @@ foreach ($taskExecutable in @('initdb.exe', 'pg_ctl.exe', 'createdb.exe')) {
     }
 }
 $taskFixture = Join-Path $taskRoot ('artifacts\play-review-access\postgres-' + [guid]::NewGuid().ToString('N'))
+$taskTestTemp = Join-Path ([IO.Path]::GetTempPath()) ('gridshard-pg-tests-' + [guid]::NewGuid().ToString('N'))
 if (Test-Path -LiteralPath $taskFixture) { throw 'Refusing to reuse a fixture directory.' }
 New-Item -ItemType Directory -Path $taskFixture | Out-Null
 $taskListener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
@@ -48,7 +49,7 @@ try {
     $taskTests = @('server/tests/test_review_access.py', 'server/tests/test_review_access_postgres.py')
     if ($FullSuite) { $taskTests = @('server/tests') }
     if ($TestPaths) { $taskTests = $TestPaths }
-    Invoke-TaskChecked 'python' (@('-m', 'pytest') + $taskTests + @('-q', '-p', 'no:cacheprovider', "--basetemp=$taskFixture\pytest-temp"))
+    Invoke-TaskChecked 'python' (@('-m', 'pytest') + $taskTests + @('-q', '-p', 'no:cacheprovider', "--basetemp=$taskTestTemp"))
 } finally {
     [Environment]::SetEnvironmentVariable('GRIDSHARD_TEST_DATABASE_URL', $taskPreviousUrl, 'Process')
     if ($taskStarted) {

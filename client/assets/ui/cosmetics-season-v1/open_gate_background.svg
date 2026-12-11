@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="vault" x2="1" y2="1"><stop stop-color="#18272f"/><stop offset=".52" stop-color="#14222f"/><stop offset="1" stop-color="#0a141f"/></linearGradient>
+    <linearGradient id="wing" x2="1" y2="1"><stop stop-color="#74838a"/><stop offset=".45" stop-color="#354653"/><stop offset="1" stop-color="#192a37"/></linearGradient>
+    <linearGradient id="light" x2="0" y2="1"><stop stop-color="#ffd878"/><stop offset=".54" stop-color="#9c6223"/><stop offset="1" stop-color="#ffd878"/></linearGradient>
+  </defs>
+  <rect width="640" height="240" fill="url(#vault)"/>
+  <path d="M0 0H212L273 30 237 51H127L98 86 61 86 34 114H0Z M640 0H428L367 30 403 51H513L542 86H579L606 114H640Z M0 240H168L229 215 198 190H105L71 157H25L0 132Z M640 240H472L411 215 442 190H535L569 157H615L640 132Z" fill="url(#wing)" stroke="#071622" stroke-width="5"/>
+  <path d="M0 23H193L221 30 206 39H119L91 69H61L33 96H0 M640 23H447L419 30 434 39H521L549 69H579L607 96H640 M0 218H157L188 211 179 204H103L68 172H26L0 151 M640 218H483L452 211 461 204H537L572 172H614L640 151" fill="none" stroke="#b89d75" stroke-opacity=".55" stroke-width="2"/>
+  <path d="M264 0H376L352 8H288Z M297 12H343L331 19H309Z M316 20H324V64L320 72 316 64Z M316 166H324V220H316Z M284 240H356L338 229H302Z" fill="url(#light)" fill-opacity=".74"/>
+  <path d="M88 103H113L136 82H198 M552 103H527L504 82H442 M96 150H126L151 172H212 M544 150H514L489 172H428" fill="none" stroke="#bf8c58" stroke-opacity=".26" stroke-width="2"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="steel" x2="0" y2="1"><stop stop-color="#47617b"/><stop offset=".45" stop-color="#20374e"/><stop offset="1" stop-color="#0a1b2c"/></linearGradient>
+    <linearGradient id="copper" x2="1" y2="1"><stop stop-color="#ffd6a4"/><stop offset=".46" stop-color="#b9784d"/><stop offset="1" stop-color="#603731"/></linearGradient>
+  </defs>
+  <path d="M11 25 25 11H45L51 16H77L83 11H103L117 25V45L112 51V77L117 83V103L103 117H83L77 112H51L45 117H25L11 103V83L16 77V51L11 45Z M25 43V85L43 103H85L103 85V43L85 25H43Z" fill="url(#steel)" fill-rule="evenodd" stroke="#081520" stroke-width="3"/>
+  <path d="M13 25 25 13H43L38 24 24 38 13 43Z M85 13H103L115 25V43L104 38 90 24Z M13 85 24 90 38 104 43 115H25L13 103Z M115 85V103L103 115H85L90 104 104 90Z" fill="url(#copper)" stroke="#472926" stroke-width="2"/>
+  <path d="M49 19H79 M49 109H79 M19 49V79 M109 49V79" fill="none" stroke="#69859a" stroke-width="2"/>
+  <path d="M52 23H76 M55 105H73" fill="none" stroke="#c38766" stroke-width="1.5"/>
+  <circle cx="26" cy="26" r="4" fill="#ffe0a9" stroke="#713f30" stroke-width="2"/>
+  <circle cx="102" cy="26" r="4" fill="#ffe0a9" stroke="#713f30" stroke-width="2"/>
+  <circle cx="26" cy="102" r="4" fill="#efbf8e" stroke="#713f30" stroke-width="2"/>
+  <circle cx="102" cy="102" r="4" fill="#efbf8e" stroke="#713f30" stroke-width="2"/>
+</svg>

@@ -130,18 +130,26 @@ try {
         [int]$manifestXml.manifest.GetAttribute('versionCode', $androidNamespace) -ne $clientPackage.gridshard.androidVersionCode) {
         throw 'Android test paketinin sürümü package.json istemci sürümüyle eşleşmiyor.'
     }
+    $distribution = Get-Content -LiteralPath (Join-Path $projectRoot 'config/mobile-distribution.json') -Raw | ConvertFrom-Json
+    $excludeMonetization = [version]$clientPackage.version -ge [version]$distribution.without_monetization_from
     $adMobIds = @($manifestXml.manifest.application.'meta-data' | Where-Object {
         $_.GetAttribute("name", $androidNamespace) -eq "com.google.android.gms.ads.APPLICATION_ID"
     })
-    if ($adMobIds.Count -ne 1 -or
-        $adMobIds[0].GetAttribute("value", $androidNamespace) -ne $(if ($ExpectedAdMobAppId) { $ExpectedAdMobAppId } else { "ca-app-pub-3940256099942544~3347511713" })) {
-        throw "Debug APK AdMob uygulama kimliği açıkça beklenen demo/publisher kimliğiyle eşleşmiyor."
-    }
     $adMeasurement = @($manifestXml.manifest.application.'meta-data' | Where-Object {
         $_.GetAttribute("name", $androidNamespace) -eq "com.google.android.gms.ads.DELAY_APP_MEASUREMENT_INIT"
     })
-    if ($adMeasurement.Count -ne 1 -or $adMeasurement[0].GetAttribute("value", $androidNamespace) -ne "true") {
-        throw "Reklam ölçümü UMP/çocuk ayarlarından önce başlatılmamalı."
+    if ($excludeMonetization) {
+        if ($ExpectedAdMobAppId -or $adMobIds.Count -or $adMeasurement.Count) {
+            throw "Bu Android sürümünde reklam metadata'sı ve reklam testi kapalı olmalıdır."
+        }
+    } else {
+        $expectedApp = if ($ExpectedAdMobAppId) { $ExpectedAdMobAppId } else { "ca-app-pub-3940256099942544~3347511713" }
+        if ($adMobIds.Count -ne 1 -or $adMobIds[0].GetAttribute("value", $androidNamespace) -ne $expectedApp) {
+            throw "Debug APK AdMob uygulama kimliği açıkça beklenen demo/publisher kimliğiyle eşleşmiyor."
+        }
+        if ($adMeasurement.Count -ne 1 -or $adMeasurement[0].GetAttribute("value", $androidNamespace) -ne "true") {
+            throw "Reklam ölçümü UMP/çocuk ayarlarından önce başlatılmamalı."
+        }
     }
     # Bildirim altyapısı oyuncu bildirimi açmadan başlamamalı; analitik toplaması kapalı olmalı.
     foreach ($startupFlag in @("firebase_messaging_auto_init_enabled", "firebase_analytics_collection_enabled")) {
@@ -154,21 +162,24 @@ try {
     }
     $adPermissions = @("com.google.android.gms.permission.AD_ID", "android.permission.ACCESS_ADSERVICES_AD_ID",
         "android.permission.ACCESS_ADSERVICES_ATTRIBUTION", "android.permission.ACCESS_ADSERVICES_TOPICS")
+    if ($excludeMonetization) { $adPermissions += "com.android.vending.BILLING" }
     foreach ($permission in $manifestXml.manifest.'uses-permission') {
         if ($permission.GetAttribute("name", $androidNamespace) -in $adPermissions) {
-            throw "Çocuk/unknown debug APK reklam kimliği/AdServices izni taşımamalı."
+            throw "Debug APK yayın politikasına aykırı reklam veya faturalandırma izni taşıyor."
         }
     }
     $nativeAdResource = Join-Path $projectRoot "$nativeRelative/app/src/main/res/values/gridshard_ad_safety.xml"
-    [xml]$adConfigXml = Get-Content -LiteralPath $nativeAdResource -Raw
     $expectedMode = if ($ExpectedAdMobMode) { $ExpectedAdMobMode } else { "disabled" }
-    $modeResource = @($adConfigXml.resources.string | Where-Object name -EQ "gridshard_ad_mode")
-    $deviceResource = @($adConfigXml.resources.string | Where-Object name -EQ "gridshard_ad_test_devices")
-    if ($modeResource.Count -ne 1 -or $modeResource[0].InnerText -ne $expectedMode -or
-        $deviceResource.Count -ne 1 -or
-        ($expectedMode -eq "test" -and $deviceResource[0].InnerText -notmatch '^[A-F0-9]{32}(,[A-F0-9]{32}){0,7}$') -or
-        ($expectedMode -ne "test" -and $deviceResource[0].InnerText)) {
-        throw "Native test cihazı kaynakları beklenen fail-closed moduyla eşleşmiyor."
+    if (-not $excludeMonetization) {
+        [xml]$adConfigXml = Get-Content -LiteralPath $nativeAdResource -Raw
+        $modeResource = @($adConfigXml.resources.string | Where-Object name -EQ "gridshard_ad_mode")
+        $deviceResource = @($adConfigXml.resources.string | Where-Object name -EQ "gridshard_ad_test_devices")
+        if ($modeResource.Count -ne 1 -or $modeResource[0].InnerText -ne $expectedMode -or
+            $deviceResource.Count -ne 1 -or
+            ($expectedMode -eq "test" -and $deviceResource[0].InnerText -notmatch '^[A-F0-9]{32}(,[A-F0-9]{32}){0,7}$') -or
+            ($expectedMode -ne "test" -and $deviceResource[0].InnerText)) {
+            throw "Native test cihazı kaynakları beklenen fail-closed moduyla eşleşmiyor."
+        }
     }
     if ($ExpectedPlayGamesId) {
         $metadata = @($manifestXml.manifest.application.'meta-data')
@@ -187,7 +198,8 @@ try {
             $resourceStream.CopyTo($resourceMemory)
             $bytes = $resourceMemory.ToArray()
             $texts = @([System.Text.Encoding]::UTF8.GetString($bytes), [System.Text.Encoding]::Unicode.GetString($bytes))
-            $expectedNativeResources = @($ExpectedPlayGamesId, $ExpectedPlayGamesServerClientId, "gridshard_ad_mode", $expectedMode)
+            $expectedNativeResources = @($ExpectedPlayGamesId, $ExpectedPlayGamesServerClientId)
+            if (-not $excludeMonetization) { $expectedNativeResources += @("gridshard_ad_mode", $expectedMode) }
             if ($ExpectedAdMobAppId) { $expectedNativeResources += $ExpectedAdMobAppId }
             foreach ($publicId in $expectedNativeResources) {
                 if (-not ($texts[0].Contains($publicId) -or $texts[1].Contains($publicId))) {
@@ -237,6 +249,7 @@ try {
     $playGamesApplicationCompiled = $false
     $playGamesSdkCompiled = $false
     $adSafetyCompiled = $false
+    $monetizationCompiled = $false
     foreach ($entry in ($entries | Where-Object FullName -Match '^classes\d*\.dex$')) {
         $stream = $entry.Open()
         $memory = [System.IO.MemoryStream]::new()
@@ -251,11 +264,16 @@ try {
             if ($dexText.Contains("Lcom/gridshard/nativeui/GridshardApplication;")) { $playGamesApplicationCompiled = $true }
             if ($dexText.Contains("Lcom/google/android/gms/games/PlayGames;")) { $playGamesSdkCompiled = $true }
             if ($dexText.Contains("Lcom/gridshard/nativeui/GridshardAdSafety;")) { $adSafetyCompiled = $true }
+            if ($dexText.Contains("Lcom/google/android/gms/ads/MobileAds;") -or
+                $dexText.Contains("Lcom/android/billingclient/api/BillingClient;")) { $monetizationCompiled = $true }
         } finally { $stream.Dispose(); $memory.Dispose() }
     }
     if (-not $secureStorageCompiled) { throw "Güvenli cihaz deposunun Android sınıfı APK'da derlenmemiş." }
     if (-not $nativeDisplayCompiled) { throw "Sabit güvenli alan/tam ekran etkinliği APK'da derlenmemiş." }
-    if (-not $adSafetyCompiled) { throw "Native reklam test cihazı kapısı APK'da derlenmemiş." }
+    if ($excludeMonetization -and ($adSafetyCompiled -or $monetizationCompiled)) {
+        throw "Bu Android sürümünün APK'sında reklam veya faturalandırma sınıfı bulundu."
+    }
+    if (-not $excludeMonetization -and -not $adSafetyCompiled) { throw "Native reklam test cihazı kapısı APK'da derlenmemiş." }
     if ($RemoteDebug -and (-not $appCompiled -or -not $browserCompiled)) { throw "OAuth App/Browser sınıfları APK'da derlenmemiş." }
     if ($ExpectedPlayGamesId -and (-not $playGamesCompiled -or -not $playGamesApplicationCompiled -or -not $playGamesSdkCompiled)) {
         throw "Play Games native köprüsü/başlatıcısı/resmî SDK sınıfları APK'da derlenmemiş."

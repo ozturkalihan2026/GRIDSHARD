@@ -1,26 +1,30 @@
-"""Exercise an already staged Season 6 package on the owned loopback server."""
-from datetime import datetime, timezone
+"""Exercise Mirror Circuit on an already staged calendar."""
+from datetime import timedelta
 import os
 
 from fastapi import HTTPException, Request
 
-from app import competition_control, main, mirror_circuit_event
+from app import competition_control, free_economy_rewards, main, mirror_circuit_event
 from app.game.models import BattleStatus
 from app.game.pvp_session import PvPSessionError
-from app.liveops_calendar import load_calendar
+from app.liveops_calendar import load_calendar, utc
 
 
-def install():
+def install(season_number=6):
     if main.RUNTIME_STRICT:
-        raise RuntimeError('Season 6 browser fixtures need isolated development storage')
+        raise RuntimeError('Mirror Circuit browser fixtures need isolated development storage')
     os.environ['GRIDSHARD_SEASON_AUTO_CYCLES'] = '1'
     periods = sorted(load_calendar().periods.values(), key=lambda item: item['season_number'])
-    if not periods or periods[-1]['season_number'] != 6:
-        raise RuntimeError('Season 6 browser acceptance requires the staged calendar')
+    season = next((row for row in periods if row['season_number'] == season_number and row['status'] == 'published'), None)
+    if season is None:
+        raise RuntimeError('Mirror Circuit browser acceptance requires the staged calendar')
     competition_control.confirm_s1_closeout()
-    for row in periods[:-1]:
-        competition_control.confirm_followup_closeout(row['id'])
-    moment = datetime(2027, 5, 30, 12, tzinfo=timezone.utc)
+    for row in periods:
+        if row['season_number'] < season_number:
+            competition_control.confirm_followup_closeout(row['id'])
+    os.environ['GRIDSHARD_FREE_ECONOMY_FROM'] = free_economy_rewards.POLICY['earliest_effective_at']
+    closes = utc(season['starts_at']) + timedelta(days=7)
+    moment = closes - timedelta(hours=12)
     main.player_profile_service._now_func = lambda: moment
     main.meta_progression_service._now_func = lambda: moment
     original_utc = competition_control.utc
@@ -40,7 +44,7 @@ def install():
         if (state.match_type != mirror_circuit_event.MATCH_TYPE or state.status != BattleStatus.RUNNING
                 or mirror_circuit_event.admitted_period(session_id) is None):
             raise HTTPException(status_code=409)
-        moment = datetime(2027, 5, 31, tzinfo=timezone.utc)
+        moment = closes
         opponent, = session.ai_player_ids
         core = session.engine._core_module(state.players[opponent])
         session.engine.apply_damage(opponent, core.instance_id, core.hp, ignore_shields=True)

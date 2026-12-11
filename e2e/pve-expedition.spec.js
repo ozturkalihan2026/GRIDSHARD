@@ -4,6 +4,7 @@ const {waitForParticipantReady} = require('./ui-helpers');
 test('Circuit Expedition opens from Events, resumes its fight and records the next encounter', async ({page}, info) => {
   test.skip(process.env.GRIDSHARD_E2E_EXPEDITION !== '1', 'Owned S4 expedition fixture only');
   test.setTimeout(100_000);
+  const seasonEight = process.env.GRIDSHARD_E2E_EXPEDITION_SEASON_8 === '1';
   await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
   await page.goto('/?e2e=1');
   await waitForParticipantReady(page);
@@ -82,7 +83,19 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   await expect(detail.getByRole('heading', {name:'Circuit Expedition'})).toBeVisible();
   await expect(card.locator('[aria-current="step"]')).toContainText('Pressure Line');
   expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-  await card.getByRole('button', {name:'Add Barrier'}).click();
+  if (seasonEight) {
+    await page.setViewportSize({width:320,height:700});
+    const supply = card.getByRole('button', {name:/Supply Route/});
+    const workshop = card.getByRole('button', {name:/Workshop Route/});
+    await expect(supply.getByRole('img', {name:'Circuit Credits +40'})).toBeVisible();
+    await expect(workshop.locator('img.module-emblem')).toBeVisible();
+    await expect(card.getByText(/Defeat the Core Vault for the reward/)).toBeVisible();
+    expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
+    await card.locator('[data-expedition="actions"]').screenshot({path:info.outputPath('expedition-s8-choices.png')});
+    await workshop.click();
+  } else {
+    await card.getByRole('button', {name:'Add Barrier'}).click();
+  }
   const next = await enter('Enter encounter');
   expect(next.session_id).not.toBe(first.session_id);
   const own = next.snapshot.players[next.snapshot.viewer_player_id];
@@ -93,6 +106,16 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   const final = await enter('Enter encounter');
   await clearEncounter(final.session_id, 'Your expedition reward is ready in Events.');
   const rewards = card.getByRole('region', {name:'Expedition rewards'});
+  if (seasonEight) {
+    await expect(rewards.getByRole('heading', {name:'Selected route reward'})).toBeVisible();
+    const claim = rewards.getByRole('button', {name:/Claim reward/});
+    await expect(claim.locator('img.module-emblem')).toBeVisible();
+    await claim.click();
+    await expect(rewards).toContainText('Claimed');
+    await expect(rewards.locator('img.module-emblem')).toBeVisible();
+    await expect(claim).toBeHidden();
+    return;
+  }
   await expect(rewards.getByRole('heading', {name:'First final reward'})).toBeVisible();
   await page.setViewportSize({width:320,height:700});
   await page.evaluate(() => GridshardI18n.apply('tr'));

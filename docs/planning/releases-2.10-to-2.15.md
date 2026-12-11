@@ -21,7 +21,7 @@ Paket hedefinden iki hafta önce kapsam ve ödül bütçesi kapanır. Bir hafta 
 | **2.14.0** | 15 Kasım 2027 | S11 · 22 Kasım–20 Aralık 2027 | **Kırılan Hat** savaş müziği, Kırılma Noktası’nda çift rota hedefi, Sinyal Hattı’nın dönüşü |
 | **2.15.0** | 20 Aralık 2027 | S12 · 27 Aralık 2027–24 Ocak 2028 | **Karşı Atış Topu** · Efsanevi saldırı ve ücretsiz deneme, **Deste Bayrağı** |
 
-**Sezon açılışına gereken kod değişikliği.** Sunucu bugün S2 ve sonrasındaki sezonlar için en az bir yeni modül arıyor. Bu plan S7, S8 ve S11’de onaylı etkinlik, ödül stoğu ve varsa müzikle açılışa izin veren sezon bazlı kural önerir. S9, S10 ve S12 kendi efsanevi modülü hazır olduğunda açılır. Bütün sezonlarda önceki kapanışın ödül teslim kaydı, onaylı ekonomi ve ödül stoğu ile uyumlu sürüm kontrol edilir. Bu değişikliğin ilk teslimi 2.10.0’dadır. [Mevcut modül kapısı](../../server/app/season_module_releases.py) · [Sezon açılış doğrulaması](../../server/app/liveops_calendar.py) · [S1–S7 takvimi](season-rotation-and-mail.md)
+**Sezon açılış kuralı.** 2.10.0 hazırlığında S7, S8 ve S11’e onaylı etkinliklerle açılabilen sezon profili desteği eklendi. Bu profilde etkinlik kimlikleri ve haftaları yayımlanan takvimle bire bir eşleşir. S7 için Akım Fırtınası, Kırılma Noktası ve Takım İkmali’nin hafta sonu hedefi birlikte aranır. Önceki kapanışın ödül teslim kaydı, onaylı ekonomi ve yedi ödül kaynağı ile uyumlu sürüm doğrulanır. S9, S10 ve S12 kendi efsanevi modülü hazır olduğunda açılır. S7 takvim adayı, ödül stoğu ve Kırılma Noktası’nın yeni rotalarının denge provası hazır. Güncel rotaların cihaz provası açık. [2.10.0 kabul provası](release-2.10.0-evidence.md) · [S1–S7 takvimi](season-rotation-and-mail.md) · [S7 ödül stoğu](season-7-art-manifest.md)
 
 ## Ödül ve takvim kuralları
 
@@ -60,7 +60,7 @@ Seçimli ödüllerde her sütun kendi en yüksek olasılığını gösterir. Dev
 
 ## 2.10.0 · S7 · Kırılma Noktası ve Takım İkmali
 
-Kırılma Noktası prototipinde erken geçiş ve 6 saniye bekleme fiziksel telefonda kabul edilir. Takım İkmali hafta sonu hedefinin geliştirme uygulaması hazır. Takım sayfası toplu hedefi, kişisel katkıyı ve kazanılan ödülü gösterir. Etkinlikten başlatılan ve çekirdek yıkımıyla tamamlanan PvE maçları katkı verir. Üç kişilik provada 3 + 3 + 2 katkı hedefi tamamlar. Maça girişteki takım kaydı ve eşiğe ulaşıldığındaki hak listesi sabitlenir. Takım değiştiren oyuncunun tek katkısı iki takıma yazılmaz. Pencere kapanınca yeni girişler durur. Önceden alınmış maçların sonucu ve hak edilen ödül işlenebilir. [Hafta sonu doğrulaması](../../server/tests/test_team_supply_weekend.py)
+Kırılma Noktası’nda oyuncu dış savunmayı yıktıktan sonra Kalkan Hattı ve Topçu Hattı arasında seçim yapar. Rota kartları karşılaşılacak modülleri ve uygun karşı hamleyi gösterir. Takım İkmali hafta sonu hedefinin geliştirme uygulaması hazır. Takım sayfası toplu hedefi, kişisel katkıyı ve kazanılan ödülü gösterir. Etkinlikten başlatılan ve çekirdek yıkımıyla tamamlanan PvE maçları katkı verir. Üç kişilik provada 3 + 3 + 2 katkı hedefi tamamlar. Maça girişteki takım kaydı ve eşiğe ulaşıldığındaki hak listesi sabitlenir. Takım değiştiren oyuncunun tek katkısı iki takıma yazılmaz. Pencere kapanınca yeni girişler durur. Önceden alınmış maçların sonucu ve hak edilen ödül işlenebilir. [Kırılma Noktası kabulü](release-2.10.0-evidence.md) · [Hafta sonu doğrulaması](../../server/tests/test_team_supply_weekend.py)
 
 | Pencere veya kaynak | Koşul | Ödül |
 | --- | --- | --- |
@@ -74,7 +74,9 @@ Kırılma Noktası prototipinde erken geçiş ve 6 saniye bekleme fiziksel telef
 
 ## 2.11.0 · S8 · İki ödül rotası ve yeni menü müziği
 
-Devre Seferi’nin iki rotası mevcut karşılaşmalarla çalışır. Ekranda seçim öncesi rota koşulu ve ödül simgesi görünür. İlk final hakkı seçilen rotaya bağlanır, pencere sona erince de teslim edilebilir.
+Devre Seferi’nin iki rotası mevcut karşılaşmalarla çalışır. İkmal Rotası eksik çekirdek CAN’ını en fazla 90 onarır. Atölye Rotası hazır destedeki Zırh’ı Bariyer ile değiştirir. Her ikisinin koşulu ve ödül simgesi seçimden önce görünür. İlk final hakkı seçilen rotaya bağlanır ve pencere sona erince de teslim edilebilir. Önceki seferden kazanılmış haklar korunur. Sezon 8’in üçüncü haftasındaki etkinlik yuvası 2.11.0 adayına bağlandı. [Rota ve ödül teslimi doğrulaması](../../server/tests/test_pve_expedition.py)
+
+Sekiz Hamle’de herkes aynı seviye 1 destesiyle başlar. Rakip çekirdeğini 100 saniyede yıkmak için sekiz başarılı yerleştirme hakkı vardır. Sayaç rafın üstünde görünür. Altı ya da daha az yerleştirmeyle kazanılan ilk maç iki ödülü birlikte verebilir. Önce sekiz hamleyle kazanıp altı hamle ödülünü daha sonra almak da mümkündür. Sezon 8 penceresi 2.11.0 adayına bağlandı. Sezon 9 dönüşünde savunma düzeni değişir ve iki ödül için yeni hak açılır. [Savaş ve ödül sınırlarının doğrulaması](../../server/tests/test_eight_deployments.py)
 
 | Pencere veya kaynak | Koşul | Ödül |
 | --- | --- | --- |
@@ -88,11 +90,15 @@ Devre Seferi’nin iki rotası mevcut karşılaşmalarla çalışır. Ekranda se
 
 **Ödül tasarımı.** Kırık Prizma’da üç asimetrik mor yüzey ve saten kenarlar. Gece Kalesi’nde uzaktan seçilen iki siper dişi ve camgöbeği kenar ışığı. İki Rota Damgası’nda Kredi rotası düz çizgi, atölye rotası dişli kol olarak okunur.
 
+Takımlar Arası Turnuva birincisine Rota Birliği görünümü, ilk üç haftanın podyumlarına Lazer, Onarım ve Kalkan parçaları bağlandı. [2.11.0 yerel paket ve kapanış doğrulaması](releases/2.11.0.md)
+
 ### Yeni menü bestesi · Bakır Şafak
 
 **Yön.** 96 BPM, 4/4, 48 ölçü ve 120 saniyelik döngü. Solo dört notalı tema ilk sekiz ölçüde tok bir elektrikli piyano ile girer. İkinci bölümde yumuşak bakır tonlu synth ve düşük seviyede kuru vurmalılar temayı yanıtlar. Köprüde ritim çekilir, son sekiz ölçü açılış uyumuna döner. Hedef duygu merak ve rahat odaklanma. Açılış ilk 5 saniyede tanınabilmeli, uzun menü dolaşımında motif yorucu hale gelmemeli.
 
 **Uygulama ve kabul.** Parça mevcut menü listesine ve tekrar engeline bağlanır. Menüden deste hazırlığına geçişte faz sıçraması ve çift çalma kontrol edilir. Başlangıç miks hedefi yaklaşık −23 LUFS-I ve en çok −1 dBTP. 48 kHz/24 bit WAV kaynak ile OGG/AAC türevlerinde döngü dikişi, mono uyumu, arka plan dönüşü, sessiz mod ve fiziksel Android’de düşük ses kabulü alınır. [Mevcut müzik kabulü](release250-music-acceptance.md)
+
+Bakır Şafak 2.11.0’dan itibaren menü listesine katılır. Parça çalarken deste hazırlığına geçildiğinde aynı kayıt aynı konumdan sürer. WAV, OGG ve AAC sürümleri 120 saniye ve −23 LUFS-I ölçüldü. Mono dinamik düzey farkı 0,03 dB’nin, döngü sınırındaki örnek farkı 0,0002’nin altında kaldı. Android tarayıcı öykünmesinde çalma, arka plan dönüşü ve sessize alma geçti. Fiziksel Android hoparlör ve kulaklık dinlemesi açık. [Beste kaynağı](../../tools/compose_release211_music.py)
 
 ## 2.12.0 · S9 · Kilit Topu
 

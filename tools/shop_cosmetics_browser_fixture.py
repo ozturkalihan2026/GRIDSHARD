@@ -15,7 +15,7 @@ def install(pool='shop'):
         raise RuntimeError('Shop cosmetic fixture requires isolated loopback runner')
     from fastapi import HTTPException, Request
     from app import main as gateway
-    from app.cosmetic_releases import S3_ART_THEMES, S6_ART_THEMES
+    from app.cosmetic_releases import S3_ART_THEMES, S6_ART_THEMES, S7_ART_THEMES, S8_ART_THEMES
 
     @gateway.app.post('/__e2e/' + slug + '/{player_id}/prepare')
     async def prepare(player_id: str, request: Request):
@@ -23,7 +23,7 @@ def install(pool='shop'):
                 or request.headers.get('x-gridshard-e2e') != header):
             raise HTTPException(status_code=403)
         state = await request.json()
-        pairs = ({key:(key+'_frame',key+'_background') for key in ('magnetic_bridge','copper_weave','broken_ring', *S3_ART_THEMES, *S6_ART_THEMES)}
+        pairs = ({key:(key+'_frame',key+'_background') for key in ('magnetic_bridge','copper_weave','broken_ring', *S3_ART_THEMES, *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES)}
                  if season else {'dockyard':('dockyard_latch_frame','dockyard_deck_background'),
                                  'workshop':('workshop_shelf_frame','workshop_bay_background')})
         frames = tuple(pair[0] for pair in pairs.values())

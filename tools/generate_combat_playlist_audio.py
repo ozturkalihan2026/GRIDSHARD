@@ -34,13 +34,14 @@ STEM_RMS = (-25.0, -27.5, -25.0, -28.0, -31.0, -31.0, -32.0)
 class Grid:
     bpm: int
     bars: int = 16
+    rate: int = RATE
 
     @property
     def frames(self) -> int:
-        return round(self.bars * 4 * 60 / self.bpm * RATE)
+        return round(self.bars * 4 * 60 / self.bpm * self.rate)
 
     def at(self, beat: float) -> int:
-        return round(beat * 60 / self.bpm * RATE)
+        return round(beat * 60 / self.bpm * self.rate)
 
 
 class Stem:
@@ -63,7 +64,7 @@ class Stem:
                             gain * echo * .45 ** (tap - 1), (-1 if tap % 2 else 1) * .48)
         for seconds, side, decay in ((.037, -.65, .5), (.061, .65, .38), (.113, -.35, .23)):
             if room:
-                self._place(signal, start + round(seconds * RATE), gain * room * decay, side)
+                self._place(signal, start + round(seconds * self.grid.rate), gain * room * decay, side)
 
     def _place(self, signal, start: int, gain: float, pan: float) -> None:
         angle = (pan + 1) * math.pi / 4
@@ -88,7 +89,7 @@ class Stem:
             side = array("f", (math.tanh((value - mean) * 1.12) for value in bus))
             # A 3 ms endpoint correction, not a fade to silence. Correct only
             # the tiny waveform seam and keep the exact number of beats.
-            count = round(.003 * RATE)
+            count = round(.003 * self.grid.rate)
             difference = side[-1] - side[0]
             for i in range(count):
                 side[-count + i] -= difference * ((i + 1) / count) ** 2

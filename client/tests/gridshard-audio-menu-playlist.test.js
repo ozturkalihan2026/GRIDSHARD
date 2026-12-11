@@ -70,6 +70,7 @@ const TRACKS = [
   "./assets/audio/menu_c.wav",
 ];
 const LEAD_SECONDS = global.GRIDSHARD_AUDIO_MIX.playlistCrossfadeMs / 1000;
+const COPPER_DAWN = "./assets/audio/menu_v2110_bakir_safak.wav";
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -97,6 +98,43 @@ test("the existing soundtrack plays until the reviewed follow-up season opens", 
   assert.ok(director._battleLayerSet().every(layer => layer.asset.includes("/battle_v250_")));
   director.setFollowupSeasonMusic(false);
   assert.equal(director._menuPlaylist.length, 3);
+});
+
+test("Bakır Şafak joins the release playlist once and carries one playback through deck preparation", (t) => {
+  const director = new global.GridshardAudioDirector({followupSeasonMusic:false});
+  t.after(() => director.setAppActive(false));
+  assert.ok(!director._menuPlaylist.includes(COPPER_DAWN));
+  director.setCopperDawnMusic(true);
+  director.setCopperDawnMusic(true);
+  assert.deepEqual(director._menuPlaylist, [...global.GRIDSHARD_MENU_PLAYLIST.slice(0, 3), COPPER_DAWN]);
+
+  director._menuPlaylistIndex = director._menuPlaylist.length - 2;
+  director.setState("menu");
+  const menu = director.currentTrack;
+  assert.equal(asset(director), COPPER_DAWN);
+  menu.currentTime = 55.25;
+  director.setState("pool");
+  assert.equal(director.currentTrack, menu);
+  assert.equal(director._menuAdvanceTimer, null);
+  director.setAppActive(false);
+  assert.equal(menu.paused, true);
+  director.setAppActive(true);
+  assert.equal(asset(director), COPPER_DAWN);
+  assert.equal(director.currentTrack.currentTime, 55.25);
+  director.setPreferences({musicMuted:true});
+  assert.equal(director.currentTrack, null);
+  director.setPreferences({musicMuted:false});
+  assert.equal(asset(director), COPPER_DAWN);
+  const resumed = director.currentTrack;
+  director.setState("menu");
+  assert.equal(director.currentTrack, resumed);
+  assert.notEqual(director._menuAdvanceTimer, null);
+  resumed.duration = 120;
+  resumed.currentTime = 120 - LEAD_SECONDS + .1;
+  assert.equal(director._checkMenuAdvance(), true);
+  assert.equal(asset(director), global.GRIDSHARD_MENU_PLAYLIST[0]);
+  director.setCopperDawnMusic(false);
+  assert.ok(!director._menuPlaylist.includes(COPPER_DAWN));
 });
 
 test("varsayılan liste dört özgün parçadır ve akıtılarak çalınır", (t) => {

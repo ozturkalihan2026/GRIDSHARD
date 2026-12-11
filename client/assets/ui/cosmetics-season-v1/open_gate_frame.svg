@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="armor" x2="1" y2="1"><stop stop-color="#9aabaa"/><stop offset=".43" stop-color="#40596a"/><stop offset="1" stop-color="#1a303e"/></linearGradient>
+    <linearGradient id="amber" x2="0" y2="1"><stop stop-color="#fff1a5"/><stop offset="1" stop-color="#d88526"/></linearGradient>
+  </defs>
+  <path d="M9 28 26 13 49 17 52 26 34 31 28 43 20 52V82L28 91 38 96 43 111 27 115 9 98Z M119 28 102 13 79 17 76 26 94 31 100 43 108 52V82L100 91 90 96 85 111 101 115 119 98Z" fill="url(#armor)" stroke="#0a1a27" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M13 32 27 20 41 22 27 29 21 44 14 50Z M115 32 101 20 87 22 101 29 107 44 114 50Z M13 89 25 98 34 100 37 108 27 110 13 96Z M115 89 103 98 94 100 91 108 101 110 115 96Z" fill="#7e8f92"/>
+  <path d="M55 17H73L70 24H58Z M49 105 57 100 64 108 71 100 79 105 69 119H59Z" fill="url(#amber)" stroke="#3c2d23" stroke-width="2.4"/>
+  <path d="M13 54V75 M115 54V75 M61 15V7 M67 15V7 M61 119V125 M67 119V125" fill="none" stroke="#ffcf68" stroke-width="2.5"/>
+</svg>

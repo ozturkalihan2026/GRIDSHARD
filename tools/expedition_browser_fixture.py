@@ -1,20 +1,31 @@
 """Deterministic S4 test clock and terminal outcome on the owned browser server."""
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 import os
 from time import monotonic
 
 from fastapi import HTTPException, Request
 
-from app import main as gateway, pve_expedition
+from app import main as gateway, pve_expedition, weekly_event_calendar
 from app.game.models import BattleStatus
 from app.game.pvp_session import PvPSessionError
 
 
-def install():
+def install(*, season_eight=False):
+    if gateway.RUNTIME_STRICT:
+        raise RuntimeError('Expedition fixtures require isolated development storage')
     os.environ['GRIDSHARD_EXPEDITION_LOCAL'] = '1'
     started = monotonic()
-    gateway.player_profile_service._now_func = lambda: pve_expedition.PILOT_OPENS + timedelta(seconds=monotonic() - started)
+    opens = pve_expedition.PILOT_OPENS
+    if season_eight:
+        opens = datetime(2027, 8, 23, tzinfo=timezone.utc)
+        period = dict(id='gridshard_2027_08_09', season_number=8, status='published',
+                      starts_at='2027-08-09T00:00:00Z', ends_at='2027-09-06T00:00:00Z')
+        weekly_event_calendar.activity_periods = lambda: [period]
+        weekly_event_calendar._period_content_released = lambda candidate, moment: candidate == period
+        weekly_event_calendar.SLOTS[(8, 3)] = ('circuit-expedition', 'ready')
+        gateway._expedition_uses_calendar = lambda: True
+    gateway.player_profile_service._now_func = lambda: opens + timedelta(seconds=monotonic() - started)
 
     @gateway.app.post('/__e2e/expedition/{session_id}/win')
     async def win(session_id: str, request: Request):

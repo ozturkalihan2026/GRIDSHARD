@@ -115,6 +115,46 @@
       "id": "twin_trace",
       "name_tr": "Çift İz",
       "name_en": "Twin Trace"
+    },
+    {
+      "id": "copper_rivet",
+      "name_tr": "Bakır Perçin",
+      "name_en": "Copper Rivet"
+    },
+    {
+      "id": "open_gate",
+      "name_tr": "Açık Geçit",
+      "name_en": "Open Gate"
+    },
+    {
+      "id": "supply_seal",
+      "name_tr": "İkmal Mührü",
+      "name_en": "Supply Seal"
+    },
+    {
+      "id": "supply_union",
+      "name_tr": "İkmal Birliği",
+      "name_en": "Supply Union"
+    },
+    {
+      "id": "broken_prism",
+      "name_tr": "Kırık Prizma",
+      "name_en": "Broken Prism"
+    },
+    {
+      "id": "night_fortress",
+      "name_tr": "Gece Kalesi",
+      "name_en": "Night Fortress"
+    },
+    {
+      "id": "twin_route_stamp",
+      "name_tr": "İki Rota Damgası",
+      "name_en": "Two-Route Stamp"
+    },
+    {
+      "id": "route_union",
+      "name_tr": "Rota Birliği",
+      "name_en": "Route Union"
     }
   ],
   "require_fresh_from": {},
@@ -1214,7 +1254,770 @@
         "team_tournament",
         "2027-05-24"
       ]
+    },
+    {
+      "id": "copper_rivet_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Bakır Perçin Çerçevesi",
+      "name_en": "Copper Rivet Frame",
+      "theme": "copper_rivet",
+      "design_id": "copper_rivet_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_07_05"
+      ],
+      "look": {
+        "color": "#edbb91",
+        "accent": "#172b40",
+        "pattern": "copper_rivet_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/copper_rivet_frame.svg",
+          "sha256": "fc81fd6c106f8e646a5b017a109c65aebe56b4d9ad63c3583f57232dd74de598"
+        }
+      }
+    },
+    {
+      "id": "copper_rivet_background",
+      "field": "profile_background_id",
+      "name_tr": "Bakır Perçin Zemini",
+      "name_en": "Copper Rivet Background",
+      "theme": "copper_rivet",
+      "design_id": "copper_rivet_background_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_07_05"
+      ],
+      "look": {
+        "color": "#edbb91",
+        "accent": "#172b40",
+        "pattern": "copper_rivet_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/copper_rivet_background.svg",
+          "sha256": "be5e8380a8095b8e5d4095ddb609ed0525d800383484d4f95627ebdeafd817d5"
+        }
+      }
+    },
+    {
+      "id": "open_gate_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Açık Geçit Çerçevesi",
+      "name_en": "Open Gate Frame",
+      "theme": "open_gate",
+      "design_id": "open_gate_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_07_05"
+      ],
+      "look": {
+        "color": "#ffd477",
+        "accent": "#14222f",
+        "pattern": "open_gate_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/open_gate_frame.svg",
+          "sha256": "0ae919ac8ff828a5fcde6fb8595004cb56163698ce734c51d794b696e7253c2f"
+        }
+      }
+    },
+    {
+      "id": "open_gate_background",
+      "field": "profile_background_id",
+      "name_tr": "Açık Geçit Zemini",
+      "name_en": "Open Gate Background",
+      "theme": "open_gate",
+      "design_id": "open_gate_background_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_07_05"
+      ],
+      "look": {
+        "color": "#ffd477",
+        "accent": "#14222f",
+        "pattern": "open_gate_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/open_gate_background.svg",
+          "sha256": "90eec641bcd879a43ffaf8246769dccb8f042086f388ca978ea729acec3de198"
+        }
+      }
+    },
+    {
+      "id": "supply_seal_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "İkmal Mührü Çerçevesi",
+      "name_en": "Supply Seal Frame",
+      "theme": "supply_seal",
+      "design_id": "supply_seal_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W30"
+      ],
+      "look": {
+        "color": "#e6bb8b",
+        "accent": "#1b3035",
+        "pattern": "supply_seal_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/supply_seal_frame.svg",
+          "sha256": "0692222a1a7dcac5ac2d8d063e740b74f6062deccfe67c2bbce036cf30776998"
+        }
+      }
+    },
+    {
+      "id": "supply_seal_background",
+      "field": "profile_background_id",
+      "name_tr": "İkmal Mührü Zemini",
+      "name_en": "Supply Seal Background",
+      "theme": "supply_seal",
+      "design_id": "supply_seal_background_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W30"
+      ],
+      "look": {
+        "color": "#e6bb8b",
+        "accent": "#1b3035",
+        "pattern": "supply_seal_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/supply_seal_background.svg",
+          "sha256": "727b4addf252d9995e2e7e6640e1fc85d7ab7bfe32d6b4a8fe0c22892e8e4505"
+        }
+      }
+    },
+    {
+      "id": "supply_union_sigil",
+      "field": "team_emblem_id",
+      "name_tr": "İkmal Birliği Arması",
+      "name_en": "Supply Union Emblem",
+      "theme": "supply_union",
+      "design_id": "supply_union_sigil_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "team_tournament",
+        "2027-07-05"
+      ],
+      "look": {
+        "color": "#efbb8d",
+        "accent": "#182a3a",
+        "pattern": "supply_union",
+        "path": "M3 4H10V7H6V14L9 17L12 14V18L9 21L3 15Z M21 20H14V17H18V10L15 7L12 10V6L15 3L21 9Z"
+      }
+    },
+    {
+      "id": "supply_union_team_frame",
+      "field": "team_frame_id",
+      "name_tr": "İkmal Birliği Takım Çerçevesi",
+      "name_en": "Supply Union Team Frame",
+      "theme": "supply_union",
+      "design_id": "supply_union_team_frame_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "team_tournament",
+        "2027-07-05"
+      ],
+      "look": {
+        "color": "#aabcca",
+        "accent": "#263b4e",
+        "pattern": "supply_union"
+      }
+    },
+    {
+      "id": "supply_union_team_name",
+      "field": "team_name_color_id",
+      "name_tr": "İkmal Birliği İsim Rengi",
+      "name_en": "Supply Union Name Color",
+      "theme": "supply_union",
+      "design_id": "supply_union_team_name_v1",
+      "status": "approved",
+      "inventory_pool": "competition",
+      "planned_period": [
+        "team_tournament",
+        "2027-07-05"
+      ],
+      "look": {
+        "color": "#ffd0a9",
+        "accent": "#3b2927",
+        "pattern": "supply_union"
+      }
+    },
+    {
+      "id": "broken_prism_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Kırık Prizma Çerçevesi",
+      "name_en": "Broken Prism Frame",
+      "theme": "broken_prism",
+      "design_id": "broken_prism_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_08_09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#d8b4ee",
+        "accent": "#38294c",
+        "pattern": "broken_prism_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/broken_prism_frame.svg",
+          "sha256": "572bc342ad3f08e49975851f6318121a20fef5744017abe2912b4a2972ea7d07"
+        }
+      }
+    },
+    {
+      "id": "broken_prism_background",
+      "field": "profile_background_id",
+      "name_tr": "Kırık Prizma Profil Zemini",
+      "name_en": "Broken Prism Profile Background",
+      "theme": "broken_prism",
+      "design_id": "broken_prism_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_08_09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#d8b4ee",
+        "accent": "#38294c",
+        "pattern": "broken_prism_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/broken_prism_background.svg",
+          "sha256": "b280cd8a83bc7193bc1f78c2a3fb5db8fc931fabd97f6adb97944594fb485ecb"
+        }
+      }
+    },
+    {
+      "id": "night_fortress_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Gece Kalesi Çerçevesi",
+      "name_en": "Night Fortress Frame",
+      "theme": "night_fortress",
+      "design_id": "night_fortress_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_08_09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#68e9ee",
+        "accent": "#182943",
+        "pattern": "night_fortress_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/night_fortress_frame.svg",
+          "sha256": "413dd66374741b1f60c6586824d111c9954440129a917ccf08a69650fbe057c0"
+        }
+      }
+    },
+    {
+      "id": "night_fortress_background",
+      "field": "profile_background_id",
+      "name_tr": "Gece Kalesi Profil Zemini",
+      "name_en": "Night Fortress Profile Background",
+      "theme": "night_fortress",
+      "design_id": "night_fortress_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_08_09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#68e9ee",
+        "accent": "#182943",
+        "pattern": "night_fortress_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/night_fortress_background.svg",
+          "sha256": "c5a8e30ecc26ff92b5129bcd8baec7cc9b5fdc47d0ee1d9333ccb3e7eac73b9c"
+        }
+      }
+    },
+    {
+      "id": "twin_route_stamp_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "İki Rota Damgası Çerçevesi",
+      "name_en": "Two-Route Stamp Frame",
+      "theme": "twin_route_stamp",
+      "design_id": "twin_route_stamp_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W35"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#f3c678",
+        "accent": "#2c3e47",
+        "pattern": "twin_route_stamp_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/twin_route_stamp_frame.svg",
+          "sha256": "ef3d004e24f77941ee5c9d5543255b10095f3483737244abfa2f3921b9fe1650"
+        }
+      }
+    },
+    {
+      "id": "twin_route_stamp_background",
+      "field": "profile_background_id",
+      "name_tr": "İki Rota Damgası Profil Zemini",
+      "name_en": "Two-Route Stamp Profile Background",
+      "theme": "twin_route_stamp",
+      "design_id": "twin_route_stamp_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W35"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#f3c678",
+        "accent": "#2c3e47",
+        "pattern": "twin_route_stamp_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/twin_route_stamp_background.svg",
+          "sha256": "47bc28f2d1e28695f4381ebec1caeff159b174c3e252346fd9d0456ffd8fe03d"
+        }
+      }
+    },
+    {
+      "id": "route_union_sigil",
+      "field": "team_emblem_id",
+      "name_tr": "Rota Birliği Arması",
+      "name_en": "Route Union Emblem",
+      "theme": "route_union",
+      "design_id": "route_union_sigil_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-08-09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#9ce1d3",
+        "accent": "#244857",
+        "pattern": "route_union",
+        "path": "M2 4H10L12 6 10 8H5V12H2Z M22 20H14L12 18 14 16H19V12H22Z M7 10H10L12 12 14 10H17V14H14L12 16 10 14H7Z"
+      }
+    },
+    {
+      "id": "route_union_team_frame",
+      "field": "team_frame_id",
+      "name_tr": "Rota Birliği Takım Çerçevesi",
+      "name_en": "Route Union Team Frame",
+      "theme": "route_union",
+      "design_id": "route_union_team_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-08-09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#c4ad86",
+        "accent": "#30434c",
+        "pattern": "route_union"
+      }
+    },
+    {
+      "id": "route_union_team_name",
+      "field": "team_name_color_id",
+      "name_tr": "Rota Birliği İsim Rengi",
+      "name_en": "Route Union Name Color",
+      "theme": "route_union",
+      "design_id": "route_union_team_name_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-08-09"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#b6e4cf",
+        "accent": "#295052",
+        "pattern": "route_union"
+      }
     }
   ],
-  "releases": []
+  "releases": [
+    {
+      "id": "s7-copper-rivet",
+      "source": "season_road",
+      "period_id": "gridshard_2027_07_05",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 20,
+          "cosmetics": {},
+          "currency_bonus": {
+            "circuit_credits": 100
+          }
+        },
+        {
+          "slot": 40,
+          "cosmetics": {
+            "avatar_frame_id": "copper_rivet_frame",
+            "profile_background_id": "copper_rivet_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7-open-gate",
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2027_07_05",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "open_gate_frame",
+            "profile_background_id": "open_gate_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7-supply-seal",
+      "source": "weekly_tournament",
+      "period_id": "2027-W30",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "supply_seal_frame",
+            "profile_background_id": "supply_seal_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7-supply-union",
+      "source": "team_tournament",
+      "period_id": "2027-07-05",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "team_emblem_id": "supply_union_sigil",
+            "team_frame_id": "supply_union_team_frame",
+            "team_name_color_id": "supply_union_team_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7-week-1",
+      "source": "weekly_tournament",
+      "period_id": "2027-W27",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "laser",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "laser",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "laser",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7-week-2",
+      "source": "weekly_tournament",
+      "period_id": "2027-W28",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "shield",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "shield",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "shield",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s7-week-3",
+      "source": "weekly_tournament",
+      "period_id": "2027-W29",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-broken-prism",
+      "source": "season_road",
+      "period_id": "gridshard_2027_08_09",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 20,
+          "cosmetics": {},
+          "currency_bonus": {
+            "flux_shards": 10
+          }
+        },
+        {
+          "slot": 40,
+          "cosmetics": {
+            "avatar_frame_id": "broken_prism_frame",
+            "profile_background_id": "broken_prism_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-night-fortress",
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2027_08_09",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "night_fortress_frame",
+            "profile_background_id": "night_fortress_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-twin-route-stamp",
+      "source": "weekly_tournament",
+      "period_id": "2027-W35",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "twin_route_stamp_frame",
+            "profile_background_id": "twin_route_stamp_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-route-union",
+      "source": "team_tournament",
+      "period_id": "2027-08-09",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "team_emblem_id": "route_union_sigil",
+            "team_frame_id": "route_union_team_frame",
+            "team_name_color_id": "route_union_team_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-week-1",
+      "source": "weekly_tournament",
+      "period_id": "2027-W32",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "laser",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "laser",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "laser",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-week-2",
+      "source": "weekly_tournament",
+      "period_id": "2027-W33",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "repair",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "repair",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "repair",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s8-week-3",
+      "source": "weekly_tournament",
+      "period_id": "2027-W34",
+      "status": "draft",
+      "reward_kind": "resource_only",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "shield",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "shield",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "shield",
+            "module_shards": 18
+          }
+        }
+      ]
+    }
+  ]
 }

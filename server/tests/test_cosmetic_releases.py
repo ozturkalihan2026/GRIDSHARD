@@ -21,12 +21,15 @@ def registry():
 def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_fallback():
     r = registry()
     assert len([i for i in r.items.values() if i['theme'] in {'aurora','solar','abyss'}]) == 15
-    for theme in (*releases.S3_ART_THEMES, *releases.S4_ART_THEMES, *releases.S5_ART_THEMES, *releases.S6_ART_THEMES):
+    for theme in (*releases.S3_ART_THEMES, *releases.S4_ART_THEMES, *releases.S5_ART_THEMES, *releases.S6_ART_THEMES,
+                  *releases.S7_ART_THEMES, *releases.S8_ART_THEMES):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.PLAYER_FIELDS
-    for theme in ('expedition_interlock', 'supply_ward', 'twin_trace'):
+    for theme in ('expedition_interlock', 'supply_ward', 'twin_trace', 'supply_union', 'route_union'):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.TEAM_FIELDS
     assert len([i for i in r.items.values() if i.get('inventory_pool')=='shop']) == 4
-    assert not r.used and not r.releases
+    assert len(r.used) == 18 and len(r.releases) == 14
+    assert all(row['status'] == 'draft' for row in r.releases.values())
+    assert r.reward('season_road', 'gridshard_2027_07_05', 20, {'circuit_credits': 450}) == {'circuit_credits': 450}
     service = PlayerProfileService()
     profile = service.get_or_create("cosmetic-release-new")
     for item in r.items.values():
@@ -48,6 +51,24 @@ def test_locked_team_cosmetics_are_rejected_without_changing_existing_appearance
             with pytest.raises(TeamServiceError):
                 teams.set_cosmetics(team_id=team_id, owner_id="preview-owner", selections={fields[item["field"]]:item["id"]}, request_id="reject-"+item["id"])
             assert teams.get_team(team_id)["cosmetics"] == before
+
+
+@pytest.mark.parametrize(('release', 'period', 'theme'), [
+    ('s7-supply-union', '2027-07-05', 'supply_union'),
+    ('s8-route-union', '2027-08-09', 'route_union'),
+])
+def test_season_team_set_is_delivered_once_and_can_be_equipped(release, period, theme):
+    reviewed = registry().publish(release, now=NOW)
+    rewards = reviewed.reward('team_tournament', period, 1, {})
+    teams = TeamService(InMemoryTeamRepository())
+    team_id = teams.create_team('s7-supply-owner', 'Birlik Provası', 'create-s7-team')['team_id']
+    selections = {'emblem_id': f'{theme}_sigil', 'frame_id': f'{theme}_team_frame',
+                  'name_color_id': f'{theme}_team_name'}
+    assert teams.grant_reward_cosmetics(team_id, rewards, grant_id='s7-team-first') == selections
+    assert teams.grant_reward_cosmetics(team_id, rewards, grant_id='s7-team-first') == {}
+    teams.set_cosmetics(team_id=team_id, owner_id='s7-supply-owner', selections=selections, request_id='equip-s7-team')
+    unlocked = team_appearance_unlocked(teams.get_team(team_id)['cosmetics'])
+    assert all(unlocked[field].count(value) == 1 for field, value in selections.items())
 
 
 def test_drafts_do_not_award_and_two_periods_receive_different_real_designs():

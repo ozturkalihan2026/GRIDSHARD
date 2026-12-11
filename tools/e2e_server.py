@@ -127,18 +127,24 @@ def main() -> None:
         challenge_gateway.player_profile_service._now_func = lambda: virtual + timedelta(seconds=time.monotonic()-started)
     if os.environ.get('GRIDSHARD_E2E_EXPEDITION') == '1':
         from expedition_browser_fixture import install
-        install()
+        install(season_eight=os.environ.get('GRIDSHARD_E2E_EXPEDITION_SEASON_8') == '1')
     if os.environ.get('GRIDSHARD_E2E_S5_ACCEPTANCE') == '1':
         from s5_browser_fixture import install
         install()
     if os.environ.get('GRIDSHARD_E2E_S6_ACCEPTANCE') == '1':
         from s6_browser_fixture import install
         install()
+    if os.environ.get('GRIDSHARD_E2E_S8_MIRROR') == '1':
+        from s6_browser_fixture import install
+        install(season_number=8)
     if os.environ.get('GRIDSHARD_E2E_GATE_DEFENSE') == '1':
         from gate_defense_browser_fixture import install
         install()
     if os.environ.get('GRIDSHARD_E2E_BREAKPOINT') == '1':
         from breakpoint_browser_fixture import install
+        install()
+    if os.environ.get('GRIDSHARD_E2E_EIGHT_DEPLOYMENTS') == '1':
+        from eight_deployments_browser_fixture import install
         install()
     if os.environ.get('GRIDSHARD_E2E_S7_SUPPLY') == '1':
         from s7_supply_browser_fixture import install

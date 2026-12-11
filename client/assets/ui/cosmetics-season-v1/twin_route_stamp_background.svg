@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" preserveAspectRatio="none">
+  <defs><linearGradient id="plate" x2="1" y2="1"><stop stop-color="#3d3026"/><stop offset=".46" stop-color="#1c2534"/><stop offset="1" stop-color="#1a3d40"/></linearGradient></defs>
+  <rect width="640" height="240" fill="url(#plate)"/>
+  <path d="M0 28H175L222 58H0Z M0 179H158L190 153H233L178 206H0Z" fill="#b57c39" fill-opacity=".42"/>
+  <path d="M0 41H179 M0 192H171L207 160" stroke="#f3c678" stroke-width="5" fill="none"/>
+  <path d="M640 21H561L528 53V81H485 M640 207H564L530 180V150H489" stroke="#8ec6af" stroke-opacity=".66" stroke-width="7" fill="none" stroke-linejoin="round"/>
+  <path d="M544 81H574L581 95 597 101V128L581 135 574 149H544L537 135 521 128V101L537 95Z" fill="#31534f" stroke="#b2ad76" stroke-width="4"/>
+  <circle cx="559" cy="115" r="18" fill="#1d343a" stroke="#89ac96" stroke-width="4"/>
+  <path d="M0 9H194L231 26 M0 228H201L238 213 M640 8H550L512 30 M640 231H551L514 211" fill="none" stroke="#b4aca1" stroke-opacity=".44" stroke-width="3"/>
+</svg>

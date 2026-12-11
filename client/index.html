@@ -905,6 +905,11 @@
           <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
           <button type="button" data-open-screen="activity-breakpoint" aria-describedby="activity-breakpoint-link-name" disabled>Etkinliğe Katıl</button>
         </article>
+        <article class="activity-tile activity-eight-deployments" aria-labelledby="eight-deployments-link-name" hidden>
+          <h3 id="eight-deployments-link-name">Sekiz Hamle</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-eight-deployments" aria-describedby="eight-deployments-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
       </div>
     </section>
 
@@ -912,14 +917,35 @@
       <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
       <header class="activity-hero">
         <h2 id="activity-breakpoint-title">Kırılma Noktası</h2>
-        <p>Dış hattı yık ve iç hattın çekirdeğine ulaş.</p>
+        <p>İki savunma modülünü yık, sonra rakip çekirdeğini yok et.</p>
       </header>
       <p class="activity-availability" role="status" hidden></p>
       <article class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
-        <p>Hemen geçersen çekirdeğe giden kalkan kurulmaz. 6 saniye beklersen ek Akım alırsın ve rakip bir kalkan kurar.</p>
+        <p>Alttan saldırı modüllerini yerleştir. Otomatik ateş ederler.</p>
+        <p>Savunma düşünce hangi hatta saldıracağını seç. Kalkan Hattı darbeleri engeller. Topçu Hattı yoğun ateş açar.</p>
         <p id="breakpoint-entry-status"></p>
         <div id="breakpoint-entry-reward" class="expedition-rewards"></div>
         <button id="breakpoint-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-eight-deployments" data-screen-panel="activity-eight-deployments" aria-labelledby="eight-deployments-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="eight-deployments-title">Sekiz Hamle</h2>
+        <p>100 saniyede, en fazla 8 yerleştirmeyle rakip çekirdeğini yık.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card activity-controls">
+        <p>Her başarılı yerleştirme 1 hamle ve kartın Akım bedelini harcar. Yıkılan kartın hamlesi geri gelmez. Çekirdek gücü kapalıdır.</p>
+        <div id="eight-deployments-rewards" class="expedition-rewards"></div>
+        <button id="eight-deployments-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+        <h3>Hazır deste</h3>
+        <ul id="eight-deployments-deck" class="eight-deployments-modules"></ul>
+        <section id="eight-deployments-defense" hidden>
+          <h3>Rakip savunması</h3>
+          <ul class="eight-deployments-modules"></ul>
+        </section>
       </article>
     </section>
 
@@ -2105,8 +2131,23 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <div id="current-storm-hud" class="current-storm-hud" hidden><strong></strong><span></span></div>
           <div id="mirror-circuit-hud" class="mirror-circuit-hud" hidden>Ayna Devre · İki tarafta aynı 6 modül</div>
           <div id="breakpoint-hud" class="breakpoint-hud" hidden>
-            <strong></strong><span></span>
-            <button id="breakpoint-push" type="button" hidden>Hemen Geç</button>
+            <div class="breakpoint-hud-heading">
+              <strong id="breakpoint-objective" role="status"></strong>
+              <span id="breakpoint-progress" hidden></span>
+            </div>
+            <p id="breakpoint-instruction"></p>
+            <div id="breakpoint-choices" class="breakpoint-choices" role="group" aria-labelledby="breakpoint-instruction" hidden>
+              <button id="breakpoint-shield-route" type="button">
+                <strong>Kalkan Hattı</strong>
+                <small>1 Kalkan · 1 Onarım · 1 Darbe Topu</small>
+                <small>Kalkan Kırıcı, Kalkan’ın bloğunu aşar.</small>
+              </button>
+              <button id="breakpoint-artillery-route" type="button">
+                <strong>Topçu Hattı</strong>
+                <small>1 Ray Topu · 2 Darbe Topu</small>
+                <small>Yoğun ateşe karşı Sönümleyici ve Onarım kullan.</small>
+              </button>
+            </div>
           </div>
           <div class="gate-defense-tray">
             <p id="gate-defense-drag-status" role="status" hidden></p>
@@ -2130,6 +2171,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <button id="battle-emoji-button" class="battle-emoji-button" type="button" aria-label="Savaş emojisi gönder" aria-haspopup="menu" aria-expanded="false" aria-controls="battle-emoji-tray" hidden>
             <span id="battle-emoji-button-glyph" aria-hidden="true">🙂</span>
           </button>
+          <div id="eight-deployments-hud" class="eight-deployments-hud" hidden>
+            <strong data-eight="count"></strong>
+            <span class="eight-deployments-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            <span data-eight="time"></span>
+          </div>
         </div>
       </section>
 
@@ -2164,9 +2210,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
         <h3 id="gate-defense-result-title"></h3>
         <p id="gate-defense-result-scores"></p>
       </section>
+      <section id="breakpoint-result" class="breakpoint-result" aria-labelledby="breakpoint-result-title" hidden>
+        <h3 id="breakpoint-result-title">Rakip çekirdeğini yıktın.</h3>
+        <p id="breakpoint-result-route"></p>
+      </section>
       <section id="mirror-circuit-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <section id="current-storm-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <section id="fixed-event-result" class="expedition-rewards" aria-live="polite" hidden></section>
+      <p id="eight-deployments-result" class="eight-deployments-result" hidden></p>
       <section id="post-match-scoreboard" class="post-match-scoreboard" aria-label="Oyuncuların modül hasarı" hidden></section>
       <details id="post-match-analysis" class="post-match-analysis" hidden>
         <summary>Savaş Analizini Aç</summary>

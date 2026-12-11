@@ -44,7 +44,8 @@ def render_styles(registry):
     lines = ["/* Generated authored motifs; static CSS/SVG, no battle or ownership effects. */"]
     borders = {"arcs": ("double", "50%"), "rays": ("ridge", "7px"), "tides": ("solid", "16px"),
                "interlock": ("solid", "14px 3px"), "supply": ("double", "6px 18px 8px 18px"),
-               "twin_trace": ("double", "5px 16px")}
+               "twin_trace": ("double", "5px 16px"), "supply_union": ("groove", "4px 12px 4px 12px"),
+               "route_union": ("ridge", "3px 17px 3px 17px")}
     for item in registry.items.values():
         identity, look, field = item["id"], item["look"], item["field"]
         color, accent, pattern = look["color"], look["accent"], look["pattern"]

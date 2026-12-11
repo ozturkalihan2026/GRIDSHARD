@@ -46,6 +46,23 @@ def reviewed_followup(moment, *, by_date=False):
     return find(moment, after=season + timedelta(days=28))
 
 
+def _reviewed_launch_status(followup, current, *, team):
+    from .liveops_calendar import content_ready, load_calendar
+
+    starts_at = followup['team_starts_at' if team else 'starts_at']
+    settled = _s1_closeout_verified
+    if followup['season_number'] > 2:
+        previous = next((p for p in load_calendar().periods.values() if p['status'] == 'published'
+                         and p['season_number'] == followup['season_number'] - 1), None)
+        settled = (settled and previous is not None and previous['id'] in _followup_closeouts
+                   and datetime.fromisoformat(previous['ends_at']) <= datetime.fromisoformat(followup['starts_at']))
+    if os.environ.get('GRIDSHARD_RUNTIME_MODE') != 'production':
+        settled = True
+    ready = settled and content_ready(current, datetime.fromisoformat(followup['starts_at']))
+    return {'active': ready, 'status': 'active' if ready else 'waiting_for_content',
+            'starts_at': starts_at, 'season_number': followup['season_number']}
+
+
 def launch_status(moment=None, *, team=False):
     current = utc(moment)
     start = configured_start(team=team)
@@ -53,19 +70,7 @@ def launch_status(moment=None, *, team=False):
     active = bool(start and current >= start and (not team or (season and current >= season)))
     followup = reviewed_followup(current)
     if followup:
-        from .liveops_calendar import content_ready, load_calendar
-        starts_at = followup['team_starts_at' if team else 'starts_at']
-        settled = _s1_closeout_verified
-        if followup['season_number'] > 2:
-            previous = next((p for p in load_calendar().periods.values() if p['status'] == 'published'
-                             and p['season_number'] == followup['season_number'] - 1), None)
-            settled = (settled and previous is not None and previous['id'] in _followup_closeouts
-                       and datetime.fromisoformat(previous['ends_at']) <= datetime.fromisoformat(followup['starts_at']))
-        if os.environ.get('GRIDSHARD_RUNTIME_MODE') != 'production':
-            settled = True
-        ready = settled and content_ready(current, datetime.fromisoformat(followup['starts_at']))
-        return {'active': ready, 'status': 'active' if ready else 'waiting_for_content',
-                'starts_at': starts_at, 'season_number': followup['season_number']}
+        return _reviewed_launch_status(followup, current, team=team)
     # A future date may be visible while the next release awaits approval.
     cycles = int(os.environ.get('GRIDSHARD_SEASON_AUTO_CYCLES', '0'))
     if cycles < 0:
@@ -83,7 +88,14 @@ def launch_status(moment=None, *, team=False):
         from .first_season_profile import content_ready
         first_start=datetime.fromisoformat(PROFILE['starts_at'].replace('Z','+00:00'))
         if season>first_start:
-            from .liveops_calendar import content_ready as reviewed_content_ready
+            from .liveops_calendar import content_ready as reviewed_content_ready, load_calendar
+            calendar = load_calendar()
+            period = calendar.periods.get(season.strftime('gridshard_%Y_%m_%d'))
+            if period and 'opening_events' in period and period['status'] == 'published':
+                if current >= datetime.fromisoformat(period['ends_at']):
+                    return {'active': False, 'status': 'waiting_for_content', 'intermission': True,
+                            'starts_at': calendar.upcoming_start(current)}
+                return _reviewed_launch_status(period, current, team=team)
             ready=reviewed_content_ready(current,season)
         else:
             ready=content_ready(current,season)

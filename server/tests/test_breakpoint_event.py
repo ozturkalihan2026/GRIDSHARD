@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 
 from app import breakpoint_event, weekly_event_calendar
-from app.game.breakpoint import DEFENSE, PUSH_COMMAND, BreakpointBattle
+from app.game.breakpoint import DEFENSE, ROUTE_COMMANDS, BreakpointBattle
 from app.game.models import BattleCommand, BattleStatus
 from app.liveops_calendar import utc
 from app.player_profile import PlayerProfile
@@ -38,7 +38,7 @@ def _cleared_battle(player_id, period=PERIOD):
     for defender in battle.outer_defenders:
         battle.apply_damage(DEFENSE, defender.instance_id, defender.hp, ignore_shields=True)
     battle.step()
-    battle.enqueue_command(BattleCommand(player_id, PUSH_COMMAND, {}))
+    battle.enqueue_command(BattleCommand(player_id, ROUTE_COMMANDS['shield'], {}))
     battle.step()
     battle.apply_damage(DEFENSE, battle.inner_core.instance_id, battle.inner_core.hp, ignore_shields=True)
     battle.step()

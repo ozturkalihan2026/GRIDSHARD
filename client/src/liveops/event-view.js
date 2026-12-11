@@ -66,6 +66,7 @@
         core_vault: text("İlk final ödülü", "First final reward"),
         core_vault_repeat: text("Tekrar finali ödülü", "Repeat final reward"),
         relay_cache: text("Röle İkmali ödülü", "Relay Cache reward"),
+        season_8_route_final: text("Seçilen rotanın ödülü", "Selected route reward"),
       };
       host.setAttribute("aria-label", text("Sefer ödülleri", "Expedition rewards"));
       const claim = (reward, option_id = null) => update(`/rewards/${encodeURIComponent(reward.node_id)}`, {option_id});
@@ -84,6 +85,9 @@
           const detail = document.createElement("p");
           detail.append(text("Alındı", "Claimed"), rewardVisuals(reward.receipt.rewards));
           section.append(detail);
+        } else if (reward.node_id === "season_8_route_final") {
+          const button = actionButton(section, text("Ödülü al", "Claim reward"), () => claim(reward));
+          button.append(rewardVisuals(reward.contents));
         } else if (reward.options) {
           const options = document.createElement("div");
           options.className = "expedition-reward-options event-reward-choices";
@@ -148,6 +152,33 @@
       const button = (label, action) => actionButton(actions, label, action);
       if (!run) {
         if (state.can_start) button(text("Sefere başla", "Start expedition"), () => update("", {}));
+      } else if (state.reward_routes?.length) {
+        const healing = Math.min(state.repair_hp, state.core_max_hp - run.core_hp);
+        const heading = document.createElement("strong");
+        heading.textContent = text("İlk final rotasını seç", "Choose your first final route");
+        actions.append(heading);
+        const list = document.createElement("div");
+        list.className = "expedition-route-choices";
+        for (const route of state.reward_routes) {
+          const repair = route.id === "repair";
+          const title = repair ? text("İkmal Rotası", "Supply Route") : text("Atölye Rotası", "Workshop Route");
+          const effect = repair
+            ? healing > 0 ? text(`Çekirdeğe +${healing} CAN`, `+${healing} core HP`) : text("Mevcut deste", "Current deck")
+            : text("Zırh yerine Bariyer", "Barrier replaces Armor");
+          const choice = actionButton(list, title, () => choose(route.id));
+          choice.classList.add("expedition-route-choice");
+          const detail = document.createElement("span");
+          detail.textContent = effect;
+          choice.append(detail);
+          if (route.contents) choice.append(rewardVisuals(route.contents));
+        }
+        if (state.reward_routes[0].contents) {
+          const condition = document.createElement("p");
+          condition.textContent = text("Ödül için Ana Kasa’yı yen. Seçimin bu sefer boyunca geçerli.",
+            "Defeat the Core Vault for the reward. Your route applies for the rest of this expedition.");
+          actions.append(condition);
+        }
+        actions.append(list);
       } else if (state.route_choices.length) {
         const healing = Math.min(state.repair_hp, state.core_max_hp - run.core_hp);
         const repair = healing > 0 ? text(`Çekirdeği onar · +${healing} CAN`, `Repair core · +${healing} HP`)
@@ -157,9 +188,12 @@
       } else {
         if (current) button(run.attempt ? text("Karşılaşmaya dön", "Resume encounter")
           : text("Karşılaşmaya gir", "Enter encounter"), () => onBattle({run_id:run.id, node_id:current.id}));
-        if (state.main_completed && !run.attempt && state.can_start) {
+        if (state.main_completed && !run.attempt && state.can_start && !state.season_run_available) {
           button(text("Yeni sefer", "New expedition"), () => update("", {restart_from:run.id}));
         }
+      }
+      if (state.season_run_available) {
+        button(text("Sezon 8 seferine başla", "Start Season 8 expedition"), () => update("", {restart_from:run.id}));
       }
       drawRewards();
     }

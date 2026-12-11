@@ -7,7 +7,7 @@ from tempfile import NamedTemporaryFile
 
 from .clean_install import runtime_data_directory
 
-SOURCES=frozenset({'shop_offers','engineer_case','competitions','daily_challenge','random_deck_event','pve_expedition','current_storm','mirror_circuit','gate_defense','breakpoint'})
+SOURCES=frozenset({'shop_offers','engineer_case','competitions','daily_challenge','random_deck_event','pve_expedition','current_storm','mirror_circuit','gate_defense','breakpoint','eight_deployments'})
 REASONS=frozenset({'manual_stop','rollback_review','incident'})
 
 def control_path():
