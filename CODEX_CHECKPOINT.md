@@ -1,3 +1,85 @@
+# 18 Aralık 2026 — 2.12.0 geliştirme kabulü
+
+Kullanıcı Akım düzeltmesini kabul etti. Kilit Topu’nun ayrıntı ekranına
+nişan, dolum ve atış hasarı simgeleri eklendi. Sezon 9 adayı 2.11.0’ın
+onaylı kaynaklarından tekrar hazırlandı. 838 istemci testi, 15 paketleme
+testi ve adayın 83 sunucu testi geçti.
+
+# 17 Aralık 2026 — 2.12.0 raf Akım düzeltmesi
+
+Yerleştirme bedeli ilk dokunuşta kullanılabilir Akım’dan ayrılıyor.
+Masaüstü ve Android emülasyonunda ilk istek geciktirilirken ikinci kart
+pasif kaldı ve Akım dolduğunda yeniden açıldı. Yeni 2.12.0 test APK’sının
+paket denetimi geçti ve fiziksel telefona kuruldu. Kilit Denemesi’nde
+ilk komut bekletilirken Akım 4’ten 0’a düştü, ikinci kart hemen pasifleşti
+ve komut göndermedi. Akım yenilenince ikinci kart devreye yerleşti.
+
+# 17 Aralık 2026 — 2.12.0 fiziksel Android provası
+
+2.12.0 (26) yerel test APK’sı telefona kuruldu. Kilit Denemesi’nde nişan,
+ilk ödül, yeniden yükleme ve ödülsüz ikinci galibiyet doğrulandı.
+Birbirine çok yakın iki yerleştirmede raftaki Akım durumunun sunucu
+güncellemesine kadar eski kalması açık bulgu olarak kaydedildi.
+[2.12.0 cihaz provası](docs/planning/releases/2.12.0.md#fiziksel-android-provası)
+
+# 17 Aralık 2026 — 2.12.0 Sezon 9 adayı
+
+Sezon 9’un dört etkinlik haftası, yedi ödül kaynağı ve dokuz yeni kozmetik
+parçası 2.12.0 (26) yerel adayına bağlandı. S8 kapanışı, yedi günlük ara,
+S9 açılış ve kapanışı, takım görünümü ve ödül tekrarları doğrulandı.
+Dinlenme arasının ayrı bir sezon gibi arşivlenmesine yol açan hata giderildi.
+[2.12.0 sürüm ve doğrulama kaydı](docs/planning/releases/2.12.0.md)
+
+# 17 Aralık 2026 — Kilit Topu kullanıcı kabulü
+
+Kilit Topu’nun devredeki yerleşimi, nişan göstergesi, görsel çözünürlüğü
+ve sesi kullanıcı tarafından kabul edildi. 2.12.0 yerel adayında kartın
+Sezon 9 açılışında 1.700 zirve kupada ücretsiz edinimi tamamlandı.
+Sezon 8 kapanış kilidi, 1.699/1.700 kupa sınırı, kayıt geri yükleme
+ve normal düelloda Kilit Atışı doğrulandı. Sırada Sezon 9 ödül setlerinin
+ve takviminin adaya bağlanması ile kapanış ve ödül teslimi provası var.
+[2.12.0 planı](docs/planning/releases-2.10-to-2.15.md#2120--s9--kilit-topu)
+
+# 16 Aralık 2026 — 2.11.0 kabulü ve 2.12.0 başlangıcı
+
+“Şimdi çalıyor” kartı PC önizlemesinde kullanıcı tarafından kabul edildi.
+2.11.0 geliştirme kabulü tamamlandı. Güncel imzalı APK ve AAB üretimi yayın aşamasına kaldı.
+2.12.0’da Kilit Topu’nun seviye 1 savaş mekaniği geliştirilmeye başlandı.
+Sunucuda dolum, nişan, tek isabet ve karşı oyun kodlandı. Görsel ve ses,
+yetenek dengesi, Kilit Denemesi ve Sezon 9 takvimi sırada.
+[2.11.0 sürüm kaydı](docs/planning/releases/2.11.0.md) ·
+[2.12.0 planı](docs/planning/releases-2.10-to-2.15.md#2120--s9--kilit-topu)
+
+# 16 Aralık 2026 — 2.11.0 menü müziği
+
+Bakır Şafak ertelendi. 2.11.0 mevcut çalma listesini kullanıyor.
+Yeni parça başladığında sağ üstte dört saniye görünen parça adı kartı eklendi.
+Dinleme taslakları `qa_reports/2.11.0/bakir-safak-v5/` altında.
+
+# 15 Aralık 2026 — 2.10.0 ve 2.11.0 Android kabulü
+
+2.10.0 (24) fiziksel Android’de iki Kırılma Noktası rotasını süre
+ödülleriyle tamamladı. Takım İkmali’nde rakip iki maçta da modül yerleştirdi.
+Etkinlik kapandıktan sonra takım sayfasından 30 Devre Kredisi ve 2 Akı
+bir kez teslim edildi. 2.11.0 (25) telefona kuruldu. Sekiz Hamle altı
+yerleştirmede kazanıldı ve iki ödül eşiği birlikte teslim edildi.
+Bakır Şafak’ın cihazda oynatma kontrolleri geçti. Hoparlör ve kulaklıkla
+düşük ses kabulü bekliyor. 2.12.0 geliştirmesi henüz başlamadı.
+
+# 11 Aralık 2026 — 2.10.0 ve 2.11.0 sezon geçişi
+
+2.10.0 adayındaki boş günlük görev tarihi kaynaklı kapanış hatası giderildi.
+2.10.0 Sezon 7 ve 2.11.0 Sezon 8, 57 ve 55 takvim noktasında doğrulandı.
+Aynı oyuncu kaydıyla iki kapanış ve yedişer ödül kaynağı çalıştırıldı.
+Sezon 7 arşivi ve ödülleri Sezon 8’e taşındı. Tekrarlanan kapanış ve kasa
+istekleri ikinci ödeme yapmadı. İzole PostgreSQL ile çalıştırılan iki
+pakette 115 ve 58 sunucu testi geçti. İmzalı 2.10.0 (24) paketleri üretildi.
+Güncel 2.10.0 rotaları, Takım İkmali hafta sonu hedefi, 2.11.0 Sekiz Hamle
+ve Bakır Şafak dinlemesi için fiziksel Android kabulü bekliyor.
+2.12.0 geliştirmesi bu kabulden sonra başlayacak.
+[2.10.0 kabul kaydı](docs/planning/release-2.10.0-evidence.md) ·
+[2.11.0 sürüm kaydı](docs/planning/releases/2.11.0.md)
+
 # 10 Aralık 2026 — 2.11.0 (25) Sezon 8 yayın adayı
 
 Sezon 8’in dört etkinlik haftası, yedi ödül kaynağı ve iki dilli kapanış

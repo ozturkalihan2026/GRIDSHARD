@@ -30,10 +30,11 @@ S5_ART_THEMES = ('relay_crown', 'coil_spine', 'storm_latch')
 S6_ART_THEMES = ('mirror_hinge', 'quartz_iris', 'signal_bridge')
 S7_ART_THEMES = ('copper_rivet', 'open_gate', 'supply_seal')
 S8_ART_THEMES = ('broken_prism', 'night_fortress', 'twin_route_stamp')
+S9_ART_THEMES = ('aim_ring', 'crimson_lens', 'single_strike')
 AUTHORED_SEASON_PATTERNS = {
     f'{theme}_{kind}': field
     for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring', *S3_ART_THEMES, *S4_ART_THEMES, *S5_ART_THEMES,
-                  *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES)
+                  *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES, *S9_ART_THEMES)
     for kind, field in (('frame', 'avatar_frame_id'), ('background', 'profile_background_id'))
 }
 AUTHORED_PATTERNS = {**AUTHORED_SHOP_PATTERNS, **AUTHORED_SEASON_PATTERNS}
@@ -150,7 +151,7 @@ class CosmeticReleaseRegistry:
             look = item.get("look", {})
             if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", identity)
                 or (look.get("pattern") not in {"arcs", "rays", "tides", *AUTHORED_PATTERNS}
-                    and not (look.get("pattern") in {"interlock", "supply", "twin_trace", "supply_union", "route_union"} and item["field"] in TEAM_FIELDS))
+                    and not (look.get("pattern") in {"interlock", "supply", "twin_trace", "supply_union", "route_union", "lock_alliance"} and item["field"] in TEAM_FIELDS))
                 or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", str(look.get(k, ""))) for k in ("color", "accent"))):
                 raise CosmeticReleaseError("Unsupported cosmetic rendering contract")
             authored_structure = checked_shop_art(item) if look['pattern'] in AUTHORED_PATTERNS else None
@@ -183,13 +184,18 @@ class CosmeticReleaseRegistry:
             slots = set()
             for placement in release["placements"]:
                 bonus = placement.get('currency_bonus', {})
+                shard_bonus = placement.get('module_shard_bonus_ope', 0)
                 if 'currency_bonus' in placement and (
                     release['source'] != 'season_road' or not isinstance(bonus, dict) or not bonus
                     or set(bonus) - {'circuit_credits', 'flux_shards'}
                     or any(type(amount) is not int or amount <= 0 for amount in bonus.values())
                 ):
                     raise CosmeticReleaseError('Currency bonus requires a reviewed Season Road placement')
-                if not placement.get("cosmetics") and not bonus and kind != 'resource_only':
+                if 'module_shard_bonus_ope' in placement and (
+                    release['source'] != 'season_road' or type(shard_bonus) is not int or shard_bonus <= 0
+                ):
+                    raise CosmeticReleaseError('Module shard bonus requires a reviewed Season Road placement')
+                if not placement.get("cosmetics") and not bonus and not shard_bonus and kind != 'resource_only':
                     raise CosmeticReleaseError("Empty cosmetic placement")
                 if kind == 'resource_only':
                     from .module_roster import MODULE_SPECS
@@ -254,6 +260,8 @@ class CosmeticReleaseRegistry:
                 result.update(placement.get('resources', {}))
                 if 'currency_bonus' in placement:
                     result['season_road_currency_bonus'] = dict(placement['currency_bonus'])
+                if 'module_shard_bonus_ope' in placement:
+                    result['module_shards'] = result.get('module_shards', 0) + placement['module_shard_bonus_ope']
                 if 'cosmetics' in result:
                     result['cosmetics'] = [self.items[identity]['name_tr'] for identity in placement['cosmetics'].values()]
         if source == "season_road":

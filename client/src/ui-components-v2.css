@@ -18,6 +18,59 @@
   --gs3-well:var(--gs2-well);
 }
 
+.menu-now-playing {
+  position: fixed;
+  z-index: 140;
+  top: calc(env(safe-area-inset-top, 0px) + 62px);
+  right: max(12px, env(safe-area-inset-right, 0px));
+  box-sizing: border-box;
+  max-width: min(232px, calc(100vw - 28px));
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  align-items: center;
+  gap: 9px;
+  padding: 7px 12px 7px 8px;
+  border: 1px solid #5287a4;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #15314b, #0b1b2d);
+  box-shadow: 0 5px 16px #0008;
+  color: #f2f7ff;
+  font: 600 .82rem/1.2 var(--gs-font-copy, system-ui);
+  opacity: 0;
+  transform: translateY(-5px);
+  pointer-events: none;
+}
+
+.menu-now-playing[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+  transition: opacity 160ms ease, transform 160ms ease;
+}
+
+.menu-now-playing-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  background: #1e405a;
+  color: #8ff0e0;
+  font: 700 1.12rem/1 system-ui;
+}
+
+#menu-now-playing-label {
+  display: block;
+  margin-bottom: 2px;
+  color: #a8c8de;
+  font-size: .68rem;
+}
+
+#menu-now-playing-title { overflow-wrap: anywhere; }
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-now-playing[data-visible="true"] { transition: none; }
+}
+
 /* 01–03 / Ana, ikincil, toplama ve uyarı: aynı pah, farklı anlam.
  * Yalnız bilinen metinli eylemler. Dock, fiziksel sandık/modül/çekirdek,
  * avatar, radyo/sekme ve bağlantı/oyuncu adı düğmeleri bu listede değildir. */

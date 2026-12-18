@@ -146,6 +146,9 @@ def main() -> None:
     if os.environ.get('GRIDSHARD_E2E_EIGHT_DEPLOYMENTS') == '1':
         from eight_deployments_browser_fixture import install
         install()
+    if os.environ.get('GRIDSHARD_E2E_LOCK_TRIAL') == '1':
+        from lock_trial_browser_fixture import install
+        install()
     if os.environ.get('GRIDSHARD_E2E_S7_SUPPLY') == '1':
         from s7_supply_browser_fixture import install
         install()

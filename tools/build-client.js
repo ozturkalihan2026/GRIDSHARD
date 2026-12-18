@@ -144,6 +144,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
     if(!impactGuardEnabled && /^assets\/(?:ui\/module-candidates-v1\/impact_guard|audio\/(?:mobile\/)?candidates-v1\/impact_guard)/.test(relative))return;
     if(!recoveryBeaconEnabled && /^assets\/(?:ui\/module-candidates-v1\/recovery_beacon|audio\/(?:mobile\/)?candidates-v1\/recovery_beacon)/.test(relative))return;
     if(!thresholdShieldEnabled && /^assets\/(?:ui\/module-candidates-v1\/threshold_shield|audio\/(?:mobile\/)?candidates-v1\/threshold_shield)/.test(relative))return;
+    // Bakır Şafak stays in source for a future listening review.
+    if (/^assets\/audio\/(?:mobile\/)?menu_v2110_bakir_safak\.(?:wav|ogg|m4a)$/.test(relative)) return;
     let component = source;
     for (const part of relative.split("/")) {
       component = path.join(component, part);
@@ -187,6 +189,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
       vm.runInContext(readText(sourceFile(source,'./src/battle/recovery-beacon-art-data.js')),context,{timeout:1000});
     if(scripts.includes('./src/battle/threshold-shield-art-data.js'))
       vm.runInContext(readText(sourceFile(source,'./src/battle/threshold-shield-art-data.js')),context,{timeout:1000});
+    if(scripts.includes('./src/battle/lock-cannon-art-data.js'))
+      vm.runInContext(readText(sourceFile(source,'./src/battle/lock-cannon-art-data.js')),context,{timeout:1000});
     const pending=[context.GridshardModuleLayerData];
     while(pending.length){const item=pending.pop();if(!item||typeof item!=="object")continue;
       for(const [key,value]of Object.entries(item)){

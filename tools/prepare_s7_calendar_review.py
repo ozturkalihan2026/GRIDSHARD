@@ -15,6 +15,7 @@ from app.liveops_calendar import LiveopsCalendar, expected_sources, propose, sea
 
 
 DRAFT = ROOT / 'docs/planning/s7-liveops-opening-draft-v1.json'
+NEXT_DRAFT = ROOT / 'docs/planning/s8-liveops-opening-draft-v1.json'
 DATA = ROOT / 'server/data'
 CATALOG = 'cosmetic_releases_v1.json'
 CALENDAR = 'liveops_calendar_v1.json'
@@ -65,6 +66,12 @@ def prepare_documents(source):
               for name in liveops_calendar.BUDGET_SOURCES}
     calendar['periods'] = [seal({**row, 'budget_sources': budget}) for row in calendar['periods']]
     calendar['periods'].append(seal({**opening, 'status': 'published', 'budget_sources': budget}))
+    next_season = read(NEXT_DRAFT)
+    next_start = utc(next_season['starts_at_proposed'])
+    rest = next_start - utc(opening['ends_at'])
+    if next_season['season_number'] != 8 or rest != timedelta(days=7):
+        raise ValueError('Expected the seven-day Season 8 intermission')
+    calendar['next_season'] = {'number': 8, 'starts_at': next_season['starts_at_proposed'], 'intermission_days': rest.days}
 
     weekly = read(DATA / WEEKLY)
     previous_weekly = read(base / WEEKLY)
@@ -129,6 +136,7 @@ def verify(source, documents, budget, runtime_dir):
             assert control.launch_status(start, team=team)['active']
             assert control.launch_status(end - second, team=team)['active']
             assert not control.launch_status(end, team=team)['active']
+            assert control.launch_status(end, team=team)['starts_at'] == documents[CALENDAR]['next_season']['starts_at']
             with patch.object(version, 'VERSION', '2.9.0'):
                 assert not control.launch_status(start, team=team)['active']
         with patch.dict(slots, {(7, 2): ('breakpoint', 'planned')}):

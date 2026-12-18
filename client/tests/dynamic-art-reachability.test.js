@@ -1,6 +1,7 @@
 "use strict";
 const test=require("node:test"),assert=require("node:assert/strict");
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm");
+const {createHash}=require("node:crypto");
 const root=path.resolve(__dirname,"../.."),client=path.join(root,"client");
 const read=name=>fs.readFileSync(path.join(client,name),"utf8");
 const layers=require("../src/module-layer-data.js");
@@ -17,6 +18,11 @@ test("server canon → client canon → presentation profiles → mounted painti
   vm.runInNewContext(read("src/canon-data.js"),sandbox);
   for (const script of ["recoil-cannon-art-data", "ember-launcher-art-data", "impact-guard-art-data", "recovery-beacon-art-data", "module-presentation-profiles"]) {
     vm.runInNewContext(read(`src/battle/${script}.js`),sandbox);
+  }
+  for (const id of ["threshold_shield", "lock_cannon"]) {
+    if (canon.some(module => module.id === id)) {
+      vm.runInNewContext(read(`src/battle/${id.replaceAll("_","-")}-art-data.js`),sandbox);
+    }
   }
   vm.runInNewContext(read("src/module-device-art.js"),sandbox);
   vm.runInNewContext(read("src/battle/module-card-view.js"),sandbox);
@@ -54,6 +60,36 @@ test("unsupported explicit IDs cannot inherit a named legacy module drawing",()=
   assert.doesNotMatch(unknown,/<img/);
   assert.match(unknown,/data-cat="saldırı"/);
   assert.doesNotMatch(read("src/battle/module-card-view.js"),/const EMBLEMS|const solid|const snowArms/);
+});
+
+test("Lock Cannon uses each ground heading and muzzle without moving the socket", () => {
+  const sandbox={GridshardModuleLayerData:layers};
+  for (const script of ["battle/lock-cannon-art-data", "battle/laser-aim", "module-device-art", "battle/module-card-view"]) {
+    vm.runInNewContext(read(`src/${script}.js`), sandbox);
+  }
+  const {GridshardModuleDeviceArt:art, GridshardModuleCardView:cards, GridshardLaserAim:aim} = sandbox;
+  const host = documentStub().createElement();
+  assert.equal(art.mount(host, {definitionId:"lock_cannon"}), true);
+  assert.match(cards.emblemFor({definitionId:"lock_cannon"}), /module-device-icon.*lock_cannon-y06\.webp/);
+  const foot = nodes(host).find(node => node.className === "module-recoil-pedestal");
+  const head = nodes(host).find(node => node.className?.includes("module-layer-head"));
+  const plane = aim.plane(null, {left:0, top:0, width:100, height:100});
+  const hashes = new Set();
+  const muzzles = [];
+  for (let index = 0; index < 16; index += 1) {
+    const angle = index * Math.PI / 8;
+    art.pose(host, {plane, angle, phase:"work"});
+    assert.equal(host.children[0].dataset.heading, `y${String(index).padStart(2,"0")}`);
+    assert.equal(nodes(host).find(node => node.className === "module-recoil-pedestal"), foot);
+    assert.equal(foot.src, head.src);
+    hashes.add(createHash("sha256").update(fs.readFileSync(path.join(client, head.src))).digest("hex"));
+    const muzzle = art.emitter(host);
+    assert.ok(muzzle.x > 0 && muzzle.x < 1 && muzzle.y > 0 && muzzle.y < 1);
+    muzzles.push(muzzle);
+  }
+  assert.equal(hashes.size, 16);
+  assert.ok(muzzles[0].x > muzzles[8].x);
+  assert.ok(muzzles[4].y > muzzles[12].y);
 });
 
 test("all seven current core IDs mount registered paintings; registry has no orphan core entries",()=>{

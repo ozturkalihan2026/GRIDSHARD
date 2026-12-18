@@ -103,6 +103,14 @@
     "./assets/audio/menu_v8_03_cekirdek_odasi.wav",
     "./assets/audio/menu_v250_devrenin_ufku.wav",
   ]);
+  const MENU_TRACK_TITLES = Object.freeze({
+    [GRIDSHARD_MENU_PLAYLIST[0]]:"Durgun Devre",
+    [GRIDSHARD_MENU_PLAYLIST[1]]:"Akım Hattı",
+    [GRIDSHARD_MENU_PLAYLIST[2]]:"Çekirdek Odası",
+    [GRIDSHARD_MENU_PLAYLIST[3]]:"Devrenin Ufku",
+    "./assets/audio/menu_v270_derin_devre.wav":"Derin Devre",
+    [COPPER_DAWN_MENU_TRACK]:"Bakır Şafak",
+  });
 
   const GRIDSHARD_MUSIC_ASSETS = Object.freeze({
     menu:GRIDSHARD_MENU_PLAYLIST[0],
@@ -292,10 +300,15 @@
       "core_resonance_shot", "core_guardian_shot", "core_overdrive_shot", "core_disruptor_shot", "core_capacitor_shot", "core_phoenix_shot", "core_quantum_shot",
       "core_hit", "kill_confirm", "module_lost", "warning",
       "shield_activate", "phoenix_revive", "core_rebirth", "emp", "module_recovery_beacon",
+      "lock_cannon_aim", "lock_cannon_release", "lock_cannon_cancel",
     ]),
   });
 
   const GRIDSHARD_SFX_CUES = Object.freeze({
+    lock_cannon_normal:{asset:"./assets/audio/candidates-v1/lock_cannon-normal.wav",gain:.78,identity:"Kilit Topu · mekanik atış"},
+    lock_cannon_aim:{asset:"./assets/audio/candidates-v1/lock_cannon-aim.wav",gain:.68,identity:"Kilit Topu · üç nişan tıkı"},
+    lock_cannon_release:{asset:"./assets/audio/candidates-v1/lock_cannon-release.wav",gain:.84,identity:"Kilit Topu · tek ağır atış"},
+    lock_cannon_cancel:{asset:"./assets/audio/candidates-v1/lock_cannon-cancel.wav",gain:.62,identity:"Kilit Topu · nişan iptali"},
     ...(global.GridshardModulePresentation?.recoil_cannon?{
       recoil_cannon_hit:{asset:"./assets/audio/candidates-v1/recoil_cannon-hit.wav",gain:.32,identity:'Geri Tepme Topu · metal isabeti'}
     }:{}),
@@ -653,7 +666,7 @@
   }
 
   class GridshardAudioDirector {
-    constructor({menuPlaylist, followupSeasonMusic = true}={}) {
+    constructor({menuPlaylist, followupSeasonMusic = true, onMenuTrackChange}={}) {
       // Menü çalma listesi: sıradaki parça, bitiş denetimi ve (arka plandan ya
       // da Hazırlık ekranından dönüşte) kalınan yer.
       this._followupSeasonMusic = followupSeasonMusic;
@@ -661,6 +674,8 @@
       this._menuPlaylistIndex = -1;
       this._menuAdvanceTimer = null;
       this._menuResume = null;
+      this._lastAnnouncedMenuAsset = null;
+      this._onMenuTrackChange = onMenuTrackChange;
       this._htmlVolumeControl = undefined;
       this.state = GRIDSHARD_AUDIO_STATES.MENU;
       this.enabled = true;
@@ -1420,6 +1435,7 @@
           }
           this._pendingPlayback.delete(audio);
           this._lastPlaybackError = null;
+          this._announceMenuTrack(audio);
           return true;
         })
         .catch((error) => {
@@ -1428,6 +1444,16 @@
           this._recordPlaybackFailure(audio, error);
           return false;
         });
+    }
+
+    _announceMenuTrack(audio) {
+      const asset = audio._gridshardAsset;
+      const title = MENU_TRACK_TITLES[asset];
+      if (!title || this.currentTrack !== audio || audio.paused || this.musicMuted
+          || audio._gridshardState !== GRIDSHARD_AUDIO_STATES.MENU
+          || asset === this._lastAnnouncedMenuAsset) return;
+      this._lastAnnouncedMenuAsset = asset;
+      this._onMenuTrackChange?.(title);
     }
 
     _recordPlaybackFailure(audio, error) {

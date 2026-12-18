@@ -155,6 +155,26 @@
       "id": "route_union",
       "name_tr": "Rota Birliği",
       "name_en": "Route Union"
+    },
+    {
+      "id": "aim_ring",
+      "name_tr": "Nişan Halkası",
+      "name_en": "Aim Ring"
+    },
+    {
+      "id": "crimson_lens",
+      "name_tr": "Kızıl Mercek",
+      "name_en": "Crimson Lens"
+    },
+    {
+      "id": "single_strike",
+      "name_tr": "Tek İsabet",
+      "name_en": "Single Strike"
+    },
+    {
+      "id": "lock_alliance",
+      "name_tr": "Kilit İttifakı",
+      "name_en": "Lock Alliance"
     }
   ],
   "require_fresh_from": {},
@@ -1646,6 +1666,202 @@
         "accent": "#295052",
         "pattern": "route_union"
       }
+    },
+    {
+      "id": "aim_ring_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Nişan Halkası Çerçevesi",
+      "name_en": "Aim Ring Frame",
+      "theme": "aim_ring",
+      "design_id": "aim_ring_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_09_13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#efb568",
+        "accent": "#233746",
+        "pattern": "aim_ring_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/aim_ring_frame.svg",
+          "sha256": "5889843bf9aab4fab25fddc4c5eff0d9b3bf42928863fe6a633c8daa1de5b45c"
+        }
+      }
+    },
+    {
+      "id": "aim_ring_background",
+      "field": "profile_background_id",
+      "name_tr": "Nişan Halkası Profil Zemini",
+      "name_en": "Aim Ring Profile Background",
+      "theme": "aim_ring",
+      "design_id": "aim_ring_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_09_13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#efb568",
+        "accent": "#233746",
+        "pattern": "aim_ring_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/aim_ring_background.svg",
+          "sha256": "e6aa048efb8d13fd2d149872374f5e3f5fc5fc66c3750467f9be904aea1452c2"
+        }
+      }
+    },
+    {
+      "id": "crimson_lens_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Kızıl Mercek Çerçevesi",
+      "name_en": "Crimson Lens Frame",
+      "theme": "crimson_lens",
+      "design_id": "crimson_lens_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_09_13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#ed8c7a",
+        "accent": "#352737",
+        "pattern": "crimson_lens_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/crimson_lens_frame.svg",
+          "sha256": "e487d578a11146f5b54fea6d40c547ce06d5b96942fd7ca73d41796a0434de20"
+        }
+      }
+    },
+    {
+      "id": "crimson_lens_background",
+      "field": "profile_background_id",
+      "name_tr": "Kızıl Mercek Profil Zemini",
+      "name_en": "Crimson Lens Profile Background",
+      "theme": "crimson_lens",
+      "design_id": "crimson_lens_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_09_13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#ed8c7a",
+        "accent": "#352737",
+        "pattern": "crimson_lens_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/crimson_lens_background.svg",
+          "sha256": "ffa822587e6b92347f9eff5199a72e9808911370ed5a0adc76e404706ed4e624"
+        }
+      }
+    },
+    {
+      "id": "single_strike_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Tek İsabet Çerçevesi",
+      "name_en": "Single Strike Frame",
+      "theme": "single_strike",
+      "design_id": "single_strike_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W40"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#f0cb82",
+        "accent": "#373747",
+        "pattern": "single_strike_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/single_strike_frame.svg",
+          "sha256": "5714df66e7874c2ae174b89e53d93ad3324edf4f190ddb33d5adc28dbf4a8084"
+        }
+      }
+    },
+    {
+      "id": "single_strike_background",
+      "field": "profile_background_id",
+      "name_tr": "Tek İsabet Profil Zemini",
+      "name_en": "Single Strike Profile Background",
+      "theme": "single_strike",
+      "design_id": "single_strike_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W40"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#f0cb82",
+        "accent": "#373747",
+        "pattern": "single_strike_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/single_strike_background.svg",
+          "sha256": "7571e0abce8613ec092f283ee91042a8290e80c3216ad81a7d9aff9b520b1360"
+        }
+      }
+    },
+    {
+      "id": "lock_alliance_sigil",
+      "field": "team_emblem_id",
+      "name_tr": "Kilit İttifakı Arması",
+      "name_en": "Lock Alliance Emblem",
+      "theme": "lock_alliance",
+      "design_id": "lock_alliance_sigil_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-09-13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#ffc9a7",
+        "accent": "#8c453e",
+        "pattern": "lock_alliance",
+        "path": "M2 7L6 3H12L16 7V10H12V8L10 6H8L6 8V10L8 12H10V16H6L2 12Z M22 17L18 21H12L8 17V14H12V16L14 18H16L18 16V14L16 12H14V8H18L22 12Z M10 10H14V14H10Z"
+      }
+    },
+    {
+      "id": "lock_alliance_team_frame",
+      "field": "team_frame_id",
+      "name_tr": "Kilit İttifakı Takım Çerçevesi",
+      "name_en": "Lock Alliance Team Frame",
+      "theme": "lock_alliance",
+      "design_id": "lock_alliance_team_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-09-13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bd716a",
+        "accent": "#613747",
+        "pattern": "lock_alliance"
+      }
+    },
+    {
+      "id": "lock_alliance_team_name",
+      "field": "team_name_color_id",
+      "name_tr": "Kilit İttifakı İsim Rengi",
+      "name_en": "Lock Alliance Name Color",
+      "theme": "lock_alliance",
+      "design_id": "lock_alliance_team_name_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-09-13"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#ffd0b7",
+        "accent": "#703e43",
+        "pattern": "lock_alliance"
+      }
     }
   ],
   "releases": [
@@ -2014,6 +2230,189 @@
             "circuit_credits": 410,
             "flux_shards": 27,
             "module_definition_id": "shield",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-aim-ring",
+      "source": "season_road",
+      "period_id": "gridshard_2027_09_13",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 20,
+          "cosmetics": {},
+          "module_shard_bonus_ope": 15
+        },
+        {
+          "slot": 40,
+          "cosmetics": {
+            "avatar_frame_id": "aim_ring_frame",
+            "profile_background_id": "aim_ring_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-crimson-lens",
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2027_09_13",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "crimson_lens_frame",
+            "profile_background_id": "crimson_lens_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-single-strike",
+      "source": "weekly_tournament",
+      "period_id": "2027-W40",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "single_strike_frame",
+            "profile_background_id": "single_strike_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-lock-alliance",
+      "source": "team_tournament",
+      "period_id": "2027-09-13",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "team_emblem_id": "lock_alliance_sigil",
+            "team_frame_id": "lock_alliance_team_frame",
+            "team_name_color_id": "lock_alliance_team_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-week-1",
+      "source": "weekly_tournament",
+      "period_id": "2027-W37",
+      "reward_kind": "resource_only",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "laser",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "laser",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "laser",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-week-2",
+      "source": "weekly_tournament",
+      "period_id": "2027-W38",
+      "reward_kind": "resource_only",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "shield",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "shield",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "shield",
+            "module_shards": 18
+          }
+        }
+      ]
+    },
+    {
+      "id": "s9-week-3",
+      "source": "weekly_tournament",
+      "period_id": "2027-W39",
+      "reward_kind": "resource_only",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "pulse_cannon",
             "module_shards": 18
           }
         }

@@ -256,6 +256,13 @@
       </div>
     </div>
   </section>
+  <div id="menu-now-playing" class="menu-now-playing" role="status" aria-atomic="true">
+    <span class="menu-now-playing-icon" aria-hidden="true">♪</span>
+    <div>
+      <span id="menu-now-playing-label"></span>
+      <strong id="menu-now-playing-title"></strong>
+    </div>
+  </div>
   <dialog id="account-session-recovery" class="account-session-dialog" aria-labelledby="account-session-recovery-title" aria-describedby="account-session-recovery-status">
     <h2 id="account-session-recovery-title">Hesabına yeniden giriş yap</h2>
     <p id="account-session-recovery-status" role="status" aria-live="polite">Bu cihazın oturumu kapatılmış veya giriş izni geçersiz. Oturumu kapatmak profilini silmez. Aynı Play Games hesabıyla yeniden giriş yap.</p>
@@ -910,6 +917,11 @@
           <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
           <button type="button" data-open-screen="activity-eight-deployments" aria-describedby="eight-deployments-link-name" disabled>Etkinliğe Katıl</button>
         </article>
+        <article class="activity-tile activity-lock-trial" aria-labelledby="lock-trial-link-name" hidden>
+          <h3 id="lock-trial-link-name">Kilit Denemesi</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-lock-trial" aria-describedby="lock-trial-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
       </div>
     </section>
 
@@ -924,8 +936,25 @@
         <p>Alttan saldırı modüllerini yerleştir. Otomatik ateş ederler.</p>
         <p>Savunma düşünce hangi hatta saldıracağını seç. Kalkan Hattı darbeleri engeller. Topçu Hattı yoğun ateş açar.</p>
         <p id="breakpoint-entry-status"></p>
-        <div id="breakpoint-entry-reward" class="expedition-rewards"></div>
+        <div id="breakpoint-entry-reward" class="expedition-rewards" role="list" aria-label="Süre ödülleri"></div>
+        <p id="breakpoint-reward-rule" hidden>Daha hızlı bir galibiyet, yalnızca aradaki ödül farkını verir. Hat seçerken sayaç durur.</p>
         <button id="breakpoint-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-lock-trial" data-screen-panel="activity-lock-trial" aria-labelledby="lock-trial-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="lock-trial-title">Kilit Denemesi</h2>
+        <p>Kilit Topu’nu yerleştir. Bir kilit atışı rakibin CAN’ını azaltsın, ardından rakip çekirdeğini yık.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card activity-controls">
+        <p>Devrenin altındaki turuncu çizgiler 1,2 saniyelik nişanı, kesik çerçeve hedef hücreyi gösterir. EMP, Faz veya hedef değişimi nişanı bozar. Çekirdek gücü kapalıdır.</p>
+        <div id="lock-trial-reward" class="expedition-rewards"></div>
+        <button id="lock-trial-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+        <h3>Hazır deste</h3>
+        <ul id="lock-trial-deck" class="eight-deployments-modules"></ul>
       </article>
     </section>
 
@@ -2134,6 +2163,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
             <div class="breakpoint-hud-heading">
               <strong id="breakpoint-objective" role="status"></strong>
               <span id="breakpoint-progress" hidden></span>
+              <span id="breakpoint-time" hidden></span>
             </div>
             <p id="breakpoint-instruction"></p>
             <div id="breakpoint-choices" class="breakpoint-choices" role="group" aria-labelledby="breakpoint-instruction" hidden>
@@ -2171,6 +2201,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <button id="battle-emoji-button" class="battle-emoji-button" type="button" aria-label="Savaş emojisi gönder" aria-haspopup="menu" aria-expanded="false" aria-controls="battle-emoji-tray" hidden>
             <span id="battle-emoji-button-glyph" aria-hidden="true">🙂</span>
           </button>
+          <div id="lock-trial-hud" class="lock-trial-hud" hidden>
+            <span id="lock-trial-count" aria-live="polite"></span>
+            <span id="lock-trial-aim" class="lock-aim-indicator" hidden>
+              <span id="lock-aim-label">Nişan</span>
+              <span class="lock-aim-ticks" aria-hidden="true"><i></i><i></i><i></i></span>
+            </span>
+          </div>
           <div id="eight-deployments-hud" class="eight-deployments-hud" hidden>
             <strong data-eight="count"></strong>
             <span class="eight-deployments-ticks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
@@ -2213,11 +2250,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
       <section id="breakpoint-result" class="breakpoint-result" aria-labelledby="breakpoint-result-title" hidden>
         <h3 id="breakpoint-result-title">Rakip çekirdeğini yıktın.</h3>
         <p id="breakpoint-result-route"></p>
+        <p id="breakpoint-result-time" hidden></p>
       </section>
       <section id="mirror-circuit-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <section id="current-storm-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <section id="fixed-event-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <p id="eight-deployments-result" class="eight-deployments-result" hidden></p>
+      <p id="lock-trial-result" class="eight-deployments-result" hidden></p>
       <section id="post-match-scoreboard" class="post-match-scoreboard" aria-label="Oyuncuların modül hasarı" hidden></section>
       <details id="post-match-analysis" class="post-match-analysis" hidden>
         <summary>Savaş Analizini Aç</summary>
@@ -2332,6 +2371,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/battle/impact-guard-art-data.js"></script>
   <script src="./src/battle/recovery-beacon-art-data.js"></script>
   <script src="./src/battle/threshold-shield-art-data.js"></script>
+  <script src="./src/battle/lock-cannon-art-data.js"></script>
   <script src="./src/liveops/event-view.js"></script>
   <script src="./src/liveops/gate-defense-view.js"></script>
   <script src="./src/module-device-art.js"></script>

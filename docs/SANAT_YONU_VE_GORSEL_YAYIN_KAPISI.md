@@ -21,11 +21,15 @@ Referanslar: `GORSEL_DONUSUM_PLANI_20261015.md`,
 
 ## Her sürümde görsel kontrol
 
+Bir görselin ölçüsünü kullanıldığı bileşen belirler. Yeni modül, profil simgesi ve ödül görseli, her kullanımda aynı türdeki onaylı komşusuyla aynı yuvaya oturur. Raf, devre hücresi, etkinlik destesi, profil, koleksiyon ve ödül listesi için ortak simge bileşeni ve o yüzeyin mevcut ölçüleri kullanılır. Saydam kenarlar dahil resim tuvaline ek olarak, yuvada görünen siluetin kapladığı alan ve taban hizası da karşılaştırılır. 320 ve 393 px’de taşma, kırpılma ve dengesiz görsel ağırlık yan yana kontrol edilir.
+
 - [ ] Yeni öğe, aynı ekrandaki onaylı referanslarla birlikte incelendi.
 - [ ] 320/393 px görünüm, TR/EN, uzun metin ve kilit/normal/seçili durumlar doğru.
 - [ ] Kilitli öğe için ayrı önizleme gerçek renkleri gösteriyor; sahiplik vermiyor.
 - [ ] Siluet ve motif özgün; yalnız yeniden renklendirme yeni tasarım sayılmıyor.
 - [ ] Boyut, hareket azaltma, dokunma hedefi ve kare bütçesi korunuyor.
+- [ ] Görselin kullanıldığı her yüzeyde yuva ölçüsü, görünen siluet ve taban hizası aynı türdeki komşu öğeyle karşılaştırıldı.
+- [ ] Yön kareleri kaynak çizimden, devredeki aynı tür modüllerin çözünürlüğünde paketlendi ve yüksek piksel yoğunluklu ekran görüntüsünde kontrol edildi.
 - [ ] Aday ekran görüntüleri ve cihaz/görsel kabulü kanıt dosyasına yazıldı.
 
 Yeni çizim paketleri en fazla 10 benzersiz öğelik önizlemelerle incelenir.

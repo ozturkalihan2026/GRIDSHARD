@@ -57,7 +57,9 @@ test('web/native asset collector gates the eight paintings and both codec famili
   try{
     const scripts=['./src/canon-data.js','./src/module-layer-data.js','./src/battle/recoil-cannon-art-data.js','./src/battle/module-presentation-profiles.js','./src/gridshard-audio.js','./src/gridshard-audio-formats.js'];
     write('src/module-layer-data.js','globalThis.GridshardModuleLayerData={};');
-    for(const file of ['src/battle/recoil-cannon-art-data.js','src/battle/module-presentation-profiles.js','src/gridshard-audio-formats.js'])write(file,read(file));
+    write('src/battle/recoil-cannon-art-data.js',read('src/battle/recoil-cannon-art-data.js'));
+    write('src/battle/module-presentation-profiles.js',`const shot="./assets/audio/candidates-v1/recoil_cannon-shot.wav";`);
+    write('src/gridshard-audio-formats.js',read('src/gridshard-audio-formats.js'));
     write('src/gridshard-audio.js',`const hit="./assets/audio/candidates-v1/recoil_cannon-hit.wav";`);
     write('manifest.webmanifest',JSON.stringify({icons:[]}));
     const html='<audio src="./assets/audio/candidates-v1/recoil_cannon-shot.wav"></audio>';
@@ -75,7 +77,7 @@ test('web/native asset collector gates the eight paintings and both codec famili
     assert.equal(assets.filter(a=>a.endsWith('.wav')).length,2);
     assert.ok(!assets.some(a=>/master|atlas|\.png/.test(a)));
     const full=JSON.parse(fs.readFileSync(path.join(client,'assets/audio/mobile/manifest.json')));
-    const sources=Object.fromEntries(Object.entries(full.sources).filter(([name])=>name.startsWith('candidates-v1/')));
+    const sources=Object.fromEntries(Object.entries(full.sources).filter(([name])=>name.startsWith('candidates-v1/recoil_cannon-')));
     write('assets/audio/mobile/manifest.json',JSON.stringify({...full,sources}));
     write('src/gridshard-audio-formats.js',`globalThis.GRIDSHARD_AUDIO_ENCODINGS={version:1,formats:${JSON.stringify(Object.fromEntries(['ogg','m4a'].map(ext=>[ext,Object.keys(sources)])))}};`);
     assert.equal(compressedAudioReplacements(folder,scripts,{}).size,2);

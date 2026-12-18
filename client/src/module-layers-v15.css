@@ -123,6 +123,9 @@ body[data-graphics="dusuk"] .module-core-pulse { animation:none; opacity:.4; sca
 .module-recoil-sled{clip-path:inset(0 0 22% 0)}
 .module-recoil-pedestal{clip-path:inset(76% 0 0 0);z-index:1}
 .module-device-rig[data-device="recoil_cannon"][data-phase="work"] .module-recoil-sled{animation:gs-recoil-sled 240ms ease-out both}
+.module-device-rig[data-device="lock_cannon"] .module-recoil-sled{clip-path:inset(0 0 27% 0)}
+.module-device-rig[data-device="lock_cannon"] .module-recoil-pedestal{clip-path:inset(71% 0 0 0)}
+.module-device-rig[data-device="lock_cannon"][data-phase="work"] .module-recoil-sled{animation:gs-recoil-sled 170ms ease-out both}
 @keyframes gs-recoil-sled{0%,100%{translate:0 0}30%{translate:var(--layer-recoil-x,0) var(--layer-recoil-y,0)}}
 body[data-graphics="dusuk"] .module-recoil-sled{animation:none!important}
 @media(prefers-reduced-motion:reduce){.module-recoil-sled{animation:none!important}}

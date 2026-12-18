@@ -1600,19 +1600,21 @@ def archive_and_soft_reset_season(profile, next_season_id: str, archived_at: str
     original = profile
     closed_at = archived_at or iso_utc(utc_now())
     profile, queued = prepare_period_closeout(original, closed_at=closed_at)
-    archive = {
-        "season_id": profile.active_meta_season_id,
-        "final_rating": int(profile.rating),
-        "final_rank": rank_stage_for_rating(profile.rating),
-        "season_xp": int(profile.season_xp),
-        "claimed_tiers": list(profile.claimed_season_tiers),
-        "claimed_premium_tiers": list(profile.claimed_premium_season_tiers),
-        "queued_earned_rewards": queued,
-        "reward_state": deepcopy(profile.season_reward_state),
-        "mission_state": deepcopy(profile.season_mission_state),
-        "archived_at": closed_at,
-    }
-    profile.season_archives.append(archive)
+    archive = None
+    if profile.active_meta_season_id != 'gridshard_waiting':
+        archive = {
+            "season_id": profile.active_meta_season_id,
+            "final_rating": int(profile.rating),
+            "final_rank": rank_stage_for_rating(profile.rating),
+            "season_xp": int(profile.season_xp),
+            "claimed_tiers": list(profile.claimed_season_tiers),
+            "claimed_premium_tiers": list(profile.claimed_premium_season_tiers),
+            "queued_earned_rewards": queued,
+            "reward_state": deepcopy(profile.season_reward_state),
+            "mission_state": deepcopy(profile.season_mission_state),
+            "archived_at": closed_at,
+        }
+        profile.season_archives.append(archive)
     # Arena progress is permanent. League players return to League 1.
     if profile.rating >= LEAGUE_FLOOR_RATING:
         profile.rating = LEAGUE_FLOOR_RATING

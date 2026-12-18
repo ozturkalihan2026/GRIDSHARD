@@ -79,7 +79,10 @@ def test_team_supply_starts_an_ai_arena_without_entering_the_human_queue(monkeyp
     client.post('/matchmaking/join', json={'player_id': 'waiting-human'})
     request = {'player_id': 'supply-player', 'team_supply': True}
     assert client.post('/matchmaking/join', json=request).status_code == 409
-    monkeypatch.setattr(gateway.team_shared_goal, 'active_period', lambda _: 'supply-season')
+    now = player_profile_service.now()
+    monkeypatch.setattr(player_profile_service, '_now_func', lambda: now)
+    active_season = gateway.season_descriptor(now)['id']
+    monkeypatch.setattr(gateway.team_shared_goal, 'active_period', lambda _: active_season)
     assert client.post('/matchmaking/join', json=request).status_code == 409
     team = teams.create_team('supply-player', 'İkmal Ekibi', 'supply-team')
     response = client.post('/matchmaking/join', json=request)

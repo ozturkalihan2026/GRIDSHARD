@@ -35,6 +35,22 @@
       "season_offset": 5,
       "status": "planned",
       "modules": [{"id": "threshold_shield", "name_tr": "Eşik Siperi", "category": "savunma", "job": "Hayatta kaldığı ilk yarı CAN eşiği geçişinde kendine dört saniyelik kalkan verir.", "feedback": "Dört saniyelik sarı kalkan halkası ve özgün kapanma sesi.", "counterplay": "Öldürücü vuruş ve eşiği geçerken uygulanan EMP kalkanı önler.", "arena_unlock": 10, "acquisition": {"kind": "arena_peak", "starting_level": 1, "permanent": true, "circuit_credits_cost": 0, "flux_cost": 0}}]
+    },
+    {
+      "season_offset": 8,
+      "status": "planned",
+      "modules": [
+        {
+          "id": "lock_cannon",
+          "name_tr": "Kilit Topu",
+          "category": "saldırı",
+          "job": "Dolduğunda 1,2 saniye nişan alır ve tek bir Kilit Atışı yapar.",
+          "feedback": "Devrenin altındaki üç çizgi kısalır ve hedef hücre kesik çerçeveyle belirtilir.",
+          "counterplay": "EMP, Faz veya hedef değişimi kilidi bozar. Kalkan ve zırh isabeti karşılar.",
+          "arena_unlock": 6,
+          "acquisition": {"kind": "arena_peak", "starting_level": 1, "permanent": true, "circuit_credits_cost": 0, "flux_cost": 0}
+        }
+      ]
     }
   ]
 }

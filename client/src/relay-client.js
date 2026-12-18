@@ -9,6 +9,7 @@
 
   // Çekirdek + 14 hücre; kartlar sunucuda rastgele boş hücreye yerleşir.
   const MAX_ACTIVE_MODULES = 15;
+  const DEPLOYMENT_CONFIRMATION_TIMEOUT_MS = 6_000;
 
   class BattlePoolSelection {
     constructor({
@@ -111,11 +112,15 @@
   }
 
   class RelayBattleClient {
-    constructor({ modules, circuitCredits = 0, emitCommand }) {
+    constructor({ modules, circuitCredits = 0, emitCommand, now = () => performance.now() }) {
       this.emitCommand = emitCommand;
+      this.now = now;
       this.elapsedMs = 0;
-      this.circuitCredits = Math.max(0, Math.floor(circuitCredits));
-      this.pendingDeployments = 0;
+      this.serverCircuitCredits = Math.max(0, Math.floor(circuitCredits));
+      this.economyElapsedMs = 0;
+      this.pendingDeployments = new Map();
+      this.placementPrefix = global.crypto?.randomUUID?.() || Math.random().toString(36).slice(2);
+      this.placementSequence = 0;
       this.modules = new Map(
         modules.map((module) => [
           module.instanceId,
@@ -144,12 +149,54 @@
       return count;
     }
 
+    get circuitCredits() {
+      this.reconcilePlacements();
+      let available = this.serverCircuitCredits;
+      for (const placement of this.pendingDeployments.values()) available -= placement.cost;
+      return Math.max(0, available);
+    }
+
     pendingPlacementCount() {
-      return this.pendingDeployments;
+      this.reconcilePlacements();
+      return this.pendingDeployments.size;
     }
 
     clearPendingPlacements() {
-      this.pendingDeployments = 0;
+      this.pendingDeployments.clear();
+    }
+
+    cancelPendingPlacement(placementId) {
+      return this.pendingDeployments.delete(placementId);
+    }
+
+    acknowledgePlacements(events, playerId) {
+      if (!this.pendingDeployments.size) return;
+      for (const event of events) {
+        const data = event.data;
+        if (event.type !== "command_received" || data?.player_id !== playerId || data.kind !== "deploy_module") continue;
+        const payload = data.payload || {};
+        const placement = payload.placement_id
+          ? this.pendingDeployments.get(payload.placement_id)
+          : [...this.pendingDeployments.values()].find(item => item.processedAt === null
+              && item.definitionId === payload.definition_id && event.at_ms >= item.sentAfter);
+        if (placement && placement.processedAt === null && Number.isFinite(event.at_ms)) {
+          placement.processedAt = event.at_ms;
+        }
+      }
+      this.reconcilePlacements();
+    }
+
+    reconcilePlacements() {
+      if (!this.pendingDeployments.size) return;
+      const now = this.now();
+      for (const [id, placement] of this.pendingDeployments) {
+        // An engine command event is stamped at the start of its tick. The
+        // balance from the end of that tick already includes the charge.
+        if (now >= placement.expiresAt
+            || (placement.processedAt !== null && this.economyElapsedMs > placement.processedAt)) {
+          this.pendingDeployments.delete(id);
+        }
+      }
     }
 
     deployDefinition(
@@ -175,13 +222,17 @@
         kind: "deploy_module",
         payload: {
           definition_id:cleanDefinitionId,
+          placement_id:`${this.placementPrefix}-${++this.placementSequence}`,
         },
       };
       const delivery = this.emitCommand(command);
       if (delivery === false || delivery?.ok === false) {
         return { ok:false, reason:delivery?.reason || "Sunucu bağlantısı bekleniyor." };
       }
-      this.pendingDeployments += 1;
+      this.pendingDeployments.set(command.payload.placement_id, {
+        definitionId:cleanDefinitionId, cost, sentAfter:this.economyElapsedMs,
+        expiresAt:this.now() + DEPLOYMENT_CONFIRMATION_TIMEOUT_MS, processedAt:null,
+      });
       return { ok: true, command };
     }
 
@@ -203,7 +254,9 @@
     }
 
     applyServerEconomyState({ circuitCredits }) {
-      this.circuitCredits = Math.max(0, Math.floor(circuitCredits));
+      this.serverCircuitCredits = Math.max(0, Math.floor(circuitCredits));
+      this.economyElapsedMs = this.elapsedMs;
+      this.reconcilePlacements();
     }
 
     requireModule(moduleId) {
@@ -885,6 +938,7 @@
     ACTIVITY_MIRROR_CIRCUIT: "activity-mirror-circuit",
     ACTIVITY_BREAKPOINT: "activity-breakpoint",
     ACTIVITY_EIGHT_DEPLOYMENTS: "activity-eight-deployments",
+    ACTIVITY_LOCK_TRIAL: "activity-lock-trial",
     ACTIVITY_CURRENT_STORM: "activity-current-storm",
     ACTIVITY_RANDOM_DECK: "activity-random-deck",
     ACTIVITY_EXPEDITION: "activity-expedition",

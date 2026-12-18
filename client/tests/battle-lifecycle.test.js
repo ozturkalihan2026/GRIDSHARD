@@ -68,6 +68,51 @@ test("failed or throwing delivery does not create a phantom pending placement", 
   assert.equal(client.pendingPlacementCount(), 1);
 });
 
+test("deployment reserves Current until its own processed event and newer balance arrive", () => {
+  const sent = [];
+  let now = 0;
+  const battle = new RelayBattleClient({
+    modules:[], circuitCredits:6, now:() => now, emitCommand:command => sent.push(command),
+  });
+  const laser = battle.deployDefinition("laser", 3).command.payload;
+  const shield = battle.deployDefinition("shield", 3).command.payload;
+  assert.equal(battle.circuitCredits, 0);
+  assert.equal(battle.deployDefinition("pulse_cannon", 3).ok, false);
+  assert.equal(sent.length, 2);
+
+  battle.updateElapsedMs(100);
+  battle.applyServerEconomyState({circuitCredits:6});
+  const accepted = (payload, player_id = "own") => ({
+    at_ms:100, type:"command_received", data:{player_id, kind:"deploy_module", payload},
+  });
+  battle.acknowledgePlacements([accepted(shield, "opponent"), accepted(laser)], "own");
+  assert.equal(battle.pendingPlacementCount(), 2);
+  assert.equal(battle.circuitCredits, 0);
+
+  battle.updateElapsedMs(200);
+  battle.applyServerEconomyState({circuitCredits:3});
+  assert.equal(battle.pendingPlacementCount(), 1);
+  assert.equal(battle.circuitCredits, 0);
+  assert.equal(battle.cancelPendingPlacement(laser.placement_id), false);
+  assert.equal(battle.cancelPendingPlacement(shield.placement_id), true);
+  assert.equal(battle.circuitCredits, 3);
+
+  const pulse = battle.deployDefinition("pulse_cannon", 3).command.payload;
+  // Servers without placement IDs still report the owner's command kind and definition.
+  battle.acknowledgePlacements([accepted({definition_id:pulse.definition_id})], "own");
+  assert.equal(battle.circuitCredits, 0); // Event predates the command.
+  battle.acknowledgePlacements([{...accepted({definition_id:pulse.definition_id}), at_ms:200}], "own");
+  battle.updateElapsedMs(300);
+  battle.applyServerEconomyState({circuitCredits:3}); // Engine rejected it without spending.
+  assert.equal(battle.circuitCredits, 3);
+  assert.equal(battle.pendingPlacementCount(), 0);
+
+  battle.deployDefinition("laser", 3);
+  now = 6_001;
+  assert.equal(battle.circuitCredits, 3);
+  assert.equal(battle.pendingPlacementCount(), 0);
+});
+
 test("heartbeat RTT uses the same client clock and ignores stale/unmatched echoes", () => {
   let now = 100, timer;
   const socket = {readyState:1, send() {}, close() {}};

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#ac8c91"/><stop offset=".46" stop-color="#573946"/><stop offset="1" stop-color="#291e30"/></linearGradient><linearGradient id="glass" x2="0.5" y2="1"><stop stop-color="#ffd0a4"/><stop offset=".38" stop-color="#ef624f"/><stop offset="1" stop-color="#711b2d"/></linearGradient></defs>
+  <path d="M49 8H79L101 19 119 43 123 66 116 99 94 117 64 124 34 117 12 99 5 66 9 43 27 19Z M64 23 34 32 22 51 19 68 26 90 41 104 64 109 87 104 102 90 109 68 106 51 94 32Z" fill="url(#metal)" fill-rule="evenodd" stroke="#211622" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M28 23 48 14H52 M12 46 19 33 M104 34 114 49 M38 114 63 119 88 114" stroke="#b79ba3" stroke-width="2" fill="none"/>
+  <path d="M47 19 54 9H74L81 19 74 29H54Z" fill="#351a29" stroke="#d29583" stroke-width="2"/>
+  <circle cx="64" cy="19" r="8.5" fill="url(#glass)" stroke="#7d2231" stroke-width="1.5"/>
+  <path d="M58 18 62 13 67 14Z M63 25 69 21 69 24Z" fill="#ffbe99" fill-opacity=".8"/>
+  <circle cx="19" cy="83" r="2.5" fill="#d88b81"/><circle cx="109" cy="83" r="2.5" fill="#d88b81"/>
+</svg>

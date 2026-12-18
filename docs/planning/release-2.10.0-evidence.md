@@ -18,6 +18,24 @@ Tüm saatler Türkiye saatiyle 03.00. Açılış anı pencereye dâhil, kapanı�
 
 Takvim provası 57 saat noktası kullandı. Sezon 6 kapanış kaydı bulunmadığında Sezon 7 kapalı kaldı. Kayıt işlendiğinde sezon ve takım turnuvası 14 günlük aradan sonra açıldı. 2.9.0 sunucu sürümünde ve Kırılma Noktası takvim yuvası planlı durumdayken sezon kapalı kaldı. 2.10.0 adayında etkinlikler belirtilen aralıklarda açıldı. Turnuvalar hariç en fazla bir etkinlik eşzamanlı açık kaldı. Kapanış işçisinin ödül teslimi ve tekrar çağrıda aynı kapanışın ikinci kez işlenmemesi ayrı sunucu testlerinde doğrulandı.
 
+## 11 Aralık 2026 kapanış provası
+
+Dondurulmuş rota adayında günlük görev tarihi boş olan eski bir hesabın sezon kapanışını durdurduğu yeniden üretildi. Düzeltilmiş `qa_reports/2.10.0/source-2.10.0-closeout` adayı, geçerli tarihi olmayan günlük görevi atladı ve kazanılmış sezon ödüllerini teslim etti. 2 Ağustos 2027 saat 03.00 TRT’deki kapanışta Sezon 8’in 9 Ağustos saat 03.00 TRT açılışı gösterildi. Sezon 8, 2.10.0 adayında kapalı kaldı.
+
+İzole oyuncu kaydıyla kapanış tekrar çalıştırıldığında arşiv ve ödeme kayıtları değişmedi. Sezon Yolu, sezon liderliği, takım turnuvası ve dört haftalık turnuvanın ödülleri açıldı. Aynı kasa isteği bakiyeyi ikinci kez artırmadı. Geçiş duyurusu Türkçe ve İngilizce doğrulandı. Aynı oyuncunun Sezon 7 arşivi, teslim kaydı ve kozmetiği 2.11.0 ile açılan Sezon 8’e taşındı. Sonuç `qa_reports/2.10.0/rollover-20261211.json` dosyasında.
+
+Düzeltilmiş 2.10.0 (24) APK ve AAB, yükleme sertifikası ve 801 web dosyasıyla doğrulandı. Paket raporu `qa_reports/2.10.0/android-package-audit.json` dosyasında. Kalkan Hattı, Topçu Hattı ve Takım İkmali hafta sonu hedefinin fiziksel cihaz kabulü açık.
+
+15 Aralık 2026’da 2.10.0 (24) güncel rota test APK’sı fiziksel Android telefona kuruldu. Kırılma Noktası savaşı rota seçimine ulaştı. İzole oyuncu kaydında ilk galibiyet için tek teslim ve 10 Lazer parçası görüldü. USB bağlantısı kesildiği için iki rotanın tam cihaz provası ve Takım İkmali’nin Arena, katkı ve ödül akışı açık kaldı.
+
+## Süre ödülleri fiziksel Android provası
+
+15 Aralık 2026’da süre ödüllerini içeren 2.10.0 (24) yerel APK’sı üretildi ve telefona kuruldu. Kalkan Hattı 58,8 saniyede Gümüş olarak tamamlandı ve 18 Lazer parçası verdi. Aynı hesap Topçu Hattı’nı 43,5 saniyede Altın olarak tamamlayıp 7 Lazer parçası daha aldı. Yerel oyuncu kaydı iki ödülün toplamını 25 parça olarak doğruladı. Telefon etkinlik ekranında bırakıldı.
+
+## Takım İkmali fiziksel Android provası
+
+15 Aralık 2026’da güncel 2.10.0 (24) test APK’sıyla Arena’ya girildi. İki maçta da rakip modül yerleştirdi. Test düzeni iki maçı çekirdek yıkımıyla bitirdi ve kişisel katkı 2/2 oldu. Diğer iki üyenin katkıları test düzeninde tamamlandı. Takım hedefi 8/8 olduktan sonra etkinlik penceresi kapatıldı. Oyuncu takım sayfasından 30 Devre Kredisi ve 2 Akı aldı. Tekrarlanan talep aynı makbuzu döndürdü. Rapor `qa_reports/2.10.0/supply-physical-final-20261215/result.json` dosyasında.
+
 ## Kırılma Noktası rota dengesi
 
 10 Aralık 2026’da Kalkan Hattı ve Topçu Hattı tasarımı denendi. İki iç hatta da aynı savaş anında ve aynı Akım ile girilir. 384 simülasyonda yedi saldırı düzeni ve bir pasif kontrol, 24’er yerleşim tohumu ile iki rotada çalıştırıldı. Kalkan Kırıcı ağırlıklı düzen Kalkan Hattı’nda 76,5 sn, Topçu Hattı’nda 89,5 sn medyan verdi. Lazer, Sönümleyici, Darbe Topu ve Onarım kullanan düzen sırasıyla 56,1 ve 51,1 sn medyan verdi. İlk düzende Kalkan Hattı medyan olarak iki daha az kayıp verdi. İkinci düzen iki hattı da modül kaybetmeden bitirdi. Ham sonuçlar `qa_reports/2.10.0/breakpoint-route-balance.json` dosyasında.

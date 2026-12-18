@@ -24,9 +24,9 @@ VERSION = '2.11.0'
 RELEASE_ON = datetime(2027, 8, 2, tzinfo=timezone.utc)
 DRAFT = ROOT / 'docs/planning/s8-liveops-opening-draft-v1.json'
 NOTES_TR = ('Sekiz Hamle’de rakip çekirdeğini en fazla sekiz yerleştirmeyle yık. Devre Seferi’nin iki ödül '
-            'rotasını keşfet. Bakır Şafak menü listesine, yeni kozmetikler Sezon 8 ödüllerine katılıyor.')
+            'rotasını keşfet. Yeni kozmetikler Sezon 8 ödüllerine katılıyor. Menüde çalan parçanın adı parça değiştiğinde görünür.')
 NOTES_EN = ('Destroy the enemy core in up to eight deployments, explore two Circuit Expedition reward routes, '
-            'and discover Copper Dawn and the new Season 8 cosmetics.')
+            'and discover the new Season 8 cosmetics. The menu shows the track title whenever the song changes.')
 
 
 def prepare_documents(previous):

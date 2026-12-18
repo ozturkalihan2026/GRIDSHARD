@@ -59,9 +59,8 @@ const client = new RelayBattleClient({
 assert.strictEqual(commands.length, 0);
 assert.strictEqual(commands.length, 0);
 assert.strictEqual(client.deployDefinition("shield", 2).ok, true);
-assert.deepStrictEqual(commands[0], {
-  kind:"deploy_module",
-  payload:{definition_id:"shield"},
-});
+assert.strictEqual(commands[0].kind, "deploy_module");
+assert.strictEqual(commands[0].payload.definition_id, "shield");
+assert.match(commands[0].payload.placement_id, /-1$/);
 
 console.log("beta67 mobile battle and profile terminal contract passed");

@@ -33,12 +33,14 @@
   if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='impact_guard'))rows.push(['impact_guard','plates','#e8bd71',null,196,.27]);
   if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recovery_beacon'))rows.push(['recovery_beacon','waves','#8ee9a3',null,385,.34]);
   if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='threshold_shield'))rows.push(['threshold_shield','hex','#ffce74',null,292,.32]);
+  if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='lock_cannon'))rows.push(['lock_cannon','orb','#ffc078',330,110,.28]);
   const candidateAudio=Object.freeze({
     recoil_cannon:{asset:"./assets/audio/candidates-v1/recoil_cannon-shot.wav",gain:.58,impactCue:'recoil_cannon_hit'},
     ember_launcher:{asset:"./assets/audio/candidates-v1/ember_launcher-shot.wav",gain:.54,impactCue:'ember_launcher_hit'},
     impact_guard:{asset:"./assets/audio/candidates-v1/impact_guard-block.wav",gain:.43},
     recovery_beacon:{asset:"./assets/audio/candidates-v1/recovery_beacon-pulse.wav",gain:.50},
     threshold_shield:{asset:"./assets/audio/candidates-v1/threshold_shield-close.wav",gain:.43},
+    lock_cannon:{asset:"./assets/audio/candidates-v1/lock_cannon-normal.wav",gain:.78,impactCue:'kinetic_hit'},
   });
   // Different roles share a sound family without equal foreground loudness.
   const soundGains=Object.freeze({laser:.38, pulse_cannon:.60, missile_launcher:.60,

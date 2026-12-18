@@ -39,6 +39,26 @@ test("Recoil Cannon completes its visible recoil while preserving reduced motion
   const reduced=setup('recoil_cannon');reduced.setReduced(true);reduced.receive([reduced.attack()]);
   reduced.setTime(100);reduced.motion.tick();assert.equal(reduced.draws.at(-1).phase,'rest');
 });
+test("Lock Cannon follows its timed enemy target and releases aim on cancellation", () => {
+  const s = setup("lock_cannon");
+  const key = '["own","same"]';
+  const aim = s.event("lock_cannon_aim_started", {player_id:"own",module_id:"same",
+    target_player_id:"rival",target_module_id:"same",ready_at_ms:2200});
+  s.receive([aim]);
+  s.setTime(600);
+  s.motion.tick();
+  const aiming = s.draws.filter(draw => draw.key === key).at(-1);
+  assert.equal(aiming.phase, "aim");
+  assert.equal(aiming.aimProgress, .5);
+  assert.deepEqual(aiming.targetPoint, {x:400,y:0});
+
+  s.snapshot.elapsed_ms = 1650;
+  s.receive([s.event("lock_cannon_aim_cancelled", {player_id:"own",module_id:"same"},1650)]);
+  s.motion.tick(650);
+  assert.equal(s.motion.actions.has(key), false);
+  assert.equal(s.motion.aimLocks.has(key), false);
+  assert.equal(s.draws.filter(draw => draw.key === key).at(-1).phase, "rest");
+});
 test("a delayed recoil frame still leaves time for the sled to move", () => {
   const s = setup("recoil_cannon");
   s.setTime(100);

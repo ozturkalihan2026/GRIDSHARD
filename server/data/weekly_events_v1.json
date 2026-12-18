@@ -24,6 +24,9 @@
     {"event": "gate-defense", "season": 8, "week": 2, "status": "ready"},
     {"event": "circuit-expedition", "season": 8, "week": 3, "status": "planned"},
     {"event": "eight-deployments", "season": 8, "week": 4, "status": "planned"},
+    {"event": "random-deck", "season": 9, "week": 1, "status": "ready"},
+    {"event": "lock-trial", "season": 9, "week": 2, "status": "ready"},
+    {"event": "mirror-circuit", "season": 9, "week": 3, "status": "ready"},
     {"event": "eight-deployments", "season": 9, "week": 4, "status": "planned"},
     {"event": "team-supply", "season": 10, "week": 3, "status": "planned"}
   ]

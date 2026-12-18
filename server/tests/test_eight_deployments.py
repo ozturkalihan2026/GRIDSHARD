@@ -118,6 +118,7 @@ def test_each_window_is_half_open_and_requires_release(monkeypatch):
     for period, start in zip(periods, ['2027-08-30T00:00:00Z', '2027-10-04T00:00:00Z']):
         opened = utc(start)
         closed = utc(period['ends_at'])
+        monkeypatch.setitem(weekly_event_calendar.SLOTS, (period['season_number'], 4), ('eight-deployments', 'planned'))
         assert rewards.open_period(opened) is None
         preview = weekly_event_calendar.activity_window('eight-deployments', opened, periods, active=False)
         assert preview['planned'] and utc(preview['starts_at']) == opened
@@ -127,6 +128,7 @@ def test_each_window_is_half_open_and_requires_release(monkeypatch):
         assert rewards.open_period(closed - timedelta(seconds=1)) == period['id']
         assert rewards.open_period(closed) is None
         if period['id'] == S8:
+            monkeypatch.setitem(weekly_event_calendar.SLOTS, (9, 4), ('eight-deployments', 'planned'))
             next_window = weekly_event_calendar.activity_window('eight-deployments', closed, periods, active=False)
             assert utc(next_window['starts_at']) == utc('2027-10-04T00:00:00Z')
     monkeypatch.setattr(rewards, 'paused', lambda key: True)

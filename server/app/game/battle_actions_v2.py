@@ -5,6 +5,7 @@ rarity power multipliers, composition quotas or elapsed-time damage pressure.
 """
 from math import isfinite
 
+from . import lock_cannon
 from .models import ModuleStatus, TimedModuleEffect
 from .combat import select_target, selectable_targets
 from .engine import DESTROYED_CELL_DEBRIS_DURATION_MS, TICK_MS
@@ -148,7 +149,12 @@ def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,i
     return applied
 
 
-def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=False,damage_kind=None):
+def phase_active(unit, now):
+    return (unit.definition.id == 'phase_armor' and module_is_operational(unit)
+            and now % max(TICK_MS, unit.definition.cooldown_ms) < params(unit)['phase_ms'])
+
+
+def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=False,damage_kind=None,signature=None):
     if target.hp<=0:return 0
     target_position={"x":target.position.x,"y":target.position.y} if (gun.definition.id=='core' or damage_kind in {'dot','followup','echo'}) and target.position else None
     damage=float(raw);reduction=0;now=e.state.elapsed_ms;p=params(target)
@@ -156,7 +162,7 @@ def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=Fals
     direct=damage_kind=='direct';periodic=damage_kind in {'dot','followup'}
     kind=target.definition.id
     if module_is_operational(target):
-        if kind=='phase_armor' and now%max(TICK_MS,target.definition.cooldown_ms)<p['phase_ms']:
+        if phase_active(target, now):
             reduction=1
         elif piercing:reduction=0
         elif kind=='core':
@@ -203,7 +209,7 @@ def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=Fals
         **({'target_position':target_position} if target_position else {}),
         'core_attack':gun.definition.id=='core','power_id':e.state.players[side].core_type if gun.definition.id=='core' else '',
         'defense_type':kind,'secondary':secondary,'damage_kind':damage_kind,'simultaneous_tick':True,'rarity':gun.definition.rarity,
-        'signature':('quantum_echo' if damage_kind=='echo' else ('ember_burn' if gun.definition.id=='ember_launcher' else 'plasma_dot') if damage_kind=='dot' else 'missile_followup' if damage_kind=='followup' else
+        'signature':signature or ('quantum_echo' if damage_kind=='echo' else ('ember_burn' if gun.definition.id=='ember_launcher' else 'plasma_dot') if damage_kind=='dot' else 'missile_followup' if damage_kind=='followup' else
                      'quantum_fourth' if gun.definition.id=='quantum_repeater' and direct and ((gun.mechanic_state.get('v2_same_hits',0)+1) if gun.mechanic_state.get('v2_last_target')==target.instance_id else 1)%4==0 else
                      'block_bypass' if gun.definition.id=='shield_breaker' else 'chain' if secondary and gun.definition.id=='arc_cannon' else
                      'area' if secondary and gun.definition.id=='plasma_mortar' else '')})
@@ -297,7 +303,7 @@ def tick(e):
     for side,player in e.state.players.items():
         for u in working(player):
             if u.definition.id!='phase_armor':continue
-            active=e.state.elapsed_ms%max(TICK_MS,u.definition.cooldown_ms)<params(u)['phase_ms']
+            active=phase_active(u, e.state.elapsed_ms)
             if active!=u.mechanic_state.get('v4_phase_active',False):
                 u.mechanic_state['v4_phase_active']=active
                 e._emit('module_signature_triggered',{'player_id':side,'source_module_id':u.instance_id,
@@ -316,18 +322,39 @@ def tick(e):
         ranked_targets = None
         # Hits resolve after both sides have chosen their intents. The set of
         # targets stays stable throughout this selection phase.
-        for gun in sorted(working(player),key=lambda u:u.instance_id):
-            if gun.definition.category!='saldırı' or gun.definition.base_damage<=0:continue
+        attackers = (
+            unit for unit in player.modules.values()
+            if unit.definition.category == 'saldırı' and unit.definition.base_damage > 0
+            and (unit.status == ModuleStatus.ACTIVE or lock_cannon.is_aiming(unit))
+        )
+        for gun in sorted(attackers, key=lambda unit: unit.instance_id):
+            has_lock = gun.definition.id == lock_cannon.IDENTITY
+            aiming = has_lock and lock_cannon.is_aiming(gun)
+            if has_lock:
+                lock_cannon.begin_charge(gun, now)
+            if not module_is_operational(gun):
+                if aiming:
+                    reason = 'source_lost' if gun.hp <= 0 else 'source_disabled'
+                    lock_cannon.cancel_aim(e, side, gun, reason)
+                continue
             burst=gun.mechanic_state.get('v2_burst')
             if burst:
                 if now < burst['next']: continue
-            elif not ready(e,side,gun,'attack'):
+            elif not aiming and not ready(e,side,gun,'attack'):
                 continue
             if primary_target is None:
                 primary_target = select_target(opponent)
                 if primary_target is None:
-                    break
+                    if aiming:
+                        lock_cannon.cancel_aim(e, side, gun, 'target_lost')
+                    continue
             target = primary_target
+            if aiming:
+                if lock_cannon.aim_ready(e, side, gun, opponent, target, phase_active(target, now)):
+                    intents.append((side, gun, enemy, target, lock_cannon.LOCK_DAMAGE, False, True, lock_cannon.SIGNATURE))
+                continue
+            if has_lock and not phase_active(target, now) and lock_cannon.try_start_aim(e, side, gun, enemy, target):
+                continue
             if burst:
                 previous=opponent.modules.get(burst['target'])
                 if previous is None or previous.hp<=0:
@@ -367,19 +394,26 @@ def tick(e):
                 gained=raw*bonus['value'];raw+=gained
                 source=player.modules.get(bonus['source'])
                 if source:emit_effect(e,side,source,(side,gun),'damage_boosted',gained,'damage')
-            intents.append((side,gun,enemy,target,raw,False,True))
+            intents.append((side,gun,enemy,target,raw,False,True,None))
             secondary_ratios = params(gun).get('secondary_ratios', ())
             if secondary_ratios:
                 if ranked_targets is None:
                     ranked_targets = selectable_targets(opponent)
                 others = (unit for unit in ranked_targets if unit is not target and unit.definition.id != 'core')
                 for other, ratio in zip(others, secondary_ratios):
-                    intents.append((side,gun,enemy,other,raw*ratio,True,True))
-    for intent in intents:
-        if intent[1].definition.id=='recoil_cannon':
+                    intents.append((side,gun,enemy,other,raw*ratio,True,True,None))
+    for side, gun, enemy, target, raw, secondary, reflect, signature in intents:
+        if signature == lock_cannon.SIGNATURE:
+            if not module_is_operational(gun) or target.hp <= 0:
+                reason = 'source_lost' if not module_is_operational(gun) else 'target_lost'
+                lock_cannon.cancel_aim(e, side, gun, reason)
+                continue
+            lock_cannon.finish_aim(gun, e.state.elapsed_ms)
+            restart(e, side, gun, 'attack')
+        elif gun.definition.id=='recoil_cannon':
             from .recoil_cannon import fire
-            if not fire(e,intent[0],intent[1],intent[3]):continue
-        hit(e,*intent)
+            if not fire(e,side,gun,target):continue
+        hit(e,side,gun,enemy,target,raw,secondary,reflect,signature=signature)
 
 
 def charge_cores(e):

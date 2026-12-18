@@ -20,6 +20,7 @@ def test_breakpoint_requires_the_released_slot_and_closes_at_its_end(monkeypatch
               'starts_at': '2027-07-05T00:00:00Z', 'ends_at': '2027-08-02T00:00:00Z'}
     monkeypatch.setattr(weekly_event_calendar, 'activity_periods', lambda: [season])
     monkeypatch.setattr(weekly_event_calendar, '_period_content_released', lambda period, moment: True)
+    monkeypatch.setitem(weekly_event_calendar.SLOTS, (7, 2), ('breakpoint', 'planned'))
     window = weekly_event_calendar.activity_window('breakpoint', OPEN - timedelta(seconds=1), [season], active=False)
     assert window['planned'] and utc(window['starts_at']) == OPEN
     assert breakpoint_event.open_period(OPEN) is None
@@ -49,7 +50,7 @@ def _cleared_battle(player_id, period=PERIOD):
 def test_a_real_clear_earns_once_and_survives_terminal_replay():
     profile = PlayerProfile('owner', 'Owner')
     state = _cleared_battle(profile.player_id)
-    expected = breakpoint_event.reward_status(profile, PERIOD)['reward']
+    expected = breakpoint_event.reward_status(profile, PERIOD)['reward_tiers'][-1]['contents']
     module = expected['module_definition_id']
     before = profile.module_shards[module]
     persisted = []
@@ -58,13 +59,76 @@ def test_a_real_clear_earns_once_and_survives_terminal_replay():
         persisted.append(True)
 
     receipt = breakpoint_event.settle(profile, state, persist)
-    assert receipt == {'battle_id': state.battle_id, 'contents': expected}
+    assert receipt == {'battle_id': state.battle_id, 'contents': expected, 'tier': 'expert',
+                       'elapsed_ms': state.finished_at_ms}
     assert breakpoint_event.settle(profile, restore_terminal(terminal_projection(state)), persist) == receipt
     assert breakpoint_event.settle(profile, _cleared_battle(profile.player_id), persist) is None
     assert profile.module_shards[module] == before + expected['module_shards']
     assert breakpoint_event.reward_for_battle(profile, state.battle_id) == receipt
     assert breakpoint_event.reward_status(profile, PERIOD)['rewarded']
     assert persisted == [True]
+
+
+@pytest.mark.parametrize(('elapsed', 'tier', 'pieces'), [
+    (55_000, 'expert', 25), (55_001, 'quick', 18), (75_000, 'quick', 18), (75_001, 'clear', 10),
+])
+def test_speed_boundaries_use_the_authoritative_finish_time(elapsed, tier, pieces):
+    profile = PlayerProfile('owner', 'Owner')
+    state = _cleared_battle(profile.player_id)
+    state.finished_at_ms = elapsed
+    receipt = breakpoint_event.settle(profile, state, lambda: None)
+    assert receipt['tier'] == tier
+    assert receipt['contents']['module_shards'] == pieces
+
+
+def test_faster_later_wins_pay_only_the_difference_to_the_original_target():
+    profile = PlayerProfile('owner', 'Owner')
+    base = _cleared_battle(profile.player_id)
+    base.finished_at_ms = 90_000
+    first = breakpoint_event.settle(profile, base, lambda: None)
+    module = first['contents']['module_definition_id']
+    profile.preferred_battle_pool_ids = ['pulse_cannon']
+    assert module != profile.preferred_battle_pool_ids[0]
+
+    quick = _cleared_battle(profile.player_id)
+    quick.finished_at_ms = 70_000
+    before = profile.module_shards[module]
+    second = breakpoint_event.settle(profile, quick, lambda: None)
+    assert second['contents'] == {'module_definition_id': module, 'module_shards': 8}
+    assert breakpoint_event.settle(profile, restore_terminal(terminal_projection(base)), lambda: None) == first
+    assert breakpoint_event.settle(profile, restore_terminal(terminal_projection(quick)), lambda: None) == second
+    assert profile.module_shards[module] == before + 8
+
+    fast = _cleared_battle(profile.player_id)
+    assert breakpoint_event.settle(profile, fast, lambda: None)['contents']['module_shards'] == 7
+    assert profile.module_shards[module] == before + 15
+    assert all(tier['claimed'] for tier in breakpoint_event.reward_status(profile, PERIOD)['reward_tiers'])
+
+
+def test_a_legacy_receipt_counts_as_the_base_tier():
+    profile = PlayerProfile('owner', 'Owner')
+    base = _cleared_battle(profile.player_id)
+    legacy = {'battle_id': base.battle_id, 'contents': breakpoint_event.reward_status(profile, PERIOD)['reward']}
+    profile.daily_challenge_state[breakpoint_event.STATE_KEY] = {PERIOD: legacy}
+    assert [tier['claimed'] for tier in breakpoint_event.reward_status(profile, PERIOD)['reward_tiers']] == [True, False, False]
+    assert breakpoint_event.settle(profile, base, lambda: None) == legacy
+    fast = _cleared_battle(profile.player_id)
+    assert breakpoint_event.settle(profile, fast, lambda: None)['contents']['module_shards'] == 15
+    assert breakpoint_event.reward_for_battle(profile, base.battle_id) == legacy
+
+
+def test_breakpoint_clock_pauses_in_route_selection():
+    battle = BreakpointBattle(battle_id='clock', player_id='owner')
+    for defender in battle.outer_defenders:
+        battle.apply_damage(DEFENSE, defender.instance_id, defender.hp, ignore_shields=True)
+    battle.step()
+    elapsed = battle.state.elapsed_ms
+    for _ in range(100):
+        battle.step()
+    assert battle.state.elapsed_ms == elapsed
+    battle.enqueue_command(BattleCommand('owner', ROUTE_COMMANDS['shield'], {}))
+    battle.step()
+    assert battle.state.elapsed_ms > elapsed
 
 
 def test_preview_forfeit_and_failed_persistence_leave_no_reward():

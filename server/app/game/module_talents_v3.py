@@ -73,6 +73,17 @@ if 'threshold_shield' in MODULE_SPECS:
     )
 
 
+if 'lock_cannon' in MODULE_SPECS:
+    from .lock_cannon import QUICK_AIM_MS, REINFORCED_HP
+
+    SPECIALIZATIONS['lock_cannon'] = (
+        option('Hızlı Nişan', 'Quick Aim', 'Kilit Atışı 1,1 saniyede nişan alır.',
+               'Lock Shot aims in 1.1 seconds.', set={'lock_aim_ms': QUICK_AIM_MS}),
+        option('Takviyeli Gövde', 'Reinforced Frame', 'Taban azami CAN 167 olur.',
+               'Base maximum HP becomes 167.', set={'hp': REINFORCED_HP}),
+    )
+
+
 def primary_copy(module_id,percent):
     spec=MODULE_SPECS[module_id]
     if spec['category']=='saldırı':tr,en='Hasar','Damage'

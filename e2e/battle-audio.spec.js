@@ -1,6 +1,59 @@
 const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
 
+test('the menu shows the current track on each real playlist change', async ({page, browserName}) => {
+  test.skip(process.platform === 'win32' && browserName === 'webkit', 'Windows WebKit has no reliable media playback');
+  await page.addInitScript(() => {
+    let constructor;
+    Object.defineProperty(window, 'GridshardAudioDirector', {
+      get: () => constructor,
+      set: value => {
+        constructor = new Proxy(value, {construct(target, args, newTarget) {
+          return window.menuAudioDirector = Reflect.construct(target, args, newTarget);
+        }});
+      },
+    });
+  });
+  await page.goto('/?e2e=1');
+  await waitForParticipantReady(page);
+  await page.mouse.click(4, 4);
+  await expect.poll(() => page.evaluate(() => {
+    const track = window.menuAudioDirector?.currentTrack;
+    return Boolean(track && !track.paused && Number.isFinite(track.duration));
+  })).toBe(true);
+
+  const selected = await page.evaluate(() => {
+    const director = window.menuAudioDirector;
+    const current = director.currentTrack;
+    const next = director._menuPlaylist[(director._menuPlaylistIndex + 1) % director._menuPlaylist.length];
+    current.currentTime = current.duration - .5;
+    return {next, advanced:director._checkMenuAdvance()};
+  });
+  expect(selected.advanced).toBe(true);
+  const titles = {
+    menu_v8_01_durgun_devre:'Durgun Devre', menu_v8_02_akim_hatti:'Akım Hattı',
+    menu_v8_03_cekirdek_odasi:'Çekirdek Odası', menu_v250_devrenin_ufku:'Devrenin Ufku',
+    menu_v270_derin_devre:'Derin Devre',
+  };
+  const card = page.locator('#menu-now-playing');
+  await expect(card).toHaveAttribute('data-visible', 'true');
+  await expect(card).toContainText('Şimdi çalıyor');
+  await expect(card.locator('strong')).toHaveText(titles[selected.next.split('/').pop().replace('.wav', '')]);
+  await expect(card).toHaveCSS('pointer-events', 'none');
+  const box = await card.boundingBox();
+  expect(box.x).toBeGreaterThanOrEqual(0);
+  expect(box.x + box.width).toBeLessThanOrEqual(await page.evaluate(() => innerWidth));
+  await expect(card).not.toHaveAttribute('data-visible', 'true', {timeout:6500});
+
+  await page.evaluate(async () => {
+    const director = window.menuAudioDirector;
+    director.setAppActive(false);
+    director.setAppActive(true);
+    await director.unlock();
+  });
+  await expect(card).not.toHaveAttribute('data-visible', 'true');
+});
+
 test('Bakır Şafak streams a mobile codec and keeps its place through deck preparation', async ({page, browserName}, info) => {
   const master = './assets/audio/menu_v2110_bakir_safak.wav';
   await page.route('**/audio-review', route => route.fulfill({contentType:'text/html', body:

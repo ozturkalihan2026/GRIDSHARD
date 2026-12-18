@@ -8,6 +8,7 @@ from typing import Callable
 
 from .engine import INACTIVITY_FORFEIT_MS, TICK_MS, BattleEngine
 from . import current_storm
+from .lock_cannon import aim_view, is_aiming
 from .ai_archetypes import normalize_ai_archetype_id
 from .models import BattleCommand, BattleState, BattleStatus, ModuleStatus
 from .pvp_setup import (
@@ -671,6 +672,7 @@ class PvPSessionService:
                     "signature_badges": module_signature_badges(
                         player, module, state.elapsed_ms
                     ),
+                    **({"lock_aim": aim_view(module)} if is_aiming(module) else {}),
                 })
 
             player_data = {
@@ -751,6 +753,7 @@ class PvPSessionService:
                 "local_test": "Yerel Test",
                 "random_deck_event": "Rastgele Deste",
                 "pve_expedition": "Devre Seferi",
+                "lock_trial": "Kilit Denemesi",
                 current_storm.MATCH_TYPE: "Akım Fırtınası",
             }.get(state.match_type, state.match_type),
             **({"current_storm": {**current_storm.phase_at(state.elapsed_ms), "pulse_ms": current_storm.PULSE_MS}}

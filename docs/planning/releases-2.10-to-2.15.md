@@ -15,7 +15,7 @@ Paket hedefinden iki hafta önce kapsam ve ödül bütçesi kapanır. Bir hafta 
 | Sürüm | Paket yayın hedefi | Sezon açılış–kapanış | Bu paketin ana teslimi |
 | --- | --- | --- | --- |
 | **2.10.0** | 28 Haziran 2027 | S7 · 5 Temmuz–2 Ağustos 2027 | Kırılma Noktası kabulü ve Takım İkmali’nin hafta sonu hedefi |
-| **2.11.0** | 2 Ağustos 2027 | S8 · 9 Ağustos–6 Eylül 2027 | **Bakır Şafak** menü müziği, Devre Seferi’nde iki ödül rotası, **Sekiz Hamle** |
+| **2.11.0** | 2 Ağustos 2027 | S8 · 9 Ağustos–6 Eylül 2027 | Devre Seferi’nde iki ödül rotası, **Sekiz Hamle**, menüde çalan parça bildirimi |
 | **2.12.0** | 6 Eylül 2027 | S9 · 13 Eylül–11 Ekim 2027 | **Kilit Topu** · Efsanevi saldırı ve ücretsiz deneme, Sekiz Hamle’nin dönüşü |
 | **2.13.0** | 11 Ekim 2027 | S10 · 18 Ekim–15 Kasım 2027 | **Darbe Payandası** · Efsanevi savunma ve koruma senaryosu, **Sinyal Hattı** |
 | **2.14.0** | 15 Kasım 2027 | S11 · 22 Kasım–20 Aralık 2027 | **Kırılan Hat** savaş müziği, Kırılma Noktası’nda çift rota hedefi, Sinyal Hattı’nın dönüşü |
@@ -65,14 +65,16 @@ Kırılma Noktası’nda oyuncu dış savunmayı yıktıktan sonra Kalkan Hattı
 | Pencere veya kaynak | Koşul | Ödül |
 | --- | --- | --- |
 | 5–12 Temmuz · Akım Fırtınası | Günün ilk galibiyeti, en fazla yedi seçim | 45 Kredi **veya** 5 Akı |
-| 12–19 Temmuz · Kırılma Noktası | İlk tam temizleme, dönem başına bir kez | Açık bir modüle 10 OPE, otomatik teslim |
+| 12–19 Temmuz · Kırılma Noktası | Galibiyet, en fazla 75 sn ve en fazla 55 sn | Açık bir modüle sırasıyla 10, 18 ve 25 yaygın parça karşılığı. Dönem içinde iyileştirmede yalnız ödül farkı teslim edilir |
 | 23–26 Temmuz · Takım İkmali | 8 ortak katkı, kişi başı en fazla 3, hak için en az 2 kişisel katkı | Uygun üyeye 30 Kredi ve 2 Akı |
 | Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 100 Kredi. 40’ta **Bakır Perçin** oyuncu çifti |
 | S7 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Açık Geçit**, haftalık birinciye **İkmal Mührü** oyuncu çifti |
 
+Kırılma Noktası’nda süre iki savaş hattının toplamıdır. Sunucu sayacı, dış savunmada başlayıp rakip çekirdeği yıkılınca durur. Rota seçiminde sayaç bekler. Kalkan ve Topçu hatlarında aynı eşikler geçerlidir. İlk ödülün modülü dönem boyunca kullanılır. Daha iyi bir sürede kazanılırsa yalnızca ulaşılan yeni kademeyle önceki ödeme arasındaki fark verilir.
+
 **Ödül tasarımı.** Bakır Perçin’de mat lacivert panel ve bakır köşe perçinleri. Açık Geçit’te iki zırh kanadı arasından geçen tek ışık çizgisi. İkmal Mührü’nde yandan görülen iki yığılmış kasanın silueti. Üçü sırasıyla sezon ilerlemesini, sezon derecesini ve son hafta başarısını gösterir.
 
-## 2.11.0 · S8 · İki ödül rotası ve yeni menü müziği
+## 2.11.0 · S8 · İki ödül rotası ve çalan parça bildirimi
 
 Devre Seferi’nin iki rotası mevcut karşılaşmalarla çalışır. İkmal Rotası eksik çekirdek CAN’ını en fazla 90 onarır. Atölye Rotası hazır destedeki Zırh’ı Bariyer ile değiştirir. Her ikisinin koşulu ve ödül simgesi seçimden önce görünür. İlk final hakkı seçilen rotaya bağlanır ve pencere sona erince de teslim edilebilir. Önceki seferden kazanılmış haklar korunur. Sezon 8’in üçüncü haftasındaki etkinlik yuvası 2.11.0 adayına bağlandı. [Rota ve ödül teslimi doğrulaması](../../server/tests/test_pve_expedition.py)
 
@@ -92,15 +94,41 @@ Sekiz Hamle’de herkes aynı seviye 1 destesiyle başlar. Rakip çekirdeğini 1
 
 Takımlar Arası Turnuva birincisine Rota Birliği görünümü, ilk üç haftanın podyumlarına Lazer, Onarım ve Kalkan parçaları bağlandı. [2.11.0 yerel paket ve kapanış doğrulaması](releases/2.11.0.md)
 
-### Yeni menü bestesi · Bakır Şafak
+### Ertelenen menü bestesi · Bakır Şafak
 
-**Yön.** 96 BPM, 4/4, 48 ölçü ve 120 saniyelik döngü. Solo dört notalı tema ilk sekiz ölçüde tok bir elektrikli piyano ile girer. İkinci bölümde yumuşak bakır tonlu synth ve düşük seviyede kuru vurmalılar temayı yanıtlar. Köprüde ritim çekilir, son sekiz ölçü açılış uyumuna döner. Hedef duygu merak ve rahat odaklanma. Açılış ilk 5 saniyede tanınabilmeli, uzun menü dolaşımında motif yorucu hale gelmemeli.
+**Yön.** 100 BPM, 4/4, 50 ölçü ve 120 saniyelik döngü. Re minör piyano temasına bu düzenlemede obua yanıt verir. Marimba ve pizzicato yaylılar ilk ölçülerden itibaren hareket katar. Çerçeve davulu ve shaker ritmi destekler. Korno, yaylılar ve flüt ikinci yükselişi taşır. Son dört ölçü piyanoya döner.
 
 **Uygulama ve kabul.** Parça mevcut menü listesine ve tekrar engeline bağlanır. Menüden deste hazırlığına geçişte faz sıçraması ve çift çalma kontrol edilir. Başlangıç miks hedefi yaklaşık −23 LUFS-I ve en çok −1 dBTP. 48 kHz/24 bit WAV kaynak ile OGG/AAC türevlerinde döngü dikişi, mono uyumu, arka plan dönüşü, sessiz mod ve fiziksel Android’de düşük ses kabulü alınır. [Mevcut müzik kabulü](release250-music-acceptance.md)
 
-Bakır Şafak 2.11.0’dan itibaren menü listesine katılır. Parça çalarken deste hazırlığına geçildiğinde aynı kayıt aynı konumdan sürer. WAV, OGG ve AAC sürümleri 120 saniye ve −23 LUFS-I ölçüldü. Mono dinamik düzey farkı 0,03 dB’nin, döngü sınırındaki örnek farkı 0,0002’nin altında kaldı. Android tarayıcı öykünmesinde çalma, arka plan dönüşü ve sessize alma geçti. Fiziksel Android hoparlör ve kulaklık dinlemesi açık. [Beste kaynağı](../../tools/compose_release211_music.py)
+100 BPM taslağı dinleme arşivinde saklanıyor. Bakır Şafak ileri bir değerlendirmeye ertelendi ve 2.11.0 çalma listesi mevcut repertuvarla açılıyor. Parça değiştiğinde sağ üstte dört saniye boyunca “Şimdi çalıyor” kartı görünür. [Beste kaynağı](../../tools/compose_release211_music.py)
 
 ## 2.12.0 · S9 · Kilit Topu
+
+Kilit Topu nişan alırken devrenin altındaki Kilit isabeti şeridinde üç kısalan çizgi, hedef hücrede kesik bir çerçeve görünür. Üç kısa mekanik tık nişanı, tok tek darbe atışı, kısa alçak klik iptali bildirir. İki yetenek adayı 1,1 saniye nişan ve 167 CAN sunar. İkisi de 76 ham hasar tavanını ve altı saniyelik dolumu korur. 100 ms aralıklarla EMP sınırı ve 154–167 CAN aralığında gövde dayanımı savaş motorunda doğrulandı. [Savaş motoru testleri](../../server/tests/game/test_lock_cannon.py)
+
+Kilit Denemesi’nin Sezon 9 penceresi 20 Eylül 2027 saat 03.00 TRT’de açılır ve 27 Eylül saat 03.00 TRT’de kapanır. Hazır deste Kilit Topu, Lazer, Darbe Topu, Kalkan, Onarım ve Güçlendirici içerir. Ödül hakkı için bir kilit atışı rakibin CAN’ını gerçekten azaltmalı ve oyuncu rakip çekirdeğini yıkmalıdır. Başlamış maç kapanıştan sonra da ödülünü verebilir. Kayıt bir kez işlenir. [Takvim ve ödül testleri](../../server/tests/test_lock_trial_event.py)
+
+Kilit Topu’nun ilk tasarımındaki koyu grafit gövde, bronz halka ve üç büyük çelik çene korundu. Darbe Topu, malzeme ve küçük ölçekte okunabilirlik için referans olarak kullanıldı. Ön ve yan yönler ana çizimden, sol arka yönler tamamlayıcı çizimden alındı. 16 kare, Darbe Topu ve Lazer ile aynı 384 × 384 piksel çözünürlükte ve devrenin ortak zemin çizgisine hizalı olarak paketlendi. Raf, profil ve ödül listesi devredeki ön üç çeyrek kareyi kullanır. Geri tepmede üst gövde hareket eder, kaide sabit kalır. Atış çıkışı seçili karenin ölçülmüş namlu noktasına bağlıdır. [Görsel boyut ilkesi](../SANAT_YONU_VE_GORSEL_YAYIN_KAPISI.md)
+
+Normal atış kısa bir mekanik darbe ve mandal dönüşü kullanıyor. Nişan, kilit atışı ve iptal sesleri savaş miksinde öncelikli. Kilit atışı normal atıştan daha tok duyulur. Dört özgün ses için OGG ve AAC türevleri derlemeye bağlandı. PC önizlemesinde sesler kullanıcı tarafından kabul edildi. [Ses kaynağı](../../tools/generate_lock_cannon_audio.py)
+
+17 Aralık 2026’da kullanıcı Kilit Topu’nu kabul etti. Kabul edilen PC önizlemesinde kaide ortak zemin çizgisine oturuyor, 384 × 384 piksel yön kareleri kullanılıyor ve nişan sayacı modül gövdesinin dışında görünüyor.
+
+2.12.0 adayında kart, Sezon 8 kapanışı onaylanıp Sezon 9 açıldıktan sonra Arena 6’da 1.700 zirve kupayla ücretsiz ve seviye 1 olarak açılır. Devre Yolu ve koleksiyon aynı eşiği gösterir. Kart, kupa düşüşü ve sezon sonrasında hesapta kalır. Normal düelloda nişan sayacı görünür ve rakip nişanı ayrıca adlandırılır. Sezon 9’un dört etkinlik haftası, yedi ödül kaynağı ve dokuz yeni kozmetiği adaya bağlandı. [2.12.0 sürüm kaydı](releases/2.12.0.md) · [Kalıcı edinim testleri](../../server/tests/test_lock_cannon_acquisition.py)
+
+<details>
+<summary>Kilit Topu görselinin üretim komutu</summary>
+
+Yerleşik ImageGen kullanıldı. [Ana çizim](../../native-assets/module-atlases/lock-cannon-turnaround.png) · [Sol arka çizim](../../native-assets/module-atlases/lock-cannon-rear-left.png) · [Birleştirilmiş atlas](../../native-assets/module-atlases/lock-cannon.png) · [Yön kayıtları](../../client/assets/ui/module-candidates-v1/lock_cannon-directions.json)
+
+> Make a 4×4 alpha sprite TURNAROUND of EXISTING Lock Cannon from image 1, for the GRIDSHARD game board. This is an image-guided edit/continuation. Image 1 is the approved identity and must match: make it look as if we photographed exactly THAT model sixteen times on a turntable. Image 2 is only a style/readability benchmark for broad, clean painted bevels, not color or design reference. Preserve the original proportions, medium-height construct, oversized bronze ring completely visible on the front and side, large deeply recessed orange circular lens, precisely three chunky triangular silver jaws, short rugged graphite housing, angled silver side support, and the low dark-crimson stabilizer feet. Only the existing feet may be crimson. The dark graphite and silver body remains dominant. Keep the strong copper metallic highlight, substantial dark contours and saturated warm light. Retain the original heavy proportions and do not make a new tiny square red cannon, red shell, cartoon helmet, longer gun, or multiple barrels. In the rear views show the same housing with discrete dark fins, silver ribs and one or two restrained amber slits. The front and rear must be recognizable as the same device. Work at about the reference's slightly elevated game camera and keep that camera identical. Render in tactile clean hard-surface painted game art like the supplied original, with its original lighting and palette.
+>
+> 16 fully separate complete versions of the exact original machine, 4 rows × 4 columns, equal square grid cells, transparent alpha, 12% clear space on all edges. Lower-middle center for each, same screen scale and fixed foot baseline. Fixed orthographic camera. Rotate about the vertical ground axis by exactly 22.5° each frame, row-major. Row 1: east right side, 22.5° right/front, 45° right/front, 67.5° near front. Row 2: straight front, 112.5° near front-left, 135° left-front (this is closest to reference silhouette), 157.5° left-front. Row 3: west left side, 202.5° left-back, 225° left-back, 247.5° near rear. Row 4: true back, 292.5° near back-right, 315° back-right, 337.5° back-right. Genuine transparent background and all tiles separated. No labels, letters, grid, border, scene, shadow outside the object, drop shadow, text or UI.
+>
+> Create a matching correction strip of three adjacent transparent game sprites from Image 1, the existing GRIDSHARD Lock Cannon sheet. Keep the EXACT graphite armor, long bronze ring, red stabilizing foot, silver side rails, three front jaws and bright amber orange geometry, original camera and SHADING; preserve original identity. This is the rear-left missing side. Use the rear view in Image 1 as a model, rotate the same turret so the hidden front disk and bronze collar are ALL on the LEFT side of the image, with the dark rear exhaust grille and amber rear vent visible toward the RIGHT side of the image, in ALL THREE cells. These are NOT rear-right views. Do not show the orange front lens directly from these rear-quarter angles.
+> Exactly three full sprites in one horizontal row on a transparent wide canvas, equal-width tiles, centered with 12% transparent safety gutters, no overlap, no text. First tile: closest to left profile, about 22.5° from left side toward rear (front/bronze remains on left; rear grille at right edge). Second: left rear 45° (front/bronze remains on left, rear grille at right now broader). Third: 67.5° from left side toward straight rear (front rim barely peeking at far left; rear grille nearly center-slight-right). One consistent orthographic elevated game camera, same upright pedestal, same size across all three cells, top-left light. No scenery, block divider, camera tilt, extra item, shadow outside sprite, or red repaint.
+
+</details>
 
 | Pencere veya kaynak | Koşul | Ödül |
 | --- | --- | --- |
@@ -109,7 +137,7 @@ Bakır Şafak 2.11.0’dan itibaren menü listesine katılır. Parça çalarken 
 | 27 Eylül–4 Ekim · Ayna Devre | İlk galibiyet, bir rol seçimi | Seçilen rolde açık bir modüle 15 OPE |
 | 4–11 Ekim · Sekiz Hamle | İlk zafer / en fazla 6 yerleştirmeyle ilk zafer | 55 Kredi + 4 Akı / ayrıca 30 Kredi + 8 OPE. S9’a ait yeni dönem hakkı |
 | Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de açık bir modüle 15 OPE. 40’ta **Nişan Halkası** oyuncu çifti |
-| S9 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Kızıl Mercek**, haftalık birinciye **Tek İsabet** oyuncu çifti |
+| S9 kapanışı / son haftalık turnuva / takım turnuvası | İlgili birincilik | Sezon birincisine **Kızıl Mercek**, haftalık birinciye **Tek İsabet** oyuncu çifti ve şampiyon takıma **Kilit İttifakı** seti |
 
 **Ödül tasarımı.** Nişan Halkası üstte açık olan üç işaret çizgisi kullanır. Kızıl Mercek’in cam dokusu koyu kenarlarda görünür. Tek İsabet küçük bir mekanik vurucu ve tek ışık noktasıyla okunur. Hazır deste Arena eşiğinden önce deneme erişimi verir. Kalıcı kartın ücretsiz edinimi Devre Yolu’nda görünür.
 
@@ -119,9 +147,9 @@ Bakır Şafak 2.11.0’dan itibaren menü listesine katılır. Parça çalarken 
 | ---: | ---: | --- | --- |
 | 155 | 4 | 27 hasar / 2,1 sn | S9 açıldıktan sonra Arena 6, 1.700 zirve kupa |
 
-**İmza ve karşı oyun.** Yerleşimden veya son kilit denemesinin bitişinden 6 saniye sonra ilk uygun normal atış, mevcut hedefe **1,2 sn nişan** başlatır. Bu süre boyunca namlu turuncu halka ve üç kısalan çizgi gösterir. Hedef geçerliyse normal atış yerine **76 ham hasarlı tek** atış yapılır. Kaynak EMP’ye girerse ya da hedef ölür veya Faz’a geçerse kilit iptal olur, yeni 6 saniyelik dolum başlar. Hedef değiştiğinde kilit taşınmaz. Dolmuş Akım veya destek bonusu hazırlığı kısaltmaz. Kalkan ve zırh mevcut isabet sırasıyla işlenir. Oyuncu görünen pencereye EMP, Faz veya kalkanla yanıt verebilir.
+**İmza ve karşı oyun.** Yerleşimden veya son kilit denemesinin bitişinden 6 saniye sonra ilk uygun normal atış, mevcut hedefe **1,2 sn nişan** başlatır. Bu süre boyunca devrenin altındaki üç çizgi kısalır ve hedef hücrede kesik çerçeve görünür. Hedef geçerliyse normal atış yerine **76 ham hasarlı tek** atış yapılır. Kaynak EMP’ye girerse ya da hedef ölür veya Faz’a geçerse kilit iptal olur, yeni 6 saniyelik dolum başlar. Hedef değiştiğinde kilit taşınmaz. Dolmuş Akım veya destek bonusu hazırlığı kısaltmaz. Kalkan ve zırh mevcut isabet sırasıyla işlenir. Oyuncu görünen pencereye EMP, Faz veya kalkanla yanıt verebilir.
 
-**Görsel ve ses.** Üç çeneli çelik namlu, açıkta bronz bir bilezik ve kırmızı denge ayağı. Nişanda kısa üç mekanik tık, atışta tek yalın metal darbesi. İptalde sönen halka ve kısa klik, atış darbesinden ayrılır. İmza yeteneği hazırlık kararıyla ilgilenir. İlk denge provasında biri hazırlığı 0,1 sn kısaltan, diğeri taban CAN’ı artıran iki dal karşılaştırılır. Hasar tavanı ve karşı oyun penceresi bu provanın kabul ölçütüdür.
+**Görsel ve ses.** Üç çeneli çelik namlu, açıkta bronz bir bilezik ve kırmızı denge ayağı. Nişanda kısa üç mekanik tık, atışta tek yalın metal darbesi duyulur. İptalde nişan göstergesi kapanır ve kısa bir klik duyulur. İmza yeteneğinde Hızlı Nişan süreyi 1,1 saniyeye indirir veya Takviyeli Gövde taban CAN’ı 167’ye çıkarır. İki dalın Kilit Atışı ham hasarı 76’dır.
 
 ## 2.13.0 · S10 · Darbe Payandası
 
@@ -153,7 +181,7 @@ Bakır Şafak 2.11.0’dan itibaren menü listesine katılır. Parça çalarken 
 | 22–29 Kasım · Akım Fırtınası | Günün ilk galibiyeti, en fazla yedi seçim | 45 Kredi **veya** 5 Akı |
 | 29 Kasım–6 Aralık · Kapı Savunması | Pencerede birer kez 10 imha / 60 sn / 90 sn | Sırasıyla 60 Kredi + 6 Akı / 45 Kredi + 4 Akı / 75 Kredi + 6 Akı |
 | 29 Kasım–6 Aralık · Günün Koşusu | Günlük ilk üç, mevcut eşitlik kuralıyla | Sırasıyla 150 / 100 / 75 Kredi. Birinciye ayrıca Kapı Nöbetçisi rozeti |
-| 6–13 Aralık · Kırılma Noktası | İlk tam temizleme ve iki farklı rotada zafer | İlk temizlemede açık bir modüle 10 OPE. İki rota tamamlanınca bir kez **İki Hat** profil rozeti |
+| 6–13 Aralık · Kırılma Noktası | Süre kademeleri ve iki farklı rotada zafer | Galibiyet, 75 sn ve 55 sn kademeleri sürer. İki rota tamamlanınca bir kez **İki Hat** profil rozeti |
 | 13–20 Aralık · Sinyal Hattı | İlk 3/3 tamamlama / ilk 75 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE. S11’e ait yeni dönem hakkı |
 | Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 12 Akı. 40’ta **Rezonans Halkası** oyuncu çifti |
 | S11 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Titreşim Tacı**, haftalık birinciye **Son Vuruş** oyuncu çifti |

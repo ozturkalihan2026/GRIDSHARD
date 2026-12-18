@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="240" viewBox="0 0 640 240" preserveAspectRatio="none">
+  <defs><linearGradient id="workshop" x2="0" y2="1"><stop stop-color="#3a3a44"/><stop offset=".55" stop-color="#202b3b"/><stop offset="1" stop-color="#141d2b"/></linearGradient><linearGradient id="brass" x2="0.7" y2="1"><stop stop-color="#eaca8e"/><stop offset="1" stop-color="#715239"/></linearGradient></defs>
+  <rect width="640" height="240" fill="url(#workshop)"/>
+  <path d="M0 27H136L172 53V182L137 212H0Z M640 28H534L501 63V175L534 212H640Z" fill="#464552" stroke="#202334" stroke-width="5"/>
+  <path d="M0 43H128L155 62V174L129 194H0 M640 45H541L516 69V167L540 195H640" fill="none" stroke="#b59c79" stroke-opacity=".52" stroke-width="3"/>
+  <path d="M640 91H594L575 102H528L513 120 528 138H575L594 149H640Z" fill="url(#brass)" stroke="#35303a" stroke-width="5"/>
+  <path d="M534 112H576L594 103H633 M597 135H636" fill="none" stroke="#efd199" stroke-opacity=".7" stroke-width="4"/>
+  <circle cx="532" cy="120" r="7" fill="#ffe4a3" stroke="#865e41" stroke-width="2"/>
+  <path d="M176 25H475 M181 214H463" stroke="#96857a" stroke-width="3" stroke-opacity=".3"/>
+</svg>

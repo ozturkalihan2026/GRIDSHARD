@@ -18,11 +18,13 @@
   })();
 
   const CORE_BASE_HP = 450;
+  const canonModules = Array.isArray(globalThis.GRIDSHARD_CANON_MODULES) ? globalThis.GRIDSHARD_CANON_MODULES : [];
+  const lockTrialModule = {id:"lock_cannon", name_tr:"Kilit Topu", max_hp:155, category:"saldırı",
+    current_cost:4, rarity:"legendary", event_only:true};
   const moduleDefinitions = [
     { id: "core", name_tr: "Çekirdek", max_hp: CORE_BASE_HP, category: "çekirdek", current_cost: 0 },
-    ...(Array.isArray(globalThis.GRIDSHARD_CANON_MODULES)
-      ? globalThis.GRIDSHARD_CANON_MODULES
-      : []),
+    ...canonModules,
+    ...(canonModules.some(module => module.id === lockTrialModule.id) ? [] : [lockTrialModule]),
   ].map(item => ({
     instanceId: item.id.replaceAll("_", "-") + "-1", definitionId: item.id,
     nameTr: item.name_tr, hp: item.max_hp, maxHp: item.max_hp,
@@ -31,6 +33,7 @@
     strategicRole: item.name_tr, rarity: item.rarity,
     unlockTrophies: Math.max(0, Number(item.unlock_trophies ?? 0)),
     sourceRelease: item.source_release,
+    eventOnly: item.event_only === true,
     status: item.id === "core" ? "active" : "reserve",
     position: item.id === "core" ? {x: 2, y: 1} : null,
     isDeckTemplate: item.id !== "core",
@@ -74,7 +77,7 @@
     );
   }
   const selectablePoolModules = moduleDefinitions.filter(
-    (module) => module.instanceId !== "core-1"
+    (module) => module.instanceId !== "core-1" && !module.eventOnly
   );
   const moduleCatalogById =
     new Map();
@@ -196,9 +199,12 @@
         && localServerAuthoritative
         && localServerSessionId
       ) {
-        sendLocalServerCommand(
-          command
-        );
+        sendLocalServerCommand(command).then(sent => {
+          if (!sent && client.cancelPendingPlacement(command.payload?.placement_id)) {
+            renderCredits();
+            renderShelf();
+          }
+        });
         delivery = { ok:true };
       } else {
         logClientMessage(
@@ -849,6 +855,25 @@
   });
 
   let gridshardAudioDirector = null;
+  const nowPlayingCard = document.getElementById("menu-now-playing");
+  const nowPlayingLabel = document.getElementById("menu-now-playing-label");
+  const nowPlayingTitle = document.getElementById("menu-now-playing-title");
+  let nowPlayingTimeout;
+
+  function hideNowPlaying() {
+    clearTimeout(nowPlayingTimeout);
+    nowPlayingCard.removeAttribute("data-visible");
+    nowPlayingLabel.textContent = "";
+    nowPlayingTitle.textContent = "";
+  }
+
+  function showNowPlaying(title) {
+    clearTimeout(nowPlayingTimeout);
+    nowPlayingLabel.textContent = localizedUiText("Şimdi çalıyor");
+    nowPlayingTitle.textContent = localizedUiText(title);
+    nowPlayingCard.setAttribute("data-visible", "true");
+    nowPlayingTimeout = setTimeout(hideNowPlaying, 4000);
+  }
   let tutorialController = null;
   let criticalCoreAudioRequested = false;
   // Savaş müziği evresi yalnız ileri gider: giriş → savaş → baskı.
@@ -861,6 +886,7 @@
       ? new GridshardAudioStateOwner({
           applyState:(state) => {
             document.body.dataset.audioState = state;
+            if (state !== "menu" && state !== "pool") hideNowPlaying();
             return gridshardAudioDirector
               ?.setState(state);
           },
@@ -1897,6 +1923,9 @@
   });
   // Değer anahtarı → simge ve renk tonu.
   const STAT_ICONS = Object.freeze({
+    lock_aim_ms:["target", "gold"],
+    lock_charge_ms:["cycle", "blue"],
+    lock_damage:["damage", "red"],
     threshold_shield_hp: ["guard", "gold"],
     healing_received_multiplier:["hp", "green"],
 "windup_ms":["cycle", "blue"],"kept_reduction":["damage", "red"],"every_hits":["target", "gold"],"charged_damage":["damage", "red"],"shots":["damage", "red"],"spacing_ms":["cycle", "blue"],"block_ratio":["guard", "blue"],"reduction":["guard", "blue"],"reflect_ratio":["guard", "cyan"],"guard_ratio":["guard", "blue"],"phase_ms":["cycle", "violet"],"shield_hp":["guard", "blue"],"core_shield_hp":["core", "gold"],"duration_ms":["cycle", "blue"],"heal":["hp", "green"],"shot_bonus":["damage", "green"],"interval_penalty":["cycle", "violet"],"next_interval_reduction":["cycle", "green"],"secondary_1":["damage", "red"],"secondary_2":["damage", "red"],"recovery_ms":["guard", "blue"],
@@ -7119,7 +7148,7 @@
       const preview = (id === "current-storm" && currentStormPreview)
         || (id === "mirror-circuit" && mirrorCircuitPreview);
       const active = preview || entry?.active;
-      if (["breakpoint", "eight-deployments"].includes(id)) tile.hidden = !(active || entry?.starts_at || entry?.details_available);
+      if (["breakpoint", "eight-deployments", "lock-trial"].includes(id)) tile.hidden = !(active || entry?.starts_at || entry?.details_available);
       tile.dataset.activityState = active ? "active" : "closed";
       const status = tile.querySelector(".activity-schedule > span");
       status.textContent = localizedUiText(preview || entry?.test ? "Testte açık"
@@ -7463,10 +7492,19 @@
   const breakpointArtilleryRoute = document.getElementById("breakpoint-artillery-route");
   const breakpointTitle = document.getElementById("breakpoint-objective");
   const breakpointProgress = document.getElementById("breakpoint-progress");
+  const breakpointTime = document.getElementById("breakpoint-time");
   const breakpointInstruction = document.getElementById("breakpoint-instruction");
   const breakpointResult = document.getElementById("breakpoint-result");
   const breakpointResultRoute = document.getElementById("breakpoint-result-route");
+  const breakpointResultTime = document.getElementById("breakpoint-result-time");
+  const breakpointTierLabels = {clear:"Galibiyet", quick:"Gümüş", expert:"Altın"};
   let breakpointTargets = new Map();
+
+  function formatBreakpointTime(milliseconds, wholeSeconds = false) {
+    const lang = document.documentElement.lang;
+    const seconds = wholeSeconds ? Math.ceil(milliseconds / 1000) : milliseconds / 1000;
+    return `${seconds.toLocaleString(lang || "tr", {maximumFractionDigits:3})} ${lang.startsWith("en") ? "s" : "sn"}`;
+  }
 
   function breakpointChoicePending() {
     return activePlayMode === "local" && localServerState.snapshot?.breakpoint?.phase === "preparing";
@@ -7477,16 +7515,32 @@
     const revision = navigationRevision;
     const status = document.getElementById("breakpoint-entry-status");
     const reward = document.getElementById("breakpoint-entry-reward");
+    const rule = document.getElementById("breakpoint-reward-rule");
     const event = await requestJsonWithDeadline(`/local-ai/breakpoint/?player_id=${encodeURIComponent(playerId)}`,
       {cache:"no-store"}, 8000).catch(() => null);
     if (!event || revision !== navigationRevision || playerId !== participantPlayerId) return;
     breakpointStart.disabled = !event.available;
     breakpointStart.textContent = localizedUiText(event.can_resume ? "Savaşa Dön" : "Savaşa Gir");
+    const tiers = event.reward_tiers || [];
     status.textContent = localizedUiText(event.preview ? "Ödülsüz test savaşı."
       : !event.available ? "Etkinliğe şu anda erişilemiyor."
+      : tiers.length ? "Süre ödülleri"
       : event.rewarded ? "İlk galibiyet ödülü alındı." : "İlk galibiyet ödülü");
+    rule.hidden = !tiers.length;
+    reward.setAttribute("aria-label", localizedUiText("Süre ödülleri"));
     reward.replaceChildren();
-    if (event.reward && !event.rewarded) reward.append(createEventRewardVisuals(event.reward));
+    for (const tier of tiers) {
+      const row = document.createElement("div");
+      row.setAttribute("role", "listitem");
+      row.dataset.tier = tier.key;
+      const label = document.createElement("strong");
+      const name = localizedUiText(breakpointTierLabels[tier.key]);
+      label.textContent = tier.max_time_ms === null ? name : `${name} · ≤ ${formatBreakpointTime(tier.max_time_ms)}`;
+      row.append(label, createEventRewardVisuals(tier.contents));
+      if (tier.claimed) row.append(localizedUiText("Ödül alındı"));
+      reward.append(row);
+    }
+    if (!tiers.length && event.reward && !event.rewarded) reward.append(createEventRewardVisuals(event.reward));
     breakpointStart.closest(".activity-controls").hidden = false;
   }
 
@@ -7542,6 +7596,8 @@
     setHudText(breakpointInstruction, localizedUiText(instruction));
     breakpointProgress.hidden = !progress;
     setHudText(breakpointProgress, progress);
+    breakpointTime.hidden = !Number.isFinite(snapshot.elapsed_ms);
+    if (!breakpointTime.hidden) setHudText(breakpointTime, formatBreakpointTime(snapshot.elapsed_ms, true));
   }
 
   async function chooseBreakpointRoute(kind) {
@@ -7568,6 +7624,23 @@
     return activePlayMode === "local" ? localServerState.snapshot?.eight_deployments : null;
   }
 
+  function renderEventDeck(list, ids) {
+    list.replaceChildren();
+    for (const id of ids) {
+      const module = moduleDefinitions.find(item => item.definitionId === id);
+      if (!module) continue;
+      const row = document.createElement("li");
+      const icon = document.createElement("span");
+      icon.className = "module-icon";
+      icon.setAttribute("aria-hidden", "true");
+      mountModuleEmblem(icon, module);
+      const label = document.createElement("span");
+      fillBattleCardName(label, module);
+      row.append(icon, label);
+      list.append(row);
+    }
+  }
+
   async function refreshEightDeployments() {
     const owner = participantPlayerId;
     const revision = navigationRevision;
@@ -7575,26 +7648,10 @@
     const event = await requestJsonWithDeadline(`/local-ai/eight-deployments/?player_id=${encodeURIComponent(owner)}`,
       {cache:"no-store"}, 8000).catch(() => null);
     if (!event || revision !== navigationRevision || owner !== participantPlayerId) return;
-    const renderModules = (list, ids) => {
-      list.replaceChildren();
-      for (const id of ids) {
-        const module = moduleDefinitions.find(item => item.definitionId === id);
-        if (!module) continue;
-        const row = document.createElement("li");
-        const icon = document.createElement("span");
-        icon.className = "module-icon";
-        icon.setAttribute("aria-hidden", "true");
-        mountModuleEmblem(icon, module);
-        const label = document.createElement("span");
-        fillBattleCardName(label, module);
-        row.append(icon, label);
-        list.append(row);
-      }
-    };
-    renderModules(document.getElementById("eight-deployments-deck"), event.deck);
+    renderEventDeck(document.getElementById("eight-deployments-deck"), event.deck);
     const defense = document.getElementById("eight-deployments-defense");
     defense.hidden = !event.defenders.length;
-    renderModules(defense.querySelector("ul"), event.defenders);
+    renderEventDeck(defense.querySelector("ul"), event.defenders);
     const rewards = document.getElementById("eight-deployments-rewards");
     rewards.replaceChildren();
     for (const reward of event.rewards) {
@@ -7613,6 +7670,38 @@
   eightStart.addEventListener("click", () => {
     openAppScreen("play");
     void startLocalPlayableMatch({eightDeployments:true});
+  });
+
+  const lockTrialStart = document.getElementById("lock-trial-start");
+  const lockTrialHud = document.getElementById("lock-trial-hud");
+  const lockTrialCount = document.getElementById("lock-trial-count");
+  const lockTrialAim = document.getElementById("lock-trial-aim");
+  const lockAimLabel = document.getElementById("lock-aim-label");
+  const lockTrialResult = document.getElementById("lock-trial-result");
+
+  async function refreshLockTrial() {
+    const owner = participantPlayerId;
+    const revision = navigationRevision;
+    lockTrialStart.disabled = true;
+    const event = await requestJsonWithDeadline(`/local-ai/lock-trial/?player_id=${encodeURIComponent(owner)}`,
+      {cache:"no-store"}, 8000).catch(() => null);
+    if (!event || revision !== navigationRevision || owner !== participantPlayerId) return;
+    if (event.available) {
+      GridshardModuleDeviceArt.prepareBattleArt(event.deck, "core_resonance",
+        () => appRouter.currentScreen === "activity-lock-trial" && !document.hidden);
+    }
+    renderEventDeck(document.getElementById("lock-trial-deck"), event.deck);
+    const reward = document.getElementById("lock-trial-reward");
+    reward.replaceChildren(createEventRewardVisuals(event.reward.contents));
+    if (event.reward.claimed) reward.append(localizedUiText("Ödül alındı"));
+    lockTrialStart.textContent = localizedUiText(event.can_resume ? "Savaşa Dön" : "Savaşa Gir");
+    lockTrialStart.disabled = !event.available;
+    lockTrialStart.closest(".activity-controls").hidden = false;
+  }
+
+  lockTrialStart.addEventListener("click", () => {
+    openAppScreen("play");
+    void startLocalPlayableMatch({lockTrial:true});
   });
 
   function renderEightDeploymentsHud() {
@@ -7816,6 +7905,7 @@
   const activityPageLoaders = {
     "activity-breakpoint": refreshBreakpoint,
     "activity-eight-deployments": refreshEightDeployments,
+    "activity-lock-trial": refreshLockTrial,
     "activity-mirror-circuit": () => mirrorCircuitView?.refresh(),
     "activity-current-storm": refreshCurrentStorm,
     "activity-random-deck": () => activityView?.refresh(),
@@ -10185,6 +10275,7 @@
     if (gateResult) gateResult.hidden = true;
     breakpointResult.hidden = true;
     eightResult.hidden = true;
+    lockTrialResult.hidden = true;
     for (const panel of [mirrorCircuitResult, currentStormResult, fixedEventResult]) {
       if (!panel) continue;
       panel.hidden = true;
@@ -10502,7 +10593,8 @@
         if(projection.plane)motionPlaneCache.set(rig,projection);
       }
       const plane=projection?.plane;
-      return icon ? GridshardModuleDeviceArt.pose(icon, {...pose,plane}) : true;
+      if (!icon) return true;
+      return GridshardModuleDeviceArt.pose(icon, {...pose,plane});
     },
   });
   // v15 canvas effects for the first ten modules; ticked by the battle loop.
@@ -10555,9 +10647,12 @@
     setTimer:(run, delay) => window.setTimeout(run, delay),
     clearTimer:(id) => window.clearTimeout(id),
     canAnimate:() => !document.hidden && document.body.dataset.appScreen === "play",
-    rememberEvents:rememberServerDestructions,
+    rememberEvents:events => {
+      client.acknowledgePlacements(events, participantPlayerId);
+      return rememberServerDestructions(events);
+    },
     // Sahnede karşılığı olmayan olaylar (bkz. processLocalServerEvents).
-    ignoredTypes:["module_cooldown_started"],
+    ignoredTypes:["command_received", "module_cooldown_started"],
     present:(payload) => syncOnlineServerBattle({
       type:"presentation", payload,
     }),
@@ -10622,6 +10717,7 @@
   }
 
   const WEAPON_PRESENTATION = Object.freeze({
+    lock_cannon:{cue:"lock_cannon_normal",impactCue:"kinetic_hit",fx:"pulse",travelMs:330},
     ...(globalThis.GridshardModulePresentation?.recoil_cannon?{recoil_cannon:{
       cue:'module_recoil_cannon',impactCue:'recoil_cannon_hit',fx:'pulse',travelMs:360,
     }}:{}),
@@ -10771,8 +10867,8 @@
   // bildirdiği ve kurulumda gönderilen eğitim destesidir.
   function battleDeckInstanceIds() {
     const local = activePlayMode === "local" ? localServerState.snapshot : null;
-    if (["random_deck_event", "pve_expedition", "gate_defense", "mirror_circuit", "breakpoint", "eight_deployments"].includes(local?.match_type)) {
-      return definitionIdsToInstanceIds(local.players?.[participantPlayerId]?.battle_pool_ids);
+    if (["random_deck_event", "pve_expedition", "gate_defense", "mirror_circuit", "breakpoint", "eight_deployments", "lock_trial"].includes(local?.match_type)) {
+      return definitionIdsToInstanceIds(local.players?.[participantPlayerId]?.battle_pool_ids, local.match_type === "lock_trial");
     }
     const tutorialDeck = activePlayMode === "online" ? onlinePlay.tutorialDeckIds : null;
     const instanceIds = tutorialDeck ? definitionIdsToInstanceIds(tutorialDeck) : [];
@@ -11081,9 +11177,9 @@
 
   function renderCorePowerControl() {
     if (!corePowerButtonEl) return;
-    const eight = Boolean(localEightDeployments());
-    const charge=eight ? 0 : Math.max(0,Math.min(100,Math.round(corePowerCharge)));
-    const ready=!eight && corePowerReady;
+    const powerDisabled = Boolean(localEightDeployments() || localServerState.snapshot?.lock_trial);
+    const charge=powerDisabled ? 0 : Math.max(0,Math.min(100,Math.round(corePowerCharge)));
+    const ready=!powerDisabled && corePowerReady;
     const selectedCore = metaProgressionState?.cores?.selected_core_type || "core_resonance";
     // Her sunucu mesajında çağrılır; görünüm değişmediyse DOM'a dokunma.
     const signature = [
@@ -11093,7 +11189,7 @@
       localBattleFinished,
       battleCountdown.active,
       breakpointChoicePending(),
-      eight,
+      powerDisabled,
       battleTransportReady(),
       selectedCore,
       document.documentElement?.lang || "tr",
@@ -11113,7 +11209,7 @@
       coreCard.style.setProperty("--core-charge", `${charge}%`);
       coreCard.classList.toggle("core-power-ready", ready);
       coreCard.classList.add("core-charge-card");
-      coreCard.setAttribute("aria-label", eight ? localizedUiText("Çekirdek gücü kapalıdır.") : `Çekirdek gücü · ${ready ? "Hazır" : "%" + charge}`);
+      coreCard.setAttribute("aria-label", powerDisabled ? localizedUiText("Çekirdek gücü kapalıdır.") : `Çekirdek gücü · ${ready ? "Hazır" : "%" + charge}`);
       // v15: keep the upright core painting; rebuild only when the core type changes.
       const coreIcon=coreCard.querySelector(".module-icon");
       const standing=coreIcon?.querySelector('.module-device-rig[data-core="true"]')?.dataset.device === selectedCore;
@@ -11125,9 +11221,9 @@
       || !ready || !battleTransportReady();
     corePowerButtonEl.setAttribute("aria-pressed",String(corePowerTargeting));
     corePowerButtonEl.dataset.halfPhase="false";
-    corePowerButtonEl.title=eight ? localizedUiText("Çekirdek gücü kapalıdır.")
+    corePowerButtonEl.title=powerDisabled ? localizedUiText("Çekirdek gücü kapalıdır.")
       : ready ? "Çekirdek gücü hazır · hedefler otomatik seçilir" : `Çekirdek gücü doluyor · %${charge}`;
-    if(corePowerChargeEl)corePowerChargeEl.textContent=eight ? localizedUiText("Kapalı") : ready ? "HAZIR" : `%${charge}`;
+    if(corePowerChargeEl)corePowerChargeEl.textContent=powerDisabled ? localizedUiText("Kapalı") : ready ? "HAZIR" : `%${charge}`;
     renderBattleEmojiControl();
   }
 
@@ -11632,7 +11728,7 @@
   let battleStartedAt = performance.now();
   gridshardAudioDirector =
     typeof GridshardAudioDirector === "function"
-      ? new GridshardAudioDirector({ followupSeasonMusic:false })
+      ? new GridshardAudioDirector({followupSeasonMusic:false, onMenuTrackChange:showNowPlaying})
       : null;
   gridshardAudioDirector?.bindUserGestureUnlock?.(document);
   gridshardAudioDirector?.bindAppLifecycle?.(document, globalThis, nativeAppPlugin);
@@ -13034,6 +13130,50 @@
     );
   }
 
+  let lockTargetCells = new Set();
+
+  function renderLockHud(snapshot) {
+    const run = snapshot?.lock_trial;
+    const running = snapshot?.status === "running" && appRouter.currentScreen === "play";
+    if (!running && lockTrialHud.hidden && !lockTargetCells.size) return;
+    const nextTargetCells = new Set();
+    let nextAim = null;
+    let aimIsEnemy = false;
+    if (running) {
+      for (const [playerId, player] of Object.entries(snapshot.players || {})) {
+        for (const module of player.modules || []) {
+          const aim = module.lock_aim;
+          if (!aim || aim.ready_at_ms < snapshot.elapsed_ms) continue;
+          if (!nextAim || aim.ready_at_ms < nextAim.ready_at_ms) {
+            nextAim = aim;
+            aimIsEnemy = playerId !== participantPlayerId;
+          }
+          const targetId = snapshotModuleDomId(snapshot, aim.target_player_id, aim.target_module_id);
+          const cell = moduleAnchorCells.get(targetId);
+          if (cell) {
+            cell.classList.add("lock-aim-target");
+            nextTargetCells.add(cell);
+          }
+        }
+      }
+    }
+    const showTrial = Boolean(running && run);
+    lockTrialHud.hidden = !showTrial && !nextAim;
+    lockTrialCount.hidden = !showTrial;
+    if (showTrial) {
+      setHudText(lockTrialCount, localizedUiText(run.lock_hit ? "Kilit isabeti · 1/1" : "Kilit isabeti · 0/1"));
+    }
+    setHudData(lockTrialHud, "complete", String(showTrial && Boolean(run.lock_hit)));
+    lockTrialAim.hidden = !nextAim;
+    if (nextAim) {
+      setHudText(lockAimLabel, localizedUiText(aimIsEnemy ? "Rakip nişanı" : "Nişan"));
+      const remaining = (nextAim.ready_at_ms - snapshot.elapsed_ms) / nextAim.windup_ms;
+      lockTrialAim.style.setProperty("--lock-remaining", String(Math.max(0, Math.min(1, remaining))));
+    }
+    for (const cell of lockTargetCells) if (!nextTargetCells.has(cell)) cell.classList.remove("lock-aim-target");
+    lockTargetCells = nextTargetCells;
+  }
+
   // İmza olayını sahnede gösterir. Yalnız imzaya ait olaylar için true döner;
   // saldırı ve katkı olayları ayrıca kendi işleyicilerinden de geçer.
 
@@ -13057,6 +13197,15 @@
     requestBattleMotionFrame();
     for (const event of events || []) {
       const data=event.data || {};
+
+      if (event?.type === "lock_cannon_aim_started" || event?.type === "lock_cannon_aim_cancelled") {
+        if (snapshot.status === "running" && snapshot.elapsed_ms - event.at_ms <= 500) {
+          const sourceId = snapshotModuleDomId(snapshot, data.player_id, data.module_id);
+          triggerGridshardCue(event.type === "lock_cannon_aim_started" ? "lock_cannon_aim" : "lock_cannon_cancel",
+            {pan:battleCuePan(sourceId)});
+        }
+        continue;
+      }
 
       if (event?.type === "current_storm_pulse" && snapshot.status === "running") {
         showCurrentStormPulse(snapshot, data.grants || {});
@@ -13400,9 +13549,7 @@
       );
 
       triggerGridshardCue(
-        weaponCue(
-          sourceModule?.definition_id
-        ),
+        data.signature === "lock_shot" ? "lock_cannon_release" : weaponCue(sourceModule?.definition_id),
         {pan:battleCuePan(sourceId)}
       );
       scheduleAttackImpactCue({
@@ -13608,7 +13755,7 @@
         circuitCredits:Number(ownPlayer.circuit_credits || 0),
       });
       applyOwnBattleModules(ownPlayer, snapshot);
-      client.clearPendingPlacements();
+      if (snapshot.status === "finished") client.clearPendingPlacements();
     }
 
     processSnapshotDestructionFx(snapshot, suppressEffects);
@@ -13645,6 +13792,7 @@
     const events = localServerState.applyEventsPage({
       events:envelope?.events || [], cursor:envelope?.event_cursor,
     });
+    client.acknowledgePlacements(events, participantPlayerId);
     localServerEventCursor = localServerState.eventCursor;
     const snapshot = localServerState.snapshot;
     gridshardAudioDirector?.setExpeditionBattle?.(snapshot.match_type === "pve_expedition" ? snapshot.session_id : null);
@@ -13654,6 +13802,8 @@
     const presentedEvents = suppressEffects ? events.filter(GridshardBattlePresentationQueue.isNotice) : events;
     if (!changed && !destructionsChanged) {
       processLocalServerEvents(presentedEvents, snapshot);
+      renderCredits();
+      renderShelf();
       return false;
     }
 
@@ -13714,6 +13864,7 @@
       activeMatchModeEl.textContent = localizedUiText("Kırılma Noktası");
     }
     if (snapshot.eight_deployments && activeMatchModeEl) activeMatchModeEl.textContent = localizedUiText("Sekiz Hamle");
+    if (snapshot.lock_trial && activeMatchModeEl) activeMatchModeEl.textContent = localizedUiText("Kilit Denemesi");
     if (snapshot.gate_defense && activeMatchModeEl) {
       activeMatchModeEl.textContent = localizedUiText(snapshot.gate_defense.daily_day ? "Günün Koşusu" : "Kapı Savunması");
     }
@@ -13733,7 +13884,7 @@
         ),
     });
     applyOwnBattleModules(player, snapshot);
-    client.clearPendingPlacements();
+    if (snapshot.status === "finished") client.clearPendingPlacements();
 
     applyEnemyServerSnapshot(
       snapshot
@@ -13745,7 +13896,7 @@
       snapshot.status
       === "finished"
       && !localBattleFinished
-      && !(["random_deck_event", "pve_expedition", "current_storm", "mirror_circuit", "breakpoint", "eight_deployments"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
+      && !(["random_deck_event", "pve_expedition", "current_storm", "mirror_circuit", "breakpoint", "eight_deployments", "lock_trial"].includes(snapshot.match_type) && snapshot.result_delivery_pending)
     ) {
       localServerFinalResult = {
         ...snapshot,
@@ -13795,7 +13946,7 @@
     }
   }
 
-  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false, eightDeployments=false} = {}) {
+  async function connectLocalServerBattle({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false, eightDeployments=false, lockTrial=false} = {}) {
     stopLocalServerPolling();
     const generation = localServerRequests.generation;
     try {
@@ -13821,6 +13972,7 @@
             ...(mirrorCircuit ? {mirror_circuit:true} : {}),
             ...(breakpoint ? {breakpoint:true} : {}),
             ...(eightDeployments ? {eight_deployments:true} : {}),
+            ...(lockTrial ? {lock_trial:true} : {}),
             ...(expedition ? {expedition} : {}),
             initial_modules:
               buildInitialOnlineSetup().map((module) => ({
@@ -13839,7 +13991,7 @@
       }
       if (!payload?.session_id) return false;
       if (!localServerRequests.isCurrent(generation)) {
-        if (!expedition && !gateDefense && !breakpoint && !eightDeployments) void closeLocalServerSession(payload.session_id);
+        if (!expedition && !gateDefense && !breakpoint && !eightDeployments && !lockTrial) void closeLocalServerSession(payload.session_id);
         return false;
       }
 
@@ -14037,6 +14189,7 @@
   }
 
   function resetClientModulesForBattleStart() {
+    client.clearPendingPlacements();
     for (const [instanceId, module] of client.modules) {
       if (
         !module.isDeckTemplate
@@ -14077,7 +14230,7 @@
   }
 
   function resetLocalBattleState() {
-    if (localServerSessionId && !["pve_expedition", "breakpoint", "eight_deployments"].includes(localServerState.snapshot?.match_type)) {
+    if (localServerSessionId && !["pve_expedition", "breakpoint", "eight_deployments", "lock_trial"].includes(localServerState.snapshot?.match_type)) {
       void closeLocalServerSession(localServerSessionId);
     }
     resetBattleVisualSurface();
@@ -14122,7 +14275,6 @@
     client.applyServerEconomyState({
       circuitCredits:7,
     });
-    client.clearPendingPlacements();
     client.updateElapsedMs(0);
 
     resetClientModulesForBattleStart();
@@ -14327,7 +14479,7 @@
     };
   }
 
-  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false, eightDeployments=false} = {}) {
+  async function startLocalPlayableMatch({deckLab=false, randomDeck=false, expedition=null, gateDefense=false, gateDaily=false, currentStorm=false, mirrorCircuit=false, breakpoint=false, eightDeployments=false, lockTrial=false} = {}) {
     setActivePlayMode(
       "local"
     );
@@ -14335,7 +14487,7 @@
     localDeckLab = deckLab;
     renderPlayModeUi();
     const connected =
-      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, gateDaily, currentStorm, mirrorCircuit, breakpoint, eightDeployments});
+      await connectLocalServerBattle({deckLab, randomDeck, expedition, gateDefense, gateDaily, currentStorm, mirrorCircuit, breakpoint, eightDeployments, lockTrial});
     if (!connected) {
       // Savaş yalnız sunucu BattleEngine'inde çalışır; bağlantı yoksa maç açılmaz.
       prepareLocalMatch();
@@ -14345,6 +14497,7 @@
           : expedition ? "Sefer savaşı başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin."
           : breakpoint ? localizedUiText("Kırılma Noktası başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin.")
           : eightDeployments ? localizedUiText("Sekiz Hamle başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin.")
+          : lockTrial ? localizedUiText("Kilit Denemesi başlatılamadı. Etkinlikler ekranından tekrar deneyebilirsin.")
           : "AI savaşı başlatılamadı: sunucuya ulaşılamıyor."
       );
     }
@@ -14586,10 +14739,13 @@
     if (currentStormResult && localServerFinalResult?.storm_reward) {
       renderStormReward(currentStormResult, localServerFinalResult.storm_reward, participantPlayerId);
     }
-    const fixedReward = localServerFinalResult?.event_reward?.contents;
+    const eventReward = localServerFinalResult?.event_reward;
+    const fixedReward = eventReward?.contents;
     if (fixedEventResult && fixedReward) {
       const heading = document.createElement("h3");
-      heading.textContent = (localServerFinalResult?.gate_defense || localServerFinalResult?.eight_deployments)
+      heading.textContent = localServerFinalResult?.breakpoint && eventReward.tier
+        ? `${localizedUiText(breakpointTierLabels[eventReward.tier])} · ${localizedUiText("Ödül alındı")}`
+        : (localServerFinalResult?.gate_defense || localServerFinalResult?.eight_deployments || localServerFinalResult?.lock_trial)
         ? (document.documentElement.lang.startsWith("en") ? "Event reward" : "Etkinlik ödülü")
         : localizedUiText("İlk galibiyet ödülü");
       fixedEventResult.replaceChildren(heading, createEventRewardVisuals(fixedReward));
@@ -14600,9 +14756,18 @@
     if (breakpoint && won) {
       const route = breakpoint.route === "artillery" ? "Topçu Hattı tamamlandı." : "Kalkan Hattı tamamlandı.";
       setHudText(breakpointResultRoute, localizedUiText(route));
+      const elapsed = localServerFinalResult.finished_at_ms;
+      breakpointResultTime.hidden = !Number.isFinite(elapsed);
+      if (!breakpointResultTime.hidden) {
+        setHudText(breakpointResultTime, `${localizedUiText("Bitirme süresi")} · ${formatBreakpointTime(elapsed)}`);
+      }
       breakpointResult.hidden = false;
     }
     const eight = localServerFinalResult?.eight_deployments;
+    const lockTrial = localServerFinalResult?.lock_trial;
+    lockTrialResult.hidden = !lockTrial;
+    if (lockTrial) setHudText(lockTrialResult, localizedUiText(lockTrial.lock_hit
+      ? "Kilit isabeti tamamlandı." : "Kilit atışı rakibin CAN’ını azaltmadı."));
     if (eight) {
       const used = `${localizedUiText("Kullanılan hamle")} ${eight.used}/${eight.limit}`;
       setHudText(eightResult, finishReason === "eight_deployments_timeout" ? `${localizedUiText("Süre doldu")} · ${used}` : used);
@@ -15625,10 +15790,10 @@
   }
 
   function definitionIdsToInstanceIds(
-    ids
+    ids, includeEventDeck = false
   ) {
     const idMap=new Map(
-      selectablePoolModules.map(
+      (includeEventDeck ? moduleDefinitions : selectablePoolModules).map(
         (module)=>[
           definitionIdFromInstanceId(
             module.instanceId
@@ -18220,7 +18385,7 @@
       || "Oyuncu";
     const opponentName=opponentBattleDisplayName();
     const local = activePlayMode === "local" ? localServerState.snapshot : null;
-    const fixedDefense = local?.breakpoint || local?.eight_deployments;
+    const fixedDefense = local?.breakpoint || local?.eight_deployments || local?.lock_trial;
     const canOpenProfile = isPublicProfileTarget(enemyBattlePlayerId)
       && !fixedDefense
       && matchmakingState.opponentType !== "ai";
@@ -21432,6 +21597,8 @@
     logClientMessage(
       `${module.nameTr} için sunucu uygun hücreyi seçiyor.`
     );
+    renderCredits();
+    renderLockState();
     renderShelf();
     return true;
   }
@@ -22168,6 +22335,8 @@
     renderCurrentStormHud();
     renderBreakpointHud();
     renderEightDeploymentsHud();
+    renderLockHud(activePlayMode === "local" ? localServerState.snapshot :
+      activePlayMode === "online" ? pvpState.snapshot : null);
     if (gateDefenseView) {
       const snapshot = activePlayMode === "local" && appRouter.currentScreen === "play" ? localServerState.snapshot : null;
       const enemy = Object.values(snapshot?.players || {}).find(player => player.player_id !== participantPlayerId);
@@ -22668,6 +22837,7 @@
   const activityResultScreens = {
     breakpoint: "activity-breakpoint",
     eight_deployments: "activity-eight-deployments",
+    lock_trial: "activity-lock-trial",
     pve_expedition: "activity-expedition",
     gate_defense: "activity-gate-defense",
     current_storm: "activity-current-storm",

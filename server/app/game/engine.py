@@ -38,7 +38,7 @@ DEFAULT_MAX_COMMANDS_PER_TICK = 32
 MAX_COMMAND_TEXT_LENGTH = 160
 BATTLE_EMOJI_COOLDOWN_MS = 3_000
 COMMAND_PAYLOAD_FIELDS = {
-    "deploy_module": ("definition_id",),
+    "deploy_module": ("definition_id", "placement_id"),
     "use_core_power": ("request_id", "target_module_id"),
     "send_battle_emoji": ("emoji_id",),
     "forfeit_battle": (),
@@ -135,7 +135,7 @@ class BattleEngine:
         if player.battle_pool is not None and definition_id!='core' and not player.battle_pool.contains(definition_id):
             raise ValueError(f"Modül oyuncunun Savaş Havuzu'nda değil: {definition_id}")
         if instance_id in player.modules:raise ValueError(f'Modül örneği zaten mevcut: {instance_id}')
-        definition=get_module_definition(definition_id)
+        definition=self._module_definition(definition_id)
         from ..arena_canon import module_stats
         stats=module_stats(definition,self.state.player_upgrade_levels.get(player_id,{}).get(definition_id,0),
             self.state.player_module_talents.get(player_id,{}).get(definition_id))
@@ -152,13 +152,17 @@ class BattleEngine:
             if modifier['stat']=='hp' and definition.combat_class==modifier['category']:stats['max_hp']=round(stats['max_hp']*factor)
             if modifier['stat']=='core_hp' and definition_id=='core':stats['max_hp']=round(stats['max_hp']*factor)
         definition=replace(definition,max_hp=stats['max_hp'],base_damage=stats['base_damage'],
-            cooldown_ms=stats['cooldown_ms'],effect_multiplier=stats['effect_multiplier'],runtime_parameters=stats.get('parameters'))
+            cooldown_ms=stats['cooldown_ms'],effect_multiplier=stats['effect_multiplier'],
+            runtime_parameters=stats.get('parameters', definition.runtime_parameters))
         module=BattleModule.create(instance_id,definition)
         if definition_id=='core':
             module.mechanic_state['core_hp_level']=max(1,min(15,player.core_level))
             module.mechanic_state['core_hp_talent_multiplier']=settings(player)['hp_multiplier']
         player.modules[instance_id]=module
         return module
+
+    def _module_definition(self, definition_id):
+        return get_module_definition(definition_id)
 
     def set_initial_active_module(
         self,

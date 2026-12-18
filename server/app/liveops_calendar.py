@@ -10,7 +10,8 @@ ROOT=Path(__file__).resolve().parents[2]
 PATH=ROOT/'server/data/liveops_calendar_v1.json'
 BUDGET_SOURCES=('server/data/reward_definitions_v1.json','server/data/free_economy_rewards_v1.json',
                 'server/app/season_competition.py','server/app/player_profile.py')
-EVENT_OPENING_MIN_VERSIONS = {7: '2.10.0', 8: '2.11.0', 11: '2.14.0'}
+EVENT_OPENING_MIN_VERSIONS = {7: '2.10.0', 8: '2.11.0', 9: '2.12.0', 11: '2.14.0'}
+EVENT_OPENING_MODULES = {9: 'lock_cannon'}
 
 def fingerprint(value):
     return sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
@@ -40,6 +41,7 @@ def resources(releases):
         for placement in release['placements']:
             for k in result:
                 result[k] += placement.get('resources', {}).get(k, 0) + placement.get('currency_bonus', {}).get(k, 0)
+            result['module_shards'] += placement.get('module_shard_bonus_ope', 0)
     return result
 
 
@@ -48,10 +50,11 @@ def _opening_events(profile):
 
     events = profile['opening_events']
     minimum_version = EVENT_OPENING_MIN_VERSIONS.get(profile['season_number'])
-    if (minimum_version is None or profile['new_module_ids'] != []
+    module = EVENT_OPENING_MODULES.get(profile['season_number'])
+    if (minimum_version is None or profile['new_module_ids'] != ([module] if module else [])
             or _version(profile['minimum_server_version']) < _version(minimum_version)
-            or not isinstance(events, list) or not 2 <= len(events) <= 4):
-        raise ValueError('Invalid event-based season opening')
+            or not isinstance(events, list) or not (len(events) == 4 if module else 2 <= len(events) <= 4)):
+        raise ValueError('Invalid reviewed season opening')
     by_week = {}
     identities = set()
     for item in events:
@@ -81,10 +84,9 @@ def propose(draft):
         source_hashes={f'{r["source"]}:{r["period_id"]}':fingerprint(r) for r in selected},
         resource_budget=resources(selected),budget_sources=budget_sources())
     if 'opening_events' in draft:
-        if 'planned_module_id' in draft:
-            raise ValueError('Choose module or event-based season opening')
         minimum_version = EVENT_OPENING_MIN_VERSIONS.get(profile['season_number'])
-        profile.update(opening_events=deepcopy(draft['opening_events']), new_module_ids=[],
+        module = draft.get('planned_module_id')
+        profile.update(opening_events=deepcopy(draft['opening_events']), new_module_ids=[module] if module else [],
                        minimum_server_version=draft.get('minimum_server_version', minimum_version))
         _opening_events(profile)
     else:
@@ -109,6 +111,8 @@ class LiveopsCalendar:
             if set(p['source_hashes'])!={f'{a}:{b}' for a,b in expected_sources(start)}:raise ValueError('Missing period source adapter')
             if 'opening_events' in p:
                 _opening_events(p)
+            elif p['season_number'] in EVENT_OPENING_MODULES:
+                raise ValueError('Season module release requires the reviewed event weeks')
             elif (not isinstance(p['new_module_ids'], list) or not p['new_module_ids']
                   or any(not isinstance(identity, str) or not identity for identity in p['new_module_ids'])
                   or len(set(p['new_module_ids'])) != len(p['new_module_ids'])):
@@ -174,10 +178,11 @@ class LiveopsCalendar:
 
             configured = {week: slot for (season, week), slot in SLOTS.items()
                           if season == profile['season_number']}
-            return configured == _opening_events(profile) and not any(
-                row.get('status') == 'published' and row.get('season_number') == profile['season_number']
-                for row in module_manifest['roadmap']
-            )
+            if configured != _opening_events(profile):
+                return False
+            if not profile['new_module_ids']:
+                return not any(row.get('status') == 'published' and row.get('season_number') == profile['season_number']
+                               for row in module_manifest['roadmap'])
 
         from .season_module_releases import validate_season_release
 

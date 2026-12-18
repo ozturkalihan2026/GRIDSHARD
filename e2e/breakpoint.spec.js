@@ -23,7 +23,7 @@ const test = base.extend({
   },
 });
 
-test('Breakpoint mobile battle supports both routes and pays the first clear once', async ({battlePage: page}, info) => {
+test('Breakpoint mobile battle supports both routes and pays earned time tiers once', async ({battlePage: page}, info) => {
   test.skip(process.env.GRIDSHARD_E2E_BREAKPOINT !== '1', 'Owned staged Season 7 slot only');
   test.setTimeout(210_000);
   let touch;
@@ -50,6 +50,7 @@ test('Breakpoint mobile battle supports both routes and pays the first clear onc
   const objective = page.locator('#breakpoint-objective');
   const instruction = page.locator('#breakpoint-instruction');
   const progress = page.locator('#breakpoint-progress');
+  const time = page.locator('#breakpoint-time');
   const entryStatus = page.locator('#breakpoint-entry-status');
   const laser = page.locator('.deck-module-card[data-definition-id="laser"]');
   const coreCell = page.locator('#enemy-board [data-x="2"][data-y="1"]');
@@ -81,9 +82,17 @@ test('Breakpoint mobile battle supports both routes and pays the first clear onc
     if (extraCard) expect(extraPlaced, 'Deployed the counter from the loan deck').toBe(true);
   };
 
-  await expect(entryStatus).toHaveText(/^İlk galibiyet ödülü(?: alındı\.)?$/);
-  const alreadyRewarded = physicalAndroid && (await entryStatus.textContent()) === 'İlk galibiyet ödülü alındı.';
-  if (!alreadyRewarded) await expect(page.locator('#breakpoint-entry-reward img.module-emblem')).toBeVisible();
+  await expect(entryStatus).toHaveText('Süre ödülleri');
+  const tiers = page.locator('#breakpoint-entry-reward');
+  await expect(tiers.getByRole('listitem')).toHaveCount(3);
+  await expect(tiers.locator('img.module-emblem')).toHaveCount(3);
+  await expect(tiers).toContainText('Gümüş · ≤ 75 sn');
+  await expect(tiers).toContainText('Altın · ≤ 55 sn');
+  const totals = {clear:10, quick:18, expert:25};
+  let paid = 0;
+  for (const tier of Object.keys(totals)) {
+    if ((await tiers.locator(`[data-tier="${tier}"]`).textContent()).includes('Ödül alındı')) paid = totals[tier];
+  }
   for (const route of ['shield', 'artillery']) {
     const shieldLine = route === 'shield';
     const joined = page.waitForResponse(response => response.url().endsWith('/local-ai/sessions')
@@ -98,6 +107,7 @@ test('Breakpoint mobile battle supports both routes and pays the first clear onc
     await expect(objective).toHaveText('Savunma modüllerini yık');
     await expect(instruction).toContainText('Kendiliğinden ateş eder.');
     await expect(progress).toHaveText('Kalan 2/2');
+    await expect(time).toHaveText(/\d+ sn/);
     await expect(page.locator('#enemy-board [data-breakpoint-target="defender"]')).toHaveCount(2);
     await expect(page.locator('#enemy-deck-preview')).toBeHidden();
     await expect(coreCell).toHaveAttribute('data-occupied', 'false');
@@ -141,15 +151,19 @@ test('Breakpoint mobile battle supports both routes and pays the first clear onc
     await expect(routeResult).toBeVisible();
     await expect(routeResult).toContainText('Rakip çekirdeğini yıktın.');
     await expect(routeResult).toContainText(shieldLine ? 'Kalkan Hattı tamamlandı.' : 'Topçu Hattı tamamlandı.');
-    if (!shieldLine || alreadyRewarded) {
+    const tier = final.finished_at_ms <= 55_000 ? 'expert' : final.finished_at_ms <= 75_000 ? 'quick' : 'clear';
+    await expect(page.locator('#breakpoint-result-time')).toHaveText(/Bitirme süresi · [\d,.]+ sn/);
+    if (totals[tier] <= paid) {
       expect(final.event_reward).toBeNull();
       await expect(reward).toBeHidden();
     } else {
-      expect(final.event_reward.contents.module_shards).toBe(10);
+      expect(final.event_reward).toMatchObject({tier, elapsed_ms:final.finished_at_ms,
+        contents:{module_shards:totals[tier] - paid}});
       await expect(reward.locator('img.module-emblem')).toBeVisible();
-      await info.attach('ilk-galibiyet-odulu', {body:await page.screenshot(), contentType:'image/png'});
+      await info.attach('sure-odulu', {body:await page.screenshot(), contentType:'image/png'});
+      paid = totals[tier];
     }
     await tap(page.locator('#post-match-continue'));
-    await expect(entryStatus).toHaveText('İlk galibiyet ödülü alındı.');
+    await expect(tiers.locator('[data-tier="clear"]')).toContainText('Ödül alındı');
   }
 });

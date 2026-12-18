@@ -22,12 +22,12 @@ def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_
     r = registry()
     assert len([i for i in r.items.values() if i['theme'] in {'aurora','solar','abyss'}]) == 15
     for theme in (*releases.S3_ART_THEMES, *releases.S4_ART_THEMES, *releases.S5_ART_THEMES, *releases.S6_ART_THEMES,
-                  *releases.S7_ART_THEMES, *releases.S8_ART_THEMES):
+                  *releases.S7_ART_THEMES, *releases.S8_ART_THEMES, *releases.S9_ART_THEMES):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.PLAYER_FIELDS
-    for theme in ('expedition_interlock', 'supply_ward', 'twin_trace', 'supply_union', 'route_union'):
+    for theme in ('expedition_interlock', 'supply_ward', 'twin_trace', 'supply_union', 'route_union', 'lock_alliance'):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.TEAM_FIELDS
     assert len([i for i in r.items.values() if i.get('inventory_pool')=='shop']) == 4
-    assert len(r.used) == 18 and len(r.releases) == 14
+    assert len(r.used) == 27 and len(r.releases) == 21
     assert all(row['status'] == 'draft' for row in r.releases.values())
     assert r.reward('season_road', 'gridshard_2027_07_05', 20, {'circuit_credits': 450}) == {'circuit_credits': 450}
     service = PlayerProfileService()
@@ -56,6 +56,7 @@ def test_locked_team_cosmetics_are_rejected_without_changing_existing_appearance
 @pytest.mark.parametrize(('release', 'period', 'theme'), [
     ('s7-supply-union', '2027-07-05', 'supply_union'),
     ('s8-route-union', '2027-08-09', 'route_union'),
+    ('s9-lock-alliance', '2027-09-13', 'lock_alliance'),
 ])
 def test_season_team_set_is_delivered_once_and_can_be_equipped(release, period, theme):
     reviewed = registry().publish(release, now=NOW)

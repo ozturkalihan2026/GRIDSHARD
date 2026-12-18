@@ -7,15 +7,16 @@
   const MOVING = new Set(["laser", "pulse_cannon", "missile_launcher", "repair",  "emp", "shield",  "amplifier", "armor","barrier","arc_cannon","drone_bay","railgun","reflector","virus","plasma_mortar","guardian_dome","quantum_repeater","phase_armor",]);
   MOVING.add('recoil_cannon');
   MOVING.add('ember_launcher');
+  MOVING.add('lock_cannon');
   const MOTION_EVENT_TYPES = new Set([
     "attack_performed", "sabotage_applied", "attack_windup_started",
     "module_repaired", "damage_reflected", "module_damaged",
-    "amplifier_pulse", "module_contribution",
+    "amplifier_pulse", "module_contribution", "lock_cannon_aim_started", "lock_cannon_aim_cancelled",
   ]);
   const CONTRIBUTION_WITH_PRIMARY_EVENT = new Set([
     "laser", "pulse_cannon", "missile_launcher", "repair", "emp", "arc_cannon",
     "drone_bay", "railgun", "reflector", "virus", "plasma_mortar",
-    "quantum_repeater", "recoil_cannon",
+    "quantum_repeater", "recoil_cannon", "lock_cannon",
   ]);
   const EMPTY_EVENTS = Object.freeze([]);
   const MOTION_EVENT_MAX_AGE_MS = 500;
@@ -123,6 +124,17 @@
           case "sabotage_applied":
             player = data.attacker_player_id; sourceId = data.attacker_module_id;
             targetPlayer = data.target_player_id; targetId = data.target_module_id; break;
+          case "lock_cannon_aim_cancelled": {
+            const key = keyFor(data.player_id, data.module_id);
+            const pending = chosen.get(key);
+            const active = this.actions.get(key);
+            if (pending?.windup && pending.stamp <= event.at_ms) chosen.delete(key);
+            if (active?.windup && active.stamp <= event.at_ms) this.actions.delete(key);
+            this.aimLocks.delete(key);
+            this.dirty.add(key);
+            continue;
+          }
+          case "lock_cannon_aim_started":
           case "attack_windup_started":
             player = data.player_id; sourceId = data.module_id;
             targetPlayer = data.target_player_id || Object.keys(snapshot.players).find(p => p !== player);

@@ -3,6 +3,7 @@ from ..module_roster import MODULE_SPECS
 
 LABELS={
  'windup_ms':('Hazırlık','Windup','seconds'),
+ 'lock_aim_ms':('Kilit nişanı','Lock aim','seconds'),
  'kept_reduction':('Savunmayı delme','Defense penetration','percent'),
  'every_hits':('Güçlü isabet','Charged hit','count'),
  'charged_damage':('Güçlü atış hasarı','Charged shot damage','damage'),
@@ -73,4 +74,11 @@ def module_specials(definition,stats):
             value=min(SHIELD_LIMIT,int(value))
         elif unit in {'hp','damage'}:value=round(value*stats['effect_multiplier'],2)
         result.append({'key':key,'label_tr':tr,'label_en':en,'value':value,'unit':unit})
+    if definition.id == 'lock_cannon':
+        from .lock_cannon import CHARGE_MS, LOCK_DAMAGE
+
+        result.extend((
+            dict(key='lock_charge_ms', label_tr='Kilit dolumu', label_en='Lock charge', value=CHARGE_MS / 1000, unit='seconds'),
+            dict(key='lock_damage', label_tr='Kilit Atışı hasarı', label_en='Lock Shot damage', value=LOCK_DAMAGE, unit='damage'),
+        ))
     return result

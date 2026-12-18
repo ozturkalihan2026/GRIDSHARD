@@ -1,14 +1,61 @@
 {
   "title": "Bakır Şafak",
-  "bpm": 96,
+  "revision": 5,
+  "bpm": 100,
   "time_signature": "4/4",
-  "bars": 48,
+  "bars": 50,
   "seconds": 120.0,
   "sample_rate": 48000,
   "bit_depth": 24,
   "channels": 2,
-  "sha256": "5294c539c93490ddc23c076aeef34b98fac4bef7ac4be20f2075b633c9630ba6",
+  "sha256": "0038c7c1b73a236dc46429e380ce19eaea21b6d7bc706b43ab4796008327534b",
   "integrated_lufs": -23.0,
-  "true_peak_dbfs": -10.7,
-  "source": "Original synthesized GRIDSHARD score"
+  "true_peak_dbfs": -6.2,
+  "source": "Original GRIDSHARD score, CC0 recorded instruments",
+  "sample_libraries": {
+    "VSCO-2-CE": {
+      "repository": "https://github.com/sgossner/VSCO-2-CE",
+      "revision": "440300901dfe9275fd84e0b7763af1f8443ae62e"
+    },
+    "VCSL": {
+      "repository": "https://github.com/sgossner/VCSL",
+      "revision": "c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e"
+    }
+  },
+  "sample_license": "CC0-1.0",
+  "voices": [
+    "piano",
+    "cello",
+    "viola",
+    "violin",
+    "bass",
+    "harp",
+    "clarinet",
+    "flute",
+    "vibraphone",
+    "pizzicato",
+    "frame drum",
+    "shaker",
+    "horn",
+    "oboe",
+    "marimba",
+    "warm synth pad"
+  ],
+  "recorded_note_counts": {
+    "piano": 203,
+    "cello": 38,
+    "viola": 40,
+    "violin": 26,
+    "bass": 70,
+    "harp": 104,
+    "clarinet": 18,
+    "flute": 18,
+    "vibraphone": 8,
+    "pizzicato": 249,
+    "frame drum": 82,
+    "shaker": 176,
+    "horn": 21,
+    "oboe": 22,
+    "marimba": 112
+  }
 }
