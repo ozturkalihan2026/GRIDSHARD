@@ -101,7 +101,13 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
   await expect(metaCard).toBeVisible();
   await expect(metaCard.getByRole("button")).toHaveCount(0);
   expect(await metaCard.evaluate(card => card === card.parentElement.firstElementChild)).toBe(true);
-  const tiles = page.locator(".activity-directory .activity-tile");
+  const activityDirectory = page.locator("#events-screen .activity-directory");
+  const activityScreens = ["activity-mirror-circuit", "activity-current-storm", "activity-random-deck",
+    "activity-expedition", "activity-gate-defense", "activity-team-supply", "activity-breakpoint",
+    "activity-eight-deployments", "activity-lock-trial", "activity-brace-trial", "activity-signal-line"];
+  const registeredButtons = activityDirectory.locator(".activity-tile > button");
+  expect(await registeredButtons.evaluateAll(buttons => buttons.map(button => button.dataset.openScreen))).toEqual(activityScreens);
+  const tiles = activityDirectory.locator(".activity-tile:visible");
   await expect(tiles).toHaveCount(6);
   await expect(tiles.first().locator(".activity-schedule-window")).not.toBeEmpty();
   const cards = await tiles.evaluateAll(items => items.map(item => {
@@ -116,7 +122,8 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
       enabled: !button.disabled,
     };
   }));
-  expect(new Set(cards.map(card => card.art)).size).toBe(6);
+  expect(cards.map(card => card.screen)).toEqual(activityScreens.slice(0, 6));
+  expect(new Set(cards.map(card => card.art)).size).toBe(cards.length);
   expect(cards.every(card => card.belowTournaments && card.hasSingleAction && card.date)).toBe(true);
   for (const {title, screen} of cards.filter(card => card.enabled)) {
     await page.locator(`#events-screen [data-open-screen="${screen}"]`).click();
@@ -137,7 +144,7 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
   await page.screenshot({path:testInfo.outputPath("events-daily-meta.png")});
   await page.evaluate(()=>GridshardI18n.apply("en"));
   await expect(metaCard.getByRole("heading", {name:"Daily Meta", exact:true})).toBeVisible();
-  await expect(tiles.locator("button")).toHaveCount(6);
+  await expect(tiles.locator("button")).toHaveCount(cards.length);
   await expect(page.locator("#events-screen .event-directory")).toHaveAccessibleName("Tournaments");
   await page.evaluate(()=>GridshardI18n.apply("tr"));
   const tournamentCards = page.locator("#events-screen .tournament-tile");
