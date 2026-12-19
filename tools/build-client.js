@@ -191,6 +191,8 @@ function runtimeAssets(source, html, scripts, omittedWav) {
       vm.runInContext(readText(sourceFile(source,'./src/battle/threshold-shield-art-data.js')),context,{timeout:1000});
     if(scripts.includes('./src/battle/lock-cannon-art-data.js'))
       vm.runInContext(readText(sourceFile(source,'./src/battle/lock-cannon-art-data.js')),context,{timeout:1000});
+    if(scripts.includes('./src/battle/impact-brace-art-data.js'))
+      vm.runInContext(readText(sourceFile(source,'./src/battle/impact-brace-art-data.js')),context,{timeout:1000});
     const pending=[context.GridshardModuleLayerData];
     while(pending.length){const item=pending.pop();if(!item||typeof item!=="object")continue;
       for(const [key,value]of Object.entries(item)){

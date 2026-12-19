@@ -19,7 +19,7 @@ assert.ok(!html.includes('id="mobile-cancel-placement"'));
 assert.ok(html.includes('class="duel-side duel-enemy-side"'));
 assert.ok(html.includes('class="duel-side duel-player-side"'));
 assert.ok(app.includes('target:"#module-shelf"'));
-assert.ok(app.includes('card.addEventListener("click", () => deployDeckModule(module))'));
+assert.match(app, /card\.addEventListener\("click", \(\) => \{\s*if \(!activeSignalLine\(\) .*deployDeckModule\(module\)/);
 assert.ok(!app.includes("placeTapSelectionOnCell"));
 assert.ok(!app.includes("tapSelectedModuleId"));
 assert.ok(!app.includes("mobileBattleController"));
@@ -62,5 +62,8 @@ assert.strictEqual(client.deployDefinition("shield", 2).ok, true);
 assert.strictEqual(commands[0].kind, "deploy_module");
 assert.strictEqual(commands[0].payload.definition_id, "shield");
 assert.match(commands[0].payload.placement_id, /-1$/);
+assert.equal(Object.hasOwn(commands[0].payload, 'zone_cell'), false);
+assert.equal(client.deployDefinition("laser", 3, {x:4,y:1}).ok, true);
+assert.equal(commands[1].payload.zone_cell, '4,1');
 
 console.log("beta67 mobile battle and profile terminal contract passed");

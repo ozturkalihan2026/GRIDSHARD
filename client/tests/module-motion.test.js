@@ -1,6 +1,7 @@
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict");
 const { GridshardModuleMotion, headingFor } = require("../src/battle/module-motion.js");
+require("../src/battle/impact-brace-view.js");
 const art = require("../src/module-device-art.js");
 const moduleAt = (id, definition, x, y, other={}) => ({instance_id:id, definition_id:definition,
   x,y,hp:100,status:"active",operational:true,...other});
@@ -58,6 +59,28 @@ test("Lock Cannon follows its timed enemy target and releases aim on cancellatio
   assert.equal(s.motion.actions.has(key), false);
   assert.equal(s.motion.aimLocks.has(key), false);
   assert.equal(s.draws.filter(draw => draw.key === key).at(-1).phase, "rest");
+});
+test("Impact Brace turns toward its protected ally and clears the cable at expiry or EMP", () => {
+  const s = setup("impact_brace");
+  const [brace, ally] = s.snapshot.players.own.modules;
+  brace.impact_brace_bond = {target_module_id:ally.instance_id, ends_at_ms:4000, duration_ms:3000, remaining_hp:60};
+  const pose = () => s.draws.filter(draw => draw.key === '["own","same"]').at(-1);
+  s.receive([]);
+  s.motion.tick();
+  assert.deepEqual(pose().targetPoint, {x:200,y:500});
+  const {activeBonds, cueFor} = globalThis.GridshardImpactBraceView;
+  assert.deepEqual(activeBonds(s.snapshot.players.own, 2500), [{source:brace,target:ally,remaining:.5}]);
+  assert.deepEqual(activeBonds(s.snapshot.players.own, 4000), []);
+  ally.operational = false;
+  s.snapshot.elapsed_ms++;
+  s.receive([]);
+  s.motion.tick();
+  assert.equal(pose().targetPoint, undefined);
+  assert.deepEqual(activeBonds(s.snapshot.players.own, s.snapshot.elapsed_ms), []);
+  const hit = s.event("impact_brace_damage_redirected", {});
+  assert.equal(cueFor(hit, s.snapshot), "impact_brace_transfer");
+  assert.equal(cueFor(hit, {...s.snapshot, elapsed_ms:1501}), undefined);
+  assert.equal(cueFor(hit, {...s.snapshot, status:"finished"}), undefined);
 });
 test("a delayed recoil frame still leaves time for the sled to move", () => {
   const s = setup("recoil_cannon");

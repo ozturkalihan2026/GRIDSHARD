@@ -51,6 +51,22 @@
           "acquisition": {"kind": "arena_peak", "starting_level": 1, "permanent": true, "circuit_credits_cost": 0, "flux_cost": 0}
         }
       ]
+    },
+    {
+      "season_offset": 9,
+      "status": "planned",
+      "modules": [
+        {
+          "id": "impact_brace",
+          "name_tr": "Darbe Payandası",
+          "category": "savunma",
+          "job": "En yaralı dosta bağlanır ve uygun darbelerin CAN kaybının %35’ini, bağ başına en fazla 60 CAN, üstlenir.",
+          "feedback": "Bağlı hücreler arasında mavi kablo ve hedef hücrede kalan süre çizgisi.",
+          "counterplay": "EMP veya bir ucun kaybı bağı keser. Yoğun darbeler aktarım sınırını doldurur.",
+          "arena_unlock": 8,
+          "acquisition": {"kind": "arena_peak", "starting_level": 1, "permanent": true, "circuit_credits_cost": 0, "flux_cost": 0}
+        }
+      ]
     }
   ]
 }

@@ -30,7 +30,8 @@ pytestmark = pytest.mark.skipif(SEASON_ID not in calendar.load_calendar().period
 @pytest.fixture
 def season_clock(monkeypatch):
     """Exercise the launch and acquisition gates with the packaged reward stock."""
-    previous, season = list(calendar.load_calendar().periods.values())[-2:]
+    periods = {row['season_number']: row for row in calendar.load_calendar().periods.values()}
+    previous, season = periods[8], periods[9]
     assert previous['season_number'] == 8 and START - calendar.utc(previous['ends_at']) == timedelta(days=7)
     assert season['id'] == SEASON_ID
     from app.first_season_profile import PROFILE

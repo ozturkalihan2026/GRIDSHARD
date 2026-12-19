@@ -25,9 +25,9 @@
 **İlk pencere:** 8–15 Kasım 2027, S10 ve 2.13.0. **Dönüş:** 13–20 Aralık 2027, S11 ve 2.14.0. Her iki pencere 03.00 TRT sınırlarını kullanır.
 
 - **Giriş ve hedef.** Ücretsiz PvE. Sabit seviye 1 deste ve yapay zekâ. Oyuncu devresinde çekirdek hariç üç farklı iki hücrelik bölge sırayla etkinleşir. İki hücreden birindeki çalışır modül, bölgeye toplam sekiz aktif saniye kazandırır. Birden çok modül hızı değiştirmez. Modül EMP’ye girerse, yıkılırsa veya alan boş kalırsa ilerleme duraklar, biriken süre korunur. Oyuncu raftan uygun hücreye sürükler veya kartı dokunarak etkin bölgenin ilk uygun boş hücresine kurar. Bölge tamamlanınca bir sonrakini üç saniyelik işaret gösterir. Kendi çekirdeği hayattayken 110 aktif saniyede 3/3 bölge tamamlanırsa zafer gelir. Düşman çekirdeğinin CAN’ı bu senaryoda hedef olarak kullanılmaz.
-- **Ödüller.** Pencerede ilk 3/3 zafer 65 Devre Kredisi ve 5 Akı verir. İlk kez 75 aktif saniye içinde tamamlamak ayrıca 10 OPE verir. S11 dönüşünde bölge sırası ve yapay zekânın başlangıç yerleşimi değişir, süre ve ödül yapısı aynı dönem modeliyle kullanılır.
+- **Ödüller.** Pencerede ilk 3/3 zafer 65 Devre Kredisi ve 5 Akı verir. İlk kez 35 aktif saniye içinde tamamlamak ayrıca 10 OPE verir. S11 dönüşünde bölge sırası ve savunmanın başlangıç yerleşimi değişir, süre ve ödül yapısı aynı dönem modeliyle kullanılır.
 - **Kart ve arena.** Koyu petrol zeminde üç röle noktası. Boya rengine ek olarak alanlar `1`, `2`, `3` ile işaretlenir. Etkin hücreler çift kenarlıklı, tamamlananlar onay simgeli görünür. Bölge değişiminde kısa iki sesli uyarı çalar. Kart ayrıntısında üç hedef, ilerlemenin ne zaman durduğu ve iki ödül bulunur. Arena sayacı `Bölge 2/3 · 5/8 sn` biçiminde görünür.
-- **Kabul.** 8, 75 ve 110 saniye sınırları, aynı anda iki modülle tek hız, EMP sırasında duraklama, mobil sürükleme ve dokunarak yerleştirme, ağ tekrarında ilerlemenin korunması ve yasal girişten sonra pencere kapanışı test edilir.
+- **Kabul.** 8, 35 ve 110 saniye sınırları, aynı anda iki modülle tek hız, EMP sırasında duraklama, mobil sürükleme ve dokunarak yerleştirme, ağ tekrarında ilerlemenin korunması ve yasal girişten sonra pencere kapanışı test edilir.
 
 ## Deste Bayrağı · Deck Relay
 

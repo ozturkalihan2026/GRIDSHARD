@@ -28,6 +28,10 @@
     {"event": "lock-trial", "season": 9, "week": 2, "status": "ready"},
     {"event": "mirror-circuit", "season": 9, "week": 3, "status": "ready"},
     {"event": "eight-deployments", "season": 9, "week": 4, "status": "planned"},
-    {"event": "team-supply", "season": 10, "week": 3, "status": "planned"}
+    {"event": "circuit-expedition", "season": 10, "week": 1, "status": "ready"},
+    {"event": "brace-trial", "season": 10, "week": 2, "status": "ready"},
+    {"event": "team-supply", "season": 10, "week": 3, "status": "ready"},
+    {"event": "signal-line", "season": 10, "week": 4, "status": "ready"},
+    {"event": "signal-line", "season": 11, "week": 4, "status": "planned"}
   ]
 }

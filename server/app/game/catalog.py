@@ -7,6 +7,7 @@ from .impact_guard import IDENTITY as IMPACT_GUARD_ID, definition as impact_guar
 from .recovery_beacon import IDENTITY as RECOVERY_BEACON_ID, definition as recovery_beacon_definition
 from .threshold_shield import IDENTITY as THRESHOLD_SHIELD_ID, definition as threshold_shield_definition
 from .lock_cannon import IDENTITY as LOCK_CANNON_ID, definition as lock_cannon_definition
+from .impact_brace import IDENTITY as IMPACT_BRACE_ID, definition as impact_brace_definition
 
 BASIC_MODULE_DEFINITIONS={'core':ModuleDefinition(id='core',name_tr='Çekirdek',category='çekirdek',
     combat_class='çekirdek',max_hp=CORE_BASE_HP,strategic_role='Devrenin merkezi',description_tr='Koruman gereken devre merkezi.')}
@@ -25,6 +26,9 @@ for key,m in MODULE_SPECS.items():
         continue
     if key == LOCK_CANNON_ID:
         BASIC_MODULE_DEFINITIONS[key] = lock_cannon_definition()
+        continue
+    if key == IMPACT_BRACE_ID:
+        BASIC_MODULE_DEFINITIONS[key] = impact_brace_definition()
         continue
     BASIC_MODULE_DEFINITIONS[key]=ModuleDefinition(
         id=key,name_tr=m['name_tr'],category=m['legacy_target_category'],combat_class=m['category'],

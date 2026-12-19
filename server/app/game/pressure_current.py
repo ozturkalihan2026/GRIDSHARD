@@ -8,6 +8,12 @@ def clear_combat_progress(player):
     player.damage_current_progress=0
     player.defense_current_progress=0
 
+
+def mark_hp_loss_without_income(target):
+    """Keep a later heal and hit from paying Current for an excluded HP loss."""
+    for key in ('pressure_lowest_hp', 'received_current_lowest_hp'):
+        target.mechanic_state[key] = min(target.mechanic_state.get(key, target.definition.max_hp), target.hp)
+
 def settle_combat_current(e,side):
     c=e.circuit_credit_config;p=e.state.players[side]
     if p.circuit_credits>=c.maximum_current:

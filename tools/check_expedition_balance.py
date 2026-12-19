@@ -3,6 +3,7 @@
 import argparse
 import asyncio
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -26,7 +27,8 @@ def core(state, player_id):
     return next(unit for unit in state.players[player_id].modules.values() if unit.definition.id == 'core')
 
 
-async def play_route(seed, route, archetype, interval_ms, *, revision=expedition.CONTENT_REVISION, checkpoint_hp=None):
+async def play_route(seed, route, archetype, interval_ms, *, revision=expedition.CONTENT_REVISION,
+                     checkpoint_hp=None, season_start=None):
     profile = PlayerProfile(player_id='route-pilot', display_name='Route pilot')
     service = PvPSessionService()
     runner = PvPTickRunner(service, PvPWebSocketAdapter(service))
@@ -34,15 +36,18 @@ async def play_route(seed, route, archetype, interval_ms, *, revision=expedition
     def persist():
         pass
 
-    run = expedition.start(profile, now=expedition.PILOT_OPENS, persist=persist)['run']['id']
-    profile.pve_expedition_state['run']['revision'] = revision
+    run = expedition.start(profile, now=season_start or expedition.PILOT_OPENS, persist=persist,
+                           scheduled=season_start is not None)['run']
+    if revision == 1:
+        profile.pve_expedition_state['run']['revision'] = revision
+    encounters = expedition.PROTECTION_ENCOUNTERS if revision == expedition.PROTECTION_REVISION else expedition.ENCOUNTERS
     results = []
-    for encounter in expedition.ENCOUNTERS:
+    for encounter in encounters:
         if encounter.id == 'pressure_line':
             if checkpoint_hp is not None:
                 profile.pve_expedition_state['run']['core_hp'] = checkpoint_hp
-            expedition.choose_route(profile, run, route, persist=persist)
-        session = expedition.open_battle(profile, run, encounter.id, service, persist=persist,
+            expedition.choose_route(profile, run['id'], route, persist=persist)
+        session = expedition.open_battle(profile, run['id'], encounter.id, service, persist=persist,
                                          new_battle_id=f'route-check-{seed}-{encounter.id}')
         opponent, = session.ai_player_ids
         state = session.engine.state
@@ -69,13 +74,31 @@ async def play_route(seed, route, archetype, interval_ms, *, revision=expedition
 
 async def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--revision', type=int, choices=(1, expedition.CONTENT_REVISION), default=expedition.CONTENT_REVISION)
+    parser.add_argument('--revision', type=int, choices=(1, expedition.CONTENT_REVISION, expedition.PROTECTION_REVISION),
+                        default=expedition.CONTENT_REVISION)
     parser.add_argument('--checkpoint-hp', type=int, choices=range(1, expedition.CORE_BASE_HP + 1), metavar=f'1–{expedition.CORE_BASE_HP}')
     args = parser.parse_args()
+    moment = None
+    if args.revision == expedition.PROTECTION_REVISION:
+        from app import competition_control, free_economy_rewards
+        from app.game.signal_line import SEASON_ID
+        from app.liveops_calendar import load_calendar, utc
+
+        season = load_calendar().periods[SEASON_ID]
+        moment = utc(season['starts_at'])
+        clock = competition_control.utc
+        competition_control.utc = lambda at=None: clock(moment if at is None else at)
+        os.environ['GRIDSHARD_FREE_ECONOMY_FROM'] = free_economy_rewards.POLICY['earliest_effective_at']
+        competition_control.confirm_s1_closeout()
+        for period in load_calendar().periods.values():
+            if period['season_number'] < season['season_number']:
+                competition_control.confirm_followup_closeout(period['id'])
+        if not competition_control.launch_status(moment)['active']:
+            raise RuntimeError('The staged Season 10 is required for protection balance testing.')
     for seed, (archetype, interval) in enumerate(POLICIES, start=1):
-        for route in expedition.ROUTES:
+        for route in (('protection',) if args.revision == expedition.PROTECTION_REVISION else expedition.ROUTES):
             result = await play_route(seed, route, archetype, interval, revision=args.revision,
-                                      checkpoint_hp=args.checkpoint_hp)
+                                      checkpoint_hp=args.checkpoint_hp, season_start=moment)
             print(json.dumps(result), flush=True)
 
 

@@ -34,6 +34,7 @@
   if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='recovery_beacon'))rows.push(['recovery_beacon','waves','#8ee9a3',null,385,.34]);
   if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='threshold_shield'))rows.push(['threshold_shield','hex','#ffce74',null,292,.32]);
   if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='lock_cannon'))rows.push(['lock_cannon','orb','#ffc078',330,110,.28]);
+  if(root.GRIDSHARD_CANON_MODULES?.some(m=>m.id==='impact_brace'))rows.push(['impact_brace','bars','#7ed6ff',null,196,.22]);
   const candidateAudio=Object.freeze({
     recoil_cannon:{asset:"./assets/audio/candidates-v1/recoil_cannon-shot.wav",gain:.58,impactCue:'recoil_cannon_hit'},
     ember_launcher:{asset:"./assets/audio/candidates-v1/ember_launcher-shot.wav",gain:.54,impactCue:'ember_launcher_hit'},
@@ -41,6 +42,7 @@
     recovery_beacon:{asset:"./assets/audio/candidates-v1/recovery_beacon-pulse.wav",gain:.50},
     threshold_shield:{asset:"./assets/audio/candidates-v1/threshold_shield-close.wav",gain:.43},
     lock_cannon:{asset:"./assets/audio/candidates-v1/lock_cannon-normal.wav",gain:.78,impactCue:'kinetic_hit'},
+    impact_brace:{asset:"./assets/audio/candidates-v1/impact_brace-transfer.wav",gain:.84},
   });
   // Different roles share a sound family without equal foreground loudness.
   const soundGains=Object.freeze({laser:.38, pulse_cannon:.60, missile_launcher:.60,
@@ -52,7 +54,7 @@
   const profiles=Object.freeze(Object.fromEntries(rows.map(([id,shape,color,travel,hz,seconds])=>[id,Object.freeze({
     id,shape,color,travel,hz,seconds,cue:"module_"+id,
     asset:"./assets/audio/modules/"+id+".wav",gain:soundGains[id],...candidateAudio[id],
-    audioFamily:travel!==null?"weapon":["shield","armor","barrier","reflector","guardian_dome","phase_armor","buffer_shield","last_bastion","impact_guard","threshold_shield"].includes(id)?"protection":"utility"
+    audioFamily:travel!==null?"weapon":["shield","armor","barrier","reflector","guardian_dome","phase_armor","buffer_shield","last_bastion","impact_guard","threshold_shield","impact_brace"].includes(id)?"protection":"utility"
   })])));
   root.GridshardModulePresentation=profiles;
   if(typeof module!=="undefined"&&module.exports)module.exports=profiles;

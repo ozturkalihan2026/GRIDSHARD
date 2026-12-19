@@ -31,10 +31,11 @@ S6_ART_THEMES = ('mirror_hinge', 'quartz_iris', 'signal_bridge')
 S7_ART_THEMES = ('copper_rivet', 'open_gate', 'supply_seal')
 S8_ART_THEMES = ('broken_prism', 'night_fortress', 'twin_route_stamp')
 S9_ART_THEMES = ('aim_ring', 'crimson_lens', 'single_strike')
+S10_ART_THEMES = ('steel_bond', 'brace_crown', 'bulwark_line')
 AUTHORED_SEASON_PATTERNS = {
     f'{theme}_{kind}': field
     for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring', *S3_ART_THEMES, *S4_ART_THEMES, *S5_ART_THEMES,
-                  *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES, *S9_ART_THEMES)
+                  *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES, *S9_ART_THEMES, *S10_ART_THEMES)
     for kind, field in (('frame', 'avatar_frame_id'), ('background', 'profile_background_id'))
 }
 AUTHORED_PATTERNS = {**AUTHORED_SHOP_PATTERNS, **AUTHORED_SEASON_PATTERNS}
@@ -151,7 +152,7 @@ class CosmeticReleaseRegistry:
             look = item.get("look", {})
             if (not re.fullmatch(r"[a-z][a-z0-9_]{1,63}", identity)
                 or (look.get("pattern") not in {"arcs", "rays", "tides", *AUTHORED_PATTERNS}
-                    and not (look.get("pattern") in {"interlock", "supply", "twin_trace", "supply_union", "route_union", "lock_alliance"} and item["field"] in TEAM_FIELDS))
+                    and not (look.get("pattern") in {"interlock", "supply", "twin_trace", "supply_union", "route_union", "lock_alliance", "linked_shields"} and item["field"] in TEAM_FIELDS))
                 or any(not re.fullmatch(r"#[0-9a-fA-F]{6}", str(look.get(k, ""))) for k in ("color", "accent"))):
                 raise CosmeticReleaseError("Unsupported cosmetic rendering contract")
             authored_structure = checked_shop_art(item) if look['pattern'] in AUTHORED_PATTERNS else None

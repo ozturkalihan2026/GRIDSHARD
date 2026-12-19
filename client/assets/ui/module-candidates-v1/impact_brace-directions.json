@@ -1,0 +1,102 @@
+{
+  "module_id": "impact_brace",
+  "source_sha256": "977d92718b073310a4d566fc552fce367e0a44931cecfa6745ef3e69bc261cc6",
+  "frames": [
+    {
+      "id": "y00",
+      "angle_deg": 0.0,
+      "file": "impact-brace/impact_brace-y00.webp",
+      "sha256": "cf78c399ef2608291a8e02dce51f4004c1bfb5fb9d01006b6e6e83aa3c43e552"
+    },
+    {
+      "id": "y01",
+      "angle_deg": 22.5,
+      "file": "impact-brace/impact_brace-y01.webp",
+      "sha256": "a1a9a8c9c9ce6f2b847bc1179196bcc4a4bff4631f666dcfd904be233815bf24"
+    },
+    {
+      "id": "y02",
+      "angle_deg": 45.0,
+      "file": "impact-brace/impact_brace-y02.webp",
+      "sha256": "78a908b80c9536added79d978ca6cd9cb2bc417736d5c6adef4b28f3e854b466"
+    },
+    {
+      "id": "y03",
+      "angle_deg": 67.5,
+      "file": "impact-brace/impact_brace-y03.webp",
+      "sha256": "668d0ae870185a19b26b38749d199cc398943eccc43e5632c445d0aef8711480"
+    },
+    {
+      "id": "y04",
+      "angle_deg": 90.0,
+      "file": "impact-brace/impact_brace-y04.webp",
+      "sha256": "0ec73782dd7f76859df82da0394b0750d00264ce0f8bd82e9873a9c6a67a302b"
+    },
+    {
+      "id": "y05",
+      "angle_deg": 112.5,
+      "file": "impact-brace/impact_brace-y05.webp",
+      "sha256": "f048e24846a3df8edb7297904ac2f876962fc44c1365cb93a8d22faa970a4fbc"
+    },
+    {
+      "id": "y06",
+      "angle_deg": 135.0,
+      "file": "impact-brace/impact_brace-y06.webp",
+      "sha256": "555f5e7e26cff8e173b92a7b91bcb1cafd985de348a397e864397d4bcef28859"
+    },
+    {
+      "id": "y07",
+      "angle_deg": 157.5,
+      "file": "impact-brace/impact_brace-y07.webp",
+      "sha256": "904caef769f9bc6df1a157c3359b158f4397cc0a3663e3ba6a84ffc51db280e1"
+    },
+    {
+      "id": "y08",
+      "angle_deg": 180.0,
+      "file": "impact-brace/impact_brace-y08.webp",
+      "sha256": "0dfb5ababdebed723e01fa8f8493371843fd4a323f214768e12e062465ee36c5"
+    },
+    {
+      "id": "y09",
+      "angle_deg": 202.5,
+      "file": "impact-brace/impact_brace-y09.webp",
+      "sha256": "2559d567eb5ebd731d8bbf7f04bf2045fd522cb42567ecf2b025a368a42b8c4f"
+    },
+    {
+      "id": "y10",
+      "angle_deg": 225.0,
+      "file": "impact-brace/impact_brace-y10.webp",
+      "sha256": "b7aa2bb8b14dd6eedc65d0ed5120dd5a3c09e9171edfbdd2c0ad0ed481185c47"
+    },
+    {
+      "id": "y11",
+      "angle_deg": 247.5,
+      "file": "impact-brace/impact_brace-y11.webp",
+      "sha256": "24410ef96a78a28006c0de84df38c9705fab322f6e2e8f9af9e3dc984f936171"
+    },
+    {
+      "id": "y12",
+      "angle_deg": 270.0,
+      "file": "impact-brace/impact_brace-y12.webp",
+      "sha256": "5a3e82767245587f394540433fef6813c5c7752aaf97c195eed32158fee8ee11"
+    },
+    {
+      "id": "y13",
+      "angle_deg": 292.5,
+      "file": "impact-brace/impact_brace-y13.webp",
+      "sha256": "2a0ef20eb659d33d8be5082081192be8ccb6aa9f042a375c544c32a43ed86a4c"
+    },
+    {
+      "id": "y14",
+      "angle_deg": 315.0,
+      "file": "impact-brace/impact_brace-y14.webp",
+      "sha256": "f53581f854168505c3340cf76f3fe20399326da0cf66ee8bafb92788475c8f14"
+    },
+    {
+      "id": "y15",
+      "angle_deg": 337.5,
+      "file": "impact-brace/impact_brace-y15.webp",
+      "sha256": "7f10d945f1b3d94b8961b07401fee95e2017a341a4c332b6535590ff801de2e0"
+    }
+  ]
+}

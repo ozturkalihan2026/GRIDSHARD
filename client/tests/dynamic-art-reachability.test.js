@@ -19,7 +19,7 @@ test("server canon → client canon → presentation profiles → mounted painti
   for (const script of ["recoil-cannon-art-data", "ember-launcher-art-data", "impact-guard-art-data", "recovery-beacon-art-data", "module-presentation-profiles"]) {
     vm.runInNewContext(read(`src/battle/${script}.js`),sandbox);
   }
-  for (const id of ["threshold_shield", "lock_cannon"]) {
+  for (const id of ["threshold_shield", "lock_cannon", "impact_brace"]) {
     if (canon.some(module => module.id === id)) {
       vm.runInNewContext(read(`src/battle/${id.replaceAll("_","-")}-art-data.js`),sandbox);
     }

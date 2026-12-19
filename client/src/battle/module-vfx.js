@@ -447,7 +447,7 @@
           if(count)this.cue(source.definition_id,this.anchor(sourceId)?.center);
         }else if(e.type==="attack_performed"&&["quantum_fourth","block_bypass"].includes(d.signature)&&alive(target)){
           const a=this.anchor(targetId);if(a)this.impact(a.center,d.signature==="quantum_fourth"?"boost":"dampen",[targetId]);
-        }else if(profiles[source.definition_id] && source.definition_id!=="recovery_beacon" && !FIRST_TEN.has(source.definition_id) && (
+        }else if(profiles[source.definition_id] && !["recovery_beacon","impact_brace"].includes(source.definition_id) && !FIRST_TEN.has(source.definition_id) && (
 
           e.type==="damage_reflected" || (e.type==="module_repaired"&&Number(d.repair)>0) ||
           (e.type==="sabotage_applied"&&Number(d.duration_ms)>0) ||

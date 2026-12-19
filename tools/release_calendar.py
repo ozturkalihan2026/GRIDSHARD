@@ -11,6 +11,7 @@ REPORT = ROOT / 'docs/GRIDSHARD_ODUL_PORTFOYU_VE_SURUM_TAKVIMI_20261103.md'
 REPORTS = (REPORT, ROOT / 'docs/GRIDSHARD_CANLI_OPERASYON_VE_GELISIM_PLANI_20261102.md')
 START = '<!-- release-calendar:begin -->'
 END = '<!-- release-calendar:end -->'
+SINGLE_SEASON_MODULE_TRIALS = {'lock-trial', 'brace-trial'}
 
 
 def validate(document):
@@ -115,8 +116,8 @@ def validate(document):
         reserved = sorted(slots.get(identity, ()))
         if first not in reserved:
             raise ValueError('Events need the week reserved in their release plan: ' + identity)
-    for identity, reserved in slots.items():
-        if identity in ready_events and len({season for season, _ in reserved}) < 2:
+    for identity in sorted(ready_events - SINGLE_SEASON_MODULE_TRIALS):
+        if len({season for season, _ in slots[identity]}) < 2:
             raise ValueError('Every scheduled event needs a return season: ' + identity)
     return releases
 

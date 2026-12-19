@@ -5,7 +5,7 @@ from uuid import uuid4
 
 import pytest
 
-from app import competition_control as control, liveops_calendar as calendar, main as gateway
+from app import competition_control as control, free_economy_rewards, liveops_calendar as calendar, main as gateway
 from app import eight_deployments_event as eight, lock_trial_event as lock_trial, mirror_circuit_event as mirror
 from app import random_deck_event as random_deck, version, weekly_event_calendar as weekly
 from app.arena_canon import MODULES, reward_shards_for_rarity
@@ -113,10 +113,20 @@ def _store(profiles, repository):
                                   settings_service=PlayerSettingsService(), repository=repository)
 
 
-def test_s8_to_s9_persists_and_opens_each_road_and_competition_reward_once(season_clock, monkeypatch, tmp_path):
-    clock, previous = season_clock
-    clock[0] = S8_START
-    history = list(calendar.load_calendar().periods.values())[:-2]
+@pytest.mark.parametrize('earlier', [8, 9])
+def test_consecutive_seasons_persist_and_open_every_road_and_competition_reward_once(
+    season_clock, monkeypatch, tmp_path, earlier,
+):
+    clock, _ = season_clock
+    periods = {row['season_number']: row for row in calendar.load_calendar().periods.values()}
+    if earlier + 1 not in periods:
+        pytest.skip('Run against the next staged season')
+    older, newer = periods[earlier], periods[earlier + 1]
+    previous, upcoming = older['id'], newer['id']
+    old_start, old_end, new_start, new_end = map(calendar.utc, (
+        older['starts_at'], older['ends_at'], newer['starts_at'], newer['ends_at']))
+    clock[0] = old_start
+    history = [period for number, period in periods.items() if number < earlier]
     profiles = PlayerProfileService(now_func=lambda: clock[0])
     repository = JsonFilePlayerDataRepository(tmp_path / 'players.json')
     data = _store(profiles, repository)
@@ -168,6 +178,10 @@ def test_s8_to_s9_persists_and_opens_each_road_and_competition_reward_once(seaso
             tier = SEASON_REWARD_TRACK[19]
             assert receipt['module_shards'] == reward_shards_for_rarity(
                 tier['module_shards'] + 15, MODULES[receipt['module_definition_id']]['rarity'])
+        if season == 'gridshard_2027_10_18':
+            receipt = pilot.engagement_claim_receipts[request]
+            baseline = free_economy_rewards.currency_reward(pilot, 'season_road', season, 20, SEASON_REWARD_TRACK[19])
+            assert receipt['circuit_credits'] == baseline['circuit_credits'] + 120
         for index, (_, week) in enumerate(calendar.expected_sources(start)[3:], 1):
             clock[0] = start + index * weekly.WEEK - SECOND
             for player_id, points in ((owner, 60), (rival, 25)):
@@ -223,17 +237,24 @@ def test_s8_to_s9_persists_and_opens_each_road_and_competition_reward_once(seaso
         assert sum(reward_ids[2][1] in grant for grant in cosmetics['granted_reward_ids']) == 1
         return pilot
 
-    first = close_and_claim(S8_START, REST, previous, ('broken_prism_frame', 'night_fortress_frame',
-                                                       'twin_route_stamp_frame'), 'route_union_sigil')
-    notice, = (item for item in active_season_transition_notices(REST, teams.competition_season_settlements)
-               if item['notice_id'] == 'season-transition-8-9')
-    assert '13 Eylül 2027, saat 03.00' in notice['body_tr'] and 'Nişan Halkası' in notice['body_tr']
-    assert 'September 13, 2027 at 00:00 UTC' in notice['body_en'] and 'Lock Alliance' in notice['body_en']
-    assert not control.launch_status(START - SECOND)['active']
-    second = close_and_claim(START, END, SEASON_ID, ('aim_ring_frame', 'crimson_lens_frame',
-                                                    'single_strike_frame'), 'lock_alliance_sigil')
-    assert first.player_id == second.player_id and 'broken_prism_frame' in second.unlocked_avatar_frame_ids
-    assert {item['season_id'] for item in second.season_archives} == {previous, SEASON_ID}
+    awards = {
+        8: (('broken_prism_frame', 'night_fortress_frame', 'twin_route_stamp_frame'), 'route_union_sigil'),
+        9: (('aim_ring_frame', 'crimson_lens_frame', 'single_strike_frame'), 'lock_alliance_sigil'),
+        10: (('steel_bond_frame', 'brace_crown_frame', 'bulwark_line_frame'), 'linked_shields_sigil'),
+    }
+    first = close_and_claim(old_start, old_end, previous, *awards[earlier])
+    notice, = (item for item in active_season_transition_notices(old_end, teams.competition_season_settlements)
+               if item['notice_id'] == f'season-transition-{earlier}-{earlier + 1}')
+    if earlier == 8:
+        assert '13 Eylül 2027, saat 03.00' in notice['body_tr'] and 'Nişan Halkası' in notice['body_tr']
+        assert 'September 13, 2027 at 00:00 UTC' in notice['body_en'] and 'Lock Alliance' in notice['body_en']
+    else:
+        assert '18 Ekim 2027, saat 03.00' in notice['body_tr'] and 'Çelik Bağ' in notice['body_tr']
+        assert 'October 18, 2027 at 00:00 UTC' in notice['body_en'] and 'Linked Shields' in notice['body_en']
+    assert not control.launch_status(new_start - SECOND)['active']
+    second = close_and_claim(new_start, new_end, upcoming, *awards[earlier + 1])
+    assert first.player_id == second.player_id and awards[earlier][0][0] in second.unlocked_avatar_frame_ids
+    assert {item['season_id'] for item in second.season_archives} == {previous, upcoming}
     assert set(first.chest_receipts) <= set(second.chest_receipts)
 
 

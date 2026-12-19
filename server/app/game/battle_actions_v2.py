@@ -5,7 +5,7 @@ rarity power multipliers, composition quotas or elapsed-time damage pressure.
 """
 from math import isfinite
 
-from . import lock_cannon
+from . import impact_brace, lock_cannon
 from .models import ModuleStatus, TimedModuleEffect
 from .combat import select_target, selectable_targets
 from .engine import DESTROYED_CELL_DEBRIS_DURATION_MS, TICK_MS
@@ -91,7 +91,10 @@ def shield(e,side,source,target,amount,duration=5000,kind='guard'):
     return value-previous
 
 
-def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,ignore_shields=False,guard_hit=False):
+def apply_damage(
+    e, side, uid, amount, source_player_id=None, source_module_id=None,
+    ignore_shields=False, guard_hit=False, *, direct_hit=False,
+):
     if type(amount) not in (int, float) or (type(amount) is float and not isfinite(amount)):
         raise ValueError('Hasar sonlu bir sayı olmalıdır.')
     if amount<0:raise ValueError('Hasar negatif olamaz.')
@@ -118,7 +121,10 @@ def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,i
         remaining -= blocked
         emit_effect(e, side, u, (side, u), 'damage_blocked', blocked)
         e._emit('impact_guard_blocked', {'player_id': side, 'module_id': uid, 'blocked': blocked})
-    applied=min(u.hp,remaining);u.hp-=applied
+    applied = min(u.hp, remaining)
+    if direct_hit and applied and source_player_id in e.state.players and source_player_id != side:
+        applied -= impact_brace.redirect_damage(e, side, u, applied, source_player_id, source_module_id)
+    u.hp -= applied
     if guard and applied and u.hp > 0 and not blocked and impact_guard.record_hit(u):
         e._emit('impact_guard_ready', {'player_id': side, 'module_id': uid})
     if applied:
@@ -139,6 +145,7 @@ def apply_damage(e,side,uid,amount,source_player_id=None,source_module_id=None,i
                 e.state.players[side].cell_debris_until_ms[e._position_key(position)]=debris
         e._emit('module_destroyed',{'player_id':side,'module_id':uid,'x':position.x if position else None,
             'y':position.y if position else None,'debris_until_ms':debris})
+        impact_brace.end_bond_on_loss(e, side, u)
         if u.definition.id=='last_bastion':
             from .module_effects_v7 import bastion_legacy
             bastion_legacy(e,side,u)
@@ -195,7 +202,7 @@ def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=Fals
     hp_before=target.hp
     damage=max(0,round(damage));actual=e.apply_damage(enemy,target.instance_id,damage,
         source_player_id=side,source_module_id=gun.instance_id,ignore_shields=piercing,
-        guard_hit=direct and side!=enemy and not piercing)
+        guard_hit=direct and side!=enemy and not piercing,direct_hit=direct)
     if side!=enemy and gun.definition.combat_class=='saldırı':
         from .pressure_current import credit_weapon_damage
         credit_weapon_damage(e,side,enemy,target,actual,source=gun)
@@ -312,6 +319,8 @@ def tick(e):
     for side in sides:
         enemy=next((x for x in sides if x!=side),None)
         if enemy:support_actions(e,side,enemy)
+    for side in sides:
+        impact_brace.tick_bonds(e, e.state.players[side])
     intents=[]
     for side in sides:
         enemy=next((x for x in sides if x!=side),None)

@@ -1,4 +1,4 @@
-"""S4 expedition checkpoints and fixtures for the authoritative battle engine."""
+"""Expedition checkpoints and fixtures for the authoritative battle engine."""
 
 from copy import deepcopy
 from dataclasses import dataclass, replace
@@ -24,6 +24,8 @@ SESSION_PREFIX = 'local-ai-expedition-'
 CONTENT_REVISION = 2
 ROUTE_REWARD_REVISION = 3
 ROUTE_REWARD_SEASON = 8
+PROTECTION_REVISION = 4
+PROTECTION_SEASON = 10
 PILOT_OPENS = datetime(2027, 2, 22, tzinfo=timezone.utc)
 PILOT_CLOSES = PILOT_OPENS + timedelta(days=7)
 LEGACY_PLAYER_DECK = ('laser', 'shield_breaker', 'shield', 'armor', 'repair', 'amplifier')
@@ -77,9 +79,11 @@ ENCOUNTERS = (
 ROUTE_NODE_ID = ENCOUNTERS[1].id
 FINAL_ID = ENCOUNTERS[-2].id
 BONUS_ID = ENCOUNTERS[-1].id
+PROTECTION_ENCOUNTERS = ENCOUNTERS[:-1]
 REPEAT_ID = 'core_vault_repeat'
 ROUTE_REWARD_ID = 'season_8_route_final'
-REWARD_NODES = (FINAL_ID, REPEAT_ID, BONUS_ID, ROUTE_REWARD_ID)
+PROTECTION_REWARD_ID = 'season_10_protection_final'
+REWARD_NODES = (FINAL_ID, REPEAT_ID, BONUS_ID, ROUTE_REWARD_ID, PROTECTION_REWARD_ID)
 SHARDS_BY_RARITY = {'common': 30, 'rare': 15, 'epic': 6, 'legendary': 3}
 FIXED_CREDITS = {REPEAT_ID: 30, BONUS_ID: 60}
 ROUTES = ('repair', 'reinforcement')
@@ -92,6 +96,8 @@ class ExpeditionError(ValueError):
 def _encounters(run):
     if run is None or run['revision'] in (CONTENT_REVISION, ROUTE_REWARD_REVISION):
         return ENCOUNTERS
+    if run['revision'] == PROTECTION_REVISION:
+        return PROTECTION_ENCOUNTERS
     if run['revision'] == 1:
         return LEGACY_ENCOUNTERS
     raise ExpeditionError('Seferin kayıtlı kural sürümü kullanılamıyor.')
@@ -103,13 +109,15 @@ def _encounter(run):
     return encounters[completed] if completed < len(encounters) else None
 
 
-def view(profile):
+def view(profile, *, upcoming_period=None):
     run = profile.pve_expedition_state.get('run')
     cleared = run['cleared'] if run else {}
+    preview_protection = run is None and (upcoming_period or {}).get('season_number') == PROTECTION_SEASON
+    encounters = PROTECTION_ENCOUNTERS if preview_protection else _encounters(run)
     nodes = [dict(id=encounter.id, title_tr=encounter.title_tr, title_en=encounter.title_en,
                   objective_tr=encounter.objective_tr, objective_en=encounter.objective_en,
                   bonus=encounter.id == BONUS_ID, cleared=encounter.id in cleared)
-             for encounter in _encounters(run)]
+             for encounter in encounters]
     rewards = [_reward_view(profile, node_id, item) for node_id in REWARD_NODES
                if (item := profile.pve_expedition_state.get('rewards', {}).get(node_id))]
     if run is None:
@@ -123,6 +131,8 @@ def view(profile):
             earned = ROUTE_REWARD_ID in profile.pve_expedition_state.get('rewards', {})
             route_options = [{'id': route, 'contents': None if earned else _route_contents(profile, route)}
                              for route in choices]
+        if run['revision'] == PROTECTION_REVISION:
+            choices = ['protection']
     return {'run': deepcopy(run), 'nodes': nodes, 'next_node': node.id if node else None,
             'core_max_hp': CORE_BASE_HP, 'main_completed': FINAL_ID in cleared,
             'repair_hp': REPAIR_HP, 'rewards': rewards,
@@ -156,6 +166,17 @@ def _route_contents(profile, route):
 
 
 def _reward_record(profile, node_id, completed_at, season_id, *, route_contents=None):
+    if node_id == PROTECTION_REWARD_ID:
+        module = _reward_targets(profile)[0]
+        payload = {'options': [
+            {'option_id': 'credits', 'contents': {'circuit_credits': 45}},
+            {'option_id': module, 'contents': {'module_definition_id': module,
+                'module_shards': reward_shards_for_rarity(12, MODULE_SPECS[module]['rarity'])}},
+        ]}
+        definition = seal(identity='s10.expedition.protection.' + fingerprint(payload), revision=1,
+                          kind='choice', payload=payload, minimum_server_version='2.13.0')
+        return entitlements.create(player_id=profile.player_id, source=MATCH_TYPE, period_id=season_id,
+                                   node_id=node_id, definition_snapshot=definition, earned_at=completed_at)
     if node_id == ROUTE_REWARD_ID:
         definition = seal(identity=f's8.expedition.route.{fingerprint(route_contents)}', revision=1,
                           kind='fixed', payload=route_contents, minimum_server_version='2.11.0')
@@ -197,7 +218,7 @@ def _reward_view(profile, node_id, item):
     options = []
     for option in definition['payload']['options']:
         contents = option['contents']
-        spec = MODULE_SPECS.get(contents['module_definition_id'], {})
+        spec = MODULE_SPECS.get(contents.get('module_definition_id'), {})
         options.append({**option, 'name_tr': spec.get('name_tr', option['option_id']),
                         'name_en': spec.get('name_en', option['option_id'])})
     return {**result, 'options': options}
@@ -238,7 +259,7 @@ def scheduled_window(moment, *, scheduled=False):
 
 def route_reward_period(moment, *, scheduled):
     period = current_period(MATCH_TYPE, moment) if scheduled else None
-    return period if period and period['season_number'] == ROUTE_REWARD_SEASON else None
+    return period if period and period['season_number'] in {ROUTE_REWARD_SEASON, PROTECTION_SEASON} else None
 
 
 def can_switch_to_reward_period(run, period):
@@ -258,7 +279,8 @@ def start(profile, *, now, persist, restart_from=None, scheduled=False):
                     and not can_switch_to_reward_period(current, reward_period))):
         raise ExpeditionError('Önce seferi veya açık karşılaşmayı tamamla.')
     period = current_period(MATCH_TYPE, moment) if scheduled else None
-    revision = ROUTE_REWARD_REVISION if reward_period else CONTENT_REVISION
+    revision = {ROUTE_REWARD_SEASON: ROUTE_REWARD_REVISION, PROTECTION_SEASON: PROTECTION_REVISION}.get(
+        (reward_period or {}).get('season_number'), CONTENT_REVISION)
     state['run'] = dict(id=uuid4().hex, revision=revision, started_at=moment.isoformat(),
                         season_id=period['id'] if period else LEGACY_SEASON_ID,
                         route=None, core_hp=CORE_BASE_HP, attempt=None, cleared={}, last_result=None)
@@ -277,7 +299,7 @@ def _owned_run(profile, run_id):
 def choose_route(profile, run_id, route, *, persist):
     state, run = _owned_run(profile, run_id)
     seasonal = run['revision'] == ROUTE_REWARD_REVISION
-    if route not in ROUTES:
+    if route not in (('protection',) if run['revision'] == PROTECTION_REVISION else ROUTES):
         raise ExpeditionError('Geçerli bir sefer yolu seç.')
     if run['route'] == route:
         return view(profile)
@@ -311,7 +333,8 @@ def open_battle(profile, run_id, node_id, service, *, persist, new_battle_id=Non
     ai_id = battle_id + '-opponent'
     owner = profile.player_id
     base_deck = LEGACY_PLAYER_DECK if run['revision'] == 1 else PLAYER_DECK
-    deck = tuple('barrier' if card == 'armor' else card for card in base_deck) if run['route'] == 'reinforcement' else base_deck
+    substitution = {'reinforcement': 'barrier', 'protection': 'impact_brace'}.get(run['route'], 'armor')
+    deck = tuple(substitution if card == 'armor' else card for card in base_deck)
     session = service.create_session(battle_id, setup_required=True, match_type=MATCH_TYPE,
         season_id=run.get('season_id', LEGACY_SEASON_ID), ranked_eligible=False, normalized=True)
     try:
@@ -363,6 +386,8 @@ def settle(profile, battle, *, persist, completed_at=None):
             reward_node = REPEAT_ID if node.id == FINAL_ID and FINAL_ID in rewards else node.id
             if run['revision'] == ROUTE_REWARD_REVISION:
                 reward_node = ROUTE_REWARD_ID if node.id == FINAL_ID else None
+            if run['revision'] == PROTECTION_REVISION:
+                reward_node = PROTECTION_REWARD_ID if node.id == FINAL_ID and run['route'] == 'protection' else None
             if reward_node and reward_node not in rewards:
                 origin = run.get('season_id', LEGACY_SEASON_ID)
                 rewards[reward_node] = {

@@ -4,6 +4,7 @@ from ..module_roster import MODULE_SPECS
 LABELS={
  'windup_ms':('Hazırlık','Windup','seconds'),
  'lock_aim_ms':('Kilit nişanı','Lock aim','seconds'),
+ 'brace_bond_ms':('Koruma bağı','Protection bond','seconds'),
  'kept_reduction':('Savunmayı delme','Defense penetration','percent'),
  'every_hits':('Güçlü isabet','Charged hit','count'),
  'charged_damage':('Güçlü atış hasarı','Charged shot damage','damage'),
@@ -80,5 +81,12 @@ def module_specials(definition,stats):
         result.extend((
             dict(key='lock_charge_ms', label_tr='Kilit dolumu', label_en='Lock charge', value=CHARGE_MS / 1000, unit='seconds'),
             dict(key='lock_damage', label_tr='Kilit Atışı hasarı', label_en='Lock Shot damage', value=LOCK_DAMAGE, unit='damage'),
+        ))
+    if definition.id == 'impact_brace':
+        from .impact_brace import TRANSFER_LIMIT, TRANSFER_PERCENT
+
+        result.extend((
+            dict(key='brace_transfer_percent', label_tr='Hasar aktarımı', label_en='Damage transfer', value=TRANSFER_PERCENT, unit='percent'),
+            dict(key='brace_transfer_limit', label_tr='Bağ başına tavan', label_en='Limit per bond', value=TRANSFER_LIMIT, unit='hp'),
         ))
     return result

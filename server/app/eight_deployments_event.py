@@ -7,7 +7,7 @@ from .game.eight_deployments import DEPLOYMENT_LIMIT, EFFICIENCY_LIMIT, FORMATIO
 from .game.models import BattleStatus
 from .liveops_control import paused
 from .module_roster import MODULE_SPECS
-from .reward_delivery import apply_fixed_contents
+from . import window_rewards
 from .weekly_event_calendar import current_period
 
 
@@ -45,7 +45,7 @@ def reward_options(profile):
 
 
 def period_receipts(profile, period):
-    return profile.daily_challenge_state.get(STATE_KEY, {}).get(period, {})
+    return window_rewards.receipts(profile, STATE_KEY, period)
 
 
 def reward_status(profile, period):
@@ -55,13 +55,7 @@ def reward_status(profile, period):
 
 
 def reward_for_battle(profile, battle_id):
-    receipts = period_receipts(profile, admitted_period(battle_id))
-    contents = {}
-    for receipt in receipts.values():
-        if receipt['battle_id'] == battle_id:
-            for key, value in receipt['contents'].items():
-                contents[key] = contents.get(key, 0) + value if isinstance(value, int) else value
-    return {'battle_id': battle_id, 'contents': contents} if contents else None
+    return window_rewards.for_battle(period_receipts(profile, admitted_period(battle_id)), battle_id)
 
 
 def settle(profile, state, persist):
@@ -74,22 +68,7 @@ def settle(profile, state, persist):
     used = state.result_summary.get(profile.player_id, {}).get(MATCH_TYPE, {}).get('used')
     if type(used) is not int or not 0 <= used <= DEPLOYMENT_LIMIT:
         return None
-    receipts = period_receipts(profile, period)
     options = reward_options(profile)
     eligible = ('win', 'efficient') if used <= EFFICIENCY_LIMIT else ('win',)
-    new = {key: dict(battle_id=state.battle_id, contents=options[key]) for key in eligible if key not in receipts}
-    if not new:
-        return reward_for_battle(profile, state.battle_id)
-    before = profile.daily_challenge_state
-    balance = profile.circuit_credits, profile.flux_shards, profile.module_shards.copy(), profile.universal_module_shards
-    try:
-        for receipt in new.values():
-            apply_fixed_contents(profile, receipt['contents'])
-        periods = before.get(STATE_KEY, {})
-        profile.daily_challenge_state = {**before, STATE_KEY: {**periods, period: {**receipts, **new}}}
-        persist()
-    except BaseException:
-        profile.daily_challenge_state = before
-        profile.circuit_credits, profile.flux_shards, profile.module_shards, profile.universal_module_shards = balance
-        raise
-    return reward_for_battle(profile, state.battle_id)
+    return window_rewards.grant(profile, STATE_KEY, period, state.battle_id,
+                                {key: options[key] for key in eligible}, persist)

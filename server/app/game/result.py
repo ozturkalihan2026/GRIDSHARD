@@ -96,7 +96,7 @@ def damage_by_module_from_events(
             values = bucket(source.definition.id)
             kind = str(data.get("contribution_kind") or "")
             value = max(0.0, float(data.get("value", 0.0)))
-            if kind == 'damage_blocked':
+            if kind in {'damage_blocked', 'damage_redirected'}:
                 values['damage_absorbed'] += value
             elif data.get("category") in {"destek", "taktik"}:
                 values["support_value"] += value

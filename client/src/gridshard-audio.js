@@ -301,10 +301,16 @@
       "core_hit", "kill_confirm", "module_lost", "warning",
       "shield_activate", "phoenix_revive", "core_rebirth", "emp", "module_recovery_beacon",
       "lock_cannon_aim", "lock_cannon_release", "lock_cannon_cancel",
+      "impact_brace_latch", "impact_brace_transfer", "impact_brace_release",
+      "signal_line_zone",
     ]),
   });
 
   const GRIDSHARD_SFX_CUES = Object.freeze({
+    impact_brace_latch:{asset:"./assets/audio/candidates-v1/impact_brace-latch.wav",gain:.76,identity:"Darbe Payandası · kelepçe kapanışı"},
+    impact_brace_transfer:{asset:"./assets/audio/candidates-v1/impact_brace-transfer.wav",gain:.84,identity:"Darbe Payandası · yük darbesi"},
+    impact_brace_release:{asset:"./assets/audio/candidates-v1/impact_brace-release.wav",gain:.64,identity:"Darbe Payandası · bağ kopuşu"},
+    signal_line_zone:{asset:"./assets/audio/candidates-v1/signal_line-zone.wav",gain:.74,identity:"Sinyal Hattı · sonraki röle"},
     lock_cannon_normal:{asset:"./assets/audio/candidates-v1/lock_cannon-normal.wav",gain:.78,identity:"Kilit Topu · mekanik atış"},
     lock_cannon_aim:{asset:"./assets/audio/candidates-v1/lock_cannon-aim.wav",gain:.68,identity:"Kilit Topu · üç nişan tıkı"},
     lock_cannon_release:{asset:"./assets/audio/candidates-v1/lock_cannon-release.wav",gain:.84,identity:"Kilit Topu · tek ağır atış"},

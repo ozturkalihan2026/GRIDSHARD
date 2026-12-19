@@ -201,7 +201,8 @@
 
     deployDefinition(
       definitionId,
-      currentCost = 0
+      currentCost = 0,
+      position = null
     ) {
       const cleanDefinitionId = String(definitionId || "").trim();
       if (!cleanDefinitionId) {
@@ -223,6 +224,7 @@
         payload: {
           definition_id:cleanDefinitionId,
           placement_id:`${this.placementPrefix}-${++this.placementSequence}`,
+          ...(position ? {zone_cell:`${position.x},${position.y}`} : {}),
         },
       };
       const delivery = this.emitCommand(command);
@@ -939,6 +941,8 @@
     ACTIVITY_BREAKPOINT: "activity-breakpoint",
     ACTIVITY_EIGHT_DEPLOYMENTS: "activity-eight-deployments",
     ACTIVITY_LOCK_TRIAL: "activity-lock-trial",
+    ACTIVITY_BRACE_TRIAL: "activity-brace-trial",
+    ACTIVITY_SIGNAL_LINE: "activity-signal-line",
     ACTIVITY_CURRENT_STORM: "activity-current-storm",
     ACTIVITY_RANDOM_DECK: "activity-random-deck",
     ACTIVITY_EXPEDITION: "activity-expedition",

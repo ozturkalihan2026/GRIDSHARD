@@ -39,6 +39,7 @@ MODULE_COPY_EN={
  'recovery_beacon':('Loss-triggered repair','When an enemy destroys an ally module, restores HP to one wounded allied module. Caps at 48 HP per pulse.'),
  'threshold_shield':('Half-HP shield','After surviving a hostile hit that first takes it to half HP, gains a personal shield for four seconds.'),
  'lock_cannon':('Charged precision shot','When charged, aims for 1.2 seconds before firing one Lock Shot for 76 raw damage.'),
+ 'impact_brace':('Protects a wounded ally','Every 9 seconds, bonds with an ally for 3 seconds and takes 35% of eligible damage, up to 60 HP per bond.'),
 }
 
 
@@ -62,6 +63,10 @@ def build_module_catalog_view(*, include_scheduled=False):
             modules[-1].update(signature_mechanic_en='Lock Shot',
                 telegraph_en='Three bars shrink below the board and a dashed outline marks the target cell.',
                 counterplay_en='EMP or Phase breaks the lock. Shields and armor mitigate the hit.')
+        if key == 'impact_brace':
+            modules[-1].update(signature_mechanic_en='Protection Bond',
+                telegraph_en='A timed blue cable connects the brace to the protected cell.',
+                counterplay_en='EMP severs the bond. Heavy hits use up its transfer limit.')
     return {'ruleset':'akim_24_v2','category_order':list(CATEGORY_ORDER),'category_labels':CATEGORY_LABELS,
             'category_labels_en':CATEGORY_LABELS_EN,'modules':modules,
             'battle_rules':{'energy':False,'heat':False,'copy_limit':None,'class_limit':None,'target_selection':'preserved',

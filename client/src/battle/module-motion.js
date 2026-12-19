@@ -8,6 +8,7 @@
   MOVING.add('recoil_cannon');
   MOVING.add('ember_launcher');
   MOVING.add('lock_cannon');
+  MOVING.add('impact_brace');
   const MOTION_EVENT_TYPES = new Set([
     "attack_performed", "sabotage_applied", "attack_windup_started",
     "module_repaired", "damage_reflected", "module_damaged",
@@ -16,7 +17,7 @@
   const CONTRIBUTION_WITH_PRIMARY_EVENT = new Set([
     "laser", "pulse_cannon", "missile_launcher", "repair", "emp", "arc_cannon",
     "drone_bay", "railgun", "reflector", "virus", "plasma_mortar",
-    "quantum_repeater", "recoil_cannon", "lock_cannon",
+    "quantum_repeater", "recoil_cannon", "lock_cannon", "impact_brace",
   ]);
   const EMPTY_EVENTS = Object.freeze([]);
   const MOTION_EVENT_MAX_AGE_MS = 500;
@@ -221,6 +222,21 @@
         const source = records.get(key);
         if (!source || this.disabled(source) || (action.target && !records.has(action.target))) {
           this.actions.delete(key); this.dirty.add(key);
+        }
+      }
+      for (const [key, record] of records) {
+        if (record.definition !== "impact_brace") continue;
+        const bond = record.module.impact_brace_bond;
+        const target = bond && records.get(keyFor(record.player, bond.target_module_id));
+        const lock = this.aimLocks.get(key);
+        if (target && bond.ends_at_ms > elapsed && !this.disabled(record) && !this.disabled(target)) {
+          if (lock?.target !== target.key) {
+            this.aimLocks.set(key, {target:target.key});
+            this.dirty.add(key);
+          }
+        } else if (lock) {
+          this.aimLocks.delete(key);
+          this.dirty.add(key);
         }
       }
     }

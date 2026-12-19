@@ -349,6 +349,30 @@
       "m4a_bytes": 3546,
       "m4a_sha256": "d62e7bd6b8f8dd433c79adf8d9b51d2e57925adfc1cb8a260c24e77f3a6c4827"
     },
+    "candidates-v1/impact_brace-latch": {
+      "sha256": "0b1a8035c0058fe8387a3273031b80c3e6d85f8e6ab9b6a50efbd576b686b907",
+      "wav_bytes": 8864,
+      "ogg_bytes": 4505,
+      "ogg_sha256": "f47f1ae549e44276c75e09655c3d5614a6c9789ad72798fc71faed3f59ed022b",
+      "m4a_bytes": 2545,
+      "m4a_sha256": "fa3d07dc5ed0adcc076c49cf2a097e6712c95f6a356ddfe801f45c11163822b8"
+    },
+    "candidates-v1/impact_brace-release": {
+      "sha256": "9eb04a30924621a48ad69100b7fb6ca50c8e772478c544a813fecaf761d414b7",
+      "wav_bytes": 6218,
+      "ogg_bytes": 4256,
+      "ogg_sha256": "66117ba5fafc004bcb3bd6321c68729054ea01c84c5c08ab2bc1e8e264f103bf",
+      "m4a_bytes": 2113,
+      "m4a_sha256": "1c08233182286fcaf3d198d69811d0750b6310048e671832d4e6d6a7d233d619"
+    },
+    "candidates-v1/impact_brace-transfer": {
+      "sha256": "0db246aea0bd4e3e7a9c5833d424cfbd24474d2db01797755263cf03017acc21",
+      "wav_bytes": 9746,
+      "ogg_bytes": 4615,
+      "ogg_sha256": "86b23bd087e5323ddf49bbc0c0c9ec73edbb43ff7eceecd3af4f61f305993f90",
+      "m4a_bytes": 2615,
+      "m4a_sha256": "7f7739c6d0920c1237584e7f43df59172e1b8461777fa0722e932214ff2a5d60"
+    },
     "candidates-v1/impact_guard-block": {
       "sha256": "d4f567c1b4c93e61104de0fccfd779a6f4bf90f1cf5e905a63bd002eac19ace2",
       "wav_bytes": 10188,
@@ -420,6 +444,14 @@
       "ogg_sha256": "0c959311052cd108dba0c56dc56c2c2b55af2f02b65b1f66e7e2ac475854e241",
       "m4a_bytes": 3736,
       "m4a_sha256": "b9c197e9adbb23d40153ff24088ae60d7dc1be208ca02adcd46de4b209ef6fcc"
+    },
+    "candidates-v1/signal_line-zone": {
+      "sha256": "30c4ef3b1f7f2b43102a5a480fcf3da5fba311d720c37d5a50f5b62409abf650",
+      "wav_bytes": 14596,
+      "ogg_bytes": 4579,
+      "ogg_sha256": "df463caf574ebfe73b14d1bb1f08535cdccc3eda9cbc4fc623bd6775d5259fdf",
+      "m4a_bytes": 3206,
+      "m4a_sha256": "c5d33c10382eae3177bf8f472f194e8aa98fc4ee52af93f4796fb50674939a5f"
     },
     "candidates-v1/threshold_shield-close": {
       "sha256": "4cbb4eeb7271db3e71013dc1f10abd3e5b59bf1b45bf65c38e9e03d2306f8ad9",

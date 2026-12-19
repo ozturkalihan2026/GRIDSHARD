@@ -7,7 +7,7 @@ from math import ceil
 from typing import Callable
 
 from .engine import INACTIVITY_FORFEIT_MS, TICK_MS, BattleEngine
-from . import current_storm
+from . import current_storm, impact_brace
 from .lock_cannon import aim_view, is_aiming
 from .ai_archetypes import normalize_ai_archetype_id
 from .models import BattleCommand, BattleState, BattleStatus, ModuleStatus
@@ -647,6 +647,7 @@ class PvPSessionService:
                 ):
                     continue
 
+                brace_bond = impact_brace.bond_view(player, module, state.elapsed_ms)
                 public_modules.append({
                     "instance_id": module.instance_id,
                     "definition_id": module.definition.id,
@@ -673,6 +674,7 @@ class PvPSessionService:
                         player, module, state.elapsed_ms
                     ),
                     **({"lock_aim": aim_view(module)} if is_aiming(module) else {}),
+                    **({"impact_brace_bond": brace_bond} if brace_bond else {}),
                 })
 
             player_data = {
@@ -754,6 +756,8 @@ class PvPSessionService:
                 "random_deck_event": "Rastgele Deste",
                 "pve_expedition": "Devre Seferi",
                 "lock_trial": "Kilit Denemesi",
+                "brace_trial": "Payanda Denemesi",
+                "signal_line": "Sinyal Hattı",
                 current_storm.MATCH_TYPE: "Akım Fırtınası",
             }.get(state.match_type, state.match_type),
             **({"current_storm": {**current_storm.phase_at(state.elapsed_ms), "pulse_ms": current_storm.PULSE_MS}}

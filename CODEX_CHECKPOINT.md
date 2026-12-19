@@ -1,3 +1,40 @@
+# 19 Aralık 2026 — 2.13.0 geliştirme kabulü
+
+2.13.0 (27) adayı onaylı Sezon 9 kaydından hazırlandı. Sezon 10’da Devre Seferi
+Koruma Rotası, Payanda Denemesi, Takım İkmali ve Sinyal Hattı yer alıyor.
+Çelik Bağ, Payanda Tacı, Siper Çizgisi ve Bağlı Kalkanlar ödülleri üretildi.
+Sezon 9 kapanışından sonra yedi günlük ara, Sezon 10 açılışı ve kapanışı,
+ikinci yedi günlük ara ve sezon ödüllerinin tek sefer teslimi doğrulandı.
+799 sunucu, 839 istemci, 41 aday sunucu ve 47 paketleme ile görsel testi geçti.
+Koruma Rotası altı farklı oyun tarzıyla üç durakta da kazanıldı. Android
+test APK’sının 890 web dosyası doğrulandı. Fiziksel Xiaomi 17’de Sinyal Hattı
+iki kez 3/3 tamamlandı. İlk koşu 65 Kredi, 5 Akı ve 10 Lazer parçası verdi.
+İkinci galibiyet bakiyeyi ve ilk koşuya ait iki makbuzu değiştirmedi.
+Ölçülen 32,4 ve 32,3 saniyelik koşulardan sonra Sinyal Hattı’nın hızlı bitiriş
+eşiği 35 saniyeye çekildi. 35,0 saniyede iki ödül, 35,1 saniyede tamamlama
+ödülü verildi. 35 saniye metni ve iki ödüllü bitiriş Chromium’da doğrulandı.
+Güncellenen 2.13.0 (27) test APK’sı 890 web dosyasıyla paket denetiminden geçti.
+Güncel APK fiziksel Xiaomi 17’de tekrar sınandı. 36,3 saniyelik koşu 65 Kredi
+ve 5 Akı, oyuncunun 33 saniyelik koşusu 10 Lazer parçası verdi. Makbuzlar
+iki farklı maça ait ve hız koşusu Kredi ile Akı’yı ikinci kez artırmadı.
+Sinyal Hattı kabul edildi ve 2.13.0 geliştirme kapsamı kapatıldı.
+[Sürüm kaydı](docs/planning/releases/2.13.0.md)
+
+# 18 Aralık 2026 — 2.13.0 Darbe Payandası ve Payanda Denemesi
+
+Darbe Payandası’nın 9 saniyelik döngüsü, 3 saniyelik koruma bağı, %35 aktarımı
+ve bağ başına 60 CAN tavanı eklendi. Savaş motorundaki 20 hedefli test EMP’yi,
+iki uçtan birinin kaybını, zırhı, kalkanı, Akım ve hasar kayıtlarını doğruladı.
+Payanda’nın görseli Bariyer ve Eşik Siperi referanslarıyla düzeltildi.
+On altı yön, kablo, hedef kelepçesi ve üç ses hazır. Uzun Bağ 3,3 sn sürer,
+Takviyeli Gövde 335 taban CAN verir. İki dalda da hasar tavanı 60 CAN.
+Payanda Denemesi Sezon 10’un ikinci haftasına bağlı. Başarılı aktarım ve
+tamamlanmış maç 45 Kredi ve 4 Akı’yı bir kez teslim eder. 320 ve 393 px
+Chromium provalarında kart, devre ve sesler kontrol edildi.
+765 ilgili sunucu, 839 istemci ve 15 paketleme testi geçti. Web ve mobil
+web paketleri Payanda’nın 16 yönünü ve altı sıkıştırılmış ses dosyasını içeriyor.
+[Sezon 10 planı](docs/planning/releases-2.10-to-2.15.md#2130--s10--darbe-payandası)
+
 # 18 Aralık 2026 — 2.12.0 geliştirme kabulü
 
 Kullanıcı Akım düzeltmesini kabul etti. Kilit Topu’nun ayrıntı ekranına

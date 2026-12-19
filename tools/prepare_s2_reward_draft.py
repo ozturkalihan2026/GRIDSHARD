@@ -9,11 +9,16 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'server'))
-from app.cosmetic_releases import CATALOG_PATH, CosmeticReleaseRegistry, S3_ART_THEMES
+from app.cosmetic_releases import CATALOG_PATH, CosmeticReleaseRegistry, S4_ART_THEMES, S5_ART_THEMES, S6_ART_THEMES
 from app.module_roster import MODULE_SPECS
 
 OUTPUT = ROOT/'docs/planning/season-2-reward-draft-v1.json'
 FROZEN = ROOT/'config/season-releases/S1-20261124'
+# Keep the reviewed S2 draft inventory stable as the main catalog gains newer stock.
+DRAFT_THEMES = {'aurora', 'solar', 'abyss', 'dockyard', 'workshop',
+                'magnetic_bridge', 'copper_weave', 'broken_ring',
+                *S4_ART_THEMES, 'expedition_interlock', *S5_ART_THEMES, 'supply_ward',
+                *S6_ART_THEMES, 'twin_trace'}
 
 
 def published_s1_catalog():
@@ -26,8 +31,8 @@ def published_s1_catalog():
     ):
         raise ValueError('Published S1 files do not match the live release pin')
     source = json.loads(CATALOG_PATH.read_text(encoding='utf-8'))
-    source['themes'] = [row for row in source['themes'] if row['id'] not in S3_ART_THEMES]
-    source['items'] = [row for row in source['items'] if row['theme'] not in S3_ART_THEMES]
+    source['themes'] = [row for row in source['themes'] if row['id'] in DRAFT_THEMES]
+    source['items'] = [row for row in source['items'] if row['theme'] in DRAFT_THEMES]
     frozen = json.loads((FROZEN/'cosmetic_releases_v1.json').read_text(encoding='utf-8'))
     first = json.loads((FROZEN/'first_season_launch_v1.json').read_text(encoding='utf-8'))
     by_id = {i['id']: i for i in source['items']}

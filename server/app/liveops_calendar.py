@@ -10,8 +10,8 @@ ROOT=Path(__file__).resolve().parents[2]
 PATH=ROOT/'server/data/liveops_calendar_v1.json'
 BUDGET_SOURCES=('server/data/reward_definitions_v1.json','server/data/free_economy_rewards_v1.json',
                 'server/app/season_competition.py','server/app/player_profile.py')
-EVENT_OPENING_MIN_VERSIONS = {7: '2.10.0', 8: '2.11.0', 9: '2.12.0', 11: '2.14.0'}
-EVENT_OPENING_MODULES = {9: 'lock_cannon'}
+EVENT_OPENING_MIN_VERSIONS = {7: '2.10.0', 8: '2.11.0', 9: '2.12.0', 10: '2.13.0', 11: '2.14.0'}
+EVENT_OPENING_MODULES = {9: 'lock_cannon', 10: 'impact_brace'}
 
 def fingerprint(value):
     return sha256(json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()

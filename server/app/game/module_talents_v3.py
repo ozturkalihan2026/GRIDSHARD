@@ -5,6 +5,7 @@ Parameters returned here are shared by collection previews and live combat.
 """
 from copy import deepcopy
 from .talents import TALENT_LEVELS, talent_cost
+from .impact_brace import EXTENDED_BOND_MS, IDENTITY as IMPACT_BRACE, REINFORCED_HP as BRACE_REINFORCED_HP
 from ..module_roster import MODULE_SPECS
 import json
 from pathlib import Path
@@ -29,6 +30,7 @@ PRIMARY={
  'impact_guard':('impact_guard_ratio','Darbe koruması','Impact protection'),
  'recovery_beacon':('repair','İkmal onarımı','Supply repair'),
  'threshold_shield':('threshold_shield_hp','Eşik kalkanı','Threshold shield'),
+ 'impact_brace':('brace_bond_ms','Bağ süresi','Bond duration'),
  'amplifier':('shot_bonus','Atış bonusu','Shot bonus'), 'emp':('duration_ms','Kesinti süresi','Interruption duration'),
  'virus':('interval_penalty','Yavaşlatma','Slow'), 'speed_relay':('next_interval_reduction','Hız yükü','Haste charge'),
 }
@@ -82,6 +84,14 @@ if 'lock_cannon' in MODULE_SPECS:
         option('Takviyeli Gövde', 'Reinforced Frame', 'Taban azami CAN 167 olur.',
                'Base maximum HP becomes 167.', set={'hp': REINFORCED_HP}),
     )
+
+
+SPECIALIZATIONS[IMPACT_BRACE] = (
+    option('Uzun Bağ', 'Extended Bond', 'Koruma bağı 3,3 saniye sürer.',
+           'Protection Bond lasts 3.3 seconds.', set={'brace_bond_ms': EXTENDED_BOND_MS}),
+    option('Takviyeli Gövde', 'Reinforced Frame', 'Taban azami CAN 335 olur.',
+           'Base maximum HP becomes 335.', set={'hp': BRACE_REINFORCED_HP}),
+)
 
 
 def primary_copy(module_id,percent):
@@ -158,5 +168,5 @@ def effective_stats(module_id,stats,selections):
     return result
 
 
-if set(SPECIALIZATIONS)!=set(MODULE_SPECS)-EXTERNAL_TALENT_MODULE_IDS:
+if set(SPECIALIZATIONS)!=(set(MODULE_SPECS)-EXTERNAL_TALENT_MODULE_IDS) | {IMPACT_BRACE}:
     raise ValueError('Her aktif modülün iki uzmanlığı tanımlanmalı.')

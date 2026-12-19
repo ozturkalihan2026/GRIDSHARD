@@ -158,7 +158,7 @@ Yerleşik ImageGen kullanıldı. [Ana çizim](../../native-assets/module-atlases
 | 18–25 Ekim · Devre Seferi | Koruma rotasında ilk final, bir seçenek | 45 Kredi **veya** açık bir modüle 12 OPE |
 | 25 Ekim–1 Kasım · Payanda Denemesi | Hazır desteyle en az bir darbe dosta kurulan bağa aktarılır ve maç tamamlanır, bir kez | 45 Kredi ve 4 Akı |
 | 5–8 Kasım · Takım İkmali | 8 ortak katkı, kişi başı en fazla 3, hak için en az 2 kişisel katkı | Uygun üyeye 30 Kredi ve 2 Akı |
-| 8–15 Kasım · Sinyal Hattı | İlk 3/3 tamamlama / ilk 75 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE |
+| 8–15 Kasım · Sinyal Hattı | İlk 3/3 tamamlama / ilk 35 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE |
 | Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 120 Kredi. 40’ta **Çelik Bağ** oyuncu çifti |
 | S10 kapanışı / son haftalık turnuva / takım turnuvası | İlgili birincilik | Sezon birincisine **Payanda Tacı**, haftalık birinciye **Siper Çizgisi** oyuncu çifti. Kazanan takıma **Bağlı Kalkanlar** takım seti |
 
@@ -172,7 +172,13 @@ Yerleşik ImageGen kullanıldı. [Ana çizim](../../native-assets/module-atlases
 
 **İmza ve karşı oyun.** Yerleşimden itibaren 9 saniyede bir, en düşük CAN oranındaki yaşayan çekirdek dışı dosta 3 saniyelik koruma bağı kurar. Eşitlikte mevcut örnek kimliği sırası kullanılır. Doğrudan bir rakip darbesinde hedefin zırh ve kalkan sonrası kaybının **%35’i**, pencere boyunca **en çok 60 CAN**, Payanda’nın kendi CAN’ına aktarılır. Fazla kısım normal hedefte kalır. Payanda aktarımda en az 1 CAN’da kalır, ardından bağ biter. Kendi üstüne, başka bir Payanda’ya veya çekirdeğe bağlanmaz. Aynı hedefte ilk geçerli bağ çalışır. Aynı kayıp bir kez kaydedilir, aktarılan bölüm yeni Akım, yansıma veya zincir tetiklemez. EMP, kaynak veya hedef kaybı bağı sonlandırır. Rakip görünür bağ sırasında Payanda’yı devre dışı bırakabilir veya üç saniyelik pencerenin bitmesini bekleyebilir.
 
-**Görsel ve ses.** Alçak kobalt gövdenin üstünde iki kalın yay ve tek kablo makarası. Bağ kurulduğunda iki hücre arasında mavi kablo, alan hedefinde görünen kelepçe ikonu ve kalan süre çizgisi kullanılır. Kuru takma sesi bağın kurulduğunu, tok tek vuruş aktarımı anlatır. İlk yetenek denemeleri bağı 0,3 sn uzatan veya gövdeye CAN katan iki dala bakar. Aktarım oranı ve 60 CAN tavanı sabit kalır.
+**Görsel ve ses.** Alçak kobalt gövdede geniş açık çelik pahlar, iki kalın yay ve tek kablo makarası var. Bariyer ve Eşik Siperi, renk ve yüzey referansı olarak kullanıldı. On altı yön 384 × 384 pikselde ortak taban çizgisine oturuyor. Raf, hazır deste, profil ve ödül listesi aynı simgeyi kullanır. Bağ sırasında devrenin oluklarında mavi kablo, hedef hücrenin kenarında kelepçe ve kalan süre çizgisi görünür. Kelepçe kapanışı, aktarım darbesi ve bağ kopuşu için üç ayrı kısa ses vardır. [Görsel boyut ilkesi](../SANAT_YONU_VE_GORSEL_YAYIN_KAPISI.md)
+
+**Yetenek dengesi.** Uzun Bağ pencereyi 3,3 saniyeye çıkarır. Takviyeli Gövde 310 olan taban CAN’ı 335’e çıkarır. Her iki seçenekte de %35 aktarım, 60 CAN tavanı ve 1 CAN tabanı geçerlidir. Testlerde 3 saniyeden sonra gelen darbeyi Uzun Bağ karşıladı. 315 CAN kaybettiren darbeyi Takviyeli Gövde ayakta tamamladı. [Savaş motoru testleri](../../server/tests/game/test_impact_brace.py)
+
+**Payanda Denemesi.** Oyuncunun devresinde bir Bariyer hazır gelir. Ödünç destede Darbe Payandası, Lazer, Darbe Topu, Onarım, Kalkan ve Güçlendirici bulunur. Oyuncu bağla en az bir darbenin hasarını üstlenip maçı çekirdek yıkımıyla bitirdiğinde, galibiyet veya mağlubiyet sonucunda, 45 Kredi ve 4 Akı bir kez verilir. 25 Ekim 03.00–1 Kasım 03.00 Türkiye saati aralığında Sezon 10 açılışıyla katılıma açılır. Kapanıştan önce başlamış maçlar ödül alabilir. [Etkinlik ve ödül testleri](../../server/tests/test_brace_trial_event.py)
+
+[2.13.0 sürüm ve doğrulama kaydı](releases/2.13.0.md)
 
 ## 2.14.0 · S11 · Kırılan Hat ve çift rota hedefi
 
@@ -182,7 +188,7 @@ Yerleşik ImageGen kullanıldı. [Ana çizim](../../native-assets/module-atlases
 | 29 Kasım–6 Aralık · Kapı Savunması | Pencerede birer kez 10 imha / 60 sn / 90 sn | Sırasıyla 60 Kredi + 6 Akı / 45 Kredi + 4 Akı / 75 Kredi + 6 Akı |
 | 29 Kasım–6 Aralık · Günün Koşusu | Günlük ilk üç, mevcut eşitlik kuralıyla | Sırasıyla 150 / 100 / 75 Kredi. Birinciye ayrıca Kapı Nöbetçisi rozeti |
 | 6–13 Aralık · Kırılma Noktası | Süre kademeleri ve iki farklı rotada zafer | Galibiyet, 75 sn ve 55 sn kademeleri sürer. İki rota tamamlanınca bir kez **İki Hat** profil rozeti |
-| 13–20 Aralık · Sinyal Hattı | İlk 3/3 tamamlama / ilk 75 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE. S11’e ait yeni dönem hakkı |
+| 13–20 Aralık · Sinyal Hattı | İlk 3/3 tamamlama / ilk 35 sn içinde tamamlama | 65 Kredi + 5 Akı / ayrıca 10 OPE. S11’e ait yeni dönem hakkı |
 | Sezon Yolu 20 / 40 | Her kademe bir kez | 20’de 12 Akı. 40’ta **Rezonans Halkası** oyuncu çifti |
 | S11 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Titreşim Tacı**, haftalık birinciye **Son Vuruş** oyuncu çifti |
 

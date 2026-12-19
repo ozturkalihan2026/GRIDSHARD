@@ -6,15 +6,18 @@ import re
 
 from .competition_control import configured_start, launch_status, released_season_content
 from .game.breakpoint import MATCH_TYPE as BREAKPOINT
+from .game.brace_trial import MATCH_TYPE as BRACE_TRIAL
 from .game.current_storm import MATCH_TYPE as STORM
 from .game.eight_deployments import MATCH_TYPE as EIGHT_DEPLOYMENTS
 from .game.lock_trial import MATCH_TYPE as LOCK_TRIAL
+from .game.signal_line import MATCH_TYPE as SIGNAL_LINE
 from .liveops_calendar import load_calendar, utc
 from .liveops_control import paused
 
 EVENT_IDS = {'random_deck_event': 'random-deck', 'pve_expedition': 'circuit-expedition',
              STORM: 'current-storm', 'mirror_circuit': 'mirror-circuit', 'gate_defense': 'gate-defense',
-             BREAKPOINT: 'breakpoint', EIGHT_DEPLOYMENTS: 'eight-deployments', LOCK_TRIAL: 'lock-trial'}
+             BREAKPOINT: 'breakpoint', EIGHT_DEPLOYMENTS: 'eight-deployments', LOCK_TRIAL: 'lock-trial',
+             BRACE_TRIAL: 'brace-trial', SIGNAL_LINE: 'signal-line'}
 PATH = Path(__file__).resolve().parents[1] / 'data/weekly_events_v1.json'
 WEEK = timedelta(days=7)
 TEAM_SUPPLY = 'team-supply'

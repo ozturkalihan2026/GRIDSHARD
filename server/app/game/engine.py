@@ -254,7 +254,7 @@ class BattleEngine:
             raise CommandRejected("Savaş komutu verisi nesne olmalıdır.")
         # Retain only the command's scalar inputs in the queue and event log.
         payload = {}
-        for name in COMMAND_PAYLOAD_FIELDS.get(command.kind, ()):
+        for name in self._command_payload_fields(command.kind):
             if name not in command.payload or command.payload[name] is None:
                 continue
             value = command.payload[name]
@@ -262,6 +262,9 @@ class BattleEngine:
                 raise CommandRejected(f"Geçersiz savaş komutu alanı: {name}")
             payload[name] = value
         self._command_queue.append(replace(command, payload=payload))
+
+    def _command_payload_fields(self, kind):
+        return COMMAND_PAYLOAD_FIELDS.get(kind, ())
 
     @property
     def pending_command_count(self) -> int:
@@ -281,9 +284,15 @@ class BattleEngine:
         self.state.tick += 1
         self.state.elapsed_ms = self.state.tick * TICK_MS
 
-    def apply_damage(self, player_id, instance_id, amount, *, source_player_id=None, source_module_id=None,ignore_shields=False,guard_hit=False):
+    def apply_damage(
+        self, player_id, instance_id, amount, *, source_player_id=None, source_module_id=None,
+        ignore_shields=False, guard_hit=False, direct_hit=False,
+    ):
         from .battle_actions_v2 import apply_damage
-        return apply_damage(self,player_id,instance_id,amount,source_player_id,source_module_id,ignore_shields,guard_hit)
+        return apply_damage(
+            self, player_id, instance_id, amount, source_player_id, source_module_id,
+            ignore_shields, guard_hit, direct_hit=direct_hit,
+        )
 
     # --- Çekirdek yetenekleri (talents.py) -----------------------------------
 
@@ -859,6 +868,9 @@ class BattleEngine:
             tick=self.state.tick, candidates=candidates,
         )
 
+    def _command_deployment_candidates(self, player_id, module, payload):
+        return self._deployment_candidates(player_id, module)
+
     def _cmd_deploy_module(self, player_id: str, payload: dict) -> None:
         """Create a fresh deck-card instance and place it server-authoritatively."""
         self._ensure_active_capacity_for_new_module(player_id)
@@ -879,7 +891,11 @@ class BattleEngine:
             player.modules.pop(instance_id, None)
             raise CommandRejected(composition_rejection)
 
-        candidates = self._deployment_candidates(player_id, module)
+        try:
+            candidates = self._command_deployment_candidates(player_id, module, payload)
+        except CommandRejected:
+            player.modules.pop(instance_id, None)
+            raise
         if not candidates:
             player.modules.pop(instance_id, None)
             raise CommandRejected(

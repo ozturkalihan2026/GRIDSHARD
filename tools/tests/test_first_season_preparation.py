@@ -23,10 +23,12 @@ def test_candidate_uses_exactly_three_unique_pairs_and_three_resource_weeks_with
     registry, coverage = tool.candidate(profile, tool.REGISTRY)
     assert registry.document != before and tool.REGISTRY.document == before and tool.PROFILE == profile
     assert coverage['stock_ready'] and not coverage['publication_ready'] and not coverage['production_changed']
-    assert len(registry.used) == 9 and len(registry.releases) == 7
-    assert all(r['status'] == 'draft' for r in registry.releases.values())
-    assert sum(r.get('reward_kind') == 'resource_only' for r in registry.releases.values()) == 3
-    assert sum(tool.REGISTRY.items[i]['field'].startswith('team_') for i in registry.used) == 3
+    added = [release for period, release in registry.releases.items() if period not in tool.REGISTRY.releases]
+    used = registry.used.keys() - tool.REGISTRY.used.keys()
+    assert len(used) == 9 and len(added) == 7
+    assert all(r['status'] == 'draft' for r in added)
+    assert sum(r.get('reward_kind') == 'resource_only' for r in added) == 3
+    assert sum(tool.REGISTRY.items[i]['field'].startswith('team_') for i in used) == 3
     assert coverage['reward_profile'] == 'first_season'
     assert sum(t['required'] for t in coverage['content_tasks']) == 9
     assert sum(t['reserved_for_calendar'] for t in coverage['content_tasks']) == 9
@@ -46,7 +48,10 @@ def test_review_bundle_pins_six_items_and_all_hashes_without_publishing(tmp_path
     for name,checksum in report['files'].items():
         assert hashlib.sha256((tmp_path/'bundle'/name).read_bytes()).hexdigest()==checksum
     catalog=json.loads((tmp_path/'bundle/candidate_cosmetic_releases_v1.json').read_text(encoding='utf-8'))
-    assert len(catalog['releases'])==7 and all(r['status']=='draft' for r in catalog['releases'])
+    bundle = CosmeticReleaseRegistry(catalog)
+    added = bundle.releases.keys() - tool.REGISTRY.releases.keys()
+    assert len(added) == 7 and all(bundle.releases[period]['status'] == 'draft' for period in added)
+    assert all(bundle.releases[period] == release for period, release in tool.REGISTRY.releases.items())
 
 
 def test_first_season_requires_its_independent_team_anchor_and_exact_resource_packages():
@@ -54,7 +59,8 @@ def test_first_season_requires_its_independent_team_anchor_and_exact_resource_pa
     with pytest.raises(ContentPlanError, match='independent team calendar'):
         content_coverage(registry, cycles=1, starts_at=tool.PROFILE['starts_at'], first_season_profile=tool.PROFILE)
     document = deepcopy(registry.document)
-    week = next(r for r in document['releases'] if r.get('reward_kind') == 'resource_only')
+    first_week = tool.PROFILE['resource_weeks'][0]['period_id']
+    week = next(r for r in document['releases'] if r['source'] == 'weekly_tournament' and r['period_id'] == first_week)
     week['placements'][0]['resources']['module_shards'] += 1
     report = content_coverage(CosmeticReleaseRegistry(document), cycles=1, starts_at=tool.PROFILE['starts_at'],
         team_starts_at=tool._team_start(tool.PROFILE), first_season_profile=tool.PROFILE)
@@ -76,7 +82,10 @@ def test_missing_team_set_cannot_pass_with_unassigned_stock_and_full_profile_has
     # Resource weeks still do not reduce that profile's fifteen-item demand.
     assert full['stock_ready']
     historical = deepcopy(registry.document)
-    historical['items'] = json.loads((ROOT / 'config/season-releases/S1-20261124/cosmetic_releases_v1.json').read_text(encoding='utf-8'))['items']
+    frozen = json.loads((ROOT / 'config/season-releases/S1-20261124/cosmetic_releases_v1.json').read_text(encoding='utf-8'))
+    historical['items'] = frozen['items']
+    historical['releases'] = [release for release in historical['releases']
+                              if (release['source'], release['period_id']) not in tool.REGISTRY.releases]
     old_full = content_coverage(CosmeticReleaseRegistry(historical), cycles=1,
         starts_at=tool.PROFILE['starts_at'], team_starts_at=tool._team_start(tool.PROFILE))
     assert not old_full['stock_ready']
@@ -137,3 +146,7 @@ def test_publication_requires_explicit_acceptance_and_leaves_draft_sources_uncha
     assert tool.PROFILE == before and tool.PROFILE['status'] == 'draft'
     published = json.loads((tmp_path/'accepted/first_season_launch_v1.json').read_text(encoding='utf-8'))
     assert published['status'] == 'published' and published['starts_at'] == '2026-11-24T00:00:00Z'
+    bundle = CosmeticReleaseRegistry(json.loads((tmp_path / 'accepted/cosmetic_releases_v1.json').read_text(encoding='utf-8')))
+    added = bundle.releases.keys() - tool.REGISTRY.releases.keys()
+    assert len(added) == 7 and all(bundle.releases[period]['status'] == 'published' for period in added)
+    assert all(bundle.releases[period] == release for period, release in tool.REGISTRY.releases.items())

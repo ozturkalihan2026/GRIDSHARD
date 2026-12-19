@@ -67,6 +67,7 @@
         core_vault_repeat: text("Tekrar finali ödülü", "Repeat final reward"),
         relay_cache: text("Röle İkmali ödülü", "Relay Cache reward"),
         season_8_route_final: text("Seçilen rotanın ödülü", "Selected route reward"),
+        season_10_protection_final: text("Koruma Rotası final ödülü", "Protection Route final reward"),
       };
       host.setAttribute("aria-label", text("Sefer ödülleri", "Expedition rewards"));
       const claim = (reward, option_id = null) => update(`/rewards/${encodeURIComponent(reward.node_id)}`, {option_id});
@@ -76,6 +77,7 @@
         heading.textContent = titles[reward.node_id];
         section.append(heading);
         const optionLabel = option => {
+          if (option.contents.circuit_credits) return creditLabel(option.contents.circuit_credits);
           const name = isEnglish() ? option.name_en : option.name_tr;
           const amount = option.contents.module_shards;
           return text(`${name} · ${amount} parça`, `${name} · ${amount} shards`);
@@ -137,9 +139,12 @@
         item.append(title, status);
         return item;
       }));
-      field("objective").textContent = current ? (isEnglish() ? current.objective_en : current.objective_tr)
-        : run ? text("Bütün duraklar tamamlandı.", "All encounters cleared.")
-          : text("Üç karşılaşma kazan ve bonus rotayı aç.", "Win three encounters to unlock the bonus route.");
+      let objective = text("Ana Kasa’yı yen ve ilk sefer ödülünü seç.", "Defeat the Core Vault and choose your first expedition reward.");
+      if (run) objective = text("Bütün duraklar tamamlandı.", "All encounters cleared.");
+      else if (state.nodes.some(node => node.bonus)) {
+        objective = text("Üç karşılaşma kazan ve bonus rotayı aç.", "Win three encounters to unlock the bonus route.");
+      }
+      field("objective").textContent = current ? (isEnglish() ? current.objective_en : current.objective_tr) : objective;
       let status = "";
       if (!run && !state.can_start) status = text("Yeni seferler geçici olarak kapalı.", "New expeditions are temporarily closed.");
       if (run?.last_result?.won === false && !run.attempt) {
@@ -179,6 +184,12 @@
           actions.append(condition);
         }
         actions.append(list);
+      } else if (state.route_choices.includes("protection")) {
+        const choice = button(text("Koruma Rotası", "Protection Route"), () => choose("protection"));
+        const detail = document.createElement("span");
+        detail.textContent = text("Zırh yerine Darbe Payandası. İlk finalde Kredi veya modül parçası seç.",
+          "Impact Brace replaces Armor. Choose Credits or module shards at your first final.");
+        choice.append(detail);
       } else if (state.route_choices.length) {
         const healing = Math.min(state.repair_hp, state.core_max_hp - run.core_hp);
         const repair = healing > 0 ? text(`Çekirdeği onar · +${healing} CAN`, `Repair core · +${healing} HP`)
@@ -193,7 +204,8 @@
         }
       }
       if (state.season_run_available) {
-        button(text("Sezon 8 seferine başla", "Start Season 8 expedition"), () => update("", {restart_from:run.id}));
+        const season = state.reward_season || 8;
+        button(text(`Sezon ${season} seferine başla`, `Start Season ${season} expedition`), () => update("", {restart_from:run.id}));
       }
       drawRewards();
     }

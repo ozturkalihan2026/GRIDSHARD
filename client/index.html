@@ -922,6 +922,16 @@
           <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
           <button type="button" data-open-screen="activity-lock-trial" aria-describedby="lock-trial-link-name" disabled>Etkinliğe Katıl</button>
         </article>
+        <article class="activity-tile activity-brace-trial" aria-labelledby="brace-trial-link-name" hidden>
+          <h3 id="brace-trial-link-name">Payanda Denemesi</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-brace-trial" aria-describedby="brace-trial-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-signal-line" aria-labelledby="signal-line-link-name" hidden>
+          <h3 id="signal-line-link-name">Sinyal Hattı</h3>
+          <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
+          <button type="button" data-open-screen="activity-signal-line" aria-describedby="signal-line-link-name" disabled>Etkinliğe Katıl</button>
+        </article>
       </div>
     </section>
 
@@ -955,6 +965,39 @@
         <button id="lock-trial-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
         <h3>Hazır deste</h3>
         <ul id="lock-trial-deck" class="eight-deployments-modules"></ul>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-brace-trial" data-screen-panel="activity-brace-trial" aria-labelledby="brace-trial-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="brace-trial-title">Payanda Denemesi</h2>
+        <p>Darbe Payandası’nı yerleştir, dostuna gelen bir darbeyi üstlen ve maçı tamamla.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p>Bariyer devrede hazır. Payanda 9 saniye sonra uygun bir dosta bağlanır. Mavi kablo ve kelepçe korumayı gösterir.</p>
+        <div id="brace-trial-reward" class="expedition-rewards"></div>
+        <button id="brace-trial-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+        <h3>Hazır deste</h3>
+        <ul id="brace-trial-deck" class="eight-deployments-modules"></ul>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-signal-line" data-screen-panel="activity-signal-line" aria-labelledby="signal-line-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="signal-line-title">Sinyal Hattı</h2>
+        <p>Üç bölgeyi sırayla çalıştır. Her bölgede bir modülü 8 saniye çalışır tut.</p>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card activity-controls" hidden>
+        <p>Karta dokun veya işaretli boş hücreye sürükle. Bölge boşalırsa ya da EMP modülleri durdurursa biriken süre korunur.</p>
+        <p>Kendi çekirdeğini koruyarak 110 saniyede bitir.</p>
+        <div id="signal-line-rewards" class="expedition-rewards"></div>
+        <button id="signal-line-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
+        <h3>Hazır deste</h3>
+        <ul id="signal-line-deck" class="eight-deployments-modules"></ul>
       </article>
     </section>
 
@@ -1027,7 +1070,7 @@
       <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
       <header class="activity-hero">
         <h2 id="activity-expedition-title">Devre Seferi</h2>
-        <p>Çekirdeğini koruyarak üç durağı tamamla ve bonus rotayı aç.</p>
+        <p>Çekirdeğini koru ve Ana Kasa’ya ulaş.</p>
       </header>
       <p class="activity-availability" role="status" hidden></p>
       <article id="s4-expedition-card" class="tournament-panel event-overview-card s3-activity-card expedition-card activity-controls" hidden>
@@ -2201,6 +2244,11 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <button id="battle-emoji-button" class="battle-emoji-button" type="button" aria-label="Savaş emojisi gönder" aria-haspopup="menu" aria-expanded="false" aria-controls="battle-emoji-tray" hidden>
             <span id="battle-emoji-button-glyph" aria-hidden="true">🙂</span>
           </button>
+          <div id="brace-trial-hud" class="brace-trial-hud" role="status" hidden></div>
+          <div id="signal-line-hud" class="signal-line-hud" hidden>
+            <span id="signal-line-count"></span><progress id="signal-line-progress" aria-label="Bölge ilerlemesi"></progress>
+            <span id="signal-line-clock"></span>
+          </div>
           <div id="lock-trial-hud" class="lock-trial-hud" hidden>
             <span id="lock-trial-count" aria-live="polite"></span>
             <span id="lock-trial-aim" class="lock-aim-indicator" hidden>
@@ -2257,6 +2305,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
       <section id="fixed-event-result" class="expedition-rewards" aria-live="polite" hidden></section>
       <p id="eight-deployments-result" class="eight-deployments-result" hidden></p>
       <p id="lock-trial-result" class="eight-deployments-result" hidden></p>
+      <p id="brace-trial-result" class="brace-trial-result" hidden></p>
+      <p id="signal-line-result" class="brace-trial-result" hidden></p>
       <section id="post-match-scoreboard" class="post-match-scoreboard" aria-label="Oyuncuların modül hasarı" hidden></section>
       <details id="post-match-analysis" class="post-match-analysis" hidden>
         <summary>Savaş Analizini Aç</summary>
@@ -2372,6 +2422,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/battle/recovery-beacon-art-data.js"></script>
   <script src="./src/battle/threshold-shield-art-data.js"></script>
   <script src="./src/battle/lock-cannon-art-data.js"></script>
+  <script src="./src/battle/impact-brace-art-data.js"></script>
+  <script src="./src/battle/impact-brace-view.js"></script>
   <script src="./src/liveops/event-view.js"></script>
   <script src="./src/liveops/gate-defense-view.js"></script>
   <script src="./src/module-device-art.js"></script>

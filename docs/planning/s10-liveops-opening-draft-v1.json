@@ -1,0 +1,14 @@
+{
+  "season_id": "gridshard_2027_10_18",
+  "season_number": 10,
+  "minimum_server_version": "2.13.0",
+  "starts_at_proposed": "2027-10-18T00:00:00Z",
+  "ends_at_proposed": "2027-11-15T00:00:00Z",
+  "planned_module_id": "impact_brace",
+  "opening_events": [
+    {"week": 1, "event": "circuit-expedition"},
+    {"week": 2, "event": "brace-trial"},
+    {"week": 3, "event": "team-supply"},
+    {"week": 4, "event": "signal-line"}
+  ]
+}

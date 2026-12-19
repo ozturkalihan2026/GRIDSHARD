@@ -2,7 +2,8 @@ const {test,expect}=require('@playwright/test');
 const {waitForParticipantReady}=require('./ui-helpers');
 const pairs=Object.fromEntries(['magnetic_bridge','copper_weave','broken_ring','reactor_shutter','prism_cradle','turbine_gear',
   'mirror_hinge','quartz_iris','signal_bridge','copper_rivet','open_gate','supply_seal',
-  'broken_prism','night_fortress','twin_route_stamp','aim_ring','crimson_lens','single_strike']
+  'broken_prism','night_fortress','twin_route_stamp','aim_ring','crimson_lens','single_strike',
+  'steel_bond','brace_crown','bulwark_line']
   .map(key=>[key,[key+'_frame',key+'_background']]));
 test.beforeEach(async({page})=>{
   test.skip(process.env.GRIDSHARD_E2E_SEASON_COSMETICS!=='1','Isolated owned season art fixture only');
@@ -83,6 +84,8 @@ for (const {season, themes, team, nameTr, nameEn} of [
     nameTr:'Kırık Prizma', nameEn:'Broken Prism'},
   {season:9, themes:['aim_ring','crimson_lens','single_strike'], team:'lock_alliance',
     nameTr:'Nişan Halkası', nameEn:'Aim Ring'},
+  {season:10, themes:['steel_bond','brace_crown','bulwark_line'], team:'linked_shields',
+    nameTr:'Çelik Bağ', nameEn:'Steel Bond'},
 ]) test(`S${season} player and team cosmetics display at 320px Turkish and 393px English`, async ({page}, info) => {
   test.setTimeout(120_000);
   await prepare(page, false, themes[0]);
@@ -101,12 +104,16 @@ for (const {season, themes, team, nameTr, nameEn} of [
       expect(await dialog.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
       await info.attach(`${theme}-${language}-${width}`, {
         body:await dialog.locator('#cosmetic-collection-player').screenshot(), contentType:'image/png'});
+      if (season === 10) await dialog.locator('#cosmetic-collection-player').screenshot({
+        path:info.outputPath(`${theme}-${language}-${width}.png`)});
     }
     await dialog.locator(`[data-collection-theme="${team}"]`).click();
     await expect(dialog.locator('#cosmetic-collection-team')).toBeVisible();
     await expect(dialog.locator('#cosmetic-collection-items [data-owned="false"]')).toHaveCount(3);
     await info.attach(`${team}-${language}-${width}`, {
       body:await dialog.locator('#cosmetic-collection-team').screenshot(), contentType:'image/png'});
+    if (season === 10) await dialog.locator('#cosmetic-collection-team').screenshot({
+      path:info.outputPath(`${team}-${language}-${width}.png`)});
   }
 });
 

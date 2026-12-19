@@ -13,6 +13,8 @@
     "activity-breakpoint": "Kırılma Noktası",
     "activity-eight-deployments": "Sekiz Hamle",
     "activity-lock-trial": "Kilit Denemesi",
+    "activity-brace-trial": "Payanda Denemesi",
+    "activity-signal-line": "Sinyal Hattı",
     "activity-current-storm": "Akım Fırtınası",
     "activity-random-deck": "Rastgele Deste",
     "activity-expedition": "Devre Seferi",

@@ -24,13 +24,20 @@ AUDIT_SOURCES = (
 )
 
 
+def _first_season_periods(document):
+    return {(allocation['source'], allocation['period_id']) for allocation in document['cosmetic_allocations']} | {
+        ('weekly_tournament', week['period_id']) for week in document['resource_weeks']}
+
+
 def publication_bundle(output, acceptance):
     """Produce reviewed immutable files; this never touches a live server."""
     if acceptance.get('season_id') != PROFILE['season_id'] or any(
             acceptance.get(key) is not True for key in PROFILE['release_checks']):
         raise ValueError('Explicit season-specific acceptance evidence is required')
     registry, _ = candidate()
-    for release in list(registry.releases.values()):
+    periods = _first_season_periods(PROFILE)
+    for period in sorted(periods):
+        release = registry.releases[period]
         if release['status'] == 'draft':
             registry = registry.publish(release['id'])
     document = deepcopy(PROFILE)
@@ -40,7 +47,7 @@ def publication_bundle(output, acceptance):
     validate_profile(document, cosmetics=registry)
     coverage = content_coverage(registry, cycles=1, starts_at=document['starts_at'],
         team_starts_at=_team_start(document), first_season_profile=document)
-    if not coverage['stock_ready'] or any(r['status'] != 'published' for r in registry.releases.values()):
+    if not coverage['stock_ready'] or any(registry.releases[period]['status'] != 'published' for period in periods):
         raise ValueError('Published season content is incomplete')
     output.mkdir(parents=True, exist_ok=False)
     files = {'first_season_launch_v1.json':document, 'cosmetic_releases_v1.json':registry.document}
@@ -68,7 +75,7 @@ def write_bundle(output):
         hashes[name] = hashlib.sha256(data).hexdigest()
     report = dict(schema_version=1,production_changed=False,season_activated=False,
         status=PROFILE['status'],release_checks=PROFILE['release_checks'],files=hashes,
-        reserved_periods=len(registry.releases),unique_personal_items=6, unique_team_items=3,
+        reserved_periods=len(_first_season_periods(PROFILE)),unique_personal_items=6, unique_team_items=3,
         added_common_shards=sum(p['module_shards'] for w in PROFILE['resource_weeks'] for p in w['prizes']))
     (output/'manifest.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     return report
@@ -113,7 +120,8 @@ def stock_audit():
             or season['ends_on'] != next_start.date().isoformat()):
         raise ValueError('The reviewed calendar and first-season stock profile differ')
     allocations = []
-    for (source, period), allocation in sorted(registry.releases.items()):
+    for source, period in sorted(_first_season_periods(PROFILE)):
+        allocation = registry.releases[source, period]
         if (source, period) in REGISTRY.releases and allocation != REGISTRY.releases[source, period]:
             raise ValueError('An existing stock reservation changed')
         allocations.append(dict(source=source, period_id=period,
