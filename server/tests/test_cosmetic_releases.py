@@ -22,16 +22,19 @@ def test_new_cosmetics_start_locked_and_cannot_be_equipped_or_granted_by_legacy_
     r = registry()
     assert len([i for i in r.items.values() if i['theme'] in {'aurora','solar','abyss'}]) == 15
     for theme in (*releases.S3_ART_THEMES, *releases.S4_ART_THEMES, *releases.S5_ART_THEMES, *releases.S6_ART_THEMES,
-                  *releases.S7_ART_THEMES, *releases.S8_ART_THEMES, *releases.S9_ART_THEMES, *releases.S10_ART_THEMES):
+                  *releases.S7_ART_THEMES, *releases.S8_ART_THEMES, *releases.S9_ART_THEMES, *releases.S10_ART_THEMES,
+                  *releases.S11_ART_THEMES):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.PLAYER_FIELDS
     for theme in ('expedition_interlock', 'supply_ward', 'twin_trace', 'supply_union', 'route_union', 'lock_alliance',
                   'linked_shields'):
         assert {i['field'] for i in r.items.values() if i['theme'] == theme} == releases.TEAM_FIELDS
     assert len([i for i in r.items.values() if i.get('inventory_pool')=='shop']) == 4
-    assert len(r.used) == 36 and len(r.releases) == 28
+    assert {i['field'] for i in r.items.values() if i['theme'] == 'resonance_union'} == {'team_emblem_id'}
+    assert len(r.used) == 43 and len(r.releases) == 35
     assert all(row['status'] == 'draft' for row in r.releases.values())
     for period in ('gridshard_2027_07_05', 'gridshard_2027_10_18'):
         assert r.reward('season_road', period, 20, {'circuit_credits': 450}) == {'circuit_credits': 450}
+    assert r.reward('season_road', 'gridshard_2027_11_22', 20, {'flux_shards': 45}) == {'flux_shards': 45}
     service = PlayerProfileService()
     profile = service.get_or_create("cosmetic-release-new")
     for item in r.items.values():

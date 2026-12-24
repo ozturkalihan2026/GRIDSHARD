@@ -18,7 +18,7 @@ class BattlePoolValidationError(ValueError):
     pass
 
 
-def validate_battle_pool(module_definition_ids: list[str] | tuple[str, ...]) -> BattlePool:
+def validate_battle_pool(module_definition_ids: list[str] | tuple[str, ...], *, moment=None) -> BattlePool:
     module_ids = tuple(module_definition_ids)
 
     if len(module_ids) != BATTLE_POOL_SIZE:
@@ -32,7 +32,7 @@ def validate_battle_pool(module_definition_ids: list[str] | tuple[str, ...]) -> 
         )
 
     selectable = set(PLAYER_SELECTABLE_MODULE_IDS) - DECK_EXCLUDED_MODULE_IDS
-    invalid = [module_id for module_id in module_ids if module_id not in selectable or not module_available(module_id)]
+    invalid = [module_id for module_id in module_ids if module_id not in selectable or not module_available(module_id, moment)]
     if invalid:
         raise BattlePoolValidationError(
             "Savaş Havuzu yalnızca oyuncu-seçilebilir modüllerden oluşabilir: "

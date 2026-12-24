@@ -32,10 +32,11 @@ S7_ART_THEMES = ('copper_rivet', 'open_gate', 'supply_seal')
 S8_ART_THEMES = ('broken_prism', 'night_fortress', 'twin_route_stamp')
 S9_ART_THEMES = ('aim_ring', 'crimson_lens', 'single_strike')
 S10_ART_THEMES = ('steel_bond', 'brace_crown', 'bulwark_line')
+S11_ART_THEMES = ('resonance_ring', 'vibration_crown', 'final_strike')
 AUTHORED_SEASON_PATTERNS = {
     f'{theme}_{kind}': field
     for theme in ('magnetic_bridge', 'copper_weave', 'broken_ring', *S3_ART_THEMES, *S4_ART_THEMES, *S5_ART_THEMES,
-                  *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES, *S9_ART_THEMES, *S10_ART_THEMES)
+                  *S6_ART_THEMES, *S7_ART_THEMES, *S8_ART_THEMES, *S9_ART_THEMES, *S10_ART_THEMES, *S11_ART_THEMES)
     for kind, field in (('frame', 'avatar_frame_id'), ('background', 'profile_background_id'))
 }
 AUTHORED_PATTERNS = {**AUTHORED_SHOP_PATTERNS, **AUTHORED_SEASON_PATTERNS}

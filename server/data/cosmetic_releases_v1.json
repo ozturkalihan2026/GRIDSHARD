@@ -195,6 +195,26 @@
       "id": "linked_shields",
       "name_tr": "Bağlı Kalkanlar",
       "name_en": "Linked Shields"
+    },
+    {
+      "id": "resonance_ring",
+      "name_tr": "Rezonans Halkası",
+      "name_en": "Resonance Ring"
+    },
+    {
+      "id": "vibration_crown",
+      "name_tr": "Titreşim Tacı",
+      "name_en": "Vibration Crown"
+    },
+    {
+      "id": "final_strike",
+      "name_tr": "Son Vuruş",
+      "name_en": "Final Strike"
+    },
+    {
+      "id": "resonance_union",
+      "name_tr": "Rezonans Birliği",
+      "name_en": "Resonance Union"
     }
   ],
   "require_fresh_from": {},
@@ -2078,6 +2098,164 @@
         "accent": "#395473",
         "pattern": "linked_shields"
       }
+    },
+    {
+      "id": "resonance_ring_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Rezonans Halkası Çerçevesi",
+      "name_en": "Resonance Ring Frame",
+      "theme": "resonance_ring",
+      "design_id": "resonance_ring_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_11_22"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bdb0f4",
+        "accent": "#182b46",
+        "pattern": "resonance_ring_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/resonance_ring_frame.svg",
+          "sha256": "e444355123c4980a3a680350d3e92d0bebfd9ef3079c58ab0d89ff62eed51a7c"
+        }
+      }
+    },
+    {
+      "id": "resonance_ring_background",
+      "field": "profile_background_id",
+      "name_tr": "Rezonans Halkası Profil Zemini",
+      "name_en": "Resonance Ring Profile Background",
+      "theme": "resonance_ring",
+      "design_id": "resonance_ring_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_11_22"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bdb0f4",
+        "accent": "#182b46",
+        "pattern": "resonance_ring_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/resonance_ring_background.svg",
+          "sha256": "01835e050950a757c184b972f87f891e50e48eae72f7ec0bc6df7a3c717c0bc1"
+        }
+      }
+    },
+    {
+      "id": "vibration_crown_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Titreşim Tacı Çerçevesi",
+      "name_en": "Vibration Crown Frame",
+      "theme": "vibration_crown",
+      "design_id": "vibration_crown_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_11_22"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bdb0f4",
+        "accent": "#182b46",
+        "pattern": "vibration_crown_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/vibration_crown_frame.svg",
+          "sha256": "a00aef58e30857596161374a464c04ccc5276486ee6f663b1520599da190cc11"
+        }
+      }
+    },
+    {
+      "id": "vibration_crown_background",
+      "field": "profile_background_id",
+      "name_tr": "Titreşim Tacı Profil Zemini",
+      "name_en": "Vibration Crown Profile Background",
+      "theme": "vibration_crown",
+      "design_id": "vibration_crown_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_11_22"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bdb0f4",
+        "accent": "#182b46",
+        "pattern": "vibration_crown_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/vibration_crown_background.svg",
+          "sha256": "89ce20e65d1bbc590dca1b7fb7e707bac463ddf9f724fda49d68ab19458ca461"
+        }
+      }
+    },
+    {
+      "id": "final_strike_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Son Vuruş Çerçevesi",
+      "name_en": "Final Strike Frame",
+      "theme": "final_strike",
+      "design_id": "final_strike_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W50"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bdb0f4",
+        "accent": "#182b46",
+        "pattern": "final_strike_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/final_strike_frame.svg",
+          "sha256": "ecfc1ea8e1de12b05067cba58db633217a227baebc67d3d3ebea6dbd9619a1fd"
+        }
+      }
+    },
+    {
+      "id": "final_strike_background",
+      "field": "profile_background_id",
+      "name_tr": "Son Vuruş Profil Zemini",
+      "name_en": "Final Strike Profile Background",
+      "theme": "final_strike",
+      "design_id": "final_strike_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2027-W50"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#bdb0f4",
+        "accent": "#182b46",
+        "pattern": "final_strike_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/final_strike_background.svg",
+          "sha256": "c09d9f5fbb1a26c93fa729e5aef6a2084504b77f02d42172a1a193a7e5871a74"
+        }
+      }
+    },
+    {
+      "id": "resonance_union_sigil",
+      "field": "team_emblem_id",
+      "name_tr": "Rezonans Birliği Arması",
+      "name_en": "Resonance Union Emblem",
+      "theme": "resonance_union",
+      "design_id": "resonance_union_sigil_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-11-22"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#dbe2ec",
+        "accent": "#182b46",
+        "pattern": "interlock",
+        "path": "M12 2L22 8V16L12 22L2 16V8Z M12 6L6 9V15L12 18L18 15V9Z M10 9H14V15H10Z"
+      }
     }
   ],
   "releases": [
@@ -2784,6 +2962,189 @@
       "id": "s10-week-3",
       "source": "weekly_tournament",
       "period_id": "2027-W44",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 18
+          }
+        }
+      ],
+      "reward_kind": "resource_only"
+    },
+    {
+      "id": "s11-resonance-ring",
+      "source": "season_road",
+      "period_id": "gridshard_2027_11_22",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 20,
+          "cosmetics": {},
+          "currency_bonus": {
+            "flux_shards": 12
+          }
+        },
+        {
+          "slot": 40,
+          "cosmetics": {
+            "avatar_frame_id": "resonance_ring_frame",
+            "profile_background_id": "resonance_ring_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s11-vibration-crown",
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2027_11_22",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "vibration_crown_frame",
+            "profile_background_id": "vibration_crown_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s11-final-strike",
+      "source": "weekly_tournament",
+      "period_id": "2027-W50",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "final_strike_frame",
+            "profile_background_id": "final_strike_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s11-resonance-union",
+      "source": "team_tournament",
+      "period_id": "2027-11-22",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "team_emblem_id": "resonance_union_sigil"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s11-week-47",
+      "source": "weekly_tournament",
+      "period_id": "2027-W47",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "laser",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "laser",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "laser",
+            "module_shards": 18
+          }
+        }
+      ],
+      "reward_kind": "resource_only"
+    },
+    {
+      "id": "s11-week-48",
+      "source": "weekly_tournament",
+      "period_id": "2027-W48",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "shield",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "shield",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "shield",
+            "module_shards": 18
+          }
+        }
+      ],
+      "reward_kind": "resource_only"
+    },
+    {
+      "id": "s11-week-49",
+      "source": "weekly_tournament",
+      "period_id": "2027-W49",
       "status": "draft",
       "placements": [
         {

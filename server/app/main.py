@@ -8282,7 +8282,8 @@ async def start_gate_defense(request: LocalAiBattleStartRequest):
         session = pvp_service.create_session(session_id, match_type=gate_defense_event.MATCH_TYPE,
                                              season_id=period, ranked_eligible=False)
         session.polling_only = True
-        session.engine = GateDefenseBattle(available, battle_id=session_id, player_id=owner, season_id=period, daily_day=day)
+        session.engine = GateDefenseBattle(available, battle_id=session_id, player_id=owner, season_id=period,
+                                           daily_day=day, moment=moment)
         pvp_service.join(session_id, owner)
         pvp_service.join(session_id, GATE_DEFENSE, display_name='Kapı Savunması')
         session.engine.state.account_player_ids = (owner,)

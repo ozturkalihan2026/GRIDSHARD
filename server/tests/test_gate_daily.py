@@ -39,10 +39,27 @@ def request_session(player_id, daily=True):
     return {'player_id': player_id, 'gate_daily': daily, 'battle_pool_ids': ['client-proposal']}
 
 
-def starts_for(owner, day=DAY):
+def starts_for(owner, day=DAY, *, period=PERIOD):
     suffix = f':daily:{day}' if day else ''
-    return GateDefenseBattle(POOL, battle_id=f'gate-defense-{PERIOD}{suffix}_{uuid4()}',
-                             player_id=owner, season_id=PERIOD, daily_day=day)
+    return GateDefenseBattle(POOL, battle_id=f'gate-defense-{period}{suffix}_{uuid4()}',
+                             player_id=owner, season_id=period, daily_day=day)
+
+
+def test_returning_gate_defense_awards_each_milestone_once_in_its_new_season():
+    owner = 'gate-repeat'
+    profile = PlayerProfile(player_id=owner, display_name='Gate pilot')
+    baseline = (profile.circuit_credits, profile.flux_shards)
+    for period in (PERIOD, 'gridshard_2027_11_22'):
+        kills = complete(starts_for(owner, None, period=period), 59_999, 10)
+        first = gate_defense_event.settle(profile, kills, lambda: None)
+        assert first['contents'] == {'circuit_credits': 60, 'flux_shards': 6}
+        survival = complete(starts_for(owner, None, period=period), 90_000, 10)
+        second = gate_defense_event.settle(profile, survival, lambda: None)
+        assert second['contents'] == {'circuit_credits': 120, 'flux_shards': 10}
+        assert gate_defense_event.settle(profile, kills, lambda: pytest.fail('duplicate')) == first
+        assert gate_defense_event.settle(profile, survival, lambda: pytest.fail('duplicate')) == second
+        assert all(row['rewarded'] for row in gate_defense_event.view(profile, period)['milestones'])
+    assert (profile.circuit_credits, profile.flux_shards) == (baseline[0] + 360, baseline[1] + 32)
 
 
 def test_same_day_freezes_catalog_draws_and_automatic_cells_even_after_reload(tmp_path):

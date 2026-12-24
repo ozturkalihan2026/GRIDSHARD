@@ -16,9 +16,9 @@ START = utc('2027-11-08T00:00:00Z')
 END = utc('2027-11-15T00:00:00Z')
 
 
-def run():
-    return SignalLineBattle(battle_id=f'{event.SESSION_PREFIX}{SEASON_ID}_{uuid4()}',
-                            player_id=OWNER, season_id=SEASON_ID)
+def run(period=SEASON_ID):
+    return SignalLineBattle(battle_id=f'{event.SESSION_PREFIX}{period}_{uuid4()}',
+                            player_id=OWNER, season_id=period)
 
 
 def deploy(battle, position=None, definition_id='barrier'):
@@ -29,8 +29,8 @@ def deploy(battle, position=None, definition_id='barrier'):
     battle.step()
 
 
-def play():
-    battle = run()
+def play(period=SEASON_ID):
+    battle = run(period)
     placed = set()
     while battle.state.status == BattleStatus.RUNNING and battle.state.elapsed_ms < TIME_LIMIT_MS:
         if battle.completed not in placed and battle.circuit_credits(OWNER) >= 3:
@@ -41,6 +41,19 @@ def play():
     assert battle.state.finish_reason == 'signal_line_complete'
     assert battle.state.finished_at_ms < FAST_LIMIT_MS
     return battle.state
+
+
+def test_returning_signal_line_uses_a_new_period_and_each_period_pays_once():
+    profile = PlayerProfile(player_id=OWNER, display_name='Relay Pilot')
+    expected = {'circuit_credits': 65, 'flux_shards': 5, 'module_definition_id': 'laser', 'module_shards': 10}
+    returning_period = 'gridshard_2027_11_22'
+    assert run().zones != run(returning_period).zones
+    for period in (SEASON_ID, returning_period):
+        terminal = restore_terminal(terminal_projection(play(period)))
+        receipt = event.settle(profile, terminal, lambda: None)
+        assert receipt['contents'] == expected
+        assert event.settle(profile, terminal, lambda: pytest.fail('duplicate')) == receipt
+        assert event.settle(profile, play(period), lambda: pytest.fail('new duplicate')) is None
 
 
 def test_week_four_checks_half_open_dates_and_pause(monkeypatch):

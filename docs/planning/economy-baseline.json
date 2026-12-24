@@ -26,10 +26,10 @@
     "docs/planning/season-1-engagement-v1.json": "9539be37219632246d6ba5ecefe250d30f3e3aa1df4e53910ebaecc9571bc9cb",
     "server/app/season_entitlements.py": "847c6cd924e169cbb128384ed288c5a25d0fe76ae6fadc1042f31f2db7b99e8e",
     "server/app/first_season_profile.py": "a5a66f74dda01b7750752eb928e2b5960d4d2aecaa6a34f75658ef96b91d79e0",
-    "server/app/main.py": "218c62e9f7661008cc52233eecaab616847160e813e14eab028c3363a0fc9ccc",
-    "server/app/cosmetic_releases.py": "12f8680c987731d313a34610d6d00d114e51dcdec633e8d9ac5bd488b2dd9df4",
+    "server/app/main.py": "f75d7f04a317ddbeb4868b481ab60e180bbbeb59e12f6c45d505eecdd2bd9683",
+    "server/app/cosmetic_releases.py": "cd3da41a1953fe3e5b19bacc00f63c913e23b7b7cee2e006d26831a61f6dd3bd",
     "server/data/first_season_launch_v1.json": "89147da7284ac6ea07bc2621e9370d84a4c06aca5bb5c84fe628ffe18e14897a",
-    "server/data/cosmetic_releases_v1.json": "db57bf3f44b0ae53588956969f7d5d8953dc53be480e2459c71e68536c27e6d8",
+    "server/data/cosmetic_releases_v1.json": "5d1750b4f5b0439ae4147b0fe6371a623306341da90c2963acca73a8cabed050",
     "docs/planning/release_calendar_v1.json": "c7e55f2f9e21cc2f92f55207845f756412e10d8c1f33b60bc53199e3db93c17c"
   },
   "season": {

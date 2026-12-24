@@ -39,7 +39,7 @@ def merge_level(module) -> int:
 class GateDefenseBattle(BattleEngine):
     def __init__(self, available_module_ids: tuple[str, ...], *,
                  battle_id: str = 'gate-defense', player_id: str = PLAYER, season_id: str = '',
-                 daily_day: str | None = None):
+                 daily_day: str | None = None, moment=None):
         available = [get_module_definition(module_id) for module_id in dict.fromkeys(available_module_ids)]
         attacks = [module.id for module in available if module.combat_class == 'saldırı']
         self.defense_pool = tuple(module.id for module in available if module.combat_class == 'savunma')
@@ -54,7 +54,7 @@ class GateDefenseBattle(BattleEngine):
         ), circuit_credit_config=CircuitCreditConfig(current_regen_interval_ms=CURRENT_INTERVAL_MS))
         self.player = self.add_player(player_id)
         self.defense = self.add_player(DEFENSE)
-        self.set_battle_pool(player_id, tuple(self.rng.sample(attacks, BATTLE_POOL_SIZE)))
+        self.set_battle_pool(player_id, tuple(self.rng.sample(attacks, BATTLE_POOL_SIZE)), moment=moment)
         self.core = self.grant_module(player_id, 'core-1', 'core')
         center = self.board.core_position
         self.set_initial_active_module(player_id, self.core.instance_id, center.x, center.y)

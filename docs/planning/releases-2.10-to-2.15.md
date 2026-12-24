@@ -18,7 +18,7 @@ Paket hedefinden iki hafta önce kapsam ve ödül bütçesi kapanır. Bir hafta 
 | **2.11.0** | 2 Ağustos 2027 | S8 · 9 Ağustos–6 Eylül 2027 | Devre Seferi’nde iki ödül rotası, **Sekiz Hamle**, menüde çalan parça bildirimi |
 | **2.12.0** | 6 Eylül 2027 | S9 · 13 Eylül–11 Ekim 2027 | **Kilit Topu** · Efsanevi saldırı ve ücretsiz deneme, Sekiz Hamle’nin dönüşü |
 | **2.13.0** | 11 Ekim 2027 | S10 · 18 Ekim–15 Kasım 2027 | **Darbe Payandası** · Efsanevi savunma ve koruma senaryosu, **Sinyal Hattı** |
-| **2.14.0** | 15 Kasım 2027 | S11 · 22 Kasım–20 Aralık 2027 | **Kırılan Hat** savaş müziği, Kırılma Noktası’nda çift rota hedefi, Sinyal Hattı’nın dönüşü |
+| **2.14.0** | 15 Kasım 2027 | S11 · 22 Kasım–20 Aralık 2027 | Kırılma Noktası’nda çift rota hedefi ve Sinyal Hattı’nın dönüşü |
 | **2.15.0** | 20 Aralık 2027 | S12 · 27 Aralık 2027–24 Ocak 2028 | **Karşı Atış Topu** · Efsanevi saldırı ve ücretsiz deneme, **Deste Bayrağı** |
 
 **Sezon açılış kuralı.** 2.10.0 hazırlığında S7, S8 ve S11’e onaylı etkinliklerle açılabilen sezon profili desteği eklendi. Bu profilde etkinlik kimlikleri ve haftaları yayımlanan takvimle bire bir eşleşir. S7 için Akım Fırtınası, Kırılma Noktası ve Takım İkmali’nin hafta sonu hedefi birlikte aranır. Önceki kapanışın ödül teslim kaydı, onaylı ekonomi ve yedi ödül kaynağı ile uyumlu sürüm doğrulanır. S9, S10 ve S12 kendi efsanevi modülü hazır olduğunda açılır. S7 takvim adayı, ödül stoğu ve Kırılma Noktası’nın yeni rotalarının denge provası hazır. Güncel rotaların cihaz provası açık. [2.10.0 kabul provası](release-2.10.0-evidence.md) · [S1–S7 takvimi](season-rotation-and-mail.md) · [S7 ödül stoğu](season-7-art-manifest.md)
@@ -180,7 +180,7 @@ Yerleşik ImageGen kullanıldı. [Ana çizim](../../native-assets/module-atlases
 
 [2.13.0 sürüm ve doğrulama kaydı](releases/2.13.0.md)
 
-## 2.14.0 · S11 · Kırılan Hat ve çift rota hedefi
+## 2.14.0 · S11 · Kırılma Noktası çift rota hedefi
 
 | Pencere veya kaynak | Koşul | Ödül |
 | --- | --- | --- |
@@ -193,12 +193,6 @@ Yerleşik ImageGen kullanıldı. [Ana çizim](../../native-assets/module-atlases
 | S11 kapanışı / son haftalık turnuva | İlgili birincilik | Sezon birincisine **Titreşim Tacı**, haftalık birinciye **Son Vuruş** oyuncu çifti |
 
 **Ödül tasarımı.** İki Hat rozeti iki yatay hat ve aradaki tek açıklıktan oluşur. Rezonans Halkası’nda halka üzerinde okunur statik çentikler. Titreşim Tacı’nda gümüş ve menekşe renkte iki çatallı profil. Son Vuruş’ta merkezden dışa açılan tek darbe izi. Hızlı parlamalar yerine biçim ve kontur kullanılır.
-
-### Yeni savaş bestesi · Kırılan Hat
-
-**Yön.** 128 BPM, 4/4, aynı 32 ölçü ve 60 saniyelik çevrime oturan katmanlar. Düşük sentetik nabız ve kısa metal vurmalılar tabanı kurar. Normal savaşta palm-muted gitar ve seyrek bas yürüyüşü girer. Devre Gerilimi yükselirken senkoplu üst vurmalılar ve daha sık gitar vurguları eklenir. Kritik çekirdekte ritmin altı bir an çekilir ve ince, düzenli bir üst katman duyulur. Çekirdek ikazı, EMP ve modül birleşme efektleri için orta/üst frekansta yer ayrılır.
-
-**Uygulama ve kabul.** Aynı fazda çalışan bas, nabız, vurmalı, gitar ve kritik katmanları ayrı WAV olarak teslim edilir, OGG/AAC türevleri hazırlanır. Menü, maç başlangıcı, normal savaş, baskı, kritik çekirdek ve sonuç geçişleri mevcut ses durumlarına bağlanır. İlk miks hedefi normal yatakta yaklaşık −20 LUFS-I, savaş ve efekt birlikte en çok −1 dBTP. Arka plan dönüşü, sonuç müziğiyle çakışma, uzun maç döngüsü, düşük ses seviyesi ve gerçek Android hoparlör/kulaklık kabul edilir. [Mevcut ses geçişleri](../../client/src/gridshard-audio.js) · [Savaş sesi kabulü](release-240-core-audio-matrix.md)
 
 ## 2.15.0 · S12 · Karşı Atış Topu
 

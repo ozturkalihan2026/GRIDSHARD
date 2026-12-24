@@ -33,13 +33,13 @@ def test_breakpoint_requires_the_released_slot_and_closes_at_its_end(monkeypatch
     assert breakpoint_event.open_period(OPEN) is None
 
 
-def _cleared_battle(player_id, period=PERIOD):
+def _cleared_battle(player_id, period=PERIOD, *, route='shield'):
     battle = BreakpointBattle(battle_id=f'{breakpoint_event.SESSION_PREFIX}{period}_{uuid4()}',
                               player_id=player_id, season_id=period)
     for defender in battle.outer_defenders:
         battle.apply_damage(DEFENSE, defender.instance_id, defender.hp, ignore_shields=True)
     battle.step()
-    battle.enqueue_command(BattleCommand(player_id, ROUTE_COMMANDS['shield'], {}))
+    battle.enqueue_command(BattleCommand(player_id, ROUTE_COMMANDS[route], {}))
     battle.step()
     battle.apply_damage(DEFENSE, battle.inner_core.instance_id, battle.inner_core.hp, ignore_shields=True)
     battle.step()
@@ -115,6 +115,37 @@ def test_a_legacy_receipt_counts_as_the_base_tier():
     fast = _cleared_battle(profile.player_id)
     assert breakpoint_event.settle(profile, fast, lambda: None)['contents']['module_shards'] == 15
     assert breakpoint_event.reward_for_battle(profile, base.battle_id) == legacy
+
+
+@pytest.mark.parametrize('second_elapsed', [54_000, 90_000])
+def test_season_11_dual_route_badge_survives_replay_without_duplicate_payment(second_elapsed):
+    profile = PlayerProfile('owner', 'Owner')
+    period = breakpoint_event.DUAL_ROUTE_PERIOD
+    first = _cleared_battle(profile.player_id, period, route='artillery')
+    first.finished_at_ms = 90_000
+    persisted = []
+
+    def persist():
+        persisted.append(True)
+
+    assert breakpoint_event.settle(profile, first, persist)['tier'] == 'clear'
+    assert breakpoint_event.reward_status(profile, period)['dual_route']['completed_routes'] == ['artillery']
+    repeat = _cleared_battle(profile.player_id, period, route='artillery')
+    repeat.finished_at_ms = 90_000
+    assert breakpoint_event.settle(profile, repeat, persist) is None
+
+    second = _cleared_battle(profile.player_id, period)
+    second.finished_at_ms = second_elapsed
+    replay = restore_terminal(terminal_projection(second))
+    receipt = breakpoint_event.settle(profile, replay, persist)
+    badge = breakpoint_event.DUAL_ROUTE_BADGE
+    assert receipt['contents']['badge_id'] == badge
+    assert receipt['contents'].get('module_shards', 0) == (15 if second_elapsed == 54_000 else 0)
+    assert breakpoint_event.settle(profile, replay, persist) == receipt
+    assert profile.unlocked_badge_ids == (badge,)
+    assert breakpoint_event.reward_status(profile, period)['dual_route']['claimed']
+    assert 'dual_route' not in breakpoint_event.reward_status(profile, PERIOD)
+    assert persisted == [True, True]
 
 
 def test_breakpoint_clock_pauses_in_route_selection():

@@ -1,3 +1,15 @@
+# 24 Aralık 2026 — 2.14.0 Sezon 11 geliştirme kabulü
+
+Sezon 10 kapanışı, yedi günlük ara, Sezon 11 açılışı ve kapanışı ile etkinliklerin
+dört haftalık pencereleri yerel 2.14.0 (28) adayında doğrulandı. Kırılma Noktası
+çift rota rozetini, Sinyal Hattı ve Kapı Savunması dönemlik ödüllerini birer kez
+verdi. Akım Fırtınası’nın yedi günlük hakları kapanıştan sonra teslim edildi.
+Günün Koşusu ve ödül haklarının tekrar teslimi izole PostgreSQL’de sınandı.
+Sezon Yolu, sezon birinciliği, dört haftalık turnuva ve takım ödülleri aynı
+hesap ve takımda yeniden açıldı. Windows Edge’de Sinyal Hattı 3/3 tamamlandı.
+Android cihaz kabulü yayın aşamasında planlanır.
+[Sürüm kaydı](docs/planning/releases/2.14.0.md)
+
 # 19 Aralık 2026 — 2.13.0 geliştirme kabulü
 
 2.13.0 (27) adayı onaylı Sezon 9 kaydından hazırlandı. Sezon 10’da Devre Seferi

@@ -155,6 +155,10 @@ def main() -> None:
     if 'GRIDSHARD_E2E_S10_DAY' in os.environ:
         from s10_browser_fixture import install
         install(int(os.environ['GRIDSHARD_E2E_S10_DAY']))
+    if 'GRIDSHARD_E2E_S11_DAY' in os.environ:
+        from s10_browser_fixture import install
+        from app.breakpoint_event import DUAL_ROUTE_PERIOD
+        install(int(os.environ['GRIDSHARD_E2E_S11_DAY']), season_id=DUAL_ROUTE_PERIOD)
     if os.environ.get('GRIDSHARD_E2E_S7_SUPPLY') == '1':
         from s7_supply_browser_fixture import install
         install()

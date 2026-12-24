@@ -723,6 +723,7 @@
   ]);
   const PROFILE_BADGES = Object.freeze([
     { id:"gate_keeper", nameTr:"Kapı Nöbetçisi", shortNameTr:"Kapı Nöbetçisi", glyph:"⛨", tone:"gold" },
+    { id:"two_lines", nameTr:"İki Hat", shortNameTr:"İki Hat", glyph:"⚌", tone:"cyan" },
     { id:"season_champion", nameTr:"Şampiyon Rozeti", shortNameTr:"Şampiyon", glyph:"✦", tone:"gold" },
     { id:"season_second", nameTr:"İkincilik Rozeti", shortNameTr:"İkinci", glyph:"✦", tone:"silver" },
     { id:"season_third", nameTr:"Üçüncülük Rozeti", shortNameTr:"Üçüncü", glyph:"✦", tone:"bronze" },
@@ -7546,6 +7547,21 @@
       reward.append(row);
     }
     if (!tiers.length && event.reward && !event.rewarded) reward.append(createEventRewardVisuals(event.reward));
+    if (event.dual_route) {
+      const row = document.createElement("div");
+      row.setAttribute("role", "listitem");
+      const label = document.createElement("strong");
+      label.textContent = localizedUiText("İki Hat");
+      const progress = document.createElement("span");
+      const routeLabels = {shield:"Kalkan Hattı", artillery:"Topçu Hattı"};
+      progress.textContent = Object.entries(routeLabels).map(([key, name]) => {
+        const complete = event.dual_route.completed_routes.includes(key);
+        return `${localizedUiText(name)} (${localizedUiText(complete ? "Tamamlandı" : "Bekliyor")})`;
+      }).join(" · ");
+      row.append(label, createEventRewardVisuals(event.dual_route.contents), progress);
+      if (event.dual_route.claimed) row.append(localizedUiText("Ödül alındı"));
+      reward.append(row);
+    }
     breakpointStart.closest(".activity-controls").hidden = false;
   }
 
@@ -14973,7 +14989,7 @@
       const heading = document.createElement("h3");
       heading.textContent = localServerFinalResult?.breakpoint && eventReward.tier
         ? `${localizedUiText(breakpointTierLabels[eventReward.tier])} · ${localizedUiText("Ödül alındı")}`
-        : (localServerFinalResult?.gate_defense || localServerFinalResult?.eight_deployments || localServerFinalResult?.lock_trial || localServerFinalResult?.brace_trial || localServerFinalResult?.signal_line)
+        : (localServerFinalResult?.breakpoint || localServerFinalResult?.gate_defense || localServerFinalResult?.eight_deployments || localServerFinalResult?.lock_trial || localServerFinalResult?.brace_trial || localServerFinalResult?.signal_line)
         ? (document.documentElement.lang.startsWith("en") ? "Event reward" : "Etkinlik ödülü")
         : localizedUiText("İlk galibiyet ödülü");
       fixedEventResult.replaceChildren(heading, createEventRewardVisuals(fixedReward));

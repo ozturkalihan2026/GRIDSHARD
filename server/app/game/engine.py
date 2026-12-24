@@ -113,13 +113,14 @@ class BattleEngine:
         self,
         player_id: str,
         module_definition_ids: list[str] | tuple[str, ...],
+        *, moment=None,
     ) -> None:
         player = self._require_player(player_id)
 
         if self.state.status != BattleStatus.WAITING:
             raise ValueError("Savaş Havuzu yalnızca maç başlamadan önce ayarlanabilir.")
 
-        player.battle_pool = validate_battle_pool(module_definition_ids)
+        player.battle_pool = validate_battle_pool(module_definition_ids, moment=moment)
         self._emit(
             "battle_pool_set",
             {

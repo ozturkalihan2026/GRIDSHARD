@@ -32,6 +32,9 @@
     {"event": "brace-trial", "season": 10, "week": 2, "status": "ready"},
     {"event": "team-supply", "season": 10, "week": 3, "status": "ready"},
     {"event": "signal-line", "season": 10, "week": 4, "status": "ready"},
+    {"event": "current-storm", "season": 11, "week": 1, "status": "planned"},
+    {"event": "gate-defense", "season": 11, "week": 2, "status": "planned"},
+    {"event": "breakpoint", "season": 11, "week": 3, "status": "planned"},
     {"event": "signal-line", "season": 11, "week": 4, "status": "planned"}
   ]
 }
