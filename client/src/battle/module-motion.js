@@ -9,6 +9,7 @@
   MOVING.add('ember_launcher');
   MOVING.add('lock_cannon');
   MOVING.add('impact_brace');
+  MOVING.add('countershot_cannon');
   const MOTION_EVENT_TYPES = new Set([
     "attack_performed", "sabotage_applied", "attack_windup_started",
     "module_repaired", "damage_reflected", "module_damaged",
@@ -206,7 +207,8 @@
             definition:module.definition_id, home:player === ownPlayerId ? "ne" : "se" };
           records.set(key, record);
           const previous = this.records.get(key);
-          if (!previous || this.disabled(previous) !== this.disabled(record)) this.dirty.add(key);
+          if (!previous || this.disabled(previous) !== this.disabled(record)
+              || previous.module.countershot_charge?.phase !== module.countershot_charge?.phase) this.dirty.add(key);
         }
       }
       for (const [key, at] of this.destroyedAt) if (at < elapsed) this.destroyedAt.delete(key);

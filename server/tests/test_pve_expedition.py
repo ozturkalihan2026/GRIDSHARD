@@ -188,16 +188,22 @@ def test_saved_expeditions_resume_with_their_original_deck_and_ai_pacing():
 
 
 @pytest.mark.parametrize('route', ['repair', 'reinforcement'])
-def test_season_eight_route_freezes_first_final_and_delivers_once_after_close(route, checkpoints, monkeypatch):
+@pytest.mark.parametrize('season,season_start,revision,reward_id,credits,shards', [
+    (8, datetime(2027, 8, 9, tzinfo=timezone.utc), expedition.ROUTE_REWARD_REVISION, expedition.ROUTE_REWARD_ID, 40, 10),
+    (12, datetime(2027, 12, 27, tzinfo=timezone.utc), expedition.S12_ROUTE_REVISION, expedition.S12_ROUTE_REWARD_ID, 45, 12),
+])
+def test_season_route_freezes_first_final_and_delivers_once_after_close(
+    route, season, season_start, revision, reward_id, credits, shards, checkpoints, monkeypatch,
+):
     profile, profiles, store = checkpoints
     persist = lambda: store.save_player(OWNER)
-    opens = datetime(2027, 8, 23, tzinfo=timezone.utc)
+    opens = season_start + timedelta(weeks=2)
     closes = opens + timedelta(days=7)
-    period = dict(id='gridshard_2027_08_09', season_number=8, status='published',
-                  starts_at='2027-08-09T00:00:00Z', ends_at='2027-09-06T00:00:00Z')
+    period = dict(id=season_start.strftime('gridshard_%Y_%m_%d'), season_number=season, status='published',
+                  starts_at=season_start.isoformat(), ends_at=(season_start + timedelta(weeks=4)).isoformat())
     monkeypatch.setattr(weekly_event_calendar, 'activity_periods', lambda: [period])
     monkeypatch.setattr(weekly_event_calendar, '_period_content_released', lambda *_: True)
-    monkeypatch.setitem(weekly_event_calendar.SLOTS, (8, 3), ('circuit-expedition', 'ready'))
+    monkeypatch.setitem(weekly_event_calendar.SLOTS, (season, 3), ('circuit-expedition', 'ready'))
 
     older = expedition.start(profile, now=expedition.PILOT_OPENS, persist=persist)['run']
     assert older['revision'] == 2
@@ -205,7 +211,7 @@ def test_season_eight_route_freezes_first_final_and_delivers_once_after_close(ro
     assert expedition.can_switch_to_reward_period(older, expedition.route_reward_period(opens, scheduled=True))
     assert expedition.start(profile, now=opens, persist=persist, scheduled=True)['run'] == older
     started = expedition.start(profile, now=opens, persist=persist, scheduled=True, restart_from=older['id'])
-    assert started['run']['revision'] == 3
+    assert started['run']['revision'] == revision
     service = PvPSessionService()
 
     def clear(run_id, node_id, when):
@@ -218,8 +224,8 @@ def test_season_eight_route_freezes_first_final_and_delivers_once_after_close(ro
     run_id = started['run']['id']
     clear(run_id, started['next_node'], opens)
     preview = {row['id']: row['contents'] for row in expedition.view(profile)['reward_routes']}
-    assert preview['repair'] == {'circuit_credits': 40}
-    assert preview['reinforcement'] == {'module_definition_id': 'laser', 'module_shards': 10}
+    assert preview['repair'] == {'circuit_credits': credits}
+    assert preview['reinforcement'] == {'module_definition_id': 'laser', 'module_shards': shards}
     chosen = expedition.choose_route(profile, run_id, route, persist=persist)['run']
     assert chosen['core_hp'] == (360 if route == 'repair' else 270)
     assert chosen['route_reward_contents'] == preview[route]
@@ -228,7 +234,7 @@ def test_season_eight_route_freezes_first_final_and_delivers_once_after_close(ro
     profile.preferred_battle_pool_ids = ('pulse_cannon',)
     clear(run_id, expedition.ROUTE_NODE_ID, opens)
     completed = clear(run_id, expedition.FINAL_ID, closes)
-    assert completed['reward_node'] == expedition.ROUTE_REWARD_ID
+    assert completed['reward_node'] == reward_id
     assert 'reward_node' not in clear(run_id, expedition.BONUS_ID, closes)
     before = profile.circuit_credits, profile.module_shards.get('laser', 0)
 
@@ -236,16 +242,16 @@ def test_season_eight_route_freezes_first_final_and_delivers_once_after_close(ro
         raise OSError('storage interrupted')
 
     with pytest.raises(OSError, match='interrupted'):
-        expedition.claim_reward(profile, expedition.ROUTE_REWARD_ID, None, now=closes, persist=fail)
+        expedition.claim_reward(profile, reward_id, None, now=closes, persist=fail)
     assert (profile.circuit_credits, profile.module_shards.get('laser', 0)) == before
     rewards = expedition.view(profile)['rewards']
     assert len(rewards) == 1 and rewards[0]['status'] == 'pending'
-    receipt = expedition.claim_reward(profile, expedition.ROUTE_REWARD_ID, None, now=closes, persist=persist)
+    receipt = expedition.claim_reward(profile, reward_id, None, now=closes, persist=persist)
     assert receipt['rewards'] == preview[route]
     profiles._profiles.clear()
     store.load_player(OWNER)
     profile = profiles.get(OWNER)
-    assert expedition.claim_reward(profile, expedition.ROUTE_REWARD_ID, None, now=closes, persist=persist) == receipt
+    assert expedition.claim_reward(profile, reward_id, None, now=closes, persist=persist) == receipt
     assert (profile.circuit_credits, profile.module_shards.get('laser', 0)) == (
         before[0] + preview[route].get('circuit_credits', 0), before[1] + preview[route].get('module_shards', 0))
 
@@ -301,6 +307,7 @@ def test_signed_http_starts_and_resumes_under_the_season_window(checkpoints, mon
     monkeypatch.setattr(main, 'participant_auth_service', auth)
     monkeypatch.setattr(main, 'pvp_service', service)
     monkeypatch.setattr(main, 'RUNTIME_STRICT', False)
+    monkeypatch.setattr(main, '_expedition_uses_calendar', lambda: main.RUNTIME_STRICT)
     monkeypatch.setenv('GRIDSHARD_AUTH_REQUIRED', '1')
     monkeypatch.setenv('GRIDSHARD_EXPEDITION_LOCAL', '1')
     monkeypatch.delenv('GRIDSHARD_PAUSE_NEW_CONTENT', raising=False)

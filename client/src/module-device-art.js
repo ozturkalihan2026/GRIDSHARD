@@ -207,7 +207,7 @@
     pose(host, { heading, phase:"rest", disabled:false });
     return true;
   }
-  function pose(host, { heading = "ne", angle, targetPoint, plane, phase = "rest", frame = 0, aimProgress = 1, disabled = false }) {
+  function pose(host, { heading = "ne", angle, targetPoint, plane, phase = "rest", frame = 0, aimProgress = 1, disabled = false, charged = false }) {
     const view = views.get(host);
     if (!view) return false;
     if (!DIRECTIONS.has(heading)) heading = "ne";
@@ -226,7 +226,7 @@
         }
       }
       view.lastPhase=phase;
-      if (view.layer?.kind === "layered") applyLayer(view, phase);
+      if (view.layer?.kind === "layered") applyLayer(view, phase, charged && !disabled);
       const yawFrame=frameFor(view.angle);
       if (view.frame !== yawFrame) {
         if (!view.layer) {
@@ -246,7 +246,7 @@
     }
     return true;
   }
-  function applyLayer(view, phase) {
+  function applyLayer(view, phase, charged) {
     const a=view.angle;
     // Repair/Cooler have painted working poses; missing directions keep the rest pose.
     let heading=null, bestDelta=Infinity;
@@ -257,7 +257,8 @@
     if (!heading) return;
     const current=view.rig.dataset.heading;
     if (current && current !== heading && view.layer.heads[current] && Math.abs(wrap(a-GROUND_YAW[current])) <= bestDelta+KEEP_HEADING) heading=current;
-    const key=phase === "work" && view.layer.heads[heading+"-work"] ? heading+"-work" : heading;
+    const suffix = charged ? "-ready" : phase === "work" ? "-work" : "";
+    const key = view.layer.heads[heading + suffix] ? heading + suffix : heading;
     if (view.headKey !== key) {
       const part=view.layer.heads[key];
       boxStyle(view.head,part);

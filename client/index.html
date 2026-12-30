@@ -922,6 +922,17 @@
           <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
           <button type="button" data-open-screen="activity-lock-trial" aria-describedby="lock-trial-link-name" disabled>Etkinliğe Katıl</button>
         </article>
+
+        <article class="activity-tile activity-countershot-trial" hidden>
+          <h3>Karşı Atış Denemesi</h3>
+          <div class="activity-schedule"><span></span><time class="activity-schedule-window"></time></div>
+          <button type="button" data-open-screen="activity-countershot-trial" disabled>Etkinliğe Katıl</button>
+        </article>
+        <article class="activity-tile activity-deck-relay" hidden>
+          <h3>Deste Bayrağı</h3>
+          <div class="activity-schedule"><span></span><time class="activity-schedule-window"></time></div>
+          <button type="button" data-open-screen="activity-deck-relay" disabled>Etkinliğe Katıl</button>
+        </article>
         <article class="activity-tile activity-brace-trial" aria-labelledby="brace-trial-link-name" hidden>
           <h3 id="brace-trial-link-name">Payanda Denemesi</h3>
           <div class="activity-schedule"><span></span><span class="activity-schedule-window"></span></div>
@@ -965,6 +976,40 @@
         <button id="lock-trial-start" type="button" class="event-register-button" disabled>Savaşa Gir</button>
         <h3>Hazır deste</h3>
         <ul id="lock-trial-deck" class="eight-deployments-modules"></ul>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-countershot-trial" data-screen-panel="activity-countershot-trial" aria-labelledby="countershot-trial-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="countershot-trial-title">Karşı Atış Denemesi</h2>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card">
+        <p>Karşı Atış Topu’nu erken yerleştir. CAN azaltan üç rakip isabeti alınca top güçlenir. Bir karşı atış yap ve maçı bitir.</p>
+        <div class="activity-controls">
+          <div id="countershot-trial-reward" class="expedition-rewards"></div>
+          <button type="button" id="countershot-trial-start" class="event-register-button" disabled>Savaşa Gir</button>
+        </div>
+        <ul id="countershot-trial-deck" class="eight-deployments-modules"></ul>
+      </article>
+    </section>
+
+    <section class="mobile-hub-screen events-screen activity-screen activity-deck-relay" data-screen-panel="activity-deck-relay" aria-labelledby="deck-relay-title" hidden>
+      <button type="button" class="activity-back" data-open-screen="events">Etkinliklere Dön</button>
+      <header class="activity-hero">
+        <h2 id="deck-relay-title">Deste Bayrağı</h2>
+      </header>
+      <p class="activity-availability" role="status" hidden></p>
+      <article class="tournament-panel event-overview-card s3-activity-card activity-controls">
+        <ol>
+          <li><strong>Baskın.</strong> Rakip çekirdeğini 55 saniyede yık.</li>
+          <li><strong>Siper.</strong> 55 saniye sonunda çekirdeğinin en az %50 CAN’ını koru.</li>
+        </ol>
+        <p>Her etap için farklı bir hazır deste seç. İkinci etabı bitirdiğinde bu koşunun ödüllerini alırsın.</p>
+        <div id="deck-relay-rewards" class="expedition-rewards"></div>
+        <p id="deck-relay-progress" role="status"></p>
+        <div id="deck-relay-decks" class="deck-relay-decks"></div>
       </article>
     </section>
 
@@ -2244,6 +2289,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
           <button id="battle-emoji-button" class="battle-emoji-button" type="button" aria-label="Savaş emojisi gönder" aria-haspopup="menu" aria-expanded="false" aria-controls="battle-emoji-tray" hidden>
             <span id="battle-emoji-button-glyph" aria-hidden="true">🙂</span>
           </button>
+          <div id="season12-event-hud" class="brace-trial-hud" role="status" hidden></div>
           <div id="brace-trial-hud" class="brace-trial-hud" role="status" hidden></div>
           <div id="signal-line-hud" class="signal-line-hud" hidden>
             <span id="signal-line-count"></span><progress id="signal-line-progress" aria-label="Bölge ilerlemesi"></progress>
@@ -2306,6 +2352,10 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
       <p id="eight-deployments-result" class="eight-deployments-result" hidden></p>
       <p id="lock-trial-result" class="eight-deployments-result" hidden></p>
       <p id="brace-trial-result" class="brace-trial-result" hidden></p>
+        <div id="season12-event-result" class="season12-event-result" hidden>
+          <p></p>
+          <button type="button" class="event-register-button" data-open-screen="activity-deck-relay" hidden>İkinci Etaba Geç</button>
+        </div>
       <p id="signal-line-result" class="brace-trial-result" hidden></p>
       <section id="post-match-scoreboard" class="post-match-scoreboard" aria-label="Oyuncuların modül hasarı" hidden></section>
       <details id="post-match-analysis" class="post-match-analysis" hidden>
@@ -2423,6 +2473,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.</pre>
   <script src="./src/battle/threshold-shield-art-data.js"></script>
   <script src="./src/battle/lock-cannon-art-data.js"></script>
   <script src="./src/battle/impact-brace-art-data.js"></script>
+  <script src="./src/battle/countershot-cannon-art-data.js"></script>
   <script src="./src/battle/impact-brace-view.js"></script>
   <script src="./src/liveops/event-view.js"></script>
   <script src="./src/liveops/gate-defense-view.js"></script>

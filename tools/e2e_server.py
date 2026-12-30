@@ -127,7 +127,8 @@ def main() -> None:
         challenge_gateway.player_profile_service._now_func = lambda: virtual + timedelta(seconds=time.monotonic()-started)
     if os.environ.get('GRIDSHARD_E2E_EXPEDITION') == '1':
         from expedition_browser_fixture import install
-        install(season_eight=os.environ.get('GRIDSHARD_E2E_EXPEDITION_SEASON_8') == '1')
+        install(season_eight=os.environ.get('GRIDSHARD_E2E_EXPEDITION_SEASON_8') == '1',
+                season_twelve=os.environ.get('GRIDSHARD_E2E_EXPEDITION_SEASON_12') == '1')
     if os.environ.get('GRIDSHARD_E2E_S5_ACCEPTANCE') == '1':
         from s5_browser_fixture import install
         install()
@@ -137,6 +138,9 @@ def main() -> None:
     if os.environ.get('GRIDSHARD_E2E_S8_MIRROR') == '1':
         from s6_browser_fixture import install
         install(season_number=8)
+    if os.environ.get('GRIDSHARD_E2E_S12_MIRROR') == '1':
+        from s6_browser_fixture import install
+        install(season_number=12)
     if os.environ.get('GRIDSHARD_E2E_GATE_DEFENSE') == '1':
         from gate_defense_browser_fixture import install
         install()
@@ -159,6 +163,10 @@ def main() -> None:
         from s10_browser_fixture import install
         from app.breakpoint_event import DUAL_ROUTE_PERIOD
         install(int(os.environ['GRIDSHARD_E2E_S11_DAY']), season_id=DUAL_ROUTE_PERIOD)
+    if 'GRIDSHARD_E2E_S12_DAY' in os.environ:
+        from s10_browser_fixture import install
+        from app.game.season12_events import SEASON_ID
+        install(int(os.environ['GRIDSHARD_E2E_S12_DAY']), season_id=SEASON_ID)
     if os.environ.get('GRIDSHARD_E2E_S7_SUPPLY') == '1':
         from s7_supply_browser_fixture import install
         install()

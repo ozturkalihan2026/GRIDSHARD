@@ -2,7 +2,8 @@ const {test, expect} = require('@playwright/test');
 const {waitForParticipantReady} = require('./ui-helpers');
 
 test('Mirror Circuit opens a fair mobile battle and claims its reward after closing', async ({page}, info) => {
-  test.skip(process.env.GRIDSHARD_E2E_S6_ACCEPTANCE !== '1' && process.env.GRIDSHARD_E2E_S8_MIRROR !== '1',
+  const seasonTwelve = process.env.GRIDSHARD_E2E_S12_MIRROR === '1';
+  test.skip(!seasonTwelve && process.env.GRIDSHARD_E2E_S6_ACCEPTANCE !== '1' && process.env.GRIDSHARD_E2E_S8_MIRROR !== '1',
     'Owned staged calendar only');
   await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
   await page.setViewportSize({width: 320, height: 568});
@@ -21,7 +22,8 @@ test('Mirror Circuit opens a fair mobile battle and claims its reward after clos
   const {session_id, snapshot, detail:battleError} = await opening.json();
   expect(opening.ok(), battleError).toBe(true);
   expect(snapshot).toMatchObject({match_type: 'mirror_circuit', normalized: true, ranked_eligible: false});
-  const season = process.env.GRIDSHARD_E2E_S8_MIRROR === '1' ? 'gridshard_2027_08_09' : 'gridshard_2027_05_24';
+  const season = seasonTwelve ? 'gridshard_2027_12_27'
+    : process.env.GRIDSHARD_E2E_S8_MIRROR === '1' ? 'gridshard_2027_08_09' : 'gridshard_2027_05_24';
   expect(snapshot.season_id).toBe(season);
   await expect(page.locator('.deck-module-card')).toHaveCount(6);
   const deck = snapshot.players[snapshot.viewer_player_id].battle_pool_ids;

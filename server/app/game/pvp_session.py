@@ -7,7 +7,7 @@ from math import ceil
 from typing import Callable
 
 from .engine import INACTIVITY_FORFEIT_MS, TICK_MS, BattleEngine
-from . import current_storm, impact_brace
+from . import countershot_cannon, current_storm, impact_brace
 from .lock_cannon import aim_view, is_aiming
 from .ai_archetypes import normalize_ai_archetype_id
 from .models import BattleCommand, BattleState, BattleStatus, ModuleStatus
@@ -113,6 +113,8 @@ class PvPSession:
     combat_starts_at: float = 0.0
     result_delivery_pending: bool = False
     polling_only: bool = False
+    idle_pause_seconds: float | None = None
+    disconnected_ttl_seconds: float | None = None
     ai_player_ids: set[str] = field(default_factory=set)
     ai_next_decision_at_ms: dict[str, int] = field(default_factory=dict)
     ai_archetypes: dict[str, str] = field(default_factory=dict)
@@ -675,6 +677,8 @@ class PvPSessionService:
                     ),
                     **({"lock_aim": aim_view(module)} if is_aiming(module) else {}),
                     **({"impact_brace_bond": brace_bond} if brace_bond else {}),
+                    **({"countershot_charge": countershot_cannon.status(module, state.elapsed_ms)}
+                       if module.definition.id == countershot_cannon.IDENTITY else {}),
                 })
 
             player_data = {
@@ -757,6 +761,8 @@ class PvPSessionService:
                 "pve_expedition": "Devre Seferi",
                 "lock_trial": "Kilit Denemesi",
                 "brace_trial": "Payanda Denemesi",
+                "countershot_trial": "Karşı Atış Denemesi",
+                "deck_relay": "Deste Bayrağı",
                 "signal_line": "Sinyal Hattı",
                 current_storm.MATCH_TYPE: "Akım Fırtınası",
             }.get(state.match_type, state.match_type),
@@ -892,7 +898,7 @@ class PvPSessionService:
                 any_connected = not session.polling_only and any(slot.connected for slot in session.slots.values())
                 should_expire = (
                     not any_connected
-                    and now - session.last_activity_at >= self.disconnected_ttl_seconds
+                    and now - session.last_activity_at >= (session.disconnected_ttl_seconds or self.disconnected_ttl_seconds)
                 )
             if should_expire:
                 self._sessions.pop(session_id, None)

@@ -67,6 +67,7 @@
         core_vault_repeat: text("Tekrar finali ödülü", "Repeat final reward"),
         relay_cache: text("Röle İkmali ödülü", "Relay Cache reward"),
         season_8_route_final: text("Seçilen rotanın ödülü", "Selected route reward"),
+        season_12_route_final: text("Seçilen rotanın ödülü", "Selected route reward"),
         season_10_protection_final: text("Koruma Rotası final ödülü", "Protection Route final reward"),
       };
       host.setAttribute("aria-label", text("Sefer ödülleri", "Expedition rewards"));
@@ -87,7 +88,7 @@
           const detail = document.createElement("p");
           detail.append(text("Alındı", "Claimed"), rewardVisuals(reward.receipt.rewards));
           section.append(detail);
-        } else if (reward.node_id === "season_8_route_final") {
+        } else if (["season_8_route_final", "season_12_route_final"].includes(reward.node_id)) {
           const button = actionButton(section, text("Ödülü al", "Claim reward"), () => claim(reward));
           button.append(rewardVisuals(reward.contents));
         } else if (reward.options) {

@@ -86,6 +86,15 @@ if 'lock_cannon' in MODULE_SPECS:
     )
 
 
+if 'countershot_cannon' in MODULE_SPECS:
+    SPECIALIZATIONS['countershot_cannon'] = (
+        option('Geniş Pencere', 'Extended Charge', 'Hazır karşı atış 4,5 saniye saklanır.',
+               'A ready countershot lasts 4.5 seconds.', set={'countershot_ready_ms': 4500}),
+        option('Perçinli Gövde', 'Riveted Chassis', 'Taban azami CAN 205 olur.',
+               'Base maximum HP becomes 205.', set={'hp': 205}),
+    )
+
+
 SPECIALIZATIONS[IMPACT_BRACE] = (
     option('Uzun Bağ', 'Extended Bond', 'Koruma bağı 3,3 saniye sürer.',
            'Protection Bond lasts 3.3 seconds.', set={'brace_bond_ms': EXTENDED_BOND_MS}),

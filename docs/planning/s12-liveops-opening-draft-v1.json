@@ -1,0 +1,26 @@
+{
+  "season_id": "gridshard_2027_12_27",
+  "season_number": 12,
+  "minimum_server_version": "2.15.0",
+  "planned_module_id": "countershot_cannon",
+  "starts_at_proposed": "2027-12-27T00:00:00Z",
+  "ends_at_proposed": "2028-01-24T00:00:00Z",
+  "opening_events": [
+    {
+      "week": 1,
+      "event": "countershot-trial"
+    },
+    {
+      "week": 2,
+      "event": "mirror-circuit"
+    },
+    {
+      "week": 3,
+      "event": "circuit-expedition"
+    },
+    {
+      "week": 4,
+      "event": "deck-relay"
+    }
+  ]
+}

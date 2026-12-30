@@ -942,6 +942,8 @@
     ACTIVITY_EIGHT_DEPLOYMENTS: "activity-eight-deployments",
     ACTIVITY_LOCK_TRIAL: "activity-lock-trial",
     ACTIVITY_BRACE_TRIAL: "activity-brace-trial",
+    ACTIVITY_COUNTERSHOT_TRIAL: "activity-countershot-trial",
+    ACTIVITY_DECK_RELAY: "activity-deck-relay",
     ACTIVITY_SIGNAL_LINE: "activity-signal-line",
     ACTIVITY_CURRENT_STORM: "activity-current-storm",
     ACTIVITY_RANDOM_DECK: "activity-random-deck",

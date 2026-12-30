@@ -89,4 +89,13 @@ def module_specials(definition,stats):
             dict(key='brace_transfer_percent', label_tr='Hasar aktarımı', label_en='Damage transfer', value=TRANSFER_PERCENT, unit='percent'),
             dict(key='brace_transfer_limit', label_tr='Bağ başına tavan', label_en='Limit per bond', value=TRANSFER_LIMIT, unit='hp'),
         ))
+    if definition.id == 'countershot_cannon':
+        from .countershot_cannon import READY_MS, RECOVERY_MS
+
+        result.extend((
+            dict(key='countershot_ready_ms', label_tr='Hazır kalma', label_en='Ready window',
+                 value=stats['parameters'].get('countershot_ready_ms', READY_MS) / 1000, unit='seconds'),
+            dict(key='countershot_recovery_ms', label_tr='Bekleme', label_en='Recovery',
+                 value=RECOVERY_MS / 1000, unit='seconds'),
+        ))
     return result

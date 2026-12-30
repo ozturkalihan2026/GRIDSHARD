@@ -179,20 +179,10 @@ function runtimeAssets(source, html, scripts, omittedWav) {
   if(scripts.includes("./src/module-layer-data.js")){
     const context=moduleContext;
     vm.runInContext(readText(sourceFile(source,"./src/module-layer-data.js")),context,{timeout:1000});
-    if(scripts.includes('./src/battle/recoil-cannon-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/recoil-cannon-art-data.js')),context,{timeout:1000});
-    if(scripts.includes('./src/battle/ember-launcher-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/ember-launcher-art-data.js')),context,{timeout:1000});
-    if(scripts.includes('./src/battle/impact-guard-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/impact-guard-art-data.js')),context,{timeout:1000});
-    if(scripts.includes('./src/battle/recovery-beacon-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/recovery-beacon-art-data.js')),context,{timeout:1000});
-    if(scripts.includes('./src/battle/threshold-shield-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/threshold-shield-art-data.js')),context,{timeout:1000});
-    if(scripts.includes('./src/battle/lock-cannon-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/lock-cannon-art-data.js')),context,{timeout:1000});
-    if(scripts.includes('./src/battle/impact-brace-art-data.js'))
-      vm.runInContext(readText(sourceFile(source,'./src/battle/impact-brace-art-data.js')),context,{timeout:1000});
+    const artRegistrations = scripts.filter(entry => /^\.\/src\/battle\/[a-z0-9-]+-art-data\.js$/.test(entry));
+    for (const entry of artRegistrations) {
+      vm.runInContext(readText(sourceFile(source, entry)), context, {timeout:1000});
+    }
     const pending=[context.GridshardModuleLayerData];
     while(pending.length){const item=pending.pop();if(!item||typeof item!=="object")continue;
       for(const [key,value]of Object.entries(item)){

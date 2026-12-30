@@ -35,6 +35,10 @@
     {"event": "current-storm", "season": 11, "week": 1, "status": "planned"},
     {"event": "gate-defense", "season": 11, "week": 2, "status": "planned"},
     {"event": "breakpoint", "season": 11, "week": 3, "status": "planned"},
-    {"event": "signal-line", "season": 11, "week": 4, "status": "planned"}
+    {"event": "signal-line", "season": 11, "week": 4, "status": "planned"},
+    {"week": 1, "event": "countershot-trial", "season": 12, "status": "planned"},
+    {"week": 2, "event": "mirror-circuit", "season": 12, "status": "planned"},
+    {"week": 3, "event": "circuit-expedition", "season": 12, "status": "planned"},
+    {"week": 4, "event": "deck-relay", "season": 12, "status": "planned"}
   ]
 }

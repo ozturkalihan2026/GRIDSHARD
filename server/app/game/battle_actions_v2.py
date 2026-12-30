@@ -5,7 +5,7 @@ rarity power multipliers, composition quotas or elapsed-time damage pressure.
 """
 from math import isfinite
 
-from . import impact_brace, lock_cannon
+from . import countershot_cannon, impact_brace, lock_cannon
 from .models import ModuleStatus, TimedModuleEffect
 from .combat import select_target, selectable_targets
 from .engine import DESTROYED_CELL_DEBRIS_DURATION_MS, TICK_MS
@@ -203,6 +203,11 @@ def hit(e,side,gun,enemy,target,raw,secondary=False,reflect=True,*,piercing=Fals
     damage=max(0,round(damage));actual=e.apply_damage(enemy,target.instance_id,damage,
         source_player_id=side,source_module_id=gun.instance_id,ignore_shields=piercing,
         guard_hit=direct and side!=enemy and not piercing,direct_hit=direct)
+    if direct and side != enemy and actual and kind == countershot_cannon.IDENTITY:
+        charge = countershot_cannon.record_hit(target, now)
+        if charge:
+            e._emit('countershot_charged', {'player_id': enemy, 'module_id': target.instance_id,
+                                           'hits': charge['hits']})
     if side!=enemy and gun.definition.combat_class=='saldırı':
         from .pressure_current import credit_weapon_damage
         credit_weapon_damage(e,side,enemy,target,actual,source=gun)
@@ -331,6 +336,9 @@ def tick(e):
         ranked_targets = None
         # Hits resolve after both sides have chosen their intents. The set of
         # targets stays stable throughout this selection phase.
+        for unit in player.modules.values():
+            if unit.definition.id == countershot_cannon.IDENTITY:
+                countershot_cannon.clear_expired(unit, now)
         attackers = (
             unit for unit in player.modules.values()
             if unit.definition.category == 'saldırı' and unit.definition.base_damage > 0
@@ -395,6 +403,10 @@ def tick(e):
                 if gun.definition.id=='burst_cannon':
                     gun.mechanic_state['v2_burst']={'target':target.instance_id,'remaining':2,'next':now+params(gun)['spacing_ms']}
             raw=gun.definition.base_damage
+            signature = None
+            if gun.definition.id == countershot_cannon.IDENTITY and countershot_cannon.is_ready(gun, now):
+                raw *= 2
+                signature = countershot_cannon.SIGNATURE
             if gun.definition.id=='quantum_repeater':
                 count=gun.mechanic_state.get('v2_same_hits',0)+1 if gun.mechanic_state.get('v2_last_target')==target.instance_id else 1
                 if count%4==0:raw=params(gun)['charged_damage']*gun.definition.effect_multiplier
@@ -403,7 +415,7 @@ def tick(e):
                 gained=raw*bonus['value'];raw+=gained
                 source=player.modules.get(bonus['source'])
                 if source:emit_effect(e,side,source,(side,gun),'damage_boosted',gained,'damage')
-            intents.append((side,gun,enemy,target,raw,False,True,None))
+            intents.append((side,gun,enemy,target,raw,False,True,signature))
             secondary_ratios = params(gun).get('secondary_ratios', ())
             if secondary_ratios:
                 if ranked_targets is None:
@@ -422,6 +434,8 @@ def tick(e):
         elif gun.definition.id=='recoil_cannon':
             from .recoil_cannon import fire
             if not fire(e,side,gun,target):continue
+        elif signature == countershot_cannon.SIGNATURE and target.hp > 0:
+            countershot_cannon.consume(gun, e.state.elapsed_ms)
         hit(e,side,gun,enemy,target,raw,secondary,reflect,signature=signature)
 
 

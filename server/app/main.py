@@ -17,6 +17,7 @@ import json
 import re
 from pathlib import Path
 from threading import Lock, RLock
+from typing import Literal
 from urllib.parse import parse_qs, urlencode, urlsplit
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException, Query, Request, Response, WebSocket
@@ -109,10 +110,11 @@ from .game.ai_archetypes import (
     normalize_ai_archetype_id,
 )
 from .game import current_storm
-from . import brace_trial_event, breakpoint_event, eight_deployments_event, gate_daily, gate_defense_event, lock_trial_event, mastery_progress, signal_line_event, team_shared_goal
+from . import brace_trial_event, breakpoint_event, countershot_trial_event, deck_relay_event, eight_deployments_event, gate_daily, gate_defense_event, lock_trial_event, mastery_progress, signal_line_event, team_shared_goal
 from .game.breakpoint import BreakpointBattle
 from .game.eight_deployments import FORMATIONS as EIGHT_FORMATIONS, PLAYER_DECK as EIGHT_DECK, EightDeploymentsBattle
 from .game.lock_trial import PLAYER_DECK as LOCK_TRIAL_DECK, LockTrialBattle
+from .game.season12_events import CountershotTrial, DeckRelayBattle, RELAY_DECKS, TRIAL_DECK as COUNTERSHOT_TRIAL_DECK
 from .game.brace_trial import PLAYER_DECK as BRACE_TRIAL_DECK, BraceTrialBattle
 from .game.signal_line import PLAYER_DECK as SIGNAL_LINE_DECK, SignalLineBattle
 from .game.gate_defense import DEFENSE as GATE_DEFENSE, GateDefenseBattle, merge_level
@@ -854,6 +856,9 @@ def process_completed_pvp_battle(state) -> None:
     brace_run = state.match_type == brace_trial_event.MATCH_TYPE
     if brace_run and brace_trial_event.admitted_period(state.battle_id) is None:
         return
+    season12_event = _SEASON12_FIXED_EVENTS.get(state.match_type)
+    if season12_event and season12_event.admitted_period(state.battle_id) is None:
+        return
     signal_run = state.match_type == signal_line_event.MATCH_TYPE
     if signal_run and signal_line_event.admitted_period(state.battle_id) is None:
         return
@@ -899,6 +904,10 @@ def process_completed_pvp_battle(state) -> None:
     if brace_run:
         with PERSISTENT_STATE.lock:
             _settle_brace_trial(state, state.account_player_ids[0])
+        return
+    if season12_event:
+        with PERSISTENT_STATE.lock:
+            _settle_season12_event(state, state.account_player_ids[0], player_profile_service.now())
         return
     if signal_run:
         with PERSISTENT_STATE.lock:
@@ -1005,7 +1014,7 @@ async def _finish_battle_off_thread(state):
     if state.players and state.match_type not in {
         random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE, mirror_circuit_event.MATCH_TYPE,
         breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE, lock_trial_event.MATCH_TYPE,
-        brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE,
+        brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE, *_SEASON12_FIXED_EVENTS,
     }:
         await _matchmaking_clear_match(next(iter(state.players)))
 
@@ -1375,6 +1384,18 @@ def _settle_lock_trial(state, player_id):
     return lock_trial_event.settle(profile, state, lambda: persist_player_data(player_id))
 
 
+_SEASON12_FIXED_EVENTS = {event.MATCH_TYPE: event for event in (countershot_trial_event, deck_relay_event)}
+
+
+def _settle_season12_event(state, player_id, completed_at):
+    profile = _team_member_profile(player_id)
+    def persist():
+        persist_player_data(player_id)
+    if state.match_type == deck_relay_event.MATCH_TYPE:
+        return deck_relay_event.settle(profile, state, completed_at, persist)
+    return countershot_trial_event.settle(profile, state, persist)
+
+
 def _settle_brace_trial(state, player_id):
     profile = _team_member_profile(player_id)
     return brace_trial_event.settle(profile, state, lambda: persist_player_data(player_id))
@@ -1449,6 +1470,10 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
                         receipt = _settle_brace_trial(state, account_ids[0])
                         ledger.apply(state.battle_id, {account_ids[0]: {'event_reward': receipt}})
                         return
+                    if state.match_type in _SEASON12_FIXED_EVENTS:
+                        receipt = _settle_season12_event(state, account_ids[0], entry['completed_at'])
+                        ledger.apply(state.battle_id, {account_ids[0]: {'event_reward': receipt}})
+                        return
                     if state.match_type == signal_line_event.MATCH_TYPE:
                         receipt = _settle_signal_line(state, account_ids[0])
                         ledger.apply(state.battle_id, {account_ids[0]: {'event_reward': receipt}})
@@ -1479,7 +1504,7 @@ def _process_durable_battle_result(state, *, replaying=False) -> None:
         if state.match_type in {random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
                                 mirror_circuit_event.MATCH_TYPE, gate_defense_event.MATCH_TYPE,
                                 breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE,
-                                lock_trial_event.MATCH_TYPE, brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE}:
+                                lock_trial_event.MATCH_TYPE, brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE, *_SEASON12_FIXED_EVENTS}:
             return
         # Optional observability is separate from authoritative economic state.
         # Repository event IDs are stable and permit later retry without grants.
@@ -1651,6 +1676,8 @@ class LocalAiBattleStartRequest(BaseModel):
     breakpoint: bool = False
     eight_deployments: bool = False
     lock_trial: bool = False
+    countershot_trial: bool = False
+    deck_relay: Literal["raid", "cover", "balanced", "resume"] | None = None
     brace_trial: bool = False
     signal_line: bool = False
     gate_daily: bool | None = None
@@ -6890,6 +6917,8 @@ def _event_activity_calendar(moment, profile=None):
         'eight-deployments': bool(eight_deployments_event.open_period(moment)),
         'lock-trial': bool(lock_trial_event.open_period(moment)),
         'brace-trial': bool(brace_trial_event.open_period(moment)),
+        'countershot-trial': bool(countershot_trial_event.open_period(moment)),
+        'deck-relay': bool(deck_relay_event.open_period(moment)),
         'signal-line': bool(signal_line_event.open_period(moment)),
         'team-supply': bool(team_shared_goal.active_period(moment)),
     }
@@ -6903,6 +6932,9 @@ def _event_activity_calendar(moment, profile=None):
             'breakpoint': _running_fixed_local_event(profile.player_id, breakpoint_event.MATCH_TYPE) is not None,
             'eight-deployments': _running_fixed_local_event(profile.player_id, eight_deployments_event.MATCH_TYPE) is not None,
             'lock-trial': _running_fixed_local_event(profile.player_id, lock_trial_event.MATCH_TYPE) is not None,
+            'countershot-trial': _running_fixed_local_event(profile.player_id, countershot_trial_event.MATCH_TYPE) is not None,
+            'deck-relay': bool(deck_relay_event.continuation(profile, moment)
+                               or _running_fixed_local_event(profile.player_id, deck_relay_event.MATCH_TYPE)),
             'brace-trial': _running_fixed_local_event(profile.player_id, brace_trial_event.MATCH_TYPE) is not None,
             'signal-line': _running_fixed_local_event(profile.player_id, signal_line_event.MATCH_TYPE) is not None,
             'gate-defense': not active['gate-defense'] and (
@@ -7890,6 +7922,11 @@ def _local_ai_snapshot_envelope(
         snapshot['brace_trial'] = session.engine.view()
         if snapshot['status'] == 'finished' and not snapshot['result_delivery_pending']:
             snapshot['event_reward'] = brace_trial_event.reward_for_battle(_team_member_profile(player_id), session_id)
+    if snapshot['match_type'] in _SEASON12_FIXED_EVENTS:
+        event = _SEASON12_FIXED_EVENTS[snapshot['match_type']]
+        snapshot[event.MATCH_TYPE] = session.engine.view()
+        if snapshot['status'] == 'finished' and not snapshot['result_delivery_pending']:
+            snapshot['event_reward'] = event.reward_for_battle(_team_member_profile(player_id), session_id)
     if isinstance(session.engine, SignalLineBattle):
         snapshot['signal_line'] = session.engine.view()
         if snapshot['status'] == 'finished' and not snapshot['result_delivery_pending']:
@@ -8183,17 +8220,62 @@ def get_signal_line(player_id: str):
             'rewards': signal_line_event.reward_status(_team_member_profile(player_id), period)}
 
 
-async def _open_fixed_local_event(owner, event, battle_type, *, preview=False):
+@app.get('/local-ai/countershot-trial/')
+@persistent_operation
+def get_countershot_trial(player_id: str):
+    running = _running_fixed_local_event(player_id, countershot_trial_event.MATCH_TYPE)
+    period = countershot_trial_event.open_period(player_profile_service.now())
+    return {'available': bool(running or (period and player_features_eligible(player_id))),
+            'can_resume': bool(running), 'deck': COUNTERSHOT_TRIAL_DECK,
+            'reward': countershot_trial_event.reward_status(_team_member_profile(player_id))}
+
+
+@app.get('/local-ai/deck-relay/')
+@persistent_operation
+def get_deck_relay(player_id: str):
+    moment = player_profile_service.now()
+    profile = _team_member_profile(player_id)
+    running = _running_fixed_local_event(player_id, deck_relay_event.MATCH_TYPE)
+    pending = deck_relay_event.continuation(profile, moment)
+    return {'available': bool(running or pending or (deck_relay_event.open_period(moment)
+                                                     and player_features_eligible(player_id))),
+            'can_resume': bool(running), 'pending': pending, 'decks': RELAY_DECKS,
+            'rewards': deck_relay_event.reward_status(profile)}
+
+
+async def _open_deck_relay(owner, deck):
+    running = _running_fixed_local_event(owner, deck_relay_event.MATCH_TYPE)
+    if running:
+        return _local_ai_snapshot_envelope(running.session_id, owner)
+    pending = get_deck_relay(owner)['pending']
+    if pending and (deck == 'resume' or deck == pending['deck_id']):
+        raise HTTPException(status_code=409, detail='İkinci etap için farklı bir hazır deste seçin.')
+    if not pending and deck == 'resume':
+        raise HTTPException(status_code=409, detail='Devam edilebilecek bir koşu yok.')
+    if pending and deck not in RELAY_DECKS:
+        raise HTTPException(status_code=422, detail='İkinci etap için hazır deste seçin.')
+    def battle_type(**kwargs):
+        return DeckRelayBattle(**kwargs, deck_id=deck, stage=2 if pending else 1,
+                               first_won=pending['won'] if pending else None,
+                               first_battle_id=pending['battle_id'] if pending else None)
+    return await _open_fixed_local_event(owner, deck_relay_event, battle_type,
+                                         admitted=deck_relay_event.SEASON_ID if pending else None)
+
+
+async def _open_fixed_local_event(owner, event, battle_type, *, preview=False, admitted=None):
     current = _running_fixed_local_event(owner, event.MATCH_TYPE)
     if current:
         return _local_ai_snapshot_envelope(current.session_id, owner)
-    period = event.open_period(player_profile_service.now())
+    period = admitted or event.open_period(player_profile_service.now())
     if not player_features_eligible(owner) or not (period or preview):
         raise HTTPException(status_code=404, detail='Etkinlik katılımı kapalı.')
     session_id = f'{event.SESSION_PREFIX}{period or "preview"}_{uuid4()}'
     try:
         session = pvp_service.create_session(session_id, match_type=event.MATCH_TYPE, ranked_eligible=False)
         session.polling_only = True
+        if event is deck_relay_event:
+            session.idle_pause_seconds = 3
+            session.disconnected_ttl_seconds = event.RESUME_WINDOW.total_seconds()
         battle = battle_type(battle_id=session_id, player_id=owner, season_id=period or '')
         session.engine = battle
         pvp_service.join(session_id, owner, display_name=player_profile_service.get_or_create(owner).display_name)
@@ -8346,7 +8428,7 @@ async def create_local_ai_session(
     mirror = request.mirror_circuit
     selected_modes = (request.random_deck, request.deck_lab, request.expedition is not None,
                       request.current_storm, mirror, request.breakpoint, request.eight_deployments, request.lock_trial,
-                      request.brace_trial, request.signal_line)
+                      request.brace_trial, request.signal_line, request.countershot_trial, request.deck_relay is not None)
     if sum(selected_modes) > 1:
         raise HTTPException(status_code=422, detail='Bir etkinlik türü seçin.')
     if request.breakpoint:
@@ -8358,6 +8440,10 @@ async def create_local_ai_session(
         return await _open_fixed_local_event(request.player_id, lock_trial_event, LockTrialBattle)
     if request.brace_trial:
         return await _open_fixed_local_event(request.player_id, brace_trial_event, BraceTrialBattle)
+    if request.countershot_trial:
+        return await _open_fixed_local_event(request.player_id, countershot_trial_event, CountershotTrial)
+    if request.deck_relay is not None:
+        return await _open_deck_relay(request.player_id, request.deck_relay)
     if request.signal_line:
         return await _open_fixed_local_event(request.player_id, signal_line_event, SignalLineBattle)
     storm = request.current_storm
@@ -8503,7 +8589,7 @@ async def create_local_ai_session(
 LOCAL_AI_MATCH_TYPES = frozenset({
     "local_test", random_deck_event.MATCH_TYPE, pve_expedition.MATCH_TYPE, current_storm.MATCH_TYPE,
     mirror_circuit_event.MATCH_TYPE, breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE, lock_trial_event.MATCH_TYPE,
-    brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE,
+    brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE, *_SEASON12_FIXED_EVENTS,
 })
 
 
@@ -8514,7 +8600,7 @@ def _require_local_ai_player(session, player_id: str) -> None:
         or player_id not in session.slots
         or player_id in session.ai_player_ids
         or (session.engine.state.match_type in {breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE,
-                                                lock_trial_event.MATCH_TYPE, brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE}
+                                                lock_trial_event.MATCH_TYPE, brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE, *_SEASON12_FIXED_EVENTS}
             and session.engine.state.account_player_ids != (player_id,))
     ):
         raise HTTPException(status_code=403, detail="Bu yerel oturuma erişemezsiniz.")
@@ -8531,7 +8617,7 @@ async def abandon_local_ai_session(
         return {"session_id": session_id, "closed": True}
     _require_local_ai_player(session, player_id)
     if (session.engine.state.match_type in {pve_expedition.MATCH_TYPE, breakpoint_event.MATCH_TYPE, eight_deployments_event.MATCH_TYPE,
-                                            lock_trial_event.MATCH_TYPE, brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE}
+                                            lock_trial_event.MATCH_TYPE, brace_trial_event.MATCH_TYPE, signal_line_event.MATCH_TYPE, *_SEASON12_FIXED_EVENTS}
             and session.engine.state.status == BattleStatus.FINISHED):
         return {"session_id": session_id, "closed": True}  # Keep pending terminal delivery recoverable.
     await pvp_tick_runner.discard_session(session_id)

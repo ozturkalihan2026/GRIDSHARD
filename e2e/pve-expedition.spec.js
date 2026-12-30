@@ -5,6 +5,10 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   test.skip(process.env.GRIDSHARD_E2E_EXPEDITION !== '1', 'Owned S4 expedition fixture only');
   test.setTimeout(100_000);
   const seasonEight = process.env.GRIDSHARD_E2E_EXPEDITION_SEASON_8 === '1';
+  const seasonTwelve = process.env.GRIDSHARD_E2E_EXPEDITION_SEASON_12 === '1';
+  const routeReward = seasonEight || seasonTwelve;
+  const chooseSupply = seasonTwelve && process.env.GRIDSHARD_E2E_EXPEDITION_ROUTE === 'supply';
+  const supplyCredits = seasonTwelve ? 45 : 40;
   await page.addInitScript(() => localStorage.setItem('gridshard.tutorial.v1', 'complete'));
   await page.goto('/?e2e=1');
   await waitForParticipantReady(page);
@@ -49,6 +53,7 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   }
   const first = await enter('Karşılaşmaya gir');
   expect(first.snapshot.match_type).toBe('pve_expedition');
+  if (seasonTwelve) expect(first.snapshot.season_id).toBe('gridshard_2027_12_27');
   const [attacker] = await page.locator('.deck-module-card').all();
   await expect(attacker).toBeEnabled();
   const deployment = page.waitForResponse(response => response.url().endsWith(`/${first.session_id}/commands`)
@@ -83,37 +88,54 @@ test('Circuit Expedition opens from Events, resumes its fight and records the ne
   await expect(detail.getByRole('heading', {name:'Circuit Expedition'})).toBeVisible();
   await expect(card.locator('[aria-current="step"]')).toContainText('Pressure Line');
   expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
-  if (seasonEight) {
+  if (routeReward) {
     await page.setViewportSize({width:320,height:700});
     const supply = card.getByRole('button', {name:/Supply Route/});
     const workshop = card.getByRole('button', {name:/Workshop Route/});
-    await expect(supply.getByRole('img', {name:'Circuit Credits +40'})).toBeVisible();
+    await expect(supply.getByRole('img', {name:`Circuit Credits +${supplyCredits}`})).toBeVisible();
     await expect(workshop.locator('img.module-emblem')).toBeVisible();
     await expect(card.getByText(/Defeat the Core Vault for the reward/)).toBeVisible();
     expect(await card.evaluate(node => node.scrollWidth <= node.clientWidth)).toBe(true);
     await card.locator('[data-expedition="actions"]').screenshot({path:info.outputPath('expedition-s8-choices.png')});
-    await workshop.click();
+    await (chooseSupply ? supply : workshop).click();
   } else {
     await card.getByRole('button', {name:'Add Barrier'}).click();
   }
   const next = await enter('Enter encounter');
   expect(next.session_id).not.toBe(first.session_id);
   const own = next.snapshot.players[next.snapshot.viewer_player_id];
-  expect(own.battle_pool_ids).toContain('barrier');
-  expect(own.battle_pool_ids).not.toContain('armor');
+  expect(own.battle_pool_ids).toContain(chooseSupply ? 'armor' : 'barrier');
+  expect(own.battle_pool_ids).not.toContain(chooseSupply ? 'barrier' : 'armor');
   await clearEncounter(next.session_id, 'Encounter saved.');
   await expect(card.locator('[aria-current="step"]')).toContainText('Core Vault');
   const final = await enter('Enter encounter');
   await clearEncounter(final.session_id, 'Your expedition reward is ready in Events.');
   const rewards = card.getByRole('region', {name:'Expedition rewards'});
-  if (seasonEight) {
+  if (routeReward) {
     await expect(rewards.getByRole('heading', {name:'Selected route reward'})).toBeVisible();
     const claim = rewards.getByRole('button', {name:/Claim reward/});
-    await expect(claim.locator('img.module-emblem')).toBeVisible();
+    const rewardIcon = chooseSupply ? rewards.getByRole('img', {name:`Circuit Credits +${supplyCredits}`})
+      : rewards.locator('img.module-emblem');
+    await expect(rewardIcon).toBeVisible();
+    const receiptResponse = seasonTwelve ? page.waitForResponse(response => response.ok()
+      && response.url().endsWith('/expedition/rewards/season_12_route_final')) : null;
     await claim.click();
     await expect(rewards).toContainText('Claimed');
-    await expect(rewards.locator('img.module-emblem')).toBeVisible();
+    await expect(rewardIcon).toBeVisible();
     await expect(claim).toBeHidden();
+    if (receiptResponse) {
+      const response = await receiptResponse;
+      const {receipt} = await response.json();
+      if (chooseSupply) expect(receipt.rewards).toEqual({circuit_credits:45});
+      else expect(receipt.rewards).toMatchObject({module_definition_id:expect.any(String), module_shards:12});
+      const {authorization} = await response.request().allHeaders();
+      const retry = await page.request.post(response.url(), {
+        headers: authorization ? {authorization} : {}, data: {option_id:null},
+      });
+      expect(retry.ok()).toBe(true);
+      expect((await retry.json()).receipt).toEqual(receipt);
+      await rewards.screenshot({path:info.outputPath(chooseSupply ? 'sezon12-ikmal-odulu.png' : 'sezon12-atolye-odulu.png')});
+    }
     return;
   }
   await expect(rewards.getByRole('heading', {name:'First final reward'})).toBeVisible();

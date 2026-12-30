@@ -165,6 +165,55 @@
 }
 .brace-trial-hud[data-complete="true"] { color:#c2fce4; border-color:#80d7b6; }
 .brace-trial-result { margin:0; padding:8px 10px; border-left:3px solid #aaddfa; color:#e2f5ff; }
+.activity-countershot-trial {
+  --activity-accent:#ffbf94;
+  --activity-fill:#40262b;
+  --activity-art:url("../../assets/ui/module-candidates-v1/countershot-cannon/countershot_cannon-y01.webp");
+  --activity-pattern:repeating-linear-gradient(120deg,transparent 0 24px,#e47e5738 25px 28px,transparent 29px 40px);
+}
+.activity-deck-relay {
+  --activity-accent:#b3dcf6;
+  --activity-fill:#243047;
+  --activity-art:url("../../assets/ui/event-deck-relay.svg");
+  --activity-pattern:linear-gradient(110deg,#ab443933 15%,transparent 48%,#4ea1d536);
+}
+.deck-relay-decks {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%, 15rem),1fr));
+  gap:12px;
+}
+.deck-relay-decks > section {
+  display:grid;
+  gap:7px;
+  padding:12px;
+  border:1px solid #517692;
+  border-radius:10px;
+  background:#142b40;
+}
+.deck-relay-decks h3 { margin:0; }
+#deck-relay-rewards > div { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-block:6px; }
+.activity-deck-relay .event-overview-card { gap:10px; }
+.activity-deck-relay .event-overview-card ol { margin:0; padding-inline-start:20px; }
+.activity-deck-relay .event-overview-card p { margin:0; }
+.countershot-pips {
+  position:absolute;
+  z-index:4;
+  inset:auto auto 4% 6%;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:2px;
+  border-radius:4px;
+  background:#231922;
+  pointer-events:none;
+}
+.countershot-pips i { width:4px; height:4px; border-radius:1px; background:#74524b; }
+.countershot-pips[data-count="1"] i:first-child,
+.countershot-pips[data-count="2"] i:nth-child(-n+2),
+.countershot-pips[data-count="3"] i { background:#ffc189; }
+.countershot-pips[data-ready="true"] { outline:1px solid #ffcc95; box-shadow:0 0 5px #ff913f; }
+.module-card:has(.countershot-pips[data-ready="true"]) .module-device-rig { filter:drop-shadow(0 1px 3px #f9a263a6); }
+.season12-event-result { color:#e2f5ff; border-left:3px solid #aaddfa; padding:6px 10px; }
 .activity-signal-line {
   --activity-accent:#9ae8ce;
   --activity-fill:#133b3d;

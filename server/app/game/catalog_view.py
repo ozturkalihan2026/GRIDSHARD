@@ -39,6 +39,7 @@ MODULE_COPY_EN={
  'recovery_beacon':('Loss-triggered repair','When an enemy destroys an ally module, restores HP to one wounded allied module. Caps at 48 HP per pulse.'),
  'threshold_shield':('Half-HP shield','After surviving a hostile hit that first takes it to half HP, gains a personal shield for four seconds.'),
  'lock_cannon':('Charged precision shot','When charged, aims for 1.2 seconds before firing one Lock Shot for 76 raw damage.'),
+ 'countershot_cannon':('Builds charge from incoming hits','Take three direct hits that deal HP damage in four seconds to double the next shot.'),
  'impact_brace':('Protects a wounded ally','Every 9 seconds, bonds with an ally for 3 seconds and takes 35% of eligible damage, up to 60 HP per bond.'),
 }
 
@@ -63,6 +64,10 @@ def build_module_catalog_view(*, include_scheduled=False):
             modules[-1].update(signature_mechanic_en='Lock Shot',
                 telegraph_en='Three bars shrink below the board and a dashed outline marks the target cell.',
                 counterplay_en='EMP or Phase breaks the lock. Shields and armor mitigate the hit.')
+        if key == 'countershot_cannon':
+            modules[-1].update(signature_mechanic_en='Countershot',
+                telegraph_en='Three copper indicators fill and the piston opens when the shot is ready.',
+                counterplay_en='EMP clears the charge. Fewer, heavier hits make it harder to charge.')
         if key == 'impact_brace':
             modules[-1].update(signature_mechanic_en='Protection Bond',
                 telegraph_en='A timed blue cable connects the brace to the protected cell.',

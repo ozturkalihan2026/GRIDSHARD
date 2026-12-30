@@ -113,7 +113,7 @@ def _store(profiles, repository):
                                   settings_service=PlayerSettingsService(), repository=repository)
 
 
-@pytest.mark.parametrize('earlier', [8, 9, 10])
+@pytest.mark.parametrize('earlier', [8, 9, 10, 11])
 def test_consecutive_seasons_persist_and_open_every_road_and_competition_reward_once(
     season_clock, monkeypatch, tmp_path, earlier,
 ):
@@ -173,7 +173,7 @@ def test_consecutive_seasons_persist_and_open_every_road_and_competition_reward_
         wallet = wallet_snapshot(pilot)
         profiles.claim_season_tier(owner, 20, request_id=request)
         assert wallet_snapshot(pilot) == wallet
-        if season == SEASON_ID:
+        if season in (SEASON_ID, 'gridshard_2027_12_27'):
             receipt = pilot.engagement_claim_receipts[request]
             tier = SEASON_REWARD_TRACK[19]
             assert receipt['module_shards'] == reward_shards_for_rarity(
@@ -246,6 +246,7 @@ def test_consecutive_seasons_persist_and_open_every_road_and_competition_reward_
         9: (('aim_ring_frame', 'crimson_lens_frame', 'single_strike_frame'), 'lock_alliance_sigil'),
         10: (('steel_bond_frame', 'brace_crown_frame', 'bulwark_line_frame'), 'linked_shields_sigil'),
         11: (('resonance_ring_frame', 'vibration_crown_frame', 'final_strike_frame'), 'resonance_union_sigil'),
+        12: (('reverse_current_frame', 'counter_impact_frame', 'winter_workshop_frame'), 'polar_circuit_sigil'),
     }
     first = close_and_claim(old_start, old_end, previous, *awards[earlier])
     notice, = (item for item in active_season_transition_notices(old_end, teams.competition_season_settlements)
@@ -256,9 +257,12 @@ def test_consecutive_seasons_persist_and_open_every_road_and_competition_reward_
     elif earlier == 9:
         assert '18 Ekim 2027, saat 03.00' in notice['body_tr'] and 'Çelik Bağ' in notice['body_tr']
         assert 'October 18, 2027 at 00:00 UTC' in notice['body_en'] and 'Linked Shields' in notice['body_en']
-    else:
+    elif earlier == 10:
         assert '22 Kasım 2027, saat 03.00' in notice['body_tr'] and 'Rezonans Halkası' in notice['body_tr']
         assert 'November 22, 2027 at 00:00 UTC' in notice['body_en'] and 'Resonance Ring' in notice['body_en']
+    else:
+        assert '27 Aralık 2027, saat 03.00' in notice['body_tr'] and 'Ters Akım' in notice['body_tr']
+        assert 'December 27, 2027 at 00:00 UTC' in notice['body_en'] and 'Reverse Current' in notice['body_en']
     assert not control.launch_status(new_start - SECOND)['active']
     second = close_and_claim(new_start, new_end, upcoming, *awards[earlier + 1])
     assert first.player_id == second.player_id and awards[earlier][0][0] in second.unlocked_avatar_frame_ids

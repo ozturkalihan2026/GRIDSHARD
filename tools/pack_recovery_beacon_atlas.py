@@ -17,7 +17,7 @@ BODY_WIDTH_SCALE = 1.10
 def pack(source, *, module_id="recovery_beacon", width_scale=BODY_WIDTH_SCALE, first_view=0,
          socket_fit=None, generator="pack_recovery_beacon_atlas.py", view_order=None,
          muzzle_points=None, icon_heading="y02", trial=False, recoil_split=False, asset_folder="",
-         frame_size=FRAME_SIZE):
+         frame_size=FRAME_SIZE, ready_art=None):
     art = Image.open(source).convert("RGBA")
     if min(art.size) / max(art.size) < .95 or art.getchannel("A").getextrema() != (0, 255):
         raise ValueError("Expected a nearly square, transparent 4×4 atlas")
@@ -46,6 +46,9 @@ def pack(source, *, module_id="recovery_beacon", width_scale=BODY_WIDTH_SCALE, f
     output = OUT / asset_folder
     output.mkdir(exist_ok=True)
     heads, frames = {}, []
+    ready_frames = []
+    if ready_art is not None and (ready_art.size != art.size or ready_art.mode != 'RGBA'):
+        raise ValueError("Ready drawings require the same registered sheet")
     for index, (tile, box) in enumerate(tiles):
         inset_left, inset_top, right, bottom = box
         width = round((right - inset_left) * scale * width_scale)
@@ -65,10 +68,21 @@ def pack(source, *, module_id="recovery_beacon", width_scale=BODY_WIDTH_SCALE, f
         emitter_y = top + (tile.height * muzzle_y - inset_top) * height / (bottom - inset_top)
         heads[key] = {"src": path.relative_to(ROOT / "client").as_posix(), "left": 0, "top": 0, "size": 1,
                       "emitter": {"x": round(emitter_x / frame_size, 5), "y": round(emitter_y / frame_size, 5)}}
+        if ready_art is not None:
+            row, col = divmod(view_order[index], 4)
+            ready_tile = ready_art.crop((columns[col], rows[row], columns[col + 1], rows[row + 1]))
+            ready_frame = Image.new("RGBA", frame.size)
+            ready_frame.paste(ready_tile.crop(box).resize((width, height), Image.Resampling.LANCZOS), (left, top))
+            ready_path = output / f"{module_id}-{key}-ready.webp"
+            ready_frame.save(ready_path, lossless=True)
+            heads[key + "-ready"] = {**heads[key], "src": ready_path.relative_to(ROOT / "client").as_posix()}
+            ready_frames.append({"id": key, "file": ready_path.relative_to(OUT).as_posix(),
+                                 "sha256": sha256(ready_path.read_bytes()).hexdigest()})
     if len({row["sha256"] for row in frames}) != 16:
         raise ValueError("Atlas requires sixteen distinct yaw tiles")
     (OUT / f"{module_id}-directions.json").write_text(json.dumps({
         "module_id": module_id, "source_sha256": sha256(source.read_bytes()).hexdigest(), "frames": frames,
+        **({"ready_frames": ready_frames} if ready_frames else {}),
     }, indent=2) + "\n", encoding="utf-8")
     registry = {"kind": "layered", "icon": heads[icon_heading]["src"],
                 "socketFit": socket_fit or {"left": -.02, "top": 0, "size": 1.04},

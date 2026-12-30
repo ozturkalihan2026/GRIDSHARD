@@ -333,6 +333,46 @@
       "m4a_bytes": 476979,
       "m4a_sha256": "f869b092a3f1f0e3d0f2fa5da6b24d0e3afa7f0dd7b00bd74616eb5c9515a83e"
     },
+    "candidates-v1/countershot_cannon-charge-1": {
+      "sha256": "b64048c0404996569ec77e560d65e8592a77c027b39cedef9d66e31af274a359",
+      "wav_bytes": 5776,
+      "ogg_bytes": 4198,
+      "ogg_sha256": "3c3ca311416d7c1d45eb813f5d9ebaa39edd4702238d7d3d06384ffecbf4b2e6",
+      "m4a_bytes": 2152,
+      "m4a_sha256": "f2d4583ae6f73b650dc18eb4e13802bee97895e039c732bc82ecfe18d35a6b0b"
+    },
+    "candidates-v1/countershot_cannon-charge-2": {
+      "sha256": "aad4457d65095158e487b8bd6bf6aae682869eb85262e5e83ea0a9e9d719031f",
+      "wav_bytes": 5776,
+      "ogg_bytes": 4195,
+      "ogg_sha256": "88d5ebbbe7dc5ccf3a81390ab00d1098481e352550272b9b91bf55b522d53a58",
+      "m4a_bytes": 2155,
+      "m4a_sha256": "5ee197f8afa36c660c57bd2c28f59a6224f486ca0e608b97b7a39f2b4fe88336"
+    },
+    "candidates-v1/countershot_cannon-normal": {
+      "sha256": "7130a22374bdb21b79e20f8da379415683bc616c8550897c4faa70baccd57aee",
+      "wav_bytes": 8864,
+      "ogg_bytes": 4546,
+      "ogg_sha256": "b9a67d8f9475b40af8224c68a92d0a2c076ae2eb1287c5db7308eee3b9196135",
+      "m4a_bytes": 2610,
+      "m4a_sha256": "bef9d74507c3c3b15acd134222db9d2f01f64f3aa5bb95c4794c11de1dc4f48e"
+    },
+    "candidates-v1/countershot_cannon-ready": {
+      "sha256": "6ec535ea62e6d7ca6458b586c5935f5d3ace076867a5f1108822fd4158ea9470",
+      "wav_bytes": 9746,
+      "ogg_bytes": 4628,
+      "ogg_sha256": "6f8444ac7a07916cb013b158b53110b5ef741bb34559bc3cf54a7624fa584517",
+      "m4a_bytes": 2614,
+      "m4a_sha256": "17b1398b4bddc2eb50ec27229a96ed4b877d38622a19d31a4bcf1b7e2be0fd53"
+    },
+    "candidates-v1/countershot_cannon-release": {
+      "sha256": "143542b87726fc0212507c738442b521352f26ba08f95664acf25f8bdd3a097f",
+      "wav_bytes": 13716,
+      "ogg_bytes": 5086,
+      "ogg_sha256": "0afad440044d22fe377d533d64f1584683c14927ed23c0b8713a9d11516e3e3c",
+      "m4a_bytes": 3155,
+      "m4a_sha256": "21dc7abef846216e0acc31ab6c33ce0896c5a13b08f83262d4dfdc215bbbe82c"
+    },
     "candidates-v1/ember_launcher-hit": {
       "sha256": "12aad71b6985e87d611283590ba26ca9e2542051a547515c2f6f9e0a4869ff1f",
       "wav_bytes": 8424,

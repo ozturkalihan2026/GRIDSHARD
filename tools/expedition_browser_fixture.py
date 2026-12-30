@@ -11,7 +11,7 @@ from app.game.models import BattleStatus
 from app.game.pvp_session import PvPSessionError
 
 
-def install(*, season_eight=False):
+def install(*, season_eight=False, season_twelve=False):
     if gateway.RUNTIME_STRICT:
         raise RuntimeError('Expedition fixtures require isolated development storage')
     os.environ['GRIDSHARD_EXPEDITION_LOCAL'] = '1'
@@ -25,7 +25,13 @@ def install(*, season_eight=False):
         weekly_event_calendar._period_content_released = lambda candidate, moment: candidate == period
         weekly_event_calendar.SLOTS[(8, 3)] = ('circuit-expedition', 'ready')
         gateway._expedition_uses_calendar = lambda: True
-    gateway.player_profile_service._now_func = lambda: opens + timedelta(seconds=monotonic() - started)
+    if season_twelve:
+        from app.game.season12_events import SEASON_ID
+        from s10_browser_fixture import install as install_calendar
+
+        install_calendar(14, season_id=SEASON_ID)
+    else:
+        gateway.player_profile_service._now_func = lambda: opens + timedelta(seconds=monotonic() - started)
 
     @gateway.app.post('/__e2e/expedition/{session_id}/win')
     async def win(session_id: str, request: Request):

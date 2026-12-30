@@ -91,6 +91,28 @@ test("authored cosmetics keep canonical bytes in web/mobile and corrupt sources 
   assert.equal(fs.readFileSync(path.join(destination,asset),"utf8"),art);
 });
 
+test("new module registries contribute both base and charged paintings to the mobile build", async t => {
+  const {root, write} = fixture(t);
+  const html = fs.readFileSync(path.join(root, "client/index.html"), "utf8").replace(
+    '<script src="./src/last.js">', '<script src="./src/module-layer-data.js"></script>\n'
+      + '<script src="./src/battle/countershot-cannon-art-data.js"></script>\n<script src="./src/last.js">'
+  );
+  fs.mkdirSync(path.join(root, "client/src/battle"));
+  const normal = "assets/countershot-y00.webp";
+  const ready = "assets/countershot-y00-ready.webp";
+  write("index.html", html);
+  write("src/module-layer-data.js", "globalThis.GridshardModuleLayerData = {};");
+  write("src/battle/countershot-cannon-art-data.js", "globalThis.GridshardModuleLayerData.countershot = "
+    + JSON.stringify({heads:{y00:{src:normal}, "y00-ready":{src:ready}}}) + ";");
+  write(normal, "normal");
+  write(ready, "ready");
+  const {destination, manifest} = await buildClient({root, mobile:true,
+    environment:{GRIDSHARD_API_BASE_URL:"https://play.gridshardgame.com"}});
+  assert.ok(manifest.assets.includes(normal));
+  assert.ok(manifest.assets.includes(ready));
+  assert.equal(fs.readFileSync(path.join(destination, ready), "utf8"), "ready");
+});
+
 test("2.5 bundle omits the native monetization bridge while keeping source intact", async t => {
   const {root, write} = fixture(t);
   fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({version:"2.5.0", gridshard:{androidVersionCode:16}}));

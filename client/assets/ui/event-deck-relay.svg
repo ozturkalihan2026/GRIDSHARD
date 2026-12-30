@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 140">
+  <defs>
+    <linearGradient id="raid" x2=".8" y2="1"><stop stop-color="#ec9385"/><stop offset="1" stop-color="#8a363d"/></linearGradient>
+    <linearGradient id="cover" x2=".8" y2="1"><stop stop-color="#94d4ee"/><stop offset="1" stop-color="#355d91"/></linearGradient>
+  </defs>
+  <path fill="#1a263d" d="M30 115 120 101l90 14-90 17z"/>
+  <path stroke="#cde2ec" stroke-width="5" d="M44 18v100m88-100v96"/>
+  <path fill="url(#raid)" stroke="#fcc4ae" stroke-width="2" d="M48 23h72l-17 23 17 23H48z"/>
+  <path fill="url(#cover)" stroke="#c6ebfb" stroke-width="2" d="M136 23h72l-17 23 17 23h-72z"/>
+  <path fill="#ffe1ca" d="M66 57l17-26 13 14H85l-9 12z"/>
+  <path fill="#d2edff" d="M153 36l17-5 17 5v11l-17 14-17-14z"/>
+  <path fill="#39698a" d="M170 35v20l12-10v-7z"/>
+</svg>

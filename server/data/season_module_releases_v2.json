@@ -67,6 +67,28 @@
           "acquisition": {"kind": "arena_peak", "starting_level": 1, "permanent": true, "circuit_credits_cost": 0, "flux_cost": 0}
         }
       ]
+    },
+    {
+      "season_offset": 11,
+      "status": "planned",
+      "modules": [
+        {
+          "id": "countershot_cannon",
+          "name_tr": "Karşı Atış Topu",
+          "category": "saldırı",
+          "job": "Dört saniyede alınan üç doğrudan isabet bir sonraki normal atışı güçlendirir.",
+          "feedback": "Üç bakır yük göstergesi, hazır piston ve ayrı atış sesi.",
+          "counterplay": "EMP yükü keser. Seyrek ağır isabetler yük toplamayı zorlaştırır.",
+          "arena_unlock": 9,
+          "acquisition": {
+            "kind": "arena_peak",
+            "starting_level": 1,
+            "permanent": true,
+            "circuit_credits_cost": 0,
+            "flux_cost": 0
+          }
+        }
+      ]
     }
   ]
 }

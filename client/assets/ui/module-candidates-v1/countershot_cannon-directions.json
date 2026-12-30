@@ -1,0 +1,184 @@
+{
+  "module_id": "countershot_cannon",
+  "source_sha256": "4742b92d7dd903caddb050a2ba8a4f4a22c79492efa69e0cc96bbb91d3a58769",
+  "frames": [
+    {
+      "id": "y00",
+      "angle_deg": 0.0,
+      "file": "countershot-cannon/countershot_cannon-y00.webp",
+      "sha256": "96801dd3d54f9f01e87a7643f795e4eb7a8a38d443277140ead453d3ebe47995"
+    },
+    {
+      "id": "y01",
+      "angle_deg": 22.5,
+      "file": "countershot-cannon/countershot_cannon-y01.webp",
+      "sha256": "222e5ecb3903727c1e96ea83ee21385c85be00fd2651c433612293249005aa99"
+    },
+    {
+      "id": "y02",
+      "angle_deg": 45.0,
+      "file": "countershot-cannon/countershot_cannon-y02.webp",
+      "sha256": "92b9fda60a2de1a6a06f55a80fb556f73be6bd4b6e3fe1e4ec5c93098f1f6307"
+    },
+    {
+      "id": "y03",
+      "angle_deg": 67.5,
+      "file": "countershot-cannon/countershot_cannon-y03.webp",
+      "sha256": "de5b70b591bdbd1a1102280833381609fe06b6dd97db83be816cc5933a57aa4f"
+    },
+    {
+      "id": "y04",
+      "angle_deg": 90.0,
+      "file": "countershot-cannon/countershot_cannon-y04.webp",
+      "sha256": "af39d7be7c64a693cd935e36fd3eba61d08038171a254635ab2fa83c9d273595"
+    },
+    {
+      "id": "y05",
+      "angle_deg": 112.5,
+      "file": "countershot-cannon/countershot_cannon-y05.webp",
+      "sha256": "700b32ae8d9a7fcfe9c911e80e838d4d7d2ca04efce98df7cb6d2375b98cfbb4"
+    },
+    {
+      "id": "y06",
+      "angle_deg": 135.0,
+      "file": "countershot-cannon/countershot_cannon-y06.webp",
+      "sha256": "68f16f693a77a103e6336d852a919439b9e57a6cfae3f5fe22ca1a95135c018d"
+    },
+    {
+      "id": "y07",
+      "angle_deg": 157.5,
+      "file": "countershot-cannon/countershot_cannon-y07.webp",
+      "sha256": "b42de54bc5e0ca517833ad413040643b83695f31d264765bc07138b112355757"
+    },
+    {
+      "id": "y08",
+      "angle_deg": 180.0,
+      "file": "countershot-cannon/countershot_cannon-y08.webp",
+      "sha256": "803e6d855771ebe54acc02b9b181be94405bc5a1bb29a7ebbc3bdf603ad1109a"
+    },
+    {
+      "id": "y09",
+      "angle_deg": 202.5,
+      "file": "countershot-cannon/countershot_cannon-y09.webp",
+      "sha256": "c9ea79fce7e5ee15089b47050e41f814ea004453e146d2cc30d8f99a2375c8ee"
+    },
+    {
+      "id": "y10",
+      "angle_deg": 225.0,
+      "file": "countershot-cannon/countershot_cannon-y10.webp",
+      "sha256": "0ae072b6d3dd6d0a11d550d905cadaa4065cd3e71e05f07730246fb152017a41"
+    },
+    {
+      "id": "y11",
+      "angle_deg": 247.5,
+      "file": "countershot-cannon/countershot_cannon-y11.webp",
+      "sha256": "967d5b82a272f50631adb7bd525fa9b25acb274cd066323275c6fbd2f974e14a"
+    },
+    {
+      "id": "y12",
+      "angle_deg": 270.0,
+      "file": "countershot-cannon/countershot_cannon-y12.webp",
+      "sha256": "bea793d3ba582abb19b433831d357ec1b29ed9f003b2661647bd5ffeea344102"
+    },
+    {
+      "id": "y13",
+      "angle_deg": 292.5,
+      "file": "countershot-cannon/countershot_cannon-y13.webp",
+      "sha256": "d16a8a9a879ed3629f667b88b5f9e36950ac3bb8fa5144d4fe46b9b1e789a5de"
+    },
+    {
+      "id": "y14",
+      "angle_deg": 315.0,
+      "file": "countershot-cannon/countershot_cannon-y14.webp",
+      "sha256": "42d2a4b6b7a424b961aa0026e79723005dbbf20481f58cb517aa4a1fe402f637"
+    },
+    {
+      "id": "y15",
+      "angle_deg": 337.5,
+      "file": "countershot-cannon/countershot_cannon-y15.webp",
+      "sha256": "281443bfe260185e61f7ccec0b83c32c170d824c50404e66b30d8a085dc2e915"
+    }
+  ],
+  "ready_frames": [
+    {
+      "id": "y00",
+      "file": "countershot-cannon/countershot_cannon-y00-ready.webp",
+      "sha256": "b827cc2c514059429ada70c6568d15b52880b71781733c730cbc02f9216d38dd"
+    },
+    {
+      "id": "y01",
+      "file": "countershot-cannon/countershot_cannon-y01-ready.webp",
+      "sha256": "8fd60441c2d0a3c30f96191b63d1a133002960d948303114df02b76e34a3725c"
+    },
+    {
+      "id": "y02",
+      "file": "countershot-cannon/countershot_cannon-y02-ready.webp",
+      "sha256": "8d86929eefdc004304ff045b50368902a3da343d3719f5d2e3fd935303bcbe65"
+    },
+    {
+      "id": "y03",
+      "file": "countershot-cannon/countershot_cannon-y03-ready.webp",
+      "sha256": "04e275e8db6d19bb63fef7b28db8c69f437dac23166aad56b13caea4401ccbba"
+    },
+    {
+      "id": "y04",
+      "file": "countershot-cannon/countershot_cannon-y04-ready.webp",
+      "sha256": "321b37958cf3926d09b53da159c5dd0d4f1ebe5a3ad63367be6f02103f9be6ab"
+    },
+    {
+      "id": "y05",
+      "file": "countershot-cannon/countershot_cannon-y05-ready.webp",
+      "sha256": "bbf1c6ae545b4fe8e0961820b4574a33bccaa56cb2758c20f289c5f691da766a"
+    },
+    {
+      "id": "y06",
+      "file": "countershot-cannon/countershot_cannon-y06-ready.webp",
+      "sha256": "f3cd0e193a5c01557485f9f51626e03c68b2a1a61995554a273308a78136e02f"
+    },
+    {
+      "id": "y07",
+      "file": "countershot-cannon/countershot_cannon-y07-ready.webp",
+      "sha256": "316813d99062def09aef641c67dc616fab0189ee665505ad1e347220d2813697"
+    },
+    {
+      "id": "y08",
+      "file": "countershot-cannon/countershot_cannon-y08-ready.webp",
+      "sha256": "e6e2c98e2097367dc25fec7178a80b9cba13c613ad0cca4c499f2c99dbbd1c2c"
+    },
+    {
+      "id": "y09",
+      "file": "countershot-cannon/countershot_cannon-y09-ready.webp",
+      "sha256": "52381d982d97d27fb6021bd58a06f3acc46f6b5d28aecac416eb3e9b3968f2c6"
+    },
+    {
+      "id": "y10",
+      "file": "countershot-cannon/countershot_cannon-y10-ready.webp",
+      "sha256": "7ec8a028de16386b77f7345702d24d6ef757a6698ca0a248b16978f36ef57d00"
+    },
+    {
+      "id": "y11",
+      "file": "countershot-cannon/countershot_cannon-y11-ready.webp",
+      "sha256": "9a5167d9df83ccf5398260e613a970e2c2ff30ed8f4dacedab05c819467621cf"
+    },
+    {
+      "id": "y12",
+      "file": "countershot-cannon/countershot_cannon-y12-ready.webp",
+      "sha256": "b756d1f279655a7980786f03d4bdae046759294edc3bb106c300d30b40de54fc"
+    },
+    {
+      "id": "y13",
+      "file": "countershot-cannon/countershot_cannon-y13-ready.webp",
+      "sha256": "e497cf4409c9dc8fd4cc132f342039f3e17f42845987a39916bdf6beafce512d"
+    },
+    {
+      "id": "y14",
+      "file": "countershot-cannon/countershot_cannon-y14-ready.webp",
+      "sha256": "8020c37fe8eba7ae6204e33fbddcc01b6389614db47bf60cabe392089a8420df"
+    },
+    {
+      "id": "y15",
+      "file": "countershot-cannon/countershot_cannon-y15-ready.webp",
+      "sha256": "6f8572f646e8083e58ad399bc64231cd03c0cdfcb9737a8209cef244b39ac25d"
+    }
+  ]
+}

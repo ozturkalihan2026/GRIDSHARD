@@ -215,6 +215,26 @@
       "id": "resonance_union",
       "name_tr": "Rezonans Birliği",
       "name_en": "Resonance Union"
+    },
+    {
+      "id": "reverse_current",
+      "name_tr": "Ters Akım",
+      "name_en": "Reverse Current"
+    },
+    {
+      "id": "counter_impact",
+      "name_tr": "Karşı Darbe",
+      "name_en": "Counter Impact"
+    },
+    {
+      "id": "winter_workshop",
+      "name_tr": "Kış Atölyesi",
+      "name_en": "Winter Workshop"
+    },
+    {
+      "id": "polar_circuit",
+      "name_tr": "Kutup Devresi",
+      "name_en": "Polar Circuit"
     }
   ],
   "require_fresh_from": {},
@@ -2256,6 +2276,202 @@
         "pattern": "interlock",
         "path": "M12 2L22 8V16L12 22L2 16V8Z M12 6L6 9V15L12 18L18 15V9Z M10 9H14V15H10Z"
       }
+    },
+    {
+      "id": "reverse_current_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Ters Akım Çerçevesi",
+      "name_en": "Reverse Current Frame",
+      "theme": "reverse_current",
+      "design_id": "reverse_current_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_12_27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a9e4ff",
+        "accent": "#20324b",
+        "pattern": "reverse_current_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/reverse_current_frame.svg",
+          "sha256": "778c2c85f0950cd6bce73ba2c2d424608ea0d975208006850d7502f7328528c8"
+        }
+      }
+    },
+    {
+      "id": "reverse_current_background",
+      "field": "profile_background_id",
+      "name_tr": "Ters Akım Profil Zemini",
+      "name_en": "Reverse Current Profile Background",
+      "theme": "reverse_current",
+      "design_id": "reverse_current_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_road",
+        "gridshard_2027_12_27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a9e4ff",
+        "accent": "#20324b",
+        "pattern": "reverse_current_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/reverse_current_background.svg",
+          "sha256": "e236d67876c8e3b6df7ce44dfa92ce29aee4e605bf5957002c4e878b876a2d86"
+        }
+      }
+    },
+    {
+      "id": "counter_impact_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Karşı Darbe Çerçevesi",
+      "name_en": "Counter Impact Frame",
+      "theme": "counter_impact",
+      "design_id": "counter_impact_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_12_27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#f9e5c9",
+        "accent": "#20324b",
+        "pattern": "counter_impact_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/counter_impact_frame.svg",
+          "sha256": "8e69338d7960994cc8dcee0fe82c0c58abced82f32cf95470cc0d80be8bb86c2"
+        }
+      }
+    },
+    {
+      "id": "counter_impact_background",
+      "field": "profile_background_id",
+      "name_tr": "Karşı Darbe Profil Zemini",
+      "name_en": "Counter Impact Profile Background",
+      "theme": "counter_impact",
+      "design_id": "counter_impact_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "season_leaderboard",
+        "gridshard_2027_12_27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#f9e5c9",
+        "accent": "#20324b",
+        "pattern": "counter_impact_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/counter_impact_background.svg",
+          "sha256": "e9dd0cb44a606d21c23b7e52dc996b27fb768b2d04dfbd219a52511a2d2bd234"
+        }
+      }
+    },
+    {
+      "id": "winter_workshop_frame",
+      "field": "avatar_frame_id",
+      "name_tr": "Kış Atölyesi Çerçevesi",
+      "name_en": "Winter Workshop Frame",
+      "theme": "winter_workshop",
+      "design_id": "winter_workshop_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2028-W03"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a9e4ff",
+        "accent": "#20324b",
+        "pattern": "winter_workshop_frame",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/winter_workshop_frame.svg",
+          "sha256": "05d1c8afab6b1731f318c212b7500518bb08056bb3f796ab934e80bcc47c3c82"
+        }
+      }
+    },
+    {
+      "id": "winter_workshop_background",
+      "field": "profile_background_id",
+      "name_tr": "Kış Atölyesi Profil Zemini",
+      "name_en": "Winter Workshop Profile Background",
+      "theme": "winter_workshop",
+      "design_id": "winter_workshop_background_v1",
+      "status": "approved",
+      "planned_period": [
+        "weekly_tournament",
+        "2028-W03"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a9e4ff",
+        "accent": "#20324b",
+        "pattern": "winter_workshop_background",
+        "asset": {
+          "path": "assets/ui/cosmetics-season-v1/winter_workshop_background.svg",
+          "sha256": "bcc59dacfcbabac4e693dd0467ec9a83b5d150fee0d6d95e7cd12d7379b7e516"
+        }
+      }
+    },
+    {
+      "id": "polar_circuit_sigil",
+      "field": "team_emblem_id",
+      "name_tr": "Kutup Devresi Arması",
+      "name_en": "Polar Circuit Emblem",
+      "theme": "polar_circuit",
+      "design_id": "polar_circuit_sigil_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-12-27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#a9e4ff",
+        "accent": "#20324b",
+        "pattern": "polar_circuit",
+        "path": "M12 1l10 5v12l-10 5-10-5V6z M12 5 6 8v8l6 3 6-3V8z M12 8l4 2v4l-4 2-4-2v-4z"
+      }
+    },
+    {
+      "id": "polar_circuit_team_frame",
+      "field": "team_frame_id",
+      "name_tr": "Kutup Devresi Takım Çerçevesi",
+      "name_en": "Polar Circuit Team Frame",
+      "theme": "polar_circuit",
+      "design_id": "polar_circuit_team_frame_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-12-27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#6d819a",
+        "accent": "#20324b",
+        "pattern": "polar_circuit"
+      }
+    },
+    {
+      "id": "polar_circuit_team_name",
+      "field": "team_name_color_id",
+      "name_tr": "Kutup Devresi İsim Rengi",
+      "name_en": "Polar Circuit Name Color",
+      "theme": "polar_circuit",
+      "design_id": "polar_circuit_team_name_v1",
+      "status": "approved",
+      "planned_period": [
+        "team_tournament",
+        "2027-12-27"
+      ],
+      "inventory_pool": "competition",
+      "look": {
+        "color": "#b4e7f8",
+        "accent": "#20324b",
+        "pattern": "polar_circuit"
+      }
     }
   ],
   "releases": [
@@ -3145,6 +3361,189 @@
       "id": "s11-week-49",
       "source": "weekly_tournament",
       "period_id": "2027-W49",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "pulse_cannon",
+            "module_shards": 18
+          }
+        }
+      ],
+      "reward_kind": "resource_only"
+    },
+    {
+      "id": "s12-reverse-current",
+      "source": "season_road",
+      "period_id": "gridshard_2027_12_27",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 20,
+          "cosmetics": {},
+          "module_shard_bonus_ope": 15
+        },
+        {
+          "slot": 40,
+          "cosmetics": {
+            "avatar_frame_id": "reverse_current_frame",
+            "profile_background_id": "reverse_current_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s12-counter-impact",
+      "source": "season_leaderboard",
+      "period_id": "gridshard_2027_12_27",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "counter_impact_frame",
+            "profile_background_id": "counter_impact_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s12-winter-workshop",
+      "source": "weekly_tournament",
+      "period_id": "2028-W03",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "avatar_frame_id": "winter_workshop_frame",
+            "profile_background_id": "winter_workshop_background"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s12-polar-circuit",
+      "source": "team_tournament",
+      "period_id": "2027-12-27",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {
+            "team_emblem_id": "polar_circuit_sigil",
+            "team_frame_id": "polar_circuit_team_frame",
+            "team_name_color_id": "polar_circuit_team_name"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s12-2027-w52",
+      "source": "weekly_tournament",
+      "period_id": "2027-W52",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "laser",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "laser",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "laser",
+            "module_shards": 18
+          }
+        }
+      ],
+      "reward_kind": "resource_only"
+    },
+    {
+      "id": "s12-2028-w01",
+      "source": "weekly_tournament",
+      "period_id": "2028-W01",
+      "status": "draft",
+      "placements": [
+        {
+          "slot": 1,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 1140,
+            "flux_shards": 84,
+            "module_definition_id": "shield",
+            "module_shards": 36
+          }
+        },
+        {
+          "slot": 2,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 710,
+            "flux_shards": 51,
+            "module_definition_id": "shield",
+            "module_shards": 24
+          }
+        },
+        {
+          "slot": 3,
+          "cosmetics": {},
+          "resources": {
+            "circuit_credits": 410,
+            "flux_shards": 27,
+            "module_definition_id": "shield",
+            "module_shards": 18
+          }
+        }
+      ],
+      "reward_kind": "resource_only"
+    },
+    {
+      "id": "s12-2028-w02",
+      "source": "weekly_tournament",
+      "period_id": "2028-W02",
       "status": "draft",
       "placements": [
         {

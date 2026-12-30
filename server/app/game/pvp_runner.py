@@ -96,6 +96,13 @@ class PvPTickRunner:
         session=self.service.get_session(session_id)
         if session.engine.state.status != BattleStatus.RUNNING:
             return False
+        if session.idle_pause_seconds is not None:
+            idle = self.service.now_func() - session.last_activity_at
+            if idle >= (session.disconnected_ttl_seconds or self.service.disconnected_ttl_seconds):
+                await self._abandon_session(session_id)
+                return False
+            if idle >= session.idle_pause_seconds:
+                return True
         stats=self.stats_for(session_id)
         if self.service.countdown_remaining_ms(session_id):
             # Both boards show the same server-owned start gate. Neither AI,

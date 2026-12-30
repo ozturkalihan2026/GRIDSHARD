@@ -47,7 +47,8 @@ def render_styles(registry):
                "twin_trace": ("double", "5px 16px"), "supply_union": ("groove", "4px 12px 4px 12px"),
                "route_union": ("ridge", "3px 17px 3px 17px"),
                "lock_alliance": ("groove", "15px 5px 15px 5px"),
-               "linked_shields": ("ridge", "8px 20px 8px 20px")}
+               "linked_shields": ("ridge", "8px 20px 8px 20px"),
+               "polar_circuit": ("double", "4px 14px 4px 14px")}
     for item in registry.items.values():
         identity, look, field = item["id"], item["look"], item["field"]
         color, accent, pattern = look["color"], look["accent"], look["pattern"]

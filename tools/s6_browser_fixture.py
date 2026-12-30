@@ -4,7 +4,7 @@ import os
 
 from fastapi import HTTPException, Request
 
-from app import competition_control, free_economy_rewards, main, mirror_circuit_event
+from app import competition_control, free_economy_rewards, main, mirror_circuit_event, weekly_event_calendar
 from app.game.models import BattleStatus
 from app.game.pvp_session import PvPSessionError
 from app.liveops_calendar import load_calendar, utc
@@ -23,7 +23,9 @@ def install(season_number=6):
         if row['season_number'] < season_number:
             competition_control.confirm_followup_closeout(row['id'])
     os.environ['GRIDSHARD_FREE_ECONOMY_FROM'] = free_economy_rewards.POLICY['earliest_effective_at']
-    closes = utc(season['starts_at']) + timedelta(days=7)
+    week, = (week for (number, week), slot in weekly_event_calendar.SLOTS.items()
+             if number == season_number and slot == ('mirror-circuit', 'ready'))
+    closes = utc(season['starts_at']) + week * weekly_event_calendar.WEEK
     moment = closes - timedelta(hours=12)
     main.player_profile_service._now_func = lambda: moment
     main.meta_progression_service._now_func = lambda: moment
