@@ -137,8 +137,11 @@ def test_ineligible_matches_cannot_create_new_currency(clock,mode,reason,owner):
     assert (credits,flux,facts)==(35,0,None)
 
 
-def test_between_seasons_basic_orders_and_matches_remain_but_season_channels_are_closed(clock):
+def test_between_seasons_basic_orders_and_matches_remain_but_season_channels_are_closed(clock, monkeypatch):
     clock[0]+=timedelta(days=29)
+    # Evaluate the engagement view on the same simulated date as reward delivery.
+    describe_season = profiles.season_descriptor
+    monkeypatch.setattr(profiles, 'season_descriptor', lambda moment=None: describe_season(moment or clock[0]))
     s=service(clock)
     for i in range(2):p=battle(s,f'intermission-{i}')
     before=(p.circuit_credits,p.flux_shards)
