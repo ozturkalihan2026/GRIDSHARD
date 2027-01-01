@@ -104,7 +104,8 @@ test("devre atmosferi, ortak dock ve kazanılmış profil koleksiyonu", async ({
   const activityDirectory = page.locator("#events-screen .activity-directory");
   const activityScreens = ["activity-mirror-circuit", "activity-current-storm", "activity-random-deck",
     "activity-expedition", "activity-gate-defense", "activity-team-supply", "activity-breakpoint",
-    "activity-eight-deployments", "activity-lock-trial", "activity-brace-trial", "activity-signal-line"];
+    "activity-eight-deployments", "activity-lock-trial", "activity-countershot-trial", "activity-deck-relay",
+    "activity-brace-trial", "activity-signal-line"];
   const registeredButtons = activityDirectory.locator(".activity-tile > button");
   expect(await registeredButtons.evaluateAll(buttons => buttons.map(button => button.dataset.openScreen))).toEqual(activityScreens);
   const tiles = activityDirectory.locator(".activity-tile:visible");
