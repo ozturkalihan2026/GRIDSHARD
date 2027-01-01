@@ -179,19 +179,15 @@ jobs:
           --maintenance-image gridshard-maintenance-ci:${{ github.sha }}
 
   browser:
-    name: Browser contracts (${{ matrix.platform }})
-    # Desktop Chromium and Android emulation are the release test targets.
-    # The local Playwright WebKit project is available for Safari diagnostics.
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 30
+    name: Browser contracts (${{ matrix.project }})
+    # Give each project its own runner and test server. Playwright stays serial
+    # within a project, so concurrent workers cannot interfere with its fixtures.
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - platform: Chromium-Android
-            os: ubuntu-latest
-            browsers: chromium
-            projects: --project=desktop-chromium --project=android-chrome-emulated
+        project: [desktop-chromium, android-chrome-emulated]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -225,7 +221,7 @@ jobs:
           PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: '60000'
         run: |
           for attempt in 1 2 3; do
-            if timeout --kill-after=10s 180s node node_modules/@playwright/test/cli.js install ${{ matrix.browsers }}; then
+            if timeout --kill-after=10s 180s node node_modules/@playwright/test/cli.js install chromium; then
               exit 0
             fi
             echo "Browser installation attempt ${attempt}/3 failed; retrying only setup, not tests."
@@ -241,7 +237,7 @@ jobs:
       - name: Battle frame budget on the platform compositor
         env:
           GRIDSHARD_E2E_HUMAN_MATCHMAKING: '0'
-        run: pnpm exec playwright test e2e/battle-render-budget.spec.js ${{ matrix.projects }}
+        run: pnpm exec playwright test e2e/battle-render-budget.spec.js --project=${{ matrix.project }}
       - name: Startup, current UI and mobile layouts (AI-only fixture)
         # Retain functional evidence even when the independent frame gate fails;
         # a failed frame gate still fails this job and blocks source packaging.
@@ -258,7 +254,7 @@ jobs:
           e2e/battle-polish.spec.js e2e/battle-audio.spec.js e2e/release221-social.spec.js e2e/liveops-cosmetics.spec.js e2e/navigation-back.spec.js
           e2e/beta381-battle-events.spec.js e2e/battle-density.spec.js
           e2e/mobile-battle.spec.js
-          ${{ matrix.projects }}
+          --project=${{ matrix.project }}
       - name: Recoil Cannon movement and dense battle
         if: success() || failure()
         timeout-minutes: 8
@@ -268,12 +264,12 @@ jobs:
         run: >-
           pnpm exec playwright test e2e/recoil-cannon-battle.spec.js
           --grep 'thirty real units|target changes'
-          ${{ matrix.projects }}
+          --project=${{ matrix.project }}
       - name: Preserve browser performance and failure evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gridshard-browser-evidence-${{ matrix.platform }}-${{ github.sha }}
+          name: gridshard-browser-evidence-${{ matrix.project }}-${{ github.sha }}
           path: |
             qa_reports/playwright-results.json
             test-results/
@@ -284,12 +280,12 @@ jobs:
         if: success() || failure()
         env:
           GRIDSHARD_E2E_S1_ACCEPTANCE: '1'
-        run: pnpm exec playwright test e2e/s1-acceptance.spec.js ${{ matrix.projects }}
+        run: pnpm exec playwright test e2e/s1-acceptance.spec.js --project=${{ matrix.project }}
       - name: Preserve separate S1 browser evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gridshard-s1-evidence-${{ matrix.platform }}-${{ github.sha }}
+          name: gridshard-s1-evidence-${{ matrix.project }}-${{ github.sha }}
           path: |
             qa_reports/playwright-results.json
             test-results/
@@ -301,12 +297,12 @@ jobs:
         env:
           GRIDSHARD_E2E_S1_ACCEPTANCE: '1'
           GRIDSHARD_E2E_S1_BOTS: '1'
-        run: pnpm exec playwright test e2e/release221-social.spec.js --grep "S1 tournament" ${{ matrix.projects }}
+        run: pnpm exec playwright test e2e/release221-social.spec.js --grep "S1 tournament" --project=${{ matrix.project }}
       - name: Preserve separate S1 bot evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: gridshard-s1-bots-${{ matrix.platform }}-${{ github.sha }}
+          name: gridshard-s1-bots-${{ matrix.project }}-${{ github.sha }}
           path: |
             qa_reports/playwright-results.json
             test-results/
@@ -314,7 +310,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
       - name: Two real browser clients and reconnect (explicit human fixture)
-        if: runner.os == 'Linux'
+        if: matrix.project == 'desktop-chromium'
         env:
           GRIDSHARD_E2E_HUMAN_MATCHMAKING: '1'
         run: pnpm exec playwright test e2e/two-client-pvp.spec.js --project=desktop-chromium
